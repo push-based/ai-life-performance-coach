@@ -1,71 +1,82 @@
 # @ai-coach/cli
 
-**The `coach` command.** This is the part you actually use: it reads your configuration, connects the vault, the local model and the judge, and walks you through each session in the terminal.
+**The terminal entry point and composition root for `coach`.** It loads your configuration, wires the real adapters into the application use cases, and drives interactive coaching sessions in the terminal. Touch this package when you change command-line flags, terminal prompts, or how commands are registered.
 
-For a full tour of the commands, see the [commands guide](../../docs/guide/commands.md).
+## What it does not do
 
-## Running it
+- **No coaching rules or scheduling logic.** Review intervals, mastery rules, and session state live in [`@ai-coach/domain`](../../libs/coach/domain/README.md) and [`@ai-coach/application`](../../libs/coach/application/README.md).
+- **No direct vault file I/O or LLM calls.** The CLI reaches your [vault](../../docs/guide/glossary.md) only through `@ai-coach/adapter-vault-mcp`, local models through `@ai-coach/adapter-ollama`, and the online judge through `@ai-coach/adapter-gemini`.
+- **No cross-scope or unapproved external imports.** Enforced by Nx/ESLint: `scope:coach` cannot import `scope:vault` or `scope:vault-view`, and `app:cli` only allows `zod` and `node:*` external imports.
 
-From the repository root, after building:
+## Architecture fit
+
+- **Scope:** `scope:coach`
+- **Style:** `architecture:hexagonal` (`type:app`, `app:cli`)
+- **Depends on:** `@ai-coach/domain`, `@ai-coach/application`, `@ai-coach/adapter-ollama`, `@ai-coach/adapter-gemini`, `@ai-coach/adapter-vault-mcp`, `@ai-coach/adapter-local-state`
+- **Used by:** Terminal users invoking the `coach` binary
+
+```text
+[Terminal user] ──▶ [@ai-coach/cli] ──▶ [@ai-coach/application] ──▶ [@ai-coach/domain]
+                          │
+                          ├──▶ [@ai-coach/adapter-vault-mcp]
+                          ├──▶ [@ai-coach/adapter-ollama]
+                          ├──▶ [@ai-coach/adapter-gemini]
+                          └──▶ [@ai-coach/adapter-local-state]
+```
+
+## Internal architecture & rules
+
+- **Domain-grouped registry:** `DOMAINS` in `src/lib/cli.ts` is the single source of truth for command dispatch, domain-scoped help (`coach help <domain>`), and full `--help` output. Flat short aliases (such as `coach spar`, `coach read`, `coach climb`) resolve through the same registry. Commands declare whether they require a composed `Coach` instance (`needsCoach: false` for `vault view`).
+- **One module per command, grouped by domain:** Commands live under `src/lib/commands/<domain>/<command>.ts` across five domains (`source`, `learn`, `exam`, `teach`, `vault`) with colocated `*.spec.ts` tests.
+- **Shared terminal helpers:** Interactive selection (`selectOne`, `selectMany`, `parseIndices`, `previewThenApply`), formatting (`formatMastery`, `formatNoteWhere`, `formatNumbered`, `showFilingPlan`), errors (`UsageError`), and raw I/O (`Terminal`, `confirm`, `readAnswer`) live in `src/lib/prompts.ts`, `src/lib/format.ts`, `src/lib/errors.ts`, and `src/lib/terminal.ts`.
+- **Composition root:** `src/lib/composition.ts` wires all adapters into use cases and accepts `AdapterOverrides` so tests can inject fakes.
+- **Preview before write & exit codes:** Every vault or session write previews its plan and asks for confirmation. CLI argument errors exit `2`; known domain, application, usage, config, or offline errors print cleanly and exit `1`. Source code carries no comments (ADR-AIC-0011).
+
+## Public surface
+
+- **Source (`coach source`):** `read`, `synthesize`, `group` — take in books or articles, distill [concept notes](../../docs/guide/glossary.md), and group concepts.
+- **Learn (`coach learn`):** `generate`, `elaborate`, `study`, `progress` (`climb`) — actively encode concepts, track the seven-step [climb](../../docs/guide/the-climb.md), and close failed gaps.
+- **Exam (`coach exam`):** `due`, `list`, `spar`, `judge` — inspect due notes, run offline [Tier 1](../../docs/guide/glossary.md) sparring, and run online [Tier 2](../../docs/guide/glossary.md) judging.
+- **Teach (`coach teach`):** `teach <note>` — prove mastery by teaching a naive student and optionally saving a guideline.
+- **Vault (`coach vault`):** `capture`, `file`, `archive`, `init`, `view` — organize PARA folders and open the browser graph view.
+- **Programmatic entry points:** `run`, `DOMAINS`, `COMMANDS`, `USAGE`, `formatDomainUsage`, `composeCoach`, `loadConfig`, `Terminal`, `ProcessTerminal`, `UsageError`.
+
+See the [commands guide](../../docs/guide/commands.md) and [configuration guide](../../docs/guide/configuration.md) for full references.
+
+## How to extend it
+
+1. Create `src/lib/commands/<domain>/<name>.ts` using shared helpers from `prompts.ts`, `format.ts`, `errors.ts`, and `terminal.ts`, and export it from `src/lib/commands/index.ts`.
+2. Add a `CommandSpec` entry under the matching domain in `DOMAINS` inside `src/lib/cli.ts` so dispatch, domain help, and `--help` output stay in sync.
+3. Add a colocated `src/lib/commands/<domain>/<name>.spec.ts` using a scripted `Terminal` and stubbed `Coach` use cases.
+4. Run `npm exec -- nx run-many -t lint typecheck test build -p @ai-coach/cli` and update [commands.md](../../docs/guide/commands.md) if the user-facing surface changed.
+
+## Running & testing
+
+From the repository root, after building (`npm run coach` loads `.env` from the root):
 
 ```sh
-npm run coach -- <command> [options]
+npm run coach -- <domain> <command> [options]
+
+npm run coach                              # show what is due today (coach exam due)
+npm run coach -- source read               # read a chapter and take notes
+npm run coach -- exam spar --style devil   # spar due notes in devil's-advocate style
+npm run coach -- learn progress            # inspect the seven-step climb
 ```
 
-`npm run coach` also loads `.env` from the repository root, which is where `GEMINI_API_KEY` lives.
+See the [commands guide](../../docs/guide/commands.md) for the full command and option reference.
 
 ```sh
-npm run coach                       # what's due today
-npm run coach -- synthesize         # turn your book marks into concept notes
-npm run coach -- spar               # spar what's due
-npm run coach -- spar --style devil # …in devil's-advocate style
-npm run coach -- judge              # judge waiting sessions (online)
-npm run coach -- study "3.Resources/Concepts/Layers of a Note.md"
-npm run coach -- due --today 2026-11-01
+npm exec nx lint @ai-coach/cli
+npm exec nx typecheck @ai-coach/cli
+npm exec nx test @ai-coach/cli
+npm exec nx build @ai-coach/cli
 ```
 
-## How a session feels
+Tests drive commands with a scripted `Terminal` and stubbed use cases, so they need no vault, Ollama, or Gemini.
 
-- **Answers can be several lines.** An empty line sends.
-- **`/skip`** moves on, and **`/quit`** stops. Nothing is recorded unless you confirm.
-- **Every change is previewed:** sessions to record, notes to write, files to move. You answer `y` or `n`, and `Enter` takes the default shown in capitals (`[Y/n]` or `[y/N]`).
-- **After a fail, the coach offers to study the gaps right away.**
-- **When you finish a study session**, the coach offers to keep your explanations as a note in `0.Inbox`.
-- **Colours show how well you know a note:** dim for never sparred, red for attempted, yellow for a Tier 1 pass, green for a Tier 2 pass.
+## Key ADRs
 
-## Configuration
-
-The CLI finds its settings in `--config <file>`, then `./coach.config.json`, then `$XDG_CONFIG_HOME/ai-coach/config.json` (by default `~/.config/ai-coach/config.json`). Environment variables override the file. Every setting is explained in the [configuration guide](../../docs/guide/configuration.md).
-
-A minimal file:
-
-```json
-{
-  "vault": "~/Documents/my-vault",
-  "ollama": { "model": "gemma3:latest" }
-}
-```
-
-Mistakes in the file are reported clearly, with the setting that's wrong.
-
-## What's inside
-
-| File (in `src/lib/`, `main.ts` in `src/`) | What it does                                                                                    |
-| ----------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `main.ts`                                 | The entry point.                                                                                |
-| `cli.ts`                                  | Parses the command line, shows help, and turns errors into readable messages.                   |
-| `config.ts`                               | Finds and checks the configuration and applies environment variables.                           |
-| `composition.ts`                          | Plugs the real adapters into the use cases. The one place where everything meets.               |
-| `commands.ts`                             | Each command's conversation: due, list, spar, judge, study, file, capture, archive, init, view. |
-| `synthesize.ts`                           | The `synthesize` conversation.                                                                  |
-| `terminal.ts`                             | Reading answers, confirmations and colours.                                                     |
-
-To add a command, write its conversation in `commands.ts` (or its own file), register it in `cli.ts`, and add a line to the help text.
-
-## Tests
-
-```sh
-npx nx test @ai-coach/cli
-```
-
-The tests drive commands with a scripted terminal and stubbed use cases, so they need no vault, Ollama or Gemini.
+- [ADR-AIC-0008](../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0008-hexagonal-architecture-enforced-by-nx-boundaries.md) — Enforces hexagonal boundaries so the CLI acts as the sole composition root for `scope:coach`.
+- [ADR-AIC-0009](../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0009-a-terminal-cli-with-previews-before-every-write.md) — Establishes the terminal interface and the preview-before-write rule for all mutations.
+- [ADR-AIC-0051](../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0051-organize-workspace-into-apps-and-libs-with-hexagonal-and-layered-boundaries.md) — Places `@ai-coach/cli` in `apps/` with `scope:coach`, `architecture:hexagonal`, and `type:app` tags.
+- [ADR-AIC-0060](../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0060-standardize-documentation-roles-and-package-readmes-with-an-eight-section-blueprint-and-agent-skill.md) — Defines the eight-section architectural README format and Docusaurus link rules.

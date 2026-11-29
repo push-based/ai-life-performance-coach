@@ -1,8 +1,8 @@
 import type { ClimbStatus } from '@ai-coach/application';
 import { CLIMB_STEPS, type ClimbStep } from '@ai-coach/domain';
-import type { Coach } from './composition.js';
-import type { CommandOptions } from './commands.js';
-import { confirm, paint, type Terminal } from './terminal.js';
+import type { Coach } from '../../composition.js';
+import type { CommandOptions } from '../../errors.js';
+import { confirm, paint, type Terminal } from '../../terminal.js';
 
 const LABEL: Record<ClimbStep, string> = {
   read: 'Read',

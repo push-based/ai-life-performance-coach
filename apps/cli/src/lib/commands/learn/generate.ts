@@ -1,8 +1,9 @@
 import type { GenerateSession } from '@ai-coach/application';
 import { DomainError, parseMark, type MarkedAssertion } from '@ai-coach/domain';
-import { UsageError } from './commands.js';
-import type { Coach } from './composition.js';
-import { confirm, paint, readAnswer, type Terminal } from './terminal.js';
+import type { Coach } from '../../composition.js';
+import { UsageError } from '../../errors.js';
+import { formatNumbered } from '../../format.js';
+import { confirm, paint, readAnswer, type Terminal } from '../../terminal.js';
 
 async function attemptFirst(
   term: Terminal,
@@ -51,7 +52,7 @@ async function markOne(
   point: string,
   index: number,
 ): Promise<MarkedAssertion | null> {
-  term.print(`${String(index + 1).padStart(3)}. ${point}`);
+  term.print(formatNumbered(index, point));
   for (;;) {
     const raw = await term.ask('     [g]ot it, [w]rong or [m]issed? ');
     if (raw === null) return null;
