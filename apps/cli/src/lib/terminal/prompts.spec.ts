@@ -1,7 +1,6 @@
 import { stripVTControlCharacters } from 'node:util';
-import { UsageError } from './errors.js';
-import { parseIndices, selectMany, selectOne } from './prompts.js';
-import type { Terminal } from './terminal.js';
+import type { Terminal } from './io.js';
+import { parseIndices, selectMany, selectOne, UsageError } from './prompts.js';
 
 class ScriptedTerminal implements Terminal {
   readonly output: string[] = [];

@@ -1,6 +1,6 @@
 import type { Coach } from '../../composition.js';
-import { formatMastery } from '../../format.js';
-import { paint, type Terminal } from '../../terminal.js';
+import { formatMastery } from '../../terminal/index.js';
+import { paint, type Terminal } from '../../terminal/index.js';
 
 export async function list(coach: Coach, term: Terminal): Promise<void> {
   const { notes, counts } = await coach.review.resources();

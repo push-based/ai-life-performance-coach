@@ -1,7 +1,7 @@
 import { stripVTControlCharacters } from 'node:util';
 import type { FilingPlan, FilingRequest } from '@ai-coach/application';
 import type { Coach } from '../../composition.js';
-import type { Terminal } from '../../terminal.js';
+import type { Terminal } from '../../terminal/index.js';
 import { archive } from './archive.js';
 
 class ScriptedTerminal implements Terminal {

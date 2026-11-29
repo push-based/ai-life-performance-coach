@@ -11,8 +11,8 @@ describe('the climb', () => {
       'read',
       'group',
       'generate',
-      'retrieve',
       'elaborate',
+      'retrieve',
       'space',
       'teach',
     ]);

@@ -2,8 +2,8 @@ export const CLIMB_STEPS = [
   'read',
   'group',
   'generate',
-  'retrieve',
   'elaborate',
+  'retrieve',
   'space',
   'teach',
 ] as const;

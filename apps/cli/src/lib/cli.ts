@@ -5,6 +5,7 @@ import {
   COACHING_STYLES,
   DomainError,
   isCoachingStyle,
+  type CoachingStyle,
 } from '@ai-coach/domain';
 import {
   archive,
@@ -31,8 +32,13 @@ import {
   type Coach,
 } from './composition.js';
 import { ConfigError, loadConfig, type CoachConfig } from './config.js';
-import { UsageError, type CommandOptions } from './errors.js';
-import { paint, type Terminal } from './terminal.js';
+import { paint, UsageError, type Terminal } from './terminal/index.js';
+
+export interface CommandOptions {
+  style?: CoachingStyle;
+  freeRecall?: boolean;
+  rebuild?: boolean;
+}
 
 export interface CliDeps extends AdapterOverrides {
   term: Terminal;
@@ -40,7 +46,8 @@ export interface CliDeps extends AdapterOverrides {
   cwd?: string;
 }
 
-export type DomainName = 'source' | 'learn' | 'exam' | 'teach' | 'vault';
+export type DomainName =
+  'progress' | 'source' | 'learn' | 'exam' | 'teach' | 'vault';
 
 type CommandBase = {
   name: string;
@@ -80,6 +87,26 @@ export interface DomainSpec {
 
 export const DOMAINS: readonly DomainSpec[] = [
   {
+    name: 'progress',
+    title: 'Progress',
+    summary:
+      'see where each concept stands across source, learn, exam, and teach',
+    direct: true,
+    commands: [
+      {
+        name: 'progress',
+        domain: 'progress',
+        aliases: ['climb'],
+        usage: 'coach progress [note ...]',
+        summary:
+          'the seven learning steps done on each concept note, and the next one',
+        extra:
+          '(--rebuild sets every climb: summary back to what the evidence shows)',
+        run: climb,
+      },
+    ],
+  },
+  {
     name: 'source',
     title: 'Source',
     summary: 'take in books or articles and distill concept notes',
@@ -113,7 +140,7 @@ export const DOMAINS: readonly DomainSpec[] = [
   {
     name: 'learn',
     title: 'Learn',
-    summary: 'actively encode concepts, track progress, and close gaps',
+    summary: 'actively encode concepts and close gaps',
     commands: [
       {
         name: 'generate',
@@ -137,17 +164,6 @@ export const DOMAINS: readonly DomainSpec[] = [
         usage: 'coach learn study <ref>',
         summary: "work through the gaps of a chapter's latest failed session",
         run: study,
-      },
-      {
-        name: 'progress',
-        domain: 'learn',
-        aliases: ['climb'],
-        usage: 'coach learn progress [note ...]',
-        summary:
-          'the seven learning steps done on each concept note, and the next one',
-        extra:
-          '(--rebuild sets every climb: summary back to what the evidence shows)',
-        run: climb,
       },
     ],
   },

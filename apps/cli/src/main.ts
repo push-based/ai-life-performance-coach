@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { run } from './lib/cli.js';
-import { ProcessTerminal } from './lib/terminal.js';
+import { ProcessTerminal } from './lib/terminal/index.js';
 
 const term = new ProcessTerminal();
 process.exitCode = await run(process.argv.slice(2), { term });

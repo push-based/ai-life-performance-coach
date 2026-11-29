@@ -1,6 +1,6 @@
 import type { Coach } from '../../composition.js';
-import { previewThenApply } from '../../prompts.js';
-import { paint, type Terminal } from '../../terminal.js';
+import { previewThenApply } from './filing.js';
+import { paint, type Terminal } from '../../terminal/index.js';
 
 export async function file(
   coach: Coach,

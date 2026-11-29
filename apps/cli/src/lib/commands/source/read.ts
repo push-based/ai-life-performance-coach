@@ -1,9 +1,14 @@
 import type { PageNotes, ReadSession } from '@ai-coach/application';
 import type { ReadingNote, Section } from '@ai-coach/domain';
 import type { Coach } from '../../composition.js';
-import { UsageError } from '../../errors.js';
-import { selectOne } from '../../prompts.js';
-import { confirm, paint, readAnswer, type Terminal } from '../../terminal.js';
+import { UsageError } from '../../terminal/index.js';
+import { selectOne } from '../../terminal/index.js';
+import {
+  confirm,
+  paint,
+  readAnswer,
+  type Terminal,
+} from '../../terminal/index.js';
 
 async function notesFor(
   term: Terminal,

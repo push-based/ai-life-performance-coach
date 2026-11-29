@@ -1,7 +1,7 @@
 import type { Coach } from '../../composition.js';
-import { UsageError } from '../../errors.js';
-import { previewThenApply } from '../../prompts.js';
-import { paint, type Terminal } from '../../terminal.js';
+import { UsageError } from '../../terminal/index.js';
+import { previewThenApply } from './filing.js';
+import { paint, type Terminal } from '../../terminal/index.js';
 
 export async function capture(
   coach: Coach,

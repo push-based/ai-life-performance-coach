@@ -1,9 +1,15 @@
 import type { ElaborateSession, ElaborationDraft } from '@ai-coach/application';
 import { ELABORATION_KINDS, type ElaborationKind } from '@ai-coach/domain';
 import type { Coach } from '../../composition.js';
-import { UsageError, type CommandOptions } from '../../errors.js';
-import { formatNumbered } from '../../format.js';
-import { confirm, paint, readAnswer, type Terminal } from '../../terminal.js';
+import type { CommandOptions } from '../../cli.js';
+import { UsageError } from '../../terminal/index.js';
+import { formatNumbered } from '../../terminal/index.js';
+import {
+  confirm,
+  paint,
+  readAnswer,
+  type Terminal,
+} from '../../terminal/index.js';
 
 const LIST_LIMIT = 30;
 

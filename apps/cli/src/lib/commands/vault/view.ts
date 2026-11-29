@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process';
 import type { CoachConfig } from '../../config.js';
-import { paint, type Terminal } from '../../terminal.js';
+import { paint, type Terminal } from '../../terminal/index.js';
 
 export function view(config: CoachConfig, term: Terminal): Promise<void> {
   const args = [config.docsMcpBin, 'view'];

@@ -8,7 +8,7 @@ import {
 import { DEFAULT_LADDER, sparringRules } from '@ai-coach/domain';
 import type { Coach } from '../../composition.js';
 import { teach } from './teach.js';
-import type { Terminal } from '../../terminal.js';
+import type { Terminal } from '../../terminal/index.js';
 
 class ScriptedTerminal implements Terminal {
   readonly output: string[] = [];

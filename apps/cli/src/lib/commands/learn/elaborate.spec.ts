@@ -7,7 +7,7 @@ import {
 import { sparringRules, type FollowUp } from '@ai-coach/domain';
 import type { Coach } from '../../composition.js';
 import { elaborate } from './elaborate.js';
-import type { Terminal } from '../../terminal.js';
+import type { Terminal } from '../../terminal/index.js';
 
 class ScriptedTerminal implements Terminal {
   readonly output: string[] = [];

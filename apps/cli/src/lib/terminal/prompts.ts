@@ -1,8 +1,44 @@
-import type { FilingRequest } from '@ai-coach/application';
-import type { Coach } from './composition.js';
-import { UsageError } from './errors.js';
-import { formatNumbered, showFilingPlan } from './format.js';
-import { confirm, paint, type Terminal } from './terminal.js';
+import { formatNumbered } from './format.js';
+import type { Terminal } from './io.js';
+
+export class UsageError extends Error {
+  override readonly name = 'UsageError';
+}
+
+export async function confirm(
+  term: Terminal,
+  question: string,
+  defaultYes = false,
+): Promise<boolean> {
+  const hint = defaultYes ? '[Y/n]' : '[y/N]';
+  const raw = await term.ask(`${question} ${hint} `);
+  if (raw === null) return false;
+  const answer = raw.trim().toLowerCase();
+  if (!answer) return defaultYes;
+  return answer === 'y' || answer === 'yes';
+}
+
+export type AnswerInput =
+  { kind: 'answer'; text: string } | { kind: 'skip' } | { kind: 'quit' };
+
+export async function readAnswer(term: Terminal): Promise<AnswerInput> {
+  const lines: string[] = [];
+  for (;;) {
+    const line = await term.ask(lines.length ? '... ' : 'you> ');
+    if (line === null)
+      return lines.length
+        ? { kind: 'answer', text: lines.join('\n') }
+        : { kind: 'quit' };
+    const trimmed = line.trim();
+    if (!lines.length && trimmed === '/skip') return { kind: 'skip' };
+    if (!lines.length && trimmed === '/quit') return { kind: 'quit' };
+    if (!trimmed) {
+      if (lines.length) return { kind: 'answer', text: lines.join('\n') };
+      continue;
+    }
+    lines.push(line);
+  }
+}
 
 export function parseIndices(raw: string, count: number): number[] {
   const picks = raw.trim()
@@ -58,31 +94,4 @@ export async function selectOne<T>(
   if (!Number.isInteger(n) || n < 1 || n > items.length)
     throw new UsageError(`Not on the list: ${raw}`);
   return items[n - 1]!;
-}
-
-export async function previewThenApply(
-  coach: Coach,
-  term: Terminal,
-  what: string,
-  request: FilingRequest,
-): Promise<void> {
-  const plan = await coach.filing.preview(request);
-  term.print(paint('bold', `${what}, preview:`));
-  if (!plan.actions.length) {
-    term.print('  nothing to do');
-    return;
-  }
-  showFilingPlan(term, plan);
-  if (plan.collisions.length) {
-    term.print(
-      paint('red', 'Resolve the collisions first; nothing was moved.'),
-    );
-    return;
-  }
-  if (!(await confirm(term, 'Apply?'))) {
-    term.print('Nothing changed.');
-    return;
-  }
-  const done = await coach.filing.apply(request);
-  term.print(done.executed ? 'Done.' : paint('red', 'Not applied.'));
 }

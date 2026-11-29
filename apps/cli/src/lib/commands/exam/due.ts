@@ -1,6 +1,6 @@
 import type { Coach } from '../../composition.js';
-import { formatMastery } from '../../format.js';
-import { paint, type Terminal } from '../../terminal.js';
+import { formatMastery } from '../../terminal/index.js';
+import { paint, type Terminal } from '../../terminal/index.js';
 
 export async function due(coach: Coach, term: Terminal): Promise<void> {
   const report = await coach.review.due(coach.clock.today());
