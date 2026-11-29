@@ -3,7 +3,7 @@ import type { ClimbStatus } from '@ai-coach/application';
 import { CLIMB_STEPS, type ClimbStep, type ClimbSteps } from '@ai-coach/domain';
 import { climb } from './climb.js';
 import type { Coach } from '../../composition.js';
-import type { Terminal } from '../../terminal.js';
+import type { Terminal } from '../../terminal/index.js';
 
 class ScriptedTerminal implements Terminal {
   readonly output: string[] = [];
@@ -33,10 +33,10 @@ function tokens(overrides: Partial<ClimbStatus> = {}): ClimbStatus {
   return {
     path: TOKENS,
     title: 'Design tokens',
-    steps: steps('read', 'group', 'generate', 'retrieve'),
+    steps: steps('read', 'group', 'generate', 'elaborate'),
     stored: null,
     current: true,
-    next: 'elaborate',
+    next: 'retrieve',
     skipped: [],
     spacedPass: null,
     spacedStyles: [],
@@ -66,8 +66,8 @@ describe('coach climb', () => {
     expect(asked).toEqual(['Design tokens']);
     expect(term.text()).toBe(
       [
-        'Design tokens            ✓ Read  ✓ Group  ✓ Generate  ✓ Retrieve  · Elaborate  · Space  · Teach',
-        '                         next: elaborate',
+        'Design tokens            ✓ Read  ✓ Group  ✓ Generate  ✓ Elaborate  · Retrieve  · Space  · Teach',
+        `                         next: retrieve · \`coach spar "${TOKENS}"\``,
       ].join('\n'),
     );
   });
@@ -153,7 +153,7 @@ describe('coach climb and the judge', () => {
     const term = new ScriptedTerminal();
     await climb(coachWith([tokens({ waitingForJudge: true })]), term, []);
     expect(term.text()).toContain(
-      'next: elaborate · a round waits for the judge: `coach judge`',
+      `next: retrieve · \`coach spar "${TOKENS}"\` · a round waits for the judge: \`coach judge\``,
     );
   });
 });

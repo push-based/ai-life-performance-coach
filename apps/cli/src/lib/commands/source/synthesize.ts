@@ -13,8 +13,13 @@ import {
   type MaterialItem,
 } from '@ai-coach/domain';
 import type { Coach } from '../../composition.js';
-import { selectMany, selectOne } from '../../prompts.js';
-import { confirm, paint, readAnswer, type Terminal } from '../../terminal.js';
+import { selectMany, selectOne } from '../../terminal/index.js';
+import {
+  confirm,
+  paint,
+  readAnswer,
+  type Terminal,
+} from '../../terminal/index.js';
 
 class Quit extends Error {}
 

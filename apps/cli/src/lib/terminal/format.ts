@@ -1,6 +1,6 @@
-import type { FilingPlan, NoteDetails } from '@ai-coach/application';
+import type { NoteDetails } from '@ai-coach/application';
 import type { Mastery } from '@ai-coach/domain';
-import { paint, type Style, type Terminal } from './terminal.js';
+import { paint, type Style } from './io.js';
 
 export const MASTERY_STYLE: Record<Mastery, Style> = {
   unsparred: 'dim',
@@ -21,19 +21,4 @@ export function formatNoteWhere(note: NoteDetails): string {
 
 export function formatNumbered(index: number, text: string, width = 3): string {
   return `${String(index + 1).padStart(width)}. ${text}`;
-}
-
-export function showFilingPlan(term: Terminal, plan: FilingPlan): void {
-  for (const a of plan.actions) {
-    const line =
-      a.op === 'rename' || a.op === 'move'
-        ? `${a.op} ${a.from} → ${a.to}`
-        : a.op === 'remove_empty'
-          ? `remove empty ${a.from}`
-          : `${a.op} ${a.to}`;
-    term.print(`  ${line}`);
-  }
-  for (const w of plan.warnings) term.print(paint('yellow', `  ! ${w}`));
-  for (const c of plan.collisions)
-    term.print(paint('red', `  collision: ${c}`));
 }

@@ -1,7 +1,7 @@
 import type { JudgedSession } from '@ai-coach/application';
 import type { Coach } from '../../composition.js';
-import type { CommandOptions } from '../../errors.js';
-import { confirm, paint, type Terminal } from '../../terminal.js';
+import type { CommandOptions } from '../../cli.js';
+import { confirm, paint, type Terminal } from '../../terminal/index.js';
 import { offerStudy } from '../learn/study.js';
 
 function showJudged(term: Terminal, judged: JudgedSession): void {

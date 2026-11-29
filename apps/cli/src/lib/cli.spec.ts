@@ -1,6 +1,6 @@
 import { stripVTControlCharacters } from 'node:util';
 import { COMMANDS, DOMAINS, formatDomainUsage, run, USAGE } from './cli.js';
-import type { Terminal } from './terminal.js';
+import type { Terminal } from './terminal/index.js';
 
 class ScriptedTerminal implements Terminal {
   readonly output: string[] = [];

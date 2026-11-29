@@ -2,7 +2,7 @@ export { due } from './exam/due.js';
 export { judge } from './exam/judge.js';
 export { list } from './exam/list.js';
 export { spar } from './exam/spar.js';
-export { climb, stairs } from './learn/climb.js';
+export { climb, stairs } from './progress/climb.js';
 export { elaborate } from './learn/elaborate.js';
 export { generate } from './learn/generate.js';
 export { study } from './learn/study.js';

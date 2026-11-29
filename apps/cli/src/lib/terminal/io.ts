@@ -51,38 +51,3 @@ export class ProcessTerminal implements Terminal {
     this.rl.close();
   }
 }
-
-export async function confirm(
-  term: Terminal,
-  question: string,
-  defaultYes = false,
-): Promise<boolean> {
-  const hint = defaultYes ? '[Y/n]' : '[y/N]';
-  const raw = await term.ask(`${question} ${hint} `);
-  if (raw === null) return false;
-  const answer = raw.trim().toLowerCase();
-  if (!answer) return defaultYes;
-  return answer === 'y' || answer === 'yes';
-}
-
-export type AnswerInput =
-  { kind: 'answer'; text: string } | { kind: 'skip' } | { kind: 'quit' };
-
-export async function readAnswer(term: Terminal): Promise<AnswerInput> {
-  const lines: string[] = [];
-  for (;;) {
-    const line = await term.ask(lines.length ? '... ' : 'you> ');
-    if (line === null)
-      return lines.length
-        ? { kind: 'answer', text: lines.join('\n') }
-        : { kind: 'quit' };
-    const trimmed = line.trim();
-    if (!lines.length && trimmed === '/skip') return { kind: 'skip' };
-    if (!lines.length && trimmed === '/quit') return { kind: 'quit' };
-    if (!trimmed) {
-      if (lines.length) return { kind: 'answer', text: lines.join('\n') };
-      continue;
-    }
-    lines.push(line);
-  }
-}

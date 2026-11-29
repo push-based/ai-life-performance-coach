@@ -15,7 +15,7 @@ export function climbTool(vault: Vault): ToolDef {
   return defineTool({
     name: 'climb',
     description:
-      'The climb of each concept note (ADR-KI-0068): seven learning steps, read, group, generate, retrieve, elaborate, space and teach, each with the date it was first done and its evidence (a reading-notes or structure note path, or a session id), worked out from the vault. Also the climb: summary the note holds, whether it matches the evidence (rebuild_climb fixes one that does not), the next step, steps skipped below a done one, the first passed spaced review, whether teach is unlocked and why not, every book the concept quotes with its group in each (groups) and the books whose structure note does not place it yet (ungroupedIn). Give note (path or title) for one concept.',
+      'The climb of each concept note (ADR-KI-0068): seven learning steps, read, group, generate, elaborate, retrieve, space and teach, each with the date it was first done and its evidence (a reading-notes or structure note path, or a session id), worked out from the vault. Also the climb: summary the note holds, whether it matches the evidence (rebuild_climb fixes one that does not), the next step, steps skipped below a done one, the first passed spaced review, whether teach is unlocked and why not, every book the concept quotes with its group in each (groups) and the books whose structure note does not place it yet (ungroupedIn). Give note (path or title) for one concept.',
     annotations: { readOnlyHint: true, idempotentHint: true },
     schema: {
       note: z

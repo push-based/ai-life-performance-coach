@@ -6,10 +6,15 @@ import {
   type Turn,
 } from '@ai-coach/application';
 import type { Coach } from '../../composition.js';
-import type { CommandOptions } from '../../errors.js';
-import { formatNoteWhere } from '../../format.js';
-import { selectMany } from '../../prompts.js';
-import { confirm, paint, readAnswer, type Terminal } from '../../terminal.js';
+import type { CommandOptions } from '../../cli.js';
+import { formatNoteWhere } from '../../terminal/index.js';
+import { selectMany } from '../../terminal/index.js';
+import {
+  confirm,
+  paint,
+  readAnswer,
+  type Terminal,
+} from '../../terminal/index.js';
 import { offerStudy } from '../learn/study.js';
 
 function showTurn(term: Terminal, turn: Turn): void {

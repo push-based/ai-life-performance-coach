@@ -973,7 +973,7 @@ describe('the climb record', () => {
     expect(c.next).toBe('read');
     await record(spar(TOKENS, '2026-11-09'));
     c = await climbOfNote(TOKENS);
-    expect(c.skipped).toEqual(['read', 'group', 'generate']);
+    expect(c.skipped).toEqual(['read', 'group', 'generate', 'elaborate']);
 
     await vault.addReadingNotes(
       {

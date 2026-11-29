@@ -3,7 +3,7 @@ import { GroupSession, type StructureInput } from '@ai-coach/application';
 import { sparringRules } from '@ai-coach/domain';
 import type { Coach } from '../../composition.js';
 import { group } from './group.js';
-import type { Terminal } from '../../terminal.js';
+import type { Terminal } from '../../terminal/index.js';
 
 class ScriptedTerminal implements Terminal {
   readonly output: string[] = [];

@@ -1,9 +1,14 @@
 import type { GenerateSession } from '@ai-coach/application';
 import { DomainError, parseMark, type MarkedAssertion } from '@ai-coach/domain';
 import type { Coach } from '../../composition.js';
-import { UsageError } from '../../errors.js';
-import { formatNumbered } from '../../format.js';
-import { confirm, paint, readAnswer, type Terminal } from '../../terminal.js';
+import { UsageError } from '../../terminal/index.js';
+import { formatNumbered } from '../../terminal/index.js';
+import {
+  confirm,
+  paint,
+  readAnswer,
+  type Terminal,
+} from '../../terminal/index.js';
 
 async function attemptFirst(
   term: Terminal,

@@ -6,10 +6,16 @@ import {
 } from '@ai-coach/application';
 import type { CoachingStyle } from '@ai-coach/domain';
 import type { Coach } from '../../composition.js';
-import { UsageError, type CommandOptions } from '../../errors.js';
-import { formatNoteWhere } from '../../format.js';
-import { previewThenApply } from '../../prompts.js';
-import { confirm, paint, readAnswer, type Terminal } from '../../terminal.js';
+import type { CommandOptions } from '../../cli.js';
+import { UsageError } from '../../terminal/index.js';
+import { formatNoteWhere } from '../../terminal/index.js';
+import { previewThenApply } from '../vault/filing.js';
+import {
+  confirm,
+  paint,
+  readAnswer,
+  type Terminal,
+} from '../../terminal/index.js';
 
 function showOutcome(term: Terminal, outcome: StudyOutcome): void {
   switch (outcome.kind) {

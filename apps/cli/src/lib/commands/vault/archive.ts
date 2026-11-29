@@ -1,8 +1,9 @@
 import type { KeepSuggestion } from '@ai-coach/application';
 import type { Coach } from '../../composition.js';
-import { UsageError } from '../../errors.js';
-import { previewThenApply, selectMany } from '../../prompts.js';
-import { paint, type Terminal } from '../../terminal.js';
+import { UsageError } from '../../terminal/index.js';
+import { selectMany } from '../../terminal/index.js';
+import { previewThenApply } from './filing.js';
+import { paint, type Terminal } from '../../terminal/index.js';
 
 async function chooseKeepers(
   term: Terminal,

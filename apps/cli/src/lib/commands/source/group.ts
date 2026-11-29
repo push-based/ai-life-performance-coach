@@ -9,9 +9,14 @@ import {
   type ConceptGroup,
 } from '@ai-coach/domain';
 import type { Coach } from '../../composition.js';
-import { formatNumbered } from '../../format.js';
-import { selectOne } from '../../prompts.js';
-import { confirm, paint, readAnswer, type Terminal } from '../../terminal.js';
+import { formatNumbered } from '../../terminal/index.js';
+import { selectOne } from '../../terminal/index.js';
+import {
+  confirm,
+  paint,
+  readAnswer,
+  type Terminal,
+} from '../../terminal/index.js';
 
 async function readLines<T>(
   term: Terminal,

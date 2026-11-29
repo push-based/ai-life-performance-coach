@@ -2,8 +2,8 @@ export const CLIMB_STEPS = [
   'read',
   'group',
   'generate',
-  'retrieve',
   'elaborate',
+  'retrieve',
   'space',
   'teach',
 ] as const;
@@ -18,8 +18,8 @@ export const CLIMB_STEP_HEADERS: readonly {
   { step: 'read', short: 'R', label: 'Read' },
   { step: 'group', short: 'G', label: 'Group' },
   { step: 'generate', short: 'Ge', label: 'Generate' },
-  { step: 'retrieve', short: 'Re', label: 'Retrieve' },
   { step: 'elaborate', short: 'E', label: 'Elaborate' },
+  { step: 'retrieve', short: 'Re', label: 'Retrieve' },
   { step: 'space', short: 'S', label: 'Space' },
   { step: 'teach', short: 'T', label: 'Teach' },
 ];

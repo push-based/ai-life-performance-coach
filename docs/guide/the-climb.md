@@ -13,8 +13,8 @@ The climb is the way from one to the other, in seven steps:
 | 1. Read      | write down what resonated, and sum up a chapter      | `coach read`                             |
 | 2. Group     | sort a book's ideas into layers you name             | `coach group`                            |
 | 3. Generate  | guess an idea before you look at it                  | `coach generate`                         |
-| 4. Retrieve  | explain the idea from memory                         | `coach spar`, then `coach judge`         |
-| 5. Elaborate | say why it works, what it's like, where you'd use it | `coach elaborate`                        |
+| 4. Elaborate | say why it works, what it's like, where you'd use it | `coach elaborate`                        |
+| 5. Retrieve  | explain the idea from memory                         | `coach spar`, then `coach judge`         |
 | 6. Space     | explain it again after a gap                         | `coach due`, `coach spar`, `coach judge` |
 | 7. Teach     | teach it to a student who gets it wrong              | `coach teach`                            |
 
@@ -32,20 +32,20 @@ The climb works on concept notes. Before it, you turn a book into concept notes;
  read it ──┬── on paper, marked in Obsidian ─┐
            └── in the terminal: coach read ──┴─► coach synthesize ──► 3.Resources/Concepts/<Idea>.md
                                                                           │
-     1 Read ─► 2 Group ─► 3 Generate ─► 4 Retrieve ─► 5 Elaborate ─► 6 Space ─► 7 Teach
-                                          │                           │
-                                     spar + judge               due + spar + judge
+     1 Read ─► 2 Group ─► 3 Generate ─► 4 Elaborate ─► 5 Retrieve ─► 6 Space ─► 7 Teach
+                                                            │            │
+                                                       spar + judge  due + spar + judge
 ```
 
-Run `coach climb` at any time to see where each idea stands:
+Run `coach progress` (or `coach climb`) at any time to see where each idea stands:
 
 ```text
-$ npm run coach -- climb
+$ npm run coach -- progress
 
-Design tokens            ✓ Read  ✓ Group  ✓ Generate  ✓ Retrieve  · Elaborate  · Space  · Teach
-                         next: elaborate · a round waits for the judge: `coach judge`
-Primitives               ✓ Read  · Group  · Generate  · Retrieve  ✓ Elaborate  · Space  · Teach
-                         next: group · Group skipped, Generate skipped, Retrieve skipped
+Design tokens            ✓ Read  ✓ Group  ✓ Generate  ✓ Elaborate  · Retrieve  · Space  · Teach
+                         next: retrieve · `coach spar "3.Resources/Concepts/Design tokens.md"`
+Primitives               ✓ Read  · Group  · Generate  · Elaborate  ✓ Retrieve  · Space  · Teach
+                         next: group · Group skipped, Generate skipped, Elaborate skipped
 ```
 
 A tick means your vault holds the proof for that step. A dot means it's still open. The line below names the next step, the command for it where there is one, the steps you've skipped, and whether a spar round is still waiting for the [judge](glossary.md#judge).
@@ -106,24 +106,7 @@ A step counts when your vault holds its proof: a reading note, a structure note,
 
 **Why:** a guess, even a wrong one, makes the answer stick when you see it. You need at least 10 words, or `/idk` when you truly have no idea. It's not graded. A new idea you generate on comes back for its first review the next day.
 
-### 4. Retrieve
-
-**What you do:** explain the idea from memory to the sparring partner, with the note closed.
-
-**Command:** `coach spar <note>`, then `coach judge` when you're online. Add `--free-recall` to start by writing down everything you remember; the coach then asks only about what you left out. See [Free recall](glossary.md#free-recall).
-
-**Counts when** you pass a spar on the note. A failed spar is still recorded and still schedules a review, but Retrieve stays open until you pass one. The pass from `coach spar` is enough; the judge doesn't have to agree first.
-
-**Why:** pulling an idea out of memory is what makes it stay there. Re-reading doesn't.
-
-Retrieve runs on the two [tiers](glossary.md#tier-1-tier-2):
-
-- **Tier 1, `coach spar`**, runs offline on your machine. The coach asks you to explain the idea, pushes back on [buzzwords](glossary.md#buzzword) and copied words, asks follow-ups, and checks each core assertion. Its verdict is a first opinion, and the session joins the judge's queue.
-- **Tier 2, `coach judge`**, runs online. The judge sees only the questions and your answers, never your notes ([Privacy](privacy.md)). It splits your answer into claims and passes it only if nothing is wrong, hand-waved or missing.
-
-If either tier fails you, run `coach study <note>` to work through the gaps with hints and the author's words.
-
-### 5. Elaborate
+### 4. Elaborate
 
 **What you do:** answer three questions about the idea: **why** it works that way, what it's **like** or unlike, and where you'd **use** it.
 
@@ -143,6 +126,23 @@ If either tier fails you, run `coach study <note>` to work through the gaps with
 | `devil`    | what does the same job, and where this idea breaks or costs more |
 
 **Follow-ups dig into your reasons.** After an answer, the coach may ask one of three fixed questions: "Why?", "For example?", or "What has to be true for that to work?". Your _why_ answer can get two of them, so a reason can be asked for its own reason. The others get one. These are Socratic questions, but nothing here is a test: the coach never argues back or grades you.
+
+### 5. Retrieve
+
+**What you do:** explain the idea from memory to the sparring partner, with the note closed.
+
+**Command:** `coach spar <note>`, then `coach judge` when you're online. Add `--free-recall` to start by writing down everything you remember; the coach then asks only about what you left out. See [Free recall](glossary.md#free-recall).
+
+**Counts when** you pass a spar on the note. A failed spar is still recorded and still schedules a review, but Retrieve stays open until you pass one. The pass from `coach spar` is enough; the judge doesn't have to agree first.
+
+**Why:** pulling an idea out of memory is what makes it stay there. Re-reading doesn't.
+
+Retrieve runs on the two [tiers](glossary.md#tier-1-tier-2):
+
+- **Tier 1, `coach spar`**, runs offline on your machine. The coach asks you to explain the idea, pushes back on [buzzwords](glossary.md#buzzword) and copied words, asks follow-ups, and checks each core assertion. Its verdict is a first opinion, and the session joins the judge's queue.
+- **Tier 2, `coach judge`**, runs online. The judge sees only the questions and your answers, never your notes ([Privacy](privacy.md)). It splits your answer into claims and passes it only if nothing is wrong, hand-waved or missing.
+
+If either tier fails you, run `coach study <note>` to work through the gaps with hints and the author's words.
 
 ### 6. Space
 
