@@ -1,8 +1,9 @@
 import type { ElaborateSession, ElaborationDraft } from '@ai-coach/application';
 import { ELABORATION_KINDS, type ElaborationKind } from '@ai-coach/domain';
-import { UsageError, type CommandOptions } from './commands.js';
-import type { Coach } from './composition.js';
-import { confirm, paint, readAnswer, type Terminal } from './terminal.js';
+import type { Coach } from '../../composition.js';
+import { UsageError, type CommandOptions } from '../../errors.js';
+import { formatNumbered } from '../../format.js';
+import { confirm, paint, readAnswer, type Terminal } from '../../terminal.js';
 
 const LIST_LIMIT = 30;
 
@@ -113,9 +114,7 @@ export async function elaborate(
   if (shown.length) {
     term.print(paint('dim', 'Notes you can link:'));
     shown.forEach((c, i) =>
-      term.print(
-        paint('dim', `${String(i + 1).padStart(4)}. ${c.title}  ${c.path}`),
-      ),
+      term.print(paint('dim', formatNumbered(i, `${c.title}  ${c.path}`, 4))),
     );
   }
 

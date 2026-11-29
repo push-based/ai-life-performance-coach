@@ -12,23 +12,11 @@ import {
   type Exchange,
   type MaterialItem,
 } from '@ai-coach/domain';
-import { UsageError } from './commands.js';
-import type { Coach } from './composition.js';
-import { confirm, paint, readAnswer, type Terminal } from './terminal.js';
+import type { Coach } from '../../composition.js';
+import { selectMany, selectOne } from '../../prompts.js';
+import { confirm, paint, readAnswer, type Terminal } from '../../terminal.js';
 
 class Quit extends Error {}
-
-function numbers(raw: string, count: number): number[] {
-  const picks = raw.trim()
-    ? raw
-        .trim()
-        .split(/[\s,]+/)
-        .map(Number)
-    : Array.from({ length: count }, (_, i) => i + 1);
-  const bad = picks.filter((n) => !Number.isInteger(n) || n < 1 || n > count);
-  if (bad.length) throw new UsageError(`Not on the list: ${bad.join(', ')}`);
-  return [...new Set(picks)];
-}
 
 async function chooseBook(
   synthesizing: Synthesizing,
@@ -41,17 +29,16 @@ async function chooseBook(
     );
     return null;
   }
-  books.forEach((b, i) => {
-    const complete = b.chapters.filter((c) => c.state === 'complete').length;
-    const started = b.chapters.filter((c) => c.state === 'in_progress').length;
-    term.print(
-      `${String(i + 1).padStart(3)}. ${b.title} ${paint('dim', `(${b.stage}; ${complete} chapters summarized, ${started} marked, ${b.notes.length} reading notes)`)}`,
-    );
+  return selectOne(term, books, {
+    prompt: 'Which book? ',
+    format: (b) => {
+      const complete = b.chapters.filter((c) => c.state === 'complete').length;
+      const started = b.chapters.filter(
+        (c) => c.state === 'in_progress',
+      ).length;
+      return `${b.title} ${paint('dim', `(${b.stage}; ${complete} chapters summarized, ${started} marked, ${b.notes.length} reading notes)`)}`;
+    },
   });
-  const raw = await term.ask('Which book? ');
-  if (raw === null || !raw.trim()) return null;
-  const [n] = numbers(raw, books.length);
-  return books[n! - 1]!;
 }
 
 function where(item: MaterialItem): string {
@@ -285,20 +272,17 @@ export async function synthesize(
     ),
   );
   const ideas = await synthesizing.ideas(material);
-  ideas.forEach((idea, i) =>
-    term.print(
-      `${String(i + 1).padStart(3)}. ${idea.title} ${paint('dim', `(${idea.items.length} item${idea.items.length === 1 ? '' : 's'}: ${[...new Set(idea.items.map(where))].slice(0, 3).join('; ')})`)}`,
-    ),
-  );
-  const raw = await term.ask(
-    'Synthesize which ideas? Numbers separated by spaces, Enter for all: ',
-  );
-  if (raw === null) return;
+  const picked = await selectMany(term, ideas, {
+    prompt:
+      'Synthesize which ideas? Numbers separated by spaces, Enter for all: ',
+    format: (idea) =>
+      `${idea.title} ${paint('dim', `(${idea.items.length} item${idea.items.length === 1 ? '' : 's'}: ${[...new Set(idea.items.map(where))].slice(0, 3).join('; ')})`)}`,
+  });
+  if (!picked.length) return;
   let written = 0;
   try {
-    for (const n of numbers(raw, ideas.length)) {
-      if (await synthesizeIdea(synthesizing, term, book, ideas[n - 1]!))
-        written++;
+    for (const idea of picked) {
+      if (await synthesizeIdea(synthesizing, term, book, idea)) written++;
     }
   } catch (err) {
     if (!(err instanceof Quit)) throw err;

@@ -1,8 +1,9 @@
 import type { PageNotes, ReadSession } from '@ai-coach/application';
 import type { ReadingNote, Section } from '@ai-coach/domain';
-import { UsageError } from './commands.js';
-import type { Coach } from './composition.js';
-import { confirm, paint, readAnswer, type Terminal } from './terminal.js';
+import type { Coach } from '../../composition.js';
+import { UsageError } from '../../errors.js';
+import { selectOne } from '../../prompts.js';
+import { confirm, paint, readAnswer, type Terminal } from '../../terminal.js';
 
 async function notesFor(
   term: Terminal,
@@ -63,17 +64,11 @@ async function pickBook(coach: Coach, term: Terminal): Promise<string | null> {
     );
     return null;
   }
-  books.forEach((b, i) =>
-    term.print(
-      `${String(i + 1).padStart(3)}. ${b.title} ${paint('dim', `(${b.stage})`)}`,
-    ),
-  );
-  const raw = await term.ask('Which book? ');
-  if (raw === null || !raw.trim()) return null;
-  const n = Number(raw.trim());
-  if (!Number.isInteger(n) || n < 1 || n > books.length)
-    throw new UsageError(`Not on the list: ${raw}`);
-  return books[n - 1]!.title;
+  const picked = await selectOne(term, books, {
+    prompt: 'Which book? ',
+    format: (b) => `${b.title} ${paint('dim', `(${b.stage})`)}`,
+  });
+  return picked?.title ?? null;
 }
 
 export async function read(

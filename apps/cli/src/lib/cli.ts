@@ -9,59 +9,30 @@ import {
 import {
   archive,
   capture,
+  climb,
   due,
+  elaborate,
   file,
+  generate,
+  group,
   init,
   judge,
   list,
+  read,
   spar,
   study,
-  UsageError,
+  synthesize,
+  teach,
   view,
-  type CommandOptions,
-} from './commands.js';
+} from './commands/index.js';
 import {
   composeCoach,
   type AdapterOverrides,
   type Coach,
 } from './composition.js';
-import { synthesize } from './synthesize.js';
-import { climb } from './climb.js';
-import { generate } from './generate.js';
-import { elaborate } from './elaborate.js';
-import { group } from './group.js';
-import { read } from './read.js';
-import { teach } from './teach.js';
-import { ConfigError, loadConfig } from './config.js';
+import { ConfigError, loadConfig, type CoachConfig } from './config.js';
+import { UsageError, type CommandOptions } from './errors.js';
 import { paint, type Terminal } from './terminal.js';
-
-export const USAGE = `coach: a Socratic sparring partner for your notes
-
-  coach [due]                 what is due for review, and what was never sparred
-  coach list                  every Resources note with its mastery
-  coach spar [ref ...]        Tier 1, offline: spar due notes, or notes by path or coach_id
-  coach judge [session ...]   Tier 2, online: judge the Tier 1 sessions waiting for it
-  coach study <ref>           work through the gaps of a chapter's latest failed session
-  coach read [book] [chapter] read a chapter page by page and write down what resonated, then sum it up
-  coach synthesize [book]     turn your marks and reading notes on a book into concept notes
-  coach climb [note ...]      the seven learning steps done on each concept note, and the next one
-                              (--rebuild sets every climb: summary back to what the evidence shows)
-  coach group [book]          sort a book's concepts into your own groups and say what builds on what
-  coach generate <note>       guess a concept, or a chapter before reading it, then check and correct the guess
-  coach elaborate <note>      say why a concept matters, what it connects to, and where you would use it
-  coach teach <note>          teach a concept to a student who knows only its title, after a passed spaced review
-  coach file <note> <folder>  move a note into a PARA folder (shows a preview first)
-  coach capture <title>       write a new note into 0.Inbox
-  coach archive <project>     move a project from 1.Projects into 4.Archive
-  coach init                  bring the vault onto the five PARA folders
-  coach view                  open the vault graph in the browser
-
-Options: --style feynman|socratic|cornell|devil, --free-recall, --config <file>, --today YYYY-MM-DD, --help
-
---free-recall opens spar on a concept note by asking you to write down everything you remember, then asks only about what you missed.
-
-Styles: feynman (plain words, no jargon), socratic (counter-examples), cornell (the author's thesis and argument), devil (failure modes and trade-offs).
---style applies to spar, study and elaborate. Without it, a note's style: frontmatter, then sparring.style in the config, then automatic choice.`;
 
 export interface CliDeps extends AdapterOverrides {
   term: Terminal;
@@ -69,32 +40,275 @@ export interface CliDeps extends AdapterOverrides {
   cwd?: string;
 }
 
-const COMMANDS: Record<
-  string,
-  (
-    coach: Coach,
-    term: Terminal,
-    args: string[],
-    options: CommandOptions,
-  ) => Promise<void>
-> = {
-  due: (coach, term) => due(coach, term),
-  list: (coach, term) => list(coach, term),
-  spar,
-  judge,
-  study,
-  synthesize,
-  climb,
-  generate,
-  elaborate,
-  group,
-  read,
-  teach,
-  file,
-  capture,
-  archive,
-  init: (coach, term) => init(coach, term),
+export type DomainName = 'source' | 'learn' | 'exam' | 'teach' | 'vault';
+
+type CommandBase = {
+  name: string;
+  domain: DomainName;
+  aliases?: readonly string[];
+  usage: string;
+  summary: string;
+  extra?: string;
 };
+
+export type CommandSpec =
+  | (CommandBase & {
+      needsCoach?: true;
+      run: (
+        coach: Coach,
+        term: Terminal,
+        args: string[],
+        options: CommandOptions,
+      ) => Promise<void>;
+    })
+  | (CommandBase & {
+      needsCoach: false;
+      run: (
+        config: CoachConfig,
+        term: Terminal,
+        args: string[],
+      ) => Promise<void>;
+    });
+
+export interface DomainSpec {
+  name: DomainName;
+  title: string;
+  summary: string;
+  direct?: boolean;
+  commands: readonly CommandSpec[];
+}
+
+export const DOMAINS: readonly DomainSpec[] = [
+  {
+    name: 'source',
+    title: 'Source',
+    summary: 'take in books or articles and distill concept notes',
+    commands: [
+      {
+        name: 'read',
+        domain: 'source',
+        usage: 'coach source read [book] [chapter]',
+        summary:
+          'read a chapter page by page and write down what resonated, then sum it up',
+        run: read,
+      },
+      {
+        name: 'synthesize',
+        domain: 'source',
+        usage: 'coach source synthesize [book]',
+        summary:
+          'turn your marks and reading notes on a book into concept notes',
+        run: synthesize,
+      },
+      {
+        name: 'group',
+        domain: 'source',
+        usage: 'coach source group [book]',
+        summary:
+          "sort a book's concepts into your own groups and say what builds on what",
+        run: group,
+      },
+    ],
+  },
+  {
+    name: 'learn',
+    title: 'Learn',
+    summary: 'actively encode concepts, track progress, and close gaps',
+    commands: [
+      {
+        name: 'generate',
+        domain: 'learn',
+        usage: 'coach learn generate <note>',
+        summary:
+          'guess a concept, or a chapter before reading it, then check and correct the guess',
+        run: generate,
+      },
+      {
+        name: 'elaborate',
+        domain: 'learn',
+        usage: 'coach learn elaborate <note>',
+        summary:
+          'say why a concept matters, what it connects to, and where you would use it',
+        run: elaborate,
+      },
+      {
+        name: 'study',
+        domain: 'learn',
+        usage: 'coach learn study <ref>',
+        summary: "work through the gaps of a chapter's latest failed session",
+        run: study,
+      },
+      {
+        name: 'progress',
+        domain: 'learn',
+        aliases: ['climb'],
+        usage: 'coach learn progress [note ...]',
+        summary:
+          'the seven learning steps done on each concept note, and the next one',
+        extra:
+          '(--rebuild sets every climb: summary back to what the evidence shows)',
+        run: climb,
+      },
+    ],
+  },
+  {
+    name: 'exam',
+    title: 'Exam',
+    summary: 'test retrieval offline and get judged online',
+    commands: [
+      {
+        name: 'due',
+        domain: 'exam',
+        usage: 'coach exam due',
+        summary: 'what is due for review, and what was never sparred',
+        run: (coach, term) => due(coach, term),
+      },
+      {
+        name: 'list',
+        domain: 'exam',
+        usage: 'coach exam list',
+        summary: 'every Resources note with its mastery',
+        run: (coach, term) => list(coach, term),
+      },
+      {
+        name: 'spar',
+        domain: 'exam',
+        usage: 'coach exam spar [ref ...]',
+        summary:
+          'Tier 1, offline: spar due notes, or notes by path or coach_id',
+        run: spar,
+      },
+      {
+        name: 'judge',
+        domain: 'exam',
+        usage: 'coach exam judge [session ...]',
+        summary: 'Tier 2, online: judge the Tier 1 sessions waiting for it',
+        run: judge,
+      },
+    ],
+  },
+  {
+    name: 'teach',
+    title: 'Teach',
+    summary: 'prove mastery by teaching a student',
+    direct: true,
+    commands: [
+      {
+        name: 'teach',
+        domain: 'teach',
+        usage: 'coach teach <note>',
+        summary:
+          'teach a concept to a student who knows only its title, after a passed spaced review',
+        run: teach,
+      },
+    ],
+  },
+  {
+    name: 'vault',
+    title: 'Vault',
+    summary: 'organize PARA folders and open the vault graph',
+    commands: [
+      {
+        name: 'capture',
+        domain: 'vault',
+        usage: 'coach vault capture <title>',
+        summary: 'write a new note into 0.Inbox',
+        run: capture,
+      },
+      {
+        name: 'file',
+        domain: 'vault',
+        usage: 'coach vault file <note> <folder>',
+        summary: 'move a note into a PARA folder (shows a preview first)',
+        run: file,
+      },
+      {
+        name: 'archive',
+        domain: 'vault',
+        usage: 'coach vault archive <project>',
+        summary: 'move a project from 1.Projects into 4.Archive',
+        run: archive,
+      },
+      {
+        name: 'init',
+        domain: 'vault',
+        usage: 'coach vault init',
+        summary: 'bring the vault onto the five PARA folders',
+        run: (coach, term) => init(coach, term),
+      },
+      {
+        name: 'view',
+        domain: 'vault',
+        usage: 'coach vault view',
+        summary: 'open the vault graph in the browser',
+        needsCoach: false,
+        run: (config, term) => view(config, term),
+      },
+    ],
+  },
+];
+
+export const COMMANDS: readonly CommandSpec[] = DOMAINS.flatMap(
+  (d) => d.commands,
+);
+
+const DOMAIN_MAP = new Map<string, DomainSpec>(
+  DOMAINS.map((domain) => [domain.name, domain]),
+);
+
+const FLAT_COMMAND_MAP = new Map<string, CommandSpec>();
+for (const spec of COMMANDS) {
+  FLAT_COMMAND_MAP.set(spec.name, spec);
+  for (const alias of spec.aliases ?? []) {
+    FLAT_COMMAND_MAP.set(alias, spec);
+  }
+}
+
+function formatCommands(
+  commands: readonly CommandSpec[],
+  width: number,
+): string[] {
+  return commands.flatMap((c) => [
+    `  ${c.usage.padEnd(width)}${c.summary}`,
+    ...(c.extra ? [`${' '.repeat(width + 2)}${c.extra}`] : []),
+  ]);
+}
+
+export function formatDomainUsage(domain: DomainSpec): string {
+  const width = Math.max(...domain.commands.map((c) => c.usage.length)) + 2;
+  return [
+    `coach ${domain.name}: ${domain.summary}`,
+    '',
+    ...formatCommands(domain.commands, width),
+  ].join('\n');
+}
+
+function formatUsage(domains: readonly DomainSpec[]): string {
+  const width =
+    Math.max(...domains.flatMap((d) => d.commands.map((c) => c.usage.length))) +
+    2;
+  const sections = domains.flatMap((domain) => [
+    `${domain.title} (${domain.summary}):`,
+    ...formatCommands(domain.commands, width),
+    '',
+  ]);
+  return [
+    'coach: a Socratic sparring partner for your notes',
+    '',
+    ...sections,
+    'Short aliases work without the domain prefix (e.g. coach spar, coach read, coach climb, coach view).',
+    'Run coach help <domain> for a single domain. Bare coach runs coach exam due.',
+    '',
+    'Options: --style feynman|socratic|cornell|devil, --free-recall, --rebuild, --config <file>, --today YYYY-MM-DD, --help',
+    '',
+    '--free-recall opens spar on a concept note by asking you to write down everything you remember, then asks only about what you missed.',
+    '',
+    "Styles: feynman (plain words, no jargon), socratic (counter-examples), cornell (the author's thesis and argument), devil (failure modes and trade-offs).",
+    "--style applies to spar, study and elaborate. Without it, a note's style: frontmatter, then sparring.style in the config, then automatic choice.",
+  ].join('\n');
+}
+
+export const USAGE = formatUsage(DOMAINS);
 
 function isKnown(err: unknown): err is Error {
   return (
@@ -103,6 +317,15 @@ function isKnown(err: unknown): err is Error {
     err instanceof ConfigError ||
     err instanceof UsageError ||
     err instanceof OfflineViolationError
+  );
+}
+
+function findInDomain(
+  domain: DomainSpec,
+  sub: string,
+): CommandSpec | undefined {
+  return domain.commands.find(
+    (c) => c.name === sub || (c.aliases?.includes(sub) ?? false),
   );
 }
 
@@ -126,16 +349,48 @@ export async function run(argv: string[], deps: CliDeps): Promise<number> {
     term.print(`${(err as Error).message}\n\n${USAGE}`);
     return 2;
   }
-  const [command = 'due', ...args] = parsed.positionals;
-  if (parsed.values.help || command === 'help') {
-    term.print(USAGE);
+
+  const [first, second, ...rest] = parsed.positionals;
+
+  if (parsed.values.help || first === 'help') {
+    const targetName = first === 'help' ? second : first;
+    const domain = targetName ? DOMAIN_MAP.get(targetName) : undefined;
+    term.print(domain ? formatDomainUsage(domain) : USAGE);
     return 0;
   }
-  const handler = COMMANDS[command];
-  if (!handler && command !== 'view') {
-    term.print(`Unknown command: ${command}\n\n${USAGE}`);
+
+  let spec: CommandSpec | undefined;
+  let args: string[];
+
+  if (!first) {
+    spec = FLAT_COMMAND_MAP.get('due');
+    args = [];
+  } else {
+    const domain = DOMAIN_MAP.get(first);
+    if (domain && !domain.direct) {
+      if (!second) {
+        term.print(formatDomainUsage(domain));
+        return 0;
+      }
+      spec = findInDomain(domain, second);
+      if (!spec) {
+        term.print(
+          `Unknown ${domain.name} command: ${second}\n\n${formatDomainUsage(domain)}`,
+        );
+        return 2;
+      }
+      args = rest;
+    } else {
+      spec = FLAT_COMMAND_MAP.get(first);
+      args = parsed.positionals.slice(1);
+    }
+  }
+
+  if (!spec) {
+    term.print(`Unknown command: ${first}\n\n${USAGE}`);
     return 2;
   }
+
   const style = parsed.values.style;
   if (style !== undefined && !isCoachingStyle(style)) {
     term.print(`--style must be one of ${COACHING_STYLES.join(', ')}`);
@@ -154,12 +409,12 @@ export async function run(argv: string[], deps: CliDeps): Promise<number> {
       env: deps.env,
       cwd: deps.cwd,
     });
-    if (!handler) {
-      await view(config, term);
+    if (spec.needsCoach === false) {
+      await spec.run(config, term, args);
       return 0;
     }
     coach = await composeCoach(config, today, deps);
-    await handler(coach, term, args, {
+    await spec.run(coach, term, args, {
       style,
       freeRecall: parsed.values['free-recall'],
       rebuild: parsed.values.rebuild,

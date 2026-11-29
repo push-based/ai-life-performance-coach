@@ -5,36 +5,36 @@ import {
 } from '@ai-coach/adapter-local-state';
 import {
   OllamaElaborationPartner,
-  OllamaStructurePartner,
-  OllamaTeachPartner,
-  OllamaSynthesisPartner,
   OllamaSparringPartner,
+  OllamaStructurePartner,
   OllamaStudyPartner,
   OllamaStyleClassifier,
+  OllamaSynthesisPartner,
+  OllamaTeachPartner,
 } from '@ai-coach/adapter-ollama';
 import { McpVault } from '@ai-coach/adapter-vault-mcp';
 import {
   Climbing,
   Elaborating,
+  Filing,
   Generating,
   Grouping,
-  Reading,
-  Teaching,
-  Synthesizing,
-  Filing,
   Judging,
+  Reading,
   Review,
   Sparring,
   Studying,
+  Synthesizing,
+  Teaching,
   type Clock,
   type ElaborationPartner,
-  type StructurePartner,
-  type TeachPartner,
-  type SynthesisPartner,
   type Judge,
   type SparringPartner,
+  type StructurePartner,
   type StudyPartner,
   type StyleClassifier,
+  type SynthesisPartner,
+  type TeachPartner,
 } from '@ai-coach/application';
 import { ollamaOptions, type CoachConfig } from './config.js';
 
@@ -76,14 +76,22 @@ export async function composeCoach(
     vault: config.vault,
   });
   const pending = new FilePendingJudgements(config.stateDir);
-  const classifier = () =>
-    overrides.classifier?.(config) ??
-    new OllamaStyleClassifier(ollamaOptions(config));
-
   const clock = new SystemClock(today);
+  const ollama = ollamaOptions(config);
+
+  const adapter = <T>(
+    override: ((c: CoachConfig) => T) | undefined,
+    fallback: () => T,
+  ): T => (override ? override(config) : fallback());
+
+  const classifier = () =>
+    adapter(overrides.classifier, () => new OllamaStyleClassifier(ollama));
+
   const partner = () =>
-    overrides.partner?.(config) ??
-    new OllamaSparringPartner(ollamaOptions(config), config.ollama.checkModel);
+    adapter(
+      overrides.partner,
+      () => new OllamaSparringPartner(ollama, config.ollama.checkModel),
+    );
 
   return {
     clock,
@@ -102,9 +110,10 @@ export async function composeCoach(
     studying: () =>
       new Studying({
         notes: vault,
-        partner:
-          overrides.studyPartner?.(config) ??
-          new OllamaStudyPartner(ollamaOptions(config)),
+        partner: adapter(
+          overrides.studyPartner,
+          () => new OllamaStudyPartner(ollama),
+        ),
         classifier: classifier(),
         rules: config.sparring,
       }),
@@ -112,9 +121,10 @@ export async function composeCoach(
       new Synthesizing({
         notes: vault,
         library: vault,
-        partner:
-          overrides.synthesisPartner?.(config) ??
-          new OllamaSynthesisPartner(ollamaOptions(config)),
+        partner: adapter(
+          overrides.synthesisPartner,
+          () => new OllamaSynthesisPartner(ollama),
+        ),
         rules: config.sparring,
       }),
     judging: () =>
@@ -122,13 +132,15 @@ export async function composeCoach(
         notes: vault,
         sessions: vault,
         pending,
-        judge:
-          overrides.judge?.(config) ??
-          new GeminiJudge({
-            model: config.judge.model,
-            fallbackModel: config.judge.fallbackModel,
-            thinkingLevel: config.judge.thinkingLevel,
-          }),
+        judge: adapter(
+          overrides.judge,
+          () =>
+            new GeminiJudge({
+              model: config.judge.model,
+              fallbackModel: config.judge.fallbackModel,
+              thinkingLevel: config.judge.thinkingLevel,
+            }),
+        ),
         ladder: config.ladder,
         includeAssertions: config.judge.includeAssertions,
       }),
@@ -138,9 +150,10 @@ export async function composeCoach(
         notes: vault,
         sessions: vault,
         library: vault,
-        teacher:
-          overrides.teachPartner?.(config) ??
-          new OllamaTeachPartner(ollamaOptions(config)),
+        teacher: adapter(
+          overrides.teachPartner,
+          () => new OllamaTeachPartner(ollama),
+        ),
         checker: partner(),
         rules: config.sparring,
         ladder: config.ladder,
@@ -152,18 +165,20 @@ export async function composeCoach(
       new Grouping({
         notes: vault,
         library: vault,
-        partner:
-          overrides.structurePartner?.(config) ??
-          new OllamaStructurePartner(ollamaOptions(config)),
+        partner: adapter(
+          overrides.structurePartner,
+          () => new OllamaStructurePartner(ollama),
+        ),
         rules: config.sparring,
       }),
     elaborating: () =>
       new Elaborating({
         notes: vault,
         sessions: vault,
-        partner:
-          overrides.elaborationPartner?.(config) ??
-          new OllamaElaborationPartner(ollamaOptions(config)),
+        partner: adapter(
+          overrides.elaborationPartner,
+          () => new OllamaElaborationPartner(ollama),
+        ),
         classifier: classifier(),
         rules: config.sparring,
         clock,

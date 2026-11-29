@@ -2,8 +2,8 @@ import { stripVTControlCharacters } from 'node:util';
 import type { ClimbStatus } from '@ai-coach/application';
 import { CLIMB_STEPS, type ClimbStep, type ClimbSteps } from '@ai-coach/domain';
 import { climb } from './climb.js';
-import type { Coach } from './composition.js';
-import type { Terminal } from './terminal.js';
+import type { Coach } from '../../composition.js';
+import type { Terminal } from '../../terminal.js';
 
 class ScriptedTerminal implements Terminal {
   readonly output: string[] = [];

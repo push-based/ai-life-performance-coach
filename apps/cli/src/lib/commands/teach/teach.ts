@@ -1,7 +1,7 @@
 import type { TeachSession } from '@ai-coach/application';
-import { UsageError } from './commands.js';
-import type { Coach } from './composition.js';
-import { confirm, paint, readAnswer, type Terminal } from './terminal.js';
+import type { Coach } from '../../composition.js';
+import { UsageError } from '../../errors.js';
+import { confirm, paint, readAnswer, type Terminal } from '../../terminal.js';
 
 const DONE = '/done';
 

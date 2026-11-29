@@ -1,9 +1,9 @@
 import { stripVTControlCharacters } from 'node:util';
 import type { BookProgress, Synthesizing, Idea } from '@ai-coach/application';
 import { conceptDraft, type ConceptDraft } from '@ai-coach/domain';
-import type { Coach } from './composition.js';
+import type { Coach } from '../../composition.js';
 import { synthesize } from './synthesize.js';
-import type { Terminal } from './terminal.js';
+import type { Terminal } from '../../terminal.js';
 
 class ScriptedTerminal implements Terminal {
   readonly output: string[] = [];

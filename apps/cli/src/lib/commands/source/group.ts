@@ -8,9 +8,10 @@ import {
   type BuildsOn,
   type ConceptGroup,
 } from '@ai-coach/domain';
-import { UsageError } from './commands.js';
-import type { Coach } from './composition.js';
-import { confirm, paint, readAnswer, type Terminal } from './terminal.js';
+import type { Coach } from '../../composition.js';
+import { formatNumbered } from '../../format.js';
+import { selectOne } from '../../prompts.js';
+import { confirm, paint, readAnswer, type Terminal } from '../../terminal.js';
 
 async function readLines<T>(
   term: Terminal,
@@ -64,18 +65,12 @@ async function pickBook(coach: Coach, term: Terminal): Promise<string | null> {
     );
     return null;
   }
-  books.forEach((b, i) =>
-    term.print(
-      `${String(i + 1).padStart(3)}. ${b.title} ${paint('dim', `(${b.concepts?.length ?? 0} concepts)`)}`,
-    ),
-  );
-  const raw = await term.ask('Which book? ');
-  const n = Number(raw?.trim());
-  if (!Number.isInteger(n) || n < 1 || n > books.length) {
-    if (raw === null || !raw.trim()) return null;
-    throw new UsageError(`Not on the list: ${raw}`);
-  }
-  return books[n - 1]!.title;
+  const picked = await selectOne(term, books, {
+    prompt: 'Which book? ',
+    format: (b) =>
+      `${b.title} ${paint('dim', `(${b.concepts?.length ?? 0} concepts)`)}`,
+  });
+  return picked?.title ?? null;
 }
 
 export async function group(
@@ -87,9 +82,7 @@ export async function group(
   if (!book) return;
   const session = await coach.grouping().open(book);
   term.print(paint('bold', `── Group: ${session.book}`));
-  session.titles.forEach((t, i) =>
-    term.print(`${String(i + 1).padStart(4)}. ${t}`),
-  );
+  session.titles.forEach((t, i) => term.print(formatNumbered(i, t, 4)));
 
   let structure = await readStructure(term, session);
   if (!structure) {

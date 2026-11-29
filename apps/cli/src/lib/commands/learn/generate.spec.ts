@@ -1,8 +1,8 @@
 import { stripVTControlCharacters } from 'node:util';
 import { attempt, type MarkedAssertion } from '@ai-coach/domain';
-import type { Coach } from './composition.js';
+import type { Coach } from '../../composition.js';
 import { generate } from './generate.js';
-import type { Terminal } from './terminal.js';
+import type { Terminal } from '../../terminal.js';
 
 class ScriptedTerminal implements Terminal {
   readonly output: string[] = [];
