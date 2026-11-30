@@ -144,7 +144,7 @@ Adapters never import each other, and nothing imports `apps/*`. Nothing in `scop
 - **`ui`**: pure presentational components (`input()`/`output()` only, `ChangeDetectionStrategy.OnPush`, zero `data-access` imports or injection), organized into **primitives** (atoms), **composite / wrapper UI components** (wrapping other `ui` components without injecting `data-access`), and **layout / shell UI components**.
 - **`feat-*`**: thin smart containers composing `ui` components and binding to `data-access` facades, lazy-loaded from `apps/vault-view`.
 - **`util`**: pure, framework-free TypeScript helpers.
-- **Components & files**: explicit `ChangeDetectionStrategy.OnPush`, **no internal CSS** (`styles:` is forbidden; all styles live in separate `.css` files via `styleUrl`), external `.html` templates once inline templates exceed ~40 lines, and a ~250 LOC soft cap per file.
+- **Components & files**: explicit `ChangeDetectionStrategy.OnPush`, explicit `public`/`private` access modifiers on all class members, `_`-prefixed injected fields (`private readonly _http = inject(HttpClient)`), **no internal or inline CSS** (`styles:` and static `style="..."` are forbidden; all styles live in separate `.css` files via `styleUrl`), external `.html` templates once inline templates exceed ~40 lines, and a ~250 LOC soft cap per file.
 
 ## Enforcement
 

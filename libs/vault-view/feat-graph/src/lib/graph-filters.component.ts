@@ -36,8 +36,8 @@ import {
           placeholder="Search notes"
           autocomplete="off"
           spellcheck="false"
-          [value]="store.query()"
-          (input)="store.setQuery($any($event.target).value)"
+          [value]="_store.query()"
+          (input)="_store.setQuery($any($event.target).value)"
           (keydown.enter)="submitSearch()"
           (keydown.escape)="clearSearch(searchInput)"
         />
@@ -50,8 +50,8 @@ import {
           <button
             type="button"
             class="chip"
-            [class.off]="store.hiddenBuckets().has(item[0])"
-            (click)="store.toggleBucket(item[0])"
+            [class.off]="_store.hiddenBuckets().has(item[0])"
+            (click)="_store.toggleBucket(item[0])"
           >
             <i
               class="mark"
@@ -70,8 +70,8 @@ import {
           <button
             type="button"
             class="chip"
-            [class.off]="store.hiddenKinds().has(item[0])"
-            (click)="store.toggleKind(item[0])"
+            [class.off]="_store.hiddenKinds().has(item[0])"
+            (click)="_store.toggleKind(item[0])"
           >
             <i class="mark dot-muted" [class]="item[2]"></i>
             <span class="name">{{ item[1] }}</span>
@@ -86,8 +86,8 @@ import {
           <button
             type="button"
             class="chip"
-            [class.off]="store.hiddenPlanLevels().has(item[0])"
-            (click)="store.togglePlanLevel(item[0])"
+            [class.off]="_store.hiddenPlanLevels().has(item[0])"
+            (click)="_store.togglePlanLevel(item[0])"
           >
             <i
               class="mark hex"
@@ -105,8 +105,8 @@ import {
           <button
             type="button"
             class="chip"
-            [class.off]="store.hiddenWorkstreamStates().has(item[0])"
-            (click)="store.toggleWorkstreamState(item[0])"
+            [class.off]="_store.hiddenWorkstreamStates().has(item[0])"
+            (click)="_store.toggleWorkstreamState(item[0])"
           >
             <i
               class="mark"
@@ -134,8 +134,8 @@ import {
           <button
             type="button"
             class="chip"
-            [class.off]="store.hiddenMastery().has(item[0])"
-            (click)="store.toggleMastery(item[0])"
+            [class.off]="_store.hiddenMastery().has(item[0])"
+            (click)="_store.toggleMastery(item[0])"
           >
             <i
               class="mark ring"
@@ -154,7 +154,7 @@ import {
   styleUrl: './graph-filters.component.css',
 })
 export class GraphFiltersComponent {
-  public readonly store = inject(GraphStore);
+  public readonly _store = inject(GraphStore);
   public readonly searchSubmit = output<void>();
   private readonly searchRef =
     viewChild<ElementRef<HTMLInputElement>>('searchInput');
@@ -174,24 +174,24 @@ export class GraphFiltersComponent {
   }
 
   public clearSearch(inputEl: HTMLInputElement): void {
-    this.store.setQuery('');
+    this._store.setQuery('');
     inputEl.blur();
   }
 
   public bucketCount(key: GraphBucketKey): number {
-    return this.store.nodes().filter((n) => bucketOfNode(n) === key).length;
+    return this._store.nodes().filter((n) => bucketOfNode(n) === key).length;
   }
 
   public kindCount(key: GraphKindKey): number {
-    return this.store.nodes().filter((n) => kindOfNode(n) === key).length;
+    return this._store.nodes().filter((n) => kindOfNode(n) === key).length;
   }
 
   public planLevelCount(key: string): number {
-    return this.store.nodes().filter((n) => n.planLevel === key).length;
+    return this._store.nodes().filter((n) => n.planLevel === key).length;
   }
 
   public workstreamStateCount(key: GraphWorkstreamStateKey): number {
-    return this.store
+    return this._store
       .nodes()
       .filter(
         (n) =>
@@ -200,7 +200,8 @@ export class GraphFiltersComponent {
   }
 
   public masteryCount(key: GraphMasteryKey): number {
-    return this.store.nodes().filter((n) => !n.raw && n.mastery === key).length;
+    return this._store.nodes().filter((n) => !n.raw && n.mastery === key)
+      .length;
   }
 
   public masteryColor(key: GraphMasteryKey): string {

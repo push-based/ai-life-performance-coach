@@ -20,8 +20,8 @@ export type DrawMode = 'memory' | 'structure';
 
 @Injectable({ providedIn: 'root' })
 export class ClimbStore {
-  private readonly http = inject(HttpClient);
-  private readonly shell = inject(ShellStore);
+  private readonly _http = inject(HttpClient);
+  private readonly _shell = inject(ShellStore);
 
   public readonly data = signal<ClimbViewDto | null>(null);
   public readonly tab = signal<ClimbTab>('stairs');
@@ -77,7 +77,7 @@ export class ClimbStore {
     if (hashNote) this.selected.set(hashNote);
 
     effect(() => {
-      this.shell.refreshCount();
+      this._shell.refreshCount();
       void this.load();
     });
   }
@@ -86,7 +86,7 @@ export class ClimbStore {
     this.error.set(null);
     try {
       const view = await firstValueFrom(
-        this.http.get<ClimbViewDto>('/climb.json'),
+        this._http.get<ClimbViewDto>('/climb.json'),
       );
       this.data.set(view);
       const bookNames = view.books.map((b) => b.book);
@@ -147,7 +147,7 @@ export class ClimbStore {
     const params = new HttpParams().set('book', book);
     try {
       return await firstValueFrom(
-        this.http.get<StructureDto>('/structure.json', { params }),
+        this._http.get<StructureDto>('/structure.json', { params }),
       );
     } catch {
       return null;
@@ -172,7 +172,7 @@ export class ClimbStore {
   ): Promise<{ ok: boolean; data: RevealResultDto }> {
     try {
       const data = await firstValueFrom(
-        this.http.post<RevealResultDto>('/api/reveal', {
+        this._http.post<RevealResultDto>('/api/reveal', {
           ...this.targetBody(),
           ...drawing,
           idk,
@@ -226,7 +226,7 @@ export class ClimbStore {
     body: unknown,
   ): Promise<T> {
     try {
-      return await firstValueFrom(this.http.post<T>(url, body));
+      return await firstValueFrom(this._http.post<T>(url, body));
     } catch (err) {
       const payload = (err as { error?: T })?.error;
       if (payload && typeof payload === 'object') return payload;

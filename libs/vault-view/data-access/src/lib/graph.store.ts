@@ -37,8 +37,8 @@ export interface DistillToast {
 
 @Injectable({ providedIn: 'root' })
 export class GraphStore {
-  private readonly http = inject(HttpClient);
-  private readonly shell = inject(ShellStore);
+  private readonly _http = inject(HttpClient);
+  private readonly _shell = inject(ShellStore);
 
   public readonly graph = signal<VaultGraphDto | null>(null);
   public readonly loading = signal(false);
@@ -261,7 +261,7 @@ export class GraphStore {
     if (open) this.selectedId.set(open);
 
     effect(() => {
-      this.shell.refreshCount();
+      this._shell.refreshCount();
       void this.load();
     });
   }
@@ -271,7 +271,7 @@ export class GraphStore {
     this.error.set(null);
     try {
       const data = await firstValueFrom(
-        this.http.get<VaultGraphDto>('/graph.json'),
+        this._http.get<VaultGraphDto>('/graph.json'),
       );
       this.graph.set(data);
       const validIds = new Set(data.nodes.map((n) => n.id));
@@ -442,7 +442,7 @@ export class GraphStore {
     const params = new HttpParams().set('note', noteId);
     try {
       return await firstValueFrom(
-        this.http.get<VaultNoteBodyDto>('/note.json', { params }),
+        this._http.get<VaultNoteBodyDto>('/note.json', { params }),
       );
     } catch {
       return null;
@@ -472,7 +472,7 @@ export class GraphStore {
       .set('page', String(page));
     try {
       const data = await firstValueFrom(
-        this.http.get<BookPageDto>('/page.json', { params }),
+        this._http.get<BookPageDto>('/page.json', { params }),
       );
       this.pageCache.update((map) => {
         const next = new Map(map);
@@ -544,7 +544,7 @@ export class GraphStore {
     if (!data) return false;
     try {
       const res = await firstValueFrom(
-        this.http.post<{ text: string }>('/api/mark', {
+        this._http.post<{ text: string }>('/api/mark', {
           note: chapterId,
           page,
           start,
@@ -577,7 +577,7 @@ export class GraphStore {
     const data = this.cachedPage(chapterId, page);
     try {
       const res = await firstValueFrom(
-        this.http.post<{ text: string }>('/api/summary', {
+        this._http.post<{ text: string }>('/api/summary', {
           note: chapterId,
           page,
           text,
@@ -602,7 +602,7 @@ export class GraphStore {
   ): Promise<boolean> {
     try {
       await firstValueFrom(
-        this.http.post<{ text: string }>('/api/summary', {
+        this._http.post<{ text: string }>('/api/summary', {
           note: chapterId,
           page: null,
           text,

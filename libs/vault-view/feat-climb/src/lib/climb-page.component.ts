@@ -22,37 +22,37 @@ import { ClimbStairsTabComponent } from './climb-stairs-tab.component.js';
           <button
             type="button"
             class="btn"
-            [attr.aria-pressed]="store.tab() === 'stairs'"
-            (click)="store.setTab('stairs')"
+            [attr.aria-pressed]="_store.tab() === 'stairs'"
+            (click)="_store.setTab('stairs')"
           >
             Stairs
           </button>
           <button
             type="button"
             class="btn"
-            [attr.aria-pressed]="store.tab() === 'draw'"
-            (click)="store.setTab('draw')"
+            [attr.aria-pressed]="_store.tab() === 'draw'"
+            (click)="_store.setTab('draw')"
           >
             Draw
           </button>
           <button
             type="button"
             class="btn"
-            [attr.aria-pressed]="store.tab() === 'sketch'"
-            (click)="store.setTab('sketch')"
+            [attr.aria-pressed]="_store.tab() === 'sketch'"
+            (click)="_store.setTab('sketch')"
           >
             Sketch
           </button>
         </span>
 
-        @if (store.data()?.books?.length) {
+        @if (_store.data()?.books?.length) {
           <select
             class="hide-present"
             title="Book"
-            [value]="store.book() ?? ''"
-            (change)="store.selectBook($any($event.target).value)"
+            [value]="_store.book() ?? ''"
+            (change)="_store.selectBook($any($event.target).value)"
           >
-            @for (b of store.data()!.books; track b.book) {
+            @for (b of _store.data()!.books; track b.book) {
               <option [value]="b.book">
                 {{ b.kind === 'topic' ? 'Topic: ' + b.book : b.book }}
               </option>
@@ -62,7 +62,7 @@ import { ClimbStairsTabComponent } from './climb-stairs-tab.component.js';
 
         <span class="spacer"></span>
 
-        @if (store.tab() === 'stairs') {
+        @if (_store.tab() === 'stairs') {
           <button
             type="button"
             class="btn"
@@ -74,21 +74,21 @@ import { ClimbStairsTabComponent } from './climb-stairs-tab.component.js';
         }
       </div>
 
-      @if (store.error(); as err) {
+      @if (_store.error(); as err) {
         <div class="error">{{ err }}</div>
-      } @else if (store.data(); as view) {
+      } @else if (_store.data(); as view) {
         <div class="vault-climb-body">
-          @if (store.tab() === 'stairs') {
+          @if (_store.tab() === 'stairs') {
             <vault-climb-stairs-tab
-              [concepts]="store.filteredConcepts()"
-              [selectedConcept]="store.selectedConcept()"
-              [selectedPath]="store.selected()"
-              [book]="store.book()"
+              [concepts]="_store.filteredConcepts()"
+              [selectedConcept]="_store.selectedConcept()"
+              [selectedPath]="_store.selected()"
+              [book]="_store.book()"
               [vaultName]="view.vaultName"
               [animateTick]="animateTick()"
-              (conceptSelect)="store.selectConcept($event)"
+              (conceptSelect)="_store.selectConcept($event)"
             />
-          } @else if (store.tab() === 'draw') {
+          } @else if (_store.tab() === 'draw') {
             <vault-climb-draw-tab />
           } @else {
             <vault-climb-sketch-tab />
@@ -100,8 +100,8 @@ import { ClimbStairsTabComponent } from './climb-stairs-tab.component.js';
   styleUrl: './climb-page.component.css',
 })
 export class ClimbPageComponent {
-  public readonly store = inject(ClimbStore);
-  private readonly shell = inject(ShellStore);
+  public readonly _store = inject(ClimbStore);
+  private readonly _shell = inject(ShellStore);
   public readonly animateTick = signal(0);
 
   public triggerAnimate(): void {
@@ -122,21 +122,21 @@ export class ClimbPageComponent {
       return;
     }
     if (!isGlobalShortcut(ev)) return;
-    if ((ev.key === 'p' || ev.key === 'P') && this.store.tab() !== 'stairs') {
-      this.store.setTab('stairs');
-      this.shell.setPresent(true);
+    if ((ev.key === 'p' || ev.key === 'P') && this._store.tab() !== 'stairs') {
+      this._store.setTab('stairs');
+      this._shell.setPresent(true);
       return;
     }
-    if ((ev.key === 'a' || ev.key === 'A') && this.store.tab() === 'stairs') {
+    if ((ev.key === 'a' || ev.key === 'A') && this._store.tab() === 'stairs') {
       this.triggerAnimate();
       return;
     }
     if (
-      this.store.tab() === 'stairs' &&
+      this._store.tab() === 'stairs' &&
       (ev.key === 'ArrowDown' || ev.key === 'ArrowUp')
     ) {
-      const list = this.store.filteredConcepts();
-      const idx = list.findIndex((c) => c.path === this.store.selected());
+      const list = this._store.filteredConcepts();
+      const idx = list.findIndex((c) => c.path === this._store.selected());
       const next =
         list[
           Math.max(
@@ -145,7 +145,7 @@ export class ClimbPageComponent {
           )
         ];
       if (next) {
-        this.store.selectConcept(next.path);
+        this._store.selectConcept(next.path);
         ev.preventDefault();
       }
     }

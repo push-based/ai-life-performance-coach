@@ -28,16 +28,16 @@ import { PlansDetailPanelComponent } from './plans-detail-panel.component.js';
           type="button"
           class="btn"
           title="Previous span (←)"
-          (click)="store.goPrevious()"
+          (click)="_store.goPrevious()"
         >
           ‹
         </button>
-        <span class="span">{{ store.data()?.span?.period ?? '' }}</span>
+        <span class="span">{{ _store.data()?.span?.period ?? '' }}</span>
         <button
           type="button"
           class="btn"
           title="Next span (→)"
-          (click)="store.goNext()"
+          (click)="_store.goNext()"
         >
           ›
         </button>
@@ -45,12 +45,12 @@ import { PlansDetailPanelComponent } from './plans-detail-panel.component.js';
           type="button"
           class="btn"
           title="Back to today (T)"
-          (click)="store.goToday()"
+          (click)="_store.goToday()"
         >
           Today
         </button>
 
-        @if (store.data(); as view) {
+        @if (_store.data(); as view) {
           <span class="group">
             @for (opt of zoomOptions; track opt.level) {
               <button
@@ -58,7 +58,7 @@ import { PlansDetailPanelComponent } from './plans-detail-panel.component.js';
                 class="btn"
                 [attr.aria-pressed]="view.span.level === opt.level"
                 [title]="opt.label + ' by ' + opt.by"
-                (click)="store.go(view.focusAt[opt.level], opt.by)"
+                (click)="_store.go(view.focusAt[opt.level], opt.by)"
               >
                 {{ opt.label }}
               </button>
@@ -69,20 +69,20 @@ import { PlansDetailPanelComponent } from './plans-detail-panel.component.js';
         <button
           type="button"
           class="btn"
-          [attr.aria-pressed]="store.archived()"
+          [attr.aria-pressed]="_store.archived()"
           title="Show archived projects (A)"
-          (click)="store.toggleArchived()"
+          (click)="_store.toggleArchived()"
         >
           Archived
         </button>
       </div>
 
-      @if (store.error(); as err) {
+      @if (_store.error(); as err) {
         <div class="error">{{ err }}</div>
-      } @else if (store.data(); as view) {
+      } @else if (_store.data(); as view) {
         <div
           class="vault-plans-grid"
-          [class.with-panel]="store.selected() !== null"
+          [class.with-panel]="_store.selected() !== null"
         >
           <section class="pane">
             <h2>Goals</h2>
@@ -107,12 +107,12 @@ import { PlansDetailPanelComponent } from './plans-detail-panel.component.js';
             </h2>
             <vault-effort-timeline
               [columns]="view.columns"
-              [rows]="store.visibleRows()"
-              [maxDoneWeight]="store.maxDoneWeight()"
-              [litRowIds]="store.litRowIds()"
+              [rows]="_store.visibleRows()"
+              [maxDoneWeight]="_store.maxDoneWeight()"
+              [litRowIds]="_store.litRowIds()"
               [selectedRow]="selectedRow()"
               [pinsResolver]="resolvePins"
-              (columnZoom)="store.zoomInto($event)"
+              (columnZoom)="_store.zoomInto($event)"
               (rowSelect)="onRowSelect($event)"
             />
             <div class="legend">
@@ -132,15 +132,15 @@ import { PlansDetailPanelComponent } from './plans-detail-panel.component.js';
             </div>
           </section>
 
-          @if (store.selected(); as sel) {
+          @if (_store.selected(); as sel) {
             <vault-plans-detail-panel
               [selection]="sel"
               [vaultName]="view.vaultName"
               [spanPeriod]="view.span.period"
               [columns]="view.columns"
-              [descendants]="store.selectedGoalDescendants()"
-              [statusCounts]="store.selectedGoalStatusCounts()"
-              (closed)="store.select(null)"
+              [descendants]="_store.selectedGoalDescendants()"
+              [statusCounts]="_store.selectedGoalStatusCounts()"
+              (closed)="_store.select(null)"
             />
           }
         </div>
@@ -150,42 +150,42 @@ import { PlansDetailPanelComponent } from './plans-detail-panel.component.js';
   styleUrl: './plans-page.component.css',
 })
 export class PlansPageComponent {
-  public readonly store = inject(PlansStore);
+  public readonly _store = inject(PlansStore);
   public readonly zoomOptions = PLAN_ZOOM_OPTIONS;
 
   public readonly resolvePins = (rowId: string, col: PlanColumnDto) =>
-    this.store.pinsFor(rowId, col);
+    this._store.pinsFor(rowId, col);
 
   public selectedGoal(): GoalNodeDto | null {
-    const sel = this.store.selected();
+    const sel = this._store.selected();
     return sel?.kind === 'goal' ? sel.goal : null;
   }
 
   public selectedRow(): PlanRowDto | null {
-    const sel = this.store.selected();
+    const sel = this._store.selected();
     return sel?.kind === 'row' ? sel.row : null;
   }
 
   public onGoalSelect(goal: GoalNodeDto): void {
-    this.store.select({ kind: 'goal', goal });
+    this._store.select({ kind: 'goal', goal });
   }
 
   public onRowSelect(ev: { row: PlanRowDto; column?: number }): void {
-    this.store.select({ kind: 'row', row: ev.row, column: ev.column });
+    this._store.select({ kind: 'row', row: ev.row, column: ev.column });
   }
 
   public onHashChange(): void {
-    this.store.syncFromHash();
+    this._store.syncFromHash();
   }
 
   public onKeydown(ev: KeyboardEvent): void {
     if (!isGlobalShortcut(ev)) return;
-    if (ev.key === 'ArrowLeft') this.store.goPrevious();
-    else if (ev.key === 'ArrowRight') this.store.goNext();
-    else if (ev.key === 't' || ev.key === 'T') this.store.goToday();
-    else if (ev.key === 'a' || ev.key === 'A') this.store.toggleArchived();
-    else if (ev.key === 'Escape' && this.store.selected()) {
-      this.store.select(null);
+    if (ev.key === 'ArrowLeft') this._store.goPrevious();
+    else if (ev.key === 'ArrowRight') this._store.goNext();
+    else if (ev.key === 't' || ev.key === 'T') this._store.goToday();
+    else if (ev.key === 'a' || ev.key === 'A') this._store.toggleArchived();
+    else if (ev.key === 'Escape' && this._store.selected()) {
+      this._store.select(null);
     }
   }
 }

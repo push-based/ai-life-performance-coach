@@ -226,6 +226,10 @@ export default [
         'error',
         { type: 'element', prefix: 'vault', style: 'kebab-case' },
       ],
+      '@typescript-eslint/explicit-member-accessibility': [
+        'error',
+        { accessibility: 'explicit', overrides: { constructors: 'no-public' } },
+      ],
       'no-restricted-syntax': [
         'error',
         {
@@ -233,6 +237,12 @@ export default [
             "Decorator[expression.callee.name='Component'] Property[key.name='styles']",
           message:
             'No inline styles allowed: move component styles to a separate .css file referenced via styleUrl.',
+        },
+        {
+          selector:
+            "PropertyDefinition[value.callee.name='inject']:not([key.name=/^_/])",
+          message:
+            'Prefix injected fields with an underscore (e.g. private readonly _http = inject(HttpClient)).',
         },
       ],
     },
