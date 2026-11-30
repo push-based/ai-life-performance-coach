@@ -136,7 +136,7 @@ export class NoteBlocksComponent {
   styleUrl: './note-skeleton.component.css',
 })
 export class NoteReaderComponent {
-  private readonly _store = inject(GraphStore);
+  private readonly store = inject(GraphStore);
   public readonly noteId = input.required<string>();
 
   public readonly loading = signal(true);
@@ -144,7 +144,7 @@ export class NoteReaderComponent {
   public readonly blocks = signal<NoteBlock[]>([]);
 
   public readonly checkTarget = (target: string) =>
-    Boolean(this._store.resolveTarget(target));
+    Boolean(this.store.resolveTarget(target));
 
   constructor() {
     effect(() => {
@@ -154,14 +154,14 @@ export class NoteReaderComponent {
   }
 
   public onLinkSelect(target: string): void {
-    const resolved = this._store.resolveTarget(target);
-    if (resolved) this._store.select(resolved.id);
+    const resolved = this.store.resolveTarget(target);
+    if (resolved) this.store.select(resolved.id);
   }
 
   private async load(noteId: string): Promise<void> {
     this.loading.set(true);
     this.failed.set(false);
-    const body = await this._store.fetchNoteBody(noteId);
+    const body = await this.store.fetchNoteBody(noteId);
     if (this.noteId() !== noteId) return;
     this.loading.set(false);
     if (!body) {

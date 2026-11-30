@@ -33,7 +33,7 @@ interface Stroke {
             [value]="activeTarget()"
             (change)="selectedTarget.set($any($event.target).value)"
           >
-            @for (t of _store.sketchTargets(); track t.value) {
+            @for (t of store.sketchTargets(); track t.value) {
               <option [value]="t.value">{{ t.label }}</option>
             }
           </select>
@@ -110,8 +110,8 @@ interface Stroke {
   styleUrl: './climb-sketch-tab.component.css',
 })
 export class ClimbSketchTabComponent {
-  public readonly _store = inject(ClimbStore);
-  private readonly _shell = inject(ShellStore);
+  public readonly store = inject(ClimbStore);
+  private readonly shell = inject(ShellStore);
   private readonly padRef = viewChild<ElementRef<HTMLCanvasElement>>('pad');
 
   public readonly eraser = signal(false);
@@ -124,13 +124,13 @@ export class ClimbSketchTabComponent {
   public readonly activeTarget = computed(
     () =>
       this.selectedTarget() ??
-      this._store.selected() ??
-      this._store.sketchTargets()[0]?.value ??
+      this.store.selected() ??
+      this.store.sketchTargets()[0]?.value ??
       '',
   );
 
   public readonly reversedSketches = computed(() =>
-    (this._store.data()?.sketches ?? []).slice().reverse(),
+    (this.store.data()?.sketches ?? []).slice().reverse(),
   );
 
   private strokes: Stroke[] = [];
@@ -139,7 +139,7 @@ export class ClimbSketchTabComponent {
 
   constructor() {
     effect(() => {
-      this._shell.theme();
+      this.shell.theme();
       if (this.padRef()) {
         this.resizeCanvas();
         this.paint(false);
@@ -194,7 +194,7 @@ export class ClimbSketchTabComponent {
     this.paint(true);
     this.pendingPng = canvas.toDataURL('image/png');
     this.paint(false);
-    const res = await this._store.postSketch(
+    const res = await this.store.postSketch(
       this.activeTarget(),
       this.pendingPng,
     );
@@ -202,7 +202,7 @@ export class ClimbSketchTabComponent {
   }
 
   public async confirmSave(): Promise<void> {
-    const res = await this._store.postSketch(
+    const res = await this.store.postSketch(
       this.activeTarget(),
       this.pendingPng,
       true,
@@ -212,7 +212,7 @@ export class ClimbSketchTabComponent {
       this.paint(false);
       this.preview.set(null);
       this.notice.set({ text: `Saved ${res.path}`, isError: false });
-      await this._store.load();
+      await this.store.load();
     } else {
       this.preview.set(res);
     }

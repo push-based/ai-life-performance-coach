@@ -21,8 +21,8 @@ import { ShellStore } from './shell.store.js';
 
 @Injectable({ providedIn: 'root' })
 export class PlansStore {
-  private readonly _http = inject(HttpClient);
-  private readonly _shell = inject(ShellStore);
+  private readonly http = inject(HttpClient);
+  private readonly shell = inject(ShellStore);
 
   public readonly data = signal<PlansViewDto | null>(null);
   public readonly loading = signal(false);
@@ -96,7 +96,7 @@ export class PlansStore {
   constructor() {
     this.readHash();
     effect(() => {
-      this._shell.refreshCount();
+      this.shell.refreshCount();
       if (!this.initialized) {
         this.initialized = true;
       }
@@ -128,7 +128,7 @@ export class PlansStore {
     if (by) params = params.set('by', by);
     try {
       const view = await firstValueFrom(
-        this._http.get<PlansViewDto>('/plans.json', { params }),
+        this.http.get<PlansViewDto>('/plans.json', { params }),
       );
       this.data.set(view);
       this.span.set(view.span.period);

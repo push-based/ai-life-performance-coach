@@ -129,7 +129,7 @@ interface SelectionBox {
   styleUrl: './passage-editor.component.css',
 })
 export class PassageEditorComponent {
-  public readonly _store = inject(GraphStore);
+  public readonly store = inject(GraphStore);
   public readonly chapterId = input.required<string>();
   public readonly page = input.required<number>();
   public readonly large = input(false);
@@ -141,7 +141,7 @@ export class PassageEditorComponent {
   private readonly readerRef = viewChild<ElementRef<HTMLElement>>('readerEl');
 
   public readonly pageData = computed(() =>
-    this._store.cachedPage(this.chapterId(), this.page()),
+    this.store.cachedPage(this.chapterId(), this.page()),
   );
 
   public readonly pageSummary = computed(() => {
@@ -155,19 +155,19 @@ export class PassageEditorComponent {
   });
 
   public readonly saveSummaryFn = (text: string): Promise<boolean> =>
-    this._store.savePageSummary(this.chapterId(), this.page(), text);
+    this.store.savePageSummary(this.chapterId(), this.page(), text);
 
   constructor() {
     effect(() => {
       const id = this.chapterId();
       const p = this.page();
       this.selection.set(null);
-      if (this._store.cachedPage(id, p)) {
+      if (this.store.cachedPage(id, p)) {
         this.loading.set(false);
         return;
       }
       this.loading.set(true);
-      void this._store.loadPage(id, p).finally(() => {
+      void this.store.loadPage(id, p).finally(() => {
         if (this.chapterId() === id && this.page() === p) {
           this.loading.set(false);
         }
@@ -254,7 +254,7 @@ export class PassageEditorComponent {
     if (!sel) return;
     globalThis.getSelection?.()?.removeAllRanges();
     this.selection.set(null);
-    await this._store.markPassage(
+    await this.store.markPassage(
       this.chapterId(),
       this.page(),
       sel.start,

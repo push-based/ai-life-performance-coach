@@ -41,10 +41,10 @@ type BoardConfig = NonNullable<ReturnType<NgDiagramComponent['config']>>;
   `,
 })
 export class ClimbBoardComponent {
-  private readonly _injector = inject(Injector);
-  private readonly _service = inject(NgDiagramModelService);
+  private readonly injector = inject(Injector);
+  private readonly service = inject(NgDiagramModelService);
   private seq = 0;
-  private model: ModelAdapter = initializeModel({}, this._injector);
+  private model: ModelAdapter = initializeModel({}, this.injector);
 
   public readonly models = signal<ModelAdapter[]>([this.model]);
   public readonly templates = new NgDiagramNodeTemplateMap([
@@ -138,7 +138,7 @@ export class ClimbBoardComponent {
         });
       }
     }
-    this.model = initializeModel({ nodes, edges }, this._injector);
+    this.model = initializeModel({ nodes, edges }, this.injector);
     this.models.set([this.model]);
   }
 
@@ -169,7 +169,7 @@ export class ClimbBoardComponent {
       resizable: true,
       data: { name: '' } satisfies BoardLayerData,
     } as Node;
-    void this._service.addNodes([node]);
+    void this.service.addNodes([node]);
   }
 
   public drawing(): BoardDrawingDto {

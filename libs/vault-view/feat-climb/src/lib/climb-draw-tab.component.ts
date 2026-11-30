@@ -25,18 +25,18 @@ interface MarkRowState {
           <button
             type="button"
             class="btn"
-            [attr.aria-pressed]="_store.mode() === 'memory'"
+            [attr.aria-pressed]="store.mode() === 'memory'"
             title="Draw it without looking, then compare"
-            (click)="_store.setMode('memory')"
+            (click)="store.setMode('memory')"
           >
             From memory
           </button>
           <button
             type="button"
             class="btn"
-            [attr.aria-pressed]="_store.mode() === 'structure'"
+            [attr.aria-pressed]="store.mode() === 'structure'"
             title="Draw and save the book's structure note"
-            (click)="_store.setMode('structure')"
+            (click)="store.setMode('structure')"
           >
             Structure
           </button>
@@ -69,7 +69,7 @@ interface MarkRowState {
             Start over
           </button>
           <span class="spacer"></span>
-          @if (_store.mode() === 'memory') {
+          @if (store.mode() === 'memory') {
             <button
               type="button"
               class="btn"
@@ -80,7 +80,7 @@ interface MarkRowState {
             </button>
           }
           <button type="button" class="btn primary" (click)="onGo(false)">
-            {{ _store.mode() === 'memory' ? 'Reveal' : 'Preview save' }}
+            {{ store.mode() === 'memory' ? 'Reveal' : 'Preview save' }}
           </button>
         </div>
 
@@ -235,7 +235,7 @@ interface MarkRowState {
   styleUrl: './climb-draw-tab.component.css',
 })
 export class ClimbDrawTabComponent {
-  public readonly _store = inject(ClimbStore);
+  public readonly store = inject(ClimbStore);
   private readonly board = viewChild(ClimbBoardComponent);
 
   public readonly message = signal<{ text: string; isError: boolean } | null>(
@@ -249,8 +249,8 @@ export class ClimbDrawTabComponent {
 
   constructor() {
     effect(() => {
-      const b = this._store.bookData();
-      const mode = this._store.mode();
+      const b = this.store.bookData();
+      const mode = this.store.mode();
       const boardCmp = this.board();
       this.resetTick();
       if (!boardCmp) return;
@@ -268,15 +268,15 @@ export class ClimbDrawTabComponent {
 
   public onAddTopic(ev: Event, inputEl: HTMLInputElement): void {
     ev.preventDefault();
-    this._store.addTopic(inputEl.value);
+    this.store.addTopic(inputEl.value);
     inputEl.value = '';
   }
 
   public async onGo(idk: boolean): Promise<void> {
     this.clearResults();
     const drawing = this.board()?.drawing() ?? { groups: [], builds_on: [] };
-    if (this._store.mode() === 'structure') {
-      const preview = await this._store.postStructure(drawing);
+    if (this.store.mode() === 'structure') {
+      const preview = await this.store.postStructure(drawing);
       this.structurePreview.set(preview);
       return;
     }
@@ -287,7 +287,7 @@ export class ClimbDrawTabComponent {
       });
       return;
     }
-    const res = await this._store.postReveal(drawing, idk);
+    const res = await this.store.postReveal(drawing, idk);
     if (!res.ok) {
       this.message.set({
         text: res.data.error || 'could not reveal',
@@ -308,18 +308,14 @@ export class ClimbDrawTabComponent {
 
   public async confirmStructure(preview: StructurePreviewDto): Promise<void> {
     const drawing = this.board()?.drawing() ?? { groups: [], builds_on: [] };
-    const res = await this._store.postStructure(
-      drawing,
-      true,
-      preview.versions,
-    );
+    const res = await this.store.postStructure(drawing, true, preview.versions);
     if (res.executed) {
       this.structurePreview.set(null);
       this.message.set({
         text: `Written: ${preview.path}`,
         isError: false,
       });
-      await this._store.load();
+      await this.store.load();
     } else {
       this.structurePreview.set(res);
     }
@@ -339,18 +335,14 @@ export class ClimbDrawTabComponent {
   }
 
   public async previewGenerate(id: string): Promise<void> {
-    const res = await this._store.postGenerate(id, this.buildMarkInputs());
+    const res = await this.store.postGenerate(id, this.buildMarkInputs());
     this.generatePreview.set(res);
   }
 
   public async confirmGenerate(id: string): Promise<void> {
-    const res = await this._store.postGenerate(
-      id,
-      this.buildMarkInputs(),
-      true,
-    );
+    const res = await this.store.postGenerate(id, this.buildMarkInputs(), true);
     this.generatePreview.set(res);
-    if (res.executed) await this._store.load();
+    if (res.executed) await this.store.load();
   }
 
   public reversedGroups(rev: RevealResultDto) {
@@ -388,7 +380,7 @@ export class ClimbDrawTabComponent {
     this.clearResults();
     let prefill = null;
     if (mode === 'structure' && bookData?.structure) {
-      prefill = await this._store.fetchStructure(bookData.book);
+      prefill = await this.store.fetchStructure(bookData.book);
     }
     const concepts = bookData
       ? mode === 'structure'

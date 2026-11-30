@@ -12,11 +12,11 @@ import { isGlobalShortcut } from '@ai-coach/vault-view-util';
   },
   template: `
     <vault-shell-header
-      [theme]="_shell.theme()"
-      [present]="_shell.present()"
-      (themeToggle)="_shell.toggleTheme()"
-      (presentToggle)="_shell.togglePresent()"
-      (refreshClick)="_shell.triggerRefresh()"
+      [theme]="shell.theme()"
+      [present]="shell.present()"
+      (themeToggle)="shell.toggleTheme()"
+      (presentToggle)="shell.togglePresent()"
+      (refreshClick)="shell.triggerRefresh()"
     />
     <main class="vault-main">
       <router-outlet />
@@ -25,16 +25,16 @@ import { isGlobalShortcut } from '@ai-coach/vault-view-util';
   styleUrl: './app.component.css',
 })
 export class AppComponent {
-  public readonly _shell = inject(ShellStore);
+  public readonly shell = inject(ShellStore);
 
   public onKeydown(ev: KeyboardEvent): void {
     if (!isGlobalShortcut(ev)) return;
     if (ev.key === 'p' || ev.key === 'P') {
       ev.preventDefault();
-      this._shell.togglePresent();
-    } else if (ev.key === 'Escape' && this._shell.present()) {
+      this.shell.togglePresent();
+    } else if (ev.key === 'Escape' && this.shell.present()) {
       ev.preventDefault();
-      this._shell.setPresent(false);
+      this.shell.setPresent(false);
     }
   }
 }

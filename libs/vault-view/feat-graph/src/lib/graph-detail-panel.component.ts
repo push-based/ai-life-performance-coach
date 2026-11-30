@@ -54,14 +54,14 @@ import { SummaryEditorComponent } from './summary-editor.component.js';
               type="button"
               class="btn primary"
               title="Read and distil in the middle of the screen (E)"
-              (click)="_store.openFocus(pi.chapter.id, pi.page.page)"
+              (click)="store.openFocus(pi.chapter.id, pi.page.page)"
             >
               Edit mode
             </button>
             <button
               type="button"
               class="btn"
-              (click)="_store.clearSelectedPage()"
+              (click)="store.clearSelectedPage()"
             >
               ↑ Chapter
             </button>
@@ -76,7 +76,7 @@ import { SummaryEditorComponent } from './summary-editor.component.js';
               class="btn"
               [disabled]="!pi.hasPrev"
               title="Previous page (←)"
-              (click)="_store.stepSelectedPage(-1)"
+              (click)="store.stepSelectedPage(-1)"
             >
               ← Prev
             </button>
@@ -88,7 +88,7 @@ import { SummaryEditorComponent } from './summary-editor.component.js';
               class="btn"
               [disabled]="!pi.hasNext"
               title="Next page (→)"
-              (click)="_store.stepSelectedPage(1)"
+              (click)="store.stepSelectedPage(1)"
             >
               Next →
             </button>
@@ -108,7 +108,7 @@ import { SummaryEditorComponent } from './summary-editor.component.js';
             chapter note, so Obsidian shows them at once.
           </p>
         </section>
-      } @else if (_store.selectedNode(); as n) {
+      } @else if (store.selectedNode(); as n) {
         @if (n.rawRole === 'index') {
           <section class="card">
             <span class="eyebrow">
@@ -134,7 +134,7 @@ import { SummaryEditorComponent } from './summary-editor.component.js';
             </div>
           </section>
 
-          @let counts = _store.bookCounts(n.id);
+          @let counts = store.bookCounts(n.id);
           <section class="card">
             <h3>Chapters distilled</h3>
             <div class="tiles">
@@ -153,7 +153,7 @@ import { SummaryEditorComponent } from './summary-editor.component.js';
                   class="cell"
                   [title]="ch.title"
                   [style.background]="chapterBg(ch)"
-                  (click)="_store.select(ch.id)"
+                  (click)="store.select(ch.id)"
                 >
                   {{ i + 1 }}
                 </button>
@@ -171,7 +171,7 @@ import { SummaryEditorComponent } from './summary-editor.component.js';
               <button
                 type="button"
                 class="btn small"
-                (click)="_store.select(parentBook.id)"
+                (click)="store.select(parentBook.id)"
               >
                 ↑ {{ parentBook.title }}
               </button>
@@ -182,7 +182,7 @@ import { SummaryEditorComponent } from './summary-editor.component.js';
                   type="button"
                   class="btn primary"
                   title="Read and distil in the middle of the screen (E)"
-                  (click)="_store.openFocus(n.id, n.distill.pages[0].page)"
+                  (click)="store.openFocus(n.id, n.distill.pages[0].page)"
                 >
                   Edit mode
                 </button>
@@ -209,7 +209,7 @@ import { SummaryEditorComponent } from './summary-editor.component.js';
                   [style.background]="
                     p.empty ? 'transparent' : pageFill(p.mark)
                   "
-                  (click)="_store.selectPage(n.id, p.page)"
+                  (click)="store.selectPage(n.id, p.page)"
                 >
                   {{ p.page }}
                 </button>
@@ -268,20 +268,17 @@ import { SummaryEditorComponent } from './summary-editor.component.js';
                 <dd>{{ n.nextReview || '—' }}</dd>
               }
               <dt>Links</dt>
-              <dd>{{ _store.selectedNeighbors().length }}</dd>
+              <dd>{{ store.selectedNeighbors().length }}</dd>
             </dl>
           </section>
 
-          @if (_store.selectedNeighbors().length) {
+          @if (store.selectedNeighbors().length) {
             <section class="card">
               <h3>Linked</h3>
               <ul class="list">
-                @for (
-                  m of _store.selectedNeighbors().slice(0, 12);
-                  track m.id
-                ) {
+                @for (m of store.selectedNeighbors().slice(0, 12); track m.id) {
                   <li>
-                    <button type="button" (click)="_store.select(m.id)">
+                    <button type="button" (click)="store.select(m.id)">
                       <i
                         class="mark"
                         [class.dia]="m.concept"
@@ -300,7 +297,7 @@ import { SummaryEditorComponent } from './summary-editor.component.js';
             </section>
           }
         }
-      } @else if (_store.graph(); as g) {
+      } @else if (store.graph(); as g) {
         <section class="card">
           <span class="eyebrow">
             <i class="dot-accent"></i>
@@ -321,11 +318,11 @@ import { SummaryEditorComponent } from './summary-editor.component.js';
               <span>links</span>
             </div>
             <div class="tile">
-              <b>{{ _store.books().length }}</b>
-              <span>{{ _store.books().length === 1 ? 'book' : 'books' }}</span>
+              <b>{{ store.books().length }}</b>
+              <span>{{ store.books().length === 1 ? 'book' : 'books' }}</span>
             </div>
             <div class="tile">
-              <b>{{ _store.concepts().length }}</b>
+              <b>{{ store.concepts().length }}</b>
               <span>concept notes</span>
             </div>
           </div>
@@ -353,14 +350,14 @@ import { SummaryEditorComponent } from './summary-editor.component.js';
           </div>
         </section>
 
-        @if (_store.books().length) {
+        @if (store.books().length) {
           <section class="card">
             <h3>Reading</h3>
             <ul class="list">
-              @for (b of _store.books(); track b.id) {
-                @let c = _store.bookCounts(b.id);
+              @for (b of store.books(); track b.id) {
+                @let c = store.bookCounts(b.id);
                 <li>
-                  <button type="button" (click)="_store.select(b.id)">
+                  <button type="button" (click)="store.select(b.id)">
                     <i
                       class="mark sq mark-lg"
                       [style.background]="fillOf(b)"
@@ -390,7 +387,7 @@ import { SummaryEditorComponent } from './summary-editor.component.js';
             }
           </div>
           <div class="bar-legend">
-            @for (p of _store.masteryStats(); track p.key) {
+            @for (p of store.masteryStats(); track p.key) {
               <span>
                 <i class="mark" [style.background]="p.color"></i>
                 <b>{{ p.value }}</b>
@@ -405,30 +402,30 @@ import { SummaryEditorComponent } from './summary-editor.component.js';
   styleUrl: './graph-detail-panel.component.css',
 })
 export class GraphDetailPanelComponent {
-  public readonly _store = inject(GraphStore);
+  public readonly store = inject(GraphStore);
 
   public readonly totalNodes = computed(() =>
-    Math.max(1, this._store.nodes().length),
+    Math.max(1, this.store.nodes().length),
   );
   public readonly totalSparrable = computed(() =>
-    Math.max(1, this._store.sparrable().length),
+    Math.max(1, this.store.sparrable().length),
   );
   public readonly nonZeroBuckets = computed(() =>
-    this._store.bucketStats().filter((b) => b.value > 0),
+    this.store.bucketStats().filter((b) => b.value > 0),
   );
   public readonly nonZeroMastery = computed(() =>
-    this._store.masteryStats().filter((m) => m.value > 0),
+    this.store.masteryStats().filter((m) => m.value > 0),
   );
 
   public readonly selectedPageInfo = computed(() => {
-    const sel = this._store.selectedPage();
+    const sel = this.store.selectedPage();
     if (!sel) return null;
-    const chapter = this._store.byId().get(sel.chapterId);
+    const chapter = this.store.byId().get(sel.chapterId);
     const pages = chapter?.distill?.pages ?? [];
     const page = pages.find((p) => p.page === sel.page);
     if (!chapter || !page) return null;
     const pageIndex = pages.findIndex((p) => p.page === page.page);
-    const vaultName = this._store.graph()?.vaultName ?? '';
+    const vaultName = this.store.graph()?.vaultName ?? '';
     return {
       chapter,
       page,
@@ -438,8 +435,8 @@ export class GraphDetailPanelComponent {
       markColor: page.empty
         ? 'var(--muted)'
         : (GRAPH_MARK_FILL[page.mark] ?? 'var(--untouched)'),
-      hasPrev: Boolean(this._store.adjacentPage(chapter.id, page.page, -1)),
-      hasNext: Boolean(this._store.adjacentPage(chapter.id, page.page, 1)),
+      hasPrev: Boolean(this.store.adjacentPage(chapter.id, page.page, -1)),
+      hasNext: Boolean(this.store.adjacentPage(chapter.id, page.page, 1)),
       obsidianHref: obsidianUri(
         vaultName,
         `${chapter.id.replace(/\.md$/, '')}#Page ${page.page}`,
@@ -450,9 +447,9 @@ export class GraphDetailPanelComponent {
   public chapterSummaryOf(n: GraphNodeDto): string | null {
     const firstPage = n.distill?.pages[0]?.page;
     if (firstPage === undefined) return null;
-    const cached = this._store.cachedPage(n.id, firstPage);
+    const cached = this.store.cachedPage(n.id, firstPage);
     if (!cached) {
-      void this._store.loadPage(n.id, firstPage);
+      void this.store.loadPage(n.id, firstPage);
       return null;
     }
     return cached.chapterSummary;
@@ -461,7 +458,7 @@ export class GraphDetailPanelComponent {
   public saveChapterSummaryFn(
     chapterId: string,
   ): (text: string) => Promise<boolean> {
-    return (text: string) => this._store.saveChapterSummary(chapterId, text);
+    return (text: string) => this.store.saveChapterSummary(chapterId, text);
   }
 
   public fillOf(n: GraphNodeDto): string {
@@ -477,7 +474,7 @@ export class GraphDetailPanelComponent {
   }
 
   public bookOf(n: GraphNodeDto): GraphNodeDto | null {
-    return n.book ? (this._store.byId().get(n.book) ?? null) : null;
+    return n.book ? (this.store.byId().get(n.book) ?? null) : null;
   }
 
   public kindLabel(n: GraphNodeDto): string {
@@ -528,7 +525,7 @@ export class GraphDetailPanelComponent {
   }
 
   public bookSteps(b: GraphNodeDto): { name: string; done: boolean }[] {
-    const c = this._store.bookCounts(b.id);
+    const c = this.store.bookCounts(b.id);
     return [
       { name: 'Read', done: Boolean(b.readOn) },
       { name: 'Notes', done: (b.notesFrom?.length ?? 0) > 0 },
@@ -547,7 +544,7 @@ export class GraphDetailPanelComponent {
   }
 
   public obsidianHref(id: string): string {
-    const vaultName = this._store.graph()?.vaultName ?? '';
+    const vaultName = this.store.graph()?.vaultName ?? '';
     return obsidianUri(vaultName, id.replace(/\.md$/, ''));
   }
 }

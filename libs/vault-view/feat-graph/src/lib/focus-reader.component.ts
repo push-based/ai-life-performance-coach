@@ -21,7 +21,7 @@ import { SummaryEditorComponent } from './summary-editor.component.js';
   ],
   template: `
     @if (focusInfo(); as info) {
-      <div class="focus-backdrop" (click)="_store.closeFocus()"></div>
+      <div class="focus-backdrop" (click)="store.closeFocus()"></div>
       <div
         class="focus-panel glass"
         role="dialog"
@@ -43,7 +43,7 @@ import { SummaryEditorComponent } from './summary-editor.component.js';
             class="icon-btn"
             title="Close (Esc)"
             aria-label="Close"
-            (click)="_store.closeFocus()"
+            (click)="store.closeFocus()"
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M18 6 6 18M6 6l12 12" />
@@ -93,7 +93,7 @@ import { SummaryEditorComponent } from './summary-editor.component.js';
                   class="btn"
                   [disabled]="!info.hasPrev"
                   title="Previous page (←)"
-                  (click)="_store.stepFocusPage(-1)"
+                  (click)="store.stepFocusPage(-1)"
                 >
                   ← Prev
                 </button>
@@ -105,7 +105,7 @@ import { SummaryEditorComponent } from './summary-editor.component.js';
                   class="btn"
                   [disabled]="!info.hasNext"
                   title="Next page (→)"
-                  (click)="_store.stepFocusPage(1)"
+                  (click)="store.stepFocusPage(1)"
                 >
                   Next →
                 </button>
@@ -165,21 +165,21 @@ import { SummaryEditorComponent } from './summary-editor.component.js';
   styleUrl: './focus-reader.component.css',
 })
 export class FocusReaderComponent {
-  public readonly _store = inject(GraphStore);
+  public readonly store = inject(GraphStore);
 
   public readonly focusInfo = computed(() => {
-    const f = this._store.focusPage();
+    const f = this.store.focusPage();
     if (!f) return null;
-    const chapter = this._store.byId().get(f.chapterId);
+    const chapter = this.store.byId().get(f.chapterId);
     const distill = chapter?.distill;
     if (!chapter || !distill?.pages.length) return null;
     const page =
       distill.pages.find((x) => x.page === f.page) ?? distill.pages[0];
     const pageIndex = distill.pages.findIndex((x) => x.page === page.page);
-    const book = chapter.book ? this._store.byId().get(chapter.book) : null;
+    const book = chapter.book ? this.store.byId().get(chapter.book) : null;
     const textPages = distill.pages.filter((x) => !x.empty);
-    const cached = this._store.cachedPage(chapter.id, page.page);
-    const vaultName = this._store.graph()?.vaultName ?? '';
+    const cached = this.store.cachedPage(chapter.id, page.page);
+    const vaultName = this.store.graph()?.vaultName ?? '';
     return {
       chapter,
       page,
@@ -197,8 +197,8 @@ export class FocusReaderComponent {
       highlightCount: textPages.filter((x) => x.mark === 'highlight').length,
       summaryCount: textPages.filter((x) => x.summary).length,
       chapterSummary: cached?.chapterSummary ?? null,
-      hasPrev: Boolean(this._store.adjacentPage(chapter.id, page.page, -1)),
-      hasNext: Boolean(this._store.adjacentPage(chapter.id, page.page, 1)),
+      hasPrev: Boolean(this.store.adjacentPage(chapter.id, page.page, -1)),
+      hasNext: Boolean(this.store.adjacentPage(chapter.id, page.page, 1)),
       obsidianHref: obsidianUri(
         vaultName,
         `${chapter.id.replace(/\.md$/, '')}#Page ${page.page}`,
@@ -211,12 +211,12 @@ export class FocusReaderComponent {
   }
 
   public selectFocusPage(chapterId: string, page: number): void {
-    this._store.openFocus(chapterId, page);
+    this.store.openFocus(chapterId, page);
   }
 
   public saveChapterSummaryFn(
     chapterId: string,
   ): (text: string) => Promise<boolean> {
-    return (text: string) => this._store.saveChapterSummary(chapterId, text);
+    return (text: string) => this.store.saveChapterSummary(chapterId, text);
   }
 }

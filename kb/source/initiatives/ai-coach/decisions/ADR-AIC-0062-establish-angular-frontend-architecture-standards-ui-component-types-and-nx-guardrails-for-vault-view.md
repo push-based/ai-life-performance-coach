@@ -33,13 +33,12 @@ Before refactoring the individual frontend layers, two gaps remained (observed: 
 2. **Enforce component and file standards:**
    - **Explicit `ChangeDetectionStrategy.OnPush`** on every component (zoneless-ready).
    - **Explicit `public` / `private` (or `protected`) access modifiers** on every class member.
-   - **Underscore prefix (`_`) on all injected fields** (for example, `private readonly _http = inject(HttpClient)`).
    - **No inline styles at all:** `@Component({ styles })` and static `style="..."` attributes in templates are forbidden; every component's styles live in a separate `.css` file referenced via `styleUrl`.
    - **External `.html` templates** whenever an inline template exceeds ~40 lines; **soft cap of ~250 LOC** per file.
    - **Lazy-loaded feature routes** in `apps/vault-view/src/app/app.routes.ts`.
    - **No comments in source code** (ADR-AIC-0011).
 3. **Wire automated guardrails across `apps/vault-view` and all six `libs/vault-view/*` libraries:**
-   - **Angular ESLint (`angular-eslint`):** Configured in `eslint.config.mjs` for `apps/vault-view` and `libs/vault-view/*` with hard `'error'` rules for `vault` component/directive selectors, `@typescript-eslint/explicit-member-accessibility`, `no-restricted-syntax` banning `@Component({ styles })` and non-`_`-prefixed `inject()` fields, and `@angular-eslint/template/no-inline-styles` (with `allowBindToStyle: true`). Pre-existing `OnPush` and template accessibility violations start at `'warn'` and promote to `'error'` as each layer is refactored.
+   - **Angular ESLint (`angular-eslint`):** Configured in `eslint.config.mjs` for `apps/vault-view` and `libs/vault-view/*` with hard `'error'` rules for `vault` component/directive selectors, `@typescript-eslint/explicit-member-accessibility`, `no-restricted-syntax` banning `@Component({ styles })`, and `@angular-eslint/template/no-inline-styles` (with `allowBindToStyle: true`). Pre-existing `OnPush` and template accessibility violations start at `'warn'` and promote to `'error'` as each layer is refactored.
    - **Nx `typecheck` targets:** `ngc --noEmit -p tsconfig.json` on `apps/vault-view` and all Angular `libs/vault-view/*` libraries (`tsc --noEmit` on `libs/vault-view/util`).
    - **Nx `test` targets:** Vitest (`vitest.config.mts` with `watch: false` and `passWithNoTests: true`) across `apps/vault-view` and all six `libs/vault-view/*` libraries.
 

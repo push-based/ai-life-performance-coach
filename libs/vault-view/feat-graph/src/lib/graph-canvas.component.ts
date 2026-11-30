@@ -552,7 +552,7 @@ interface DragState {
   styleUrl: './graph-canvas.component.css',
 })
 export class GraphCanvasComponent {
-  public readonly _store = inject(GraphStore);
+  public readonly store = inject(GraphStore);
   private readonly svgRef = viewChild<ElementRef<SVGSVGElement>>('svgEl');
 
   public readonly view = signal<GraphCameraView>({ x: 0, y: 0, k: 1 });
@@ -580,22 +580,22 @@ export class GraphCanvasComponent {
     ReadonlyMap<string, GraphPositionedPoint>
   >(() =>
     placeBookChaptersAndReaders(
-      this._store.nodes(),
+      this.store.nodes(),
       this.homePositions(),
-      this._store.chaptersByBook(),
-      this._store.readersByBook(),
-      this._store.expandedBooks(),
+      this.store.chaptersByBook(),
+      this.store.readersByBook(),
+      this.store.expandedBooks(),
     ),
   );
 
   private readonly edgeGraph = computed(() => {
-    const graph = this._store.graph();
-    const byId = this._store.byId();
-    const shown = this._store.canvasVisibleIds();
-    const expanded = this._store.expandedBooks();
+    const graph = this.store.graph();
+    const byId = this.store.byId();
+    const shown = this.store.canvasVisibleIds();
+    const expanded = this.store.expandedBooks();
     const pos = this.positions();
-    const readChapters = this._store.readChapters();
-    const q = this._store.query().trim();
+    const readChapters = this.store.readChapters();
+    const q = this.store.query().trim();
 
     const adj = new Map<string, Set<string>>();
     const touch = (a: string, b: string) => {
@@ -616,7 +616,7 @@ export class GraphCanvasComponent {
     for (const e of graph?.edges ?? []) {
       let a = anchor(byId.get(e.source));
       let b = anchor(byId.get(e.target));
-      if (a && b && this._store.isReadingEdge(a, b)) {
+      if (a && b && this.store.isReadingEdge(a, b)) {
         if (b.book) b = byId.get(b.book);
         if (a.book) a = byId.get(a.book);
       }
@@ -633,10 +633,10 @@ export class GraphCanvasComponent {
       touch(b.id, a.id);
 
       const spoke = a.book === b.id || b.book === a.id;
-      const reading = !spoke && this._store.isReadingEdge(a, b);
+      const reading = !spoke && this.store.isReadingEdge(a, b);
       const dim =
         Boolean(q) &&
-        !(this._store.matchesQuery(a) || this._store.matchesQuery(b));
+        !(this.store.matchesQuery(a) || this.store.matchesQuery(b));
       const chapter = spoke ? (a.book ? a : b) : null;
       const read = Boolean(chapter && readChapters.has(chapter.id));
       const progressColor =
@@ -694,29 +694,29 @@ export class GraphCanvasComponent {
   public readonly renderedEdges = computed(() => this.edgeGraph().edges);
 
   public readonly renderedNodes = computed<RenderedNode[]>(() => {
-    const shown = this._store.canvasVisibleIds();
+    const shown = this.store.canvasVisibleIds();
     const pos = this.positions();
     const adj = this.edgeGraph().adj;
-    const selectedId = this._store.selectedId();
-    const q = this._store.query().trim();
+    const selectedId = this.store.selectedId();
+    const q = this.store.query().trim();
     const k = this.view().k;
-    const expanded = this._store.expandedBooks();
+    const expanded = this.store.expandedBooks();
     const readersSet = new Set<string>();
-    for (const list of this._store.readersByBook().values()) {
+    for (const list of this.store.readersByBook().values()) {
       for (const r of list) readersSet.add(r.id);
     }
     const crowded = shown.size > 60;
     const result: RenderedNode[] = [];
 
-    for (const n of this._store.nodes()) {
+    for (const n of this.store.nodes()) {
       if (!shown.has(n.id)) continue;
       const p = pos.get(n.id);
       if (!p) continue;
       const degree = adj.get(n.id)?.size ?? 0;
       const isBook = n.rawRole === 'index';
       const r = isBook ? 15 : n.book ? 6.5 : 5 + Math.min(7, degree) * 0.85;
-      const selected = selectedId === n.id && !this._store.selectedPage();
-      const matched = this._store.matchesQuery(n);
+      const selected = selectedId === n.id && !this.store.selectedPage();
+      const matched = this.store.matchesQuery(n);
       const hit = Boolean(q) && matched;
       const fill = fillOfNode(n);
       const stroke = selected
@@ -738,7 +738,7 @@ export class GraphCanvasComponent {
       let bookDoneArc = 0;
       let bookMidArc = 0;
       if (isBook) {
-        const counts = this._store.bookCounts(n.id);
+        const counts = this.store.bookCounts(n.id);
         bookTotal = counts.total;
         bookComplete = counts.complete;
         bookProgress = counts.progress;
@@ -825,11 +825,11 @@ export class GraphCanvasComponent {
   });
 
   public readonly renderedPageRings = computed<RenderedPageRing[]>(() => {
-    const open = this._store.openChapters();
-    const shown = this._store.canvasVisibleIds();
-    const byId = this._store.byId();
+    const open = this.store.openChapters();
+    const shown = this.store.canvasVisibleIds();
+    const byId = this.store.byId();
     const pos = this.positions();
-    const selPage = this._store.selectedPage();
+    const selPage = this.store.selectedPage();
     const k = this.view().k;
     const rings: RenderedPageRing[] = [];
 
@@ -895,9 +895,9 @@ export class GraphCanvasComponent {
   });
 
   public readonly statusText = computed(() => {
-    const shown = this._store.canvasVisibleIds().size;
-    const total = this._store.nodes().length;
-    const focal = this._store.selectedNode();
+    const shown = this.store.canvasVisibleIds().size;
+    const total = this.store.nodes().length;
+    const focal = this.store.selectedNode();
     return focal
       ? `${shown} of ${total} notes · linked to ${focal.title} · Esc shows all`
       : `${shown} of ${total} notes`;
@@ -905,7 +905,7 @@ export class GraphCanvasComponent {
 
   constructor() {
     effect(() => {
-      const graph = this._store.graph();
+      const graph = this.store.graph();
       if (!graph) return;
       const { w, h } = this.viewportSize();
       const prev = untracked(() => this.homePositions());
@@ -951,7 +951,7 @@ export class GraphCanvasComponent {
   }
 
   public fitAll(ms = 700): void {
-    const shown = this._store.canvasVisibleIds();
+    const shown = this.store.canvasVisibleIds();
     const pos = this.positions();
     const pts: GraphPoint[] = [];
     for (const id of shown) {
@@ -971,9 +971,9 @@ export class GraphCanvasComponent {
   }
 
   public frameNode(nodeId: string, ms = 700): void {
-    const node = this._store.byId().get(nodeId);
+    const node = this.store.byId().get(nodeId);
     if (!node) return;
-    this._store.expandBookForNode(node);
+    this.store.expandBookForNode(node);
     const p = this.positions().get(nodeId);
     if (!p) return;
     if (node.rawRole === 'index') {
@@ -1005,7 +1005,7 @@ export class GraphCanvasComponent {
   public onPageClick(ev: Event, chapterId: string, page: number): void {
     ev.stopPropagation();
     if (this.drag?.moved) return;
-    this._store.selectPage(chapterId, page);
+    this.store.selectPage(chapterId, page);
   }
 
   public onNodeHover(id: string | null): void {
@@ -1015,7 +1015,7 @@ export class GraphCanvasComponent {
 
   public onBackgroundClick(): void {
     if (this.drag?.moved) return;
-    this._store.select(null);
+    this.store.select(null);
   }
 
   public onPointerDown(ev: PointerEvent): void {
@@ -1077,8 +1077,8 @@ export class GraphCanvasComponent {
 
   private activateNode(node: GraphNodeDto): void {
     if (node.rawRole === 'index') {
-      const expanded = this._store.toggleBook(node.id);
-      this._store.select(node.id);
+      const expanded = this.store.toggleBook(node.id);
+      this.store.select(node.id);
       if (expanded) {
         this.frameBook(node.id);
       } else {
@@ -1097,19 +1097,19 @@ export class GraphCanvasComponent {
     }
 
     if (node.distill) {
-      const opened = this._store.toggleChapterPages(node.id);
-      this._store.select(node.id);
+      const opened = this.store.toggleChapterPages(node.id);
+      this.store.select(node.id);
       if (opened) this.frameChapter(node);
       return;
     }
 
-    this._store.select(node.id);
+    this.store.select(node.id);
   }
 
   private frameBook(bookId: string, ms = 700): void {
     const b = this.positions().get(bookId);
     if (!b) return;
-    const chapters = this._store.chaptersByBook().get(bookId) ?? [];
+    const chapters = this.store.chaptersByBook().get(bookId) ?? [];
     const { rx, ry } = chapterRingOf(chapters.length);
     this.flyTo(
       viewForBox(
@@ -1156,7 +1156,7 @@ export class GraphCanvasComponent {
 
   private currentViewport() {
     const { w, h } = this.viewportSize();
-    return computeViewport(w, h, this._store.filtersOpen());
+    return computeViewport(w, h, this.store.filtersOpen());
   }
 
   private flyTo(to: GraphCameraView, ms = 700): void {

@@ -23,10 +23,10 @@ import { GraphFiltersComponent } from './graph-filters.component.js';
     <button
       type="button"
       class="icon-btn glass filters-toggle hide-present"
-      [class.open]="_store.filtersOpen()"
-      [attr.aria-pressed]="_store.filtersOpen()"
+      [class.open]="store.filtersOpen()"
+      [attr.aria-pressed]="store.filtersOpen()"
       title="Toggle filters (/)"
-      (click)="_store.toggleFilters()"
+      (click)="store.toggleFilters()"
     >
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M4 6h16M7 12h10M10 18h4" />
@@ -34,13 +34,13 @@ import { GraphFiltersComponent } from './graph-filters.component.js';
       <span class="txt">Filters</span>
     </button>
 
-    @if (_store.filtersOpen()) {
+    @if (store.filtersOpen()) {
       <div class="filters-dock hide-present">
         <vault-graph-filters (searchSubmit)="onSearchSubmit()" />
       </div>
     }
 
-    @if (_store.error(); as err) {
+    @if (store.error(); as err) {
       <div class="glass error-banner" role="alert">{{ err }}</div>
     }
 
@@ -50,88 +50,88 @@ import { GraphFiltersComponent } from './graph-filters.component.js';
 
     <vault-focus-reader />
 
-    @if (_store.toast(); as t) {
+    @if (store.toast(); as t) {
       <div class="toast glass" [class]="t.kind" role="status">{{ t.text }}</div>
     }
   `,
   styleUrl: './graph-page.component.css',
 })
 export class GraphPageComponent {
-  public readonly _store = inject(GraphStore);
+  public readonly store = inject(GraphStore);
   private readonly filters = viewChild(GraphFiltersComponent);
   private readonly canvas = viewChild(GraphCanvasComponent);
 
   public onSearchSubmit(): void {
-    const q = this._store.query().trim();
+    const q = this.store.query().trim();
     if (!q) return;
-    const shown = this._store.canvasVisibleIds();
+    const shown = this.store.canvasVisibleIds();
     const hit =
-      this._store
+      this.store
         .nodes()
-        .find((n) => shown.has(n.id) && this._store.matchesQuery(n)) ??
-      this._store.nodes().find((n) => this._store.matchesQuery(n));
+        .find((n) => shown.has(n.id) && this.store.matchesQuery(n)) ??
+      this.store.nodes().find((n) => this.store.matchesQuery(n));
     if (!hit) return;
-    this._store.expandBookForNode(hit);
-    this._store.select(hit.id);
+    this.store.expandBookForNode(hit);
+    this.store.select(hit.id);
     this.canvas()?.frameNode(hit.id);
   }
 
   public onKeydown(ev: KeyboardEvent): void {
     if (!isGlobalShortcut(ev)) return;
 
-    if (this._store.focusPage()) {
+    if (this.store.focusPage()) {
       if (ev.key === 'Escape') {
         ev.preventDefault();
-        this._store.closeFocus();
+        this.store.closeFocus();
       } else if (ev.key === 'ArrowRight') {
         ev.preventDefault();
-        this._store.stepFocusPage(1);
+        this.store.stepFocusPage(1);
       } else if (ev.key === 'ArrowLeft') {
         ev.preventDefault();
-        this._store.stepFocusPage(-1);
+        this.store.stepFocusPage(-1);
       }
       return;
     }
 
     const key = ev.key.toLowerCase();
     if (key === 'e') {
-      const selPage = this._store.selectedPage();
+      const selPage = this.store.selectedPage();
       if (selPage) {
         ev.preventDefault();
-        this._store.openFocus(selPage.chapterId, selPage.page);
+        this.store.openFocus(selPage.chapterId, selPage.page);
         return;
       }
-      const sel = this._store.selectedNode();
+      const sel = this.store.selectedNode();
       if (sel?.distill?.pages.length) {
         ev.preventDefault();
-        this._store.openFocus(sel.id, sel.distill.pages[0].page);
+        this.store.openFocus(sel.id, sel.distill.pages[0].page);
         return;
       }
     }
 
     if (ev.key === 'ArrowRight') {
-      if (this._store.selectedPage()) {
+      if (this.store.selectedPage()) {
         ev.preventDefault();
-        this._store.stepSelectedPage(1);
+        this.store.stepSelectedPage(1);
         return;
       }
-      const sel = this._store.selectedNode();
+      const sel = this.store.selectedNode();
       if (sel?.distill?.pages.length) {
         ev.preventDefault();
-        this._store.selectPage(sel.id, sel.distill.pages[0].page);
+        this.store.selectPage(sel.id, sel.distill.pages[0].page);
         return;
       }
     }
 
-    if (ev.key === 'ArrowLeft' && this._store.selectedPage()) {
+    if (ev.key === 'ArrowLeft' && this.store.selectedPage()) {
       ev.preventDefault();
-      this._store.stepSelectedPage(-1);
+      this.store.stepSelectedPage(-1);
       return;
     }
 
     if (ev.key === '/') {
       ev.preventDefault();
-      if (!this._store.filtersOpen()) this._store.toggleFilters();
+      if (!this.store.filtersOpen()) this.store.toggleFilters();
       setTimeout(() => this.filters()?.focusSearch(), 0);
       return;
     }
@@ -148,18 +148,18 @@ export class GraphPageComponent {
       return;
     }
     if (ev.key === 'Escape') {
-      if (this._store.selectedPage()) {
-        this._store.clearSelectedPage();
+      if (this.store.selectedPage()) {
+        this.store.clearSelectedPage();
         return;
       }
-      const sel = this._store.selectedNode();
+      const sel = this.store.selectedNode();
       if (sel?.book) {
-        this._store.select(sel.book);
+        this.store.select(sel.book);
         this.canvas()?.frameNode(sel.book);
         return;
       }
       if (sel) {
-        this._store.select(null);
+        this.store.select(null);
       }
     }
   }

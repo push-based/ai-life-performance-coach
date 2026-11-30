@@ -48,9 +48,9 @@ export class ConceptNodeComponent implements NgDiagramNodeTemplate<BoardConceptD
 })
 export class LayerNodeComponent implements NgDiagramGroupNodeTemplate<BoardLayerData> {
   public readonly node = input.required<GroupNode<BoardLayerData>>();
-  private readonly _model = inject(NgDiagramModelService);
+  private readonly model = inject(NgDiagramModelService);
 
   public rename(name: string): void {
-    this._model.updateNodeData(this.node().id, { ...this.node().data, name });
+    this.model.updateNodeData(this.node().id, { ...this.node().data, name });
   }
 }

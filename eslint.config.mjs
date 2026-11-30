@@ -238,12 +238,6 @@ export default [
           message:
             'No inline styles allowed: move component styles to a separate .css file referenced via styleUrl.',
         },
-        {
-          selector:
-            "PropertyDefinition[value.callee.name='inject']:not([key.name=/^_/])",
-          message:
-            'Prefix injected fields with an underscore (e.g. private readonly _http = inject(HttpClient)).',
-        },
       ],
     },
   },
