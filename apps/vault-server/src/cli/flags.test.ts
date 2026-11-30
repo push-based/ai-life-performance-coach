@@ -1,0 +1,64 @@
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { parseVaultFlags, parseViewFlags } from './flags.js';
+import { workspaceRootsAbove } from './resolve.js';
+
+let dir: string;
+
+beforeEach(() => {
+  dir = mkdtempSync(join(tmpdir(), 'vault-cli-'));
+});
+
+afterEach(() => {
+  rmSync(dir, { recursive: true, force: true });
+});
+
+describe('CLI flags and vault resolution', () => {
+  it('reads --vault in both spellings and --vault-config', () => {
+    expect(parseVaultFlags(['--vault', '/v'])).toEqual({
+      vault: '/v',
+      vaultConfig: undefined,
+    });
+    expect(parseVaultFlags(['--vault=/v', '--vault-config=/c.json'])).toEqual({
+      vault: '/v',
+      vaultConfig: '/c.json',
+    });
+    expect(parseVaultFlags(['--vault']).vault).toBeUndefined();
+    expect(parseVaultFlags(['--vault', '--port=5000'])).toEqual({
+      vault: undefined,
+      vaultConfig: undefined,
+    });
+    expect(parseVaultFlags(['--vault', '--vault-config=/c.json'])).toEqual({
+      vault: undefined,
+      vaultConfig: '/c.json',
+    });
+  });
+
+  it('parses view flags with --vault presence and --port', () => {
+    expect(parseViewFlags(['--port=5000'])).toEqual({
+      hasVault: false,
+      vault: undefined,
+      vaultConfig: undefined,
+      port: '5000',
+    });
+    expect(parseViewFlags(['--vault', '--port=5000'])).toEqual({
+      hasVault: true,
+      vault: undefined,
+      vaultConfig: undefined,
+      port: '5000',
+    });
+    expect(parseViewFlags(['--vault=/v', '--port', '4848'])).toEqual({
+      hasVault: true,
+      vault: '/v',
+      vaultConfig: undefined,
+      port: '4848',
+    });
+  });
+
+  it('finds every docs-mcp workspace from cwd upward', () => {
+    writeFileSync(join(dir, 'docs-mcp.config.json'), '{}');
+    mkdirSync(join(dir, 'a', 'b'), { recursive: true });
+    expect(workspaceRootsAbove(join(dir, 'a', 'b'))).toContain(dir);
+  });
+});
