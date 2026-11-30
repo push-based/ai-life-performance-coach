@@ -4,7 +4,7 @@
 
 These skills turn your agent into a planning partner that works on the same vault as the `coach` CLI. You say "plan my week". The agent closes last week, shows what slipped, helps you set this week's goals under the month's, spreads the work over the days by your own scheduling rules, and writes it all into your vault after you've seen a preview and said yes.
 
-They are instructions, not code. All the bookkeeping (plans, goal links, roll-overs, effort counts, habit streaks) is done by the planning tools of the vault server (`packages/vault-server`). The skills teach the agent when to call which tool, how to read the results, and how to talk you through a plan.
+They are instructions, not code. All the bookkeeping (plans, goal links, roll-overs, effort counts, habit streaks) is done by the planning tools of the vault MCP server (`apps/vault-mcp-server`). The skills teach the agent when to call which tool, how to read the results, and how to talk you through a plan.
 
 ---
 

@@ -26,7 +26,10 @@ describe('loadConfig', () => {
       configFile: null,
       vault: undefined,
       docsMcpBin: fileURLToPath(
-        new URL('../../../vault-server/dist/main.js', import.meta.url),
+        new URL('../../../vault-mcp-server/dist/main.js', import.meta.url),
+      ),
+      vaultViewBin: fileURLToPath(
+        new URL('../../../vault-view-server/dist/main.js', import.meta.url),
       ),
       stateDir: join(dir, 'home', '.local', 'state', 'ai-coach'),
       ollama: {

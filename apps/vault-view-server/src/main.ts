@@ -1,0 +1,71 @@
+#!/usr/bin/env node
+import { realpathSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import {
+  parseViewFlags,
+  resolveVaultForProcess,
+} from '@ai-coach/vault-adapter-fs';
+import {
+  createVaultViewServer,
+  listenOnLoopback,
+} from '@ai-coach/vault-adapter-view';
+import { GRAPH_FILE } from '@ai-coach/vault-application';
+import { composeVault } from './compose.js';
+
+export interface CliIo {
+  cwd: string;
+}
+
+export const USAGE = [
+  'usage: coach-vault-view --vault [<path>] [--vault-config=<path>] [--port=<n>]',
+  '',
+  '  Serve the vault graph, plans and climb pages on 127.0.0.1 (default port 4747).',
+].join('\n');
+
+export async function main(
+  argv: string[],
+  io: CliIo = { cwd: process.cwd() },
+): Promise<number> {
+  if (argv.includes('--help') || argv.includes('-h')) {
+    console.error(USAGE);
+    return 0;
+  }
+  const flags = parseViewFlags(argv);
+  if (!flags.hasVault) {
+    console.error('coach-vault-view: --vault is required');
+    console.error(USAGE);
+    return 2;
+  }
+  const port = flags.port !== undefined ? Number(flags.port) : 4747;
+  if (!Number.isInteger(port) || port < 0 || port > 65535) {
+    console.error(
+      `coach-vault-view: --port must be a port number, got ${String(flags.port)}`,
+    );
+    return 2;
+  }
+  const { root } = resolveVaultForProcess({
+    cwd: io.cwd,
+    argv,
+    env: process.env,
+  });
+  const url = await listenOnLoopback(
+    createVaultViewServer(composeVault(root)),
+    port,
+  );
+  console.error(`[coach-vault-view] Vault: ${root}`);
+  console.error(
+    `[coach-vault-view] Graph: ${GRAPH_FILE}, regenerated on every load`,
+  );
+  console.log(url);
+  await new Promise<never>(() => undefined);
+  return 0;
+}
+
+const invoked =
+  process.argv[1] &&
+  realpathSync(process.argv[1]) ===
+    realpathSync(fileURLToPath(import.meta.url));
+if (invoked) {
+  const code = await main(process.argv.slice(2));
+  if (code !== 0) process.exitCode = code;
+}

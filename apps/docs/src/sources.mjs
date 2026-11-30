@@ -53,7 +53,9 @@ const PACKAGE_ORDER = [
   'libs/vault/adapter-search',
   'libs/vault/adapter-pdf',
   'libs/vault/adapter-view',
-  'apps/vault-server',
+  'apps/vault-mcp-server',
+  'apps/vault-view-server',
+  'apps/vault-view',
   'apps/climb-board',
 ];
 

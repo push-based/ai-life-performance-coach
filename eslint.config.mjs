@@ -192,12 +192,16 @@ export default [
               allowedExternalImports: ['zod', ...NODE],
             },
             {
-              sourceTag: 'app:vault-server',
+              sourceTag: 'app:vault-mcp-server',
               allowedExternalImports: [
                 '@modelcontextprotocol/sdk/*',
                 'zod',
                 ...NODE,
               ],
+            },
+            {
+              sourceTag: 'app:vault-view-server',
+              allowedExternalImports: [...NODE],
             },
           ],
         },

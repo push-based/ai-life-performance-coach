@@ -49,7 +49,10 @@
       "path": "./libs/vault/adapter-view"
     },
     {
-      "path": "./apps/vault-server"
+      "path": "./apps/vault-mcp-server"
+    },
+    {
+      "path": "./apps/vault-view-server"
     }
   ],
   "compilerOptions": {}
