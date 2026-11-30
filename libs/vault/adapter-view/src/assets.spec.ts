@@ -12,6 +12,10 @@ const FILTERS_COMPONENT = new URL(
   '../../../vault-view/feat-graph/src/lib/graph-filters.component.ts',
   import.meta.url,
 );
+const FILTERS_STYLES = new URL(
+  '../../../vault-view/feat-graph/src/lib/graph-filters.component.css',
+  import.meta.url,
+);
 
 describe('view assets', () => {
   it('reference nothing off the machine', () => {
@@ -30,17 +34,19 @@ describe('view assets', () => {
   it('define distinct plan level colours in dark and light themes and hexagon marks', () => {
     const css = readFileSync(APP_STYLES, 'utf-8');
     const filters = readFileSync(FILTERS_COMPONENT, 'utf-8');
+    const filtersCss = readFileSync(FILTERS_STYLES, 'utf-8');
     for (const level of ['year', 'quarter', 'month', 'week', 'day']) {
       const matches = css.match(new RegExp(`--plan-${level}:`, 'g')) ?? [];
       expect(matches.length, `--plan-${level}`).toBe(2);
     }
-    expect(filters).toContain('.mark.hex');
+    expect(filtersCss).toContain('.mark.hex');
     expect(filters).toContain('Plan levels');
   });
 
   it('define distinct workstream state colours in dark and light themes and filter chips', () => {
     const css = readFileSync(APP_STYLES, 'utf-8');
     const filters = readFileSync(FILTERS_COMPONENT, 'utf-8');
+    const filtersCss = readFileSync(FILTERS_STYLES, 'utf-8');
     for (const state of [
       'draft',
       'ready',
@@ -51,10 +57,10 @@ describe('view assets', () => {
       const matches = css.match(new RegExp(`--ws-${state}:`, 'g')) ?? [];
       expect(matches.length, `--ws-${state}`).toBe(2);
     }
-    expect(filters).toContain('.mark.ws-draft');
-    expect(filters).toContain('.mark.ws-ready');
-    expect(filters).toContain('.mark.ws-finished');
-    expect(filters).toContain('.mark.ws-migrated');
+    expect(filtersCss).toContain('.mark.ws-draft');
+    expect(filtersCss).toContain('.mark.ws-ready');
+    expect(filtersCss).toContain('.mark.ws-finished');
+    expect(filtersCss).toContain('.mark.ws-migrated');
     expect(filters).toContain('Workstream states');
   });
 });
