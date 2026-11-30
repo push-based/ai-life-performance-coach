@@ -6,16 +6,16 @@ It has no MCP and no terminal. [`vault-server`](../../../apps/vault-server/READM
 
 ## What's inside
 
-| Area                  | Files                                                                      |
-| --------------------- | -------------------------------------------------------------------------- |
-| The facade            | `vault.ts`: `createVault(deps, opts)` returns the `Vault` every tool calls |
-| Reading the vault     | `scan.ts` (snapshot and notes), `sessions.ts`, `search.ts`                 |
-| Sparring history      | `record.ts`, `review.ts`                                                   |
-| Books and concepts    | `convert.ts`, `distill.ts`, `marks.ts`, `concept.ts`                       |
-| The climb             | `climb.ts`, `climb-writes.ts`                                              |
-| Filing and editing    | `filing.ts`, `note-edits.ts`                                               |
-| Planning              | `plans.ts`, `plansview.ts`, `rollover.ts`, `harvest.ts`                    |
-| The graph view's data | `view-graph.ts`                                                            |
+| Area                  | Files                                                                           |
+| --------------------- | ------------------------------------------------------------------------------- |
+| The facade            | `vault.ts`: `createVault(deps, opts)` returns the `Vault` every tool calls      |
+| Reading the vault     | `scan.ts` (snapshot and notes), `sessions.ts`, `search.ts`                      |
+| Sparring history      | `record.ts`, `review.ts`                                                        |
+| Books and concepts    | `convert.ts`, `distill.ts`, `marks.ts`, `concept.ts`                            |
+| The climb             | `climb.ts`, `climb-writes.ts`                                                   |
+| Filing and editing    | `filing.ts`, `note-edits.ts`                                                    |
+| Planning              | `planning-overview.ts`, `plans.ts`, `plansview.ts`, `rollover.ts`, `harvest.ts` |
+| The graph view's data | `view-graph.ts`                                                                 |
 
 ## Ports
 

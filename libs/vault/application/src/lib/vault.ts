@@ -95,6 +95,11 @@ import {
   type TaskUpdate,
 } from './note-edits.js';
 import { rollOver } from './rollover.js';
+import {
+  planningOverview,
+  type PlanningOverview,
+  type PlanningOverviewOptions,
+} from './planning-overview.js';
 import { reviewPeriod, type PeriodReview } from './review.js';
 import {
   harvestWorkstream,
@@ -302,6 +307,10 @@ export interface Vault {
   ): Promise<PublicEdit>;
 
   planning(): Promise<Planning>;
+
+  planningOverview(
+    opts?: PlanningOverviewOptions,
+  ): Promise<PlanningOverview | { error: string }>;
 
   planPeriod(
     input: PlanPeriodInput,
@@ -795,6 +804,8 @@ export function createVault(deps: VaultDeps, opts: VaultOptions = {}): Vault {
       );
     },
     planning: async () => planning(...(await snapshot())),
+    planningOverview: async (opts) =>
+      planningOverview(planning(...(await snapshot())), opts),
     async planPeriod(input, execute, versions) {
       const plan = planPeriod(...(await snapshot()), input);
       return applyNoteWrites(

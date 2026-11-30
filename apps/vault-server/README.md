@@ -1,40 +1,72 @@
 # @ai-coach/vault-server
 
-**The vault server**: the one program that opens your vault. ai-coach and your AI agent both ask it, over the [Model Context Protocol](https://modelcontextprotocol.io).
+**The vault server and CLI composition root.** It is the single process that opens your Obsidian [vault](../../docs/guide/glossary.md), composes [`vault-application`](../../libs/vault/application/README.md) with its adapters, and exposes vault capabilities to `ai-coach` and AI agents over the [Model Context Protocol](https://modelcontextprotocol.io) or a loopback HTTP view.
 
-It composes the vault from [`vault-application`](../../libs/vault/application/README.md) and its adapters, and wraps it in MCP tools: reading and searching notes, recording sessions, filing, converting books, the climb, and planning. Every tool that writes previews first, and writes only when called again with `execute: true`.
+## What it does not do
 
-## Running it
+- **No vault business rules or query projections.** Filtering, period math, planning projections, and write planning live in [`vault-domain`](../../libs/vault/domain/README.md) and [`vault-application`](../../libs/vault/application/README.md); handlers here stay thin transport wrappers.
+- **No coaching, LLM, or terminal UI logic.** Nothing in `scope:coach` may be imported here, and nothing in the workspace may import this app (enforced by Nx/ESLint boundary tags).
+- **No unpreviewed writes.** Every mutating MCP tool previews first and writes only when called again with `execute: true` and matching version hashes.
 
-The workspace build produces `dist/main.js`, the `coach-vault` command:
+## Architecture fit
 
-```sh
-node apps/vault-server/dist/main.js serve --vault ~/Documents/my-vault   # MCP on stdio
-node apps/vault-server/dist/main.js view --vault ~/Documents/my-vault    # graph view on http://127.0.0.1:4747
+- **Scope:** `scope:vault`
+- **Style:** `architecture:hexagonal` (`type:app`, `app:vault-server`)
+- **Depends on:** `@ai-coach/vault-application`, `@ai-coach/vault-domain`, `@ai-coach/vault-adapter-fs`, `@ai-coach/vault-adapter-markdown`, `@ai-coach/vault-adapter-pdf`, `@ai-coach/vault-adapter-search`, `@ai-coach/vault-adapter-view`, `@modelcontextprotocol/sdk`, `zod`
+- **Used by:** `coach` CLI (via [`adapter-vault-mcp`](../../libs/coach/adapter-vault-mcp/README.md) over stdio MCP) and external AI agents configured with `life-vault`
+
+```text
+[coach CLI / AI agent] ──MCP stdio──▶ [@ai-coach/vault-server] ──▶ [vault-application] ──▶ [vault-domain]
+                                              ▲       │
+[Browser on 127.0.0.1] ─────HTTP──────────────┘       └──▶ [vault-adapter-* (fs, markdown, pdf, search, view)]
 ```
 
-You rarely start it yourself:
+## Internal architecture & rules
 
-- **The `coach` CLI** starts `serve` for each command and stops it after. It finds the server in this checkout, unless `docsMcpBin` says otherwise. `coach view` starts `view`.
-- **Your AI agent** starts its own copy from its MCP settings (`.mcp.json` for Claude Code), registered as `life-vault`. See the [planning skills](../../.agents/skills/README.md#set-it-up).
+- **Composition root:** `src/compose.ts` wires `createVault` to the filesystem, markdown, PDF, and search adapters.
+- **CLI layer (`src/cli/`):** `serve.ts` and `view.ts` share `flags.ts` (`node:util` `parseArgs`) and `resolve.ts` (vault root discovery), dispatched from `src/main.ts`.
+- **MCP transport layer (`src/mcp/`):** `server.ts` registers every tool from `registry.ts` onto an `McpServer`. Tool modules are organized by domain (`notes/`, `reading/`, `climb/`, `planning/`); shared Zod primitives, annotation presets, and refusal helpers live in `src/mcp/shared/`, and tool modules do not cross-import one another.
+- **No comments in source code:** Keep TypeScript source files comment-free ([ADR-AIC-0011](../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0011-source-code-carries-no-comments.md)).
 
-The vault comes from `--vault`, else `DOCS_MCP_VAULT`, else `vault.root` in `~/.config/docs-mcp/config.json`. `view` also takes `--port`.
+## Public surface
 
-## Adding a tool
+- **`coach-vault serve`** — starts the MCP server on stdio for `coach` and AI agents (see [Setup](../../docs/guide/setup.md) and [Configuration](../../docs/guide/configuration.md)).
+- **`coach-vault view`** — serves the local graph, plans, and climb web UI on `127.0.0.1` (see [Vault view](../../docs/guide/vault-view.md)).
+- **MCP tool groups** — reading and searching notes (`list_notes`, `read_note`, `search`, `vault_graph`), sparring and [the climb](../../docs/guide/the-climb.md) (`due_for_review`, `tier2_payload`, `record_session`, `climb`, `rebuild_climb`, `write_structure`, `list_topics`, `save_guideline`), filing and raw books (`init_vault`, `capture`, `file_note`, `archive_project`, `list_raw`, `convert_raw`, `reading_progress`, `mark_read`, `write_summary`, `add_reading_notes`, `find_passages`, `marked_passages`, `create_concept`, `extend_concept`), and [planning](../../docs/guide/planning.md) (`planning_overview`, `plan_period`, `plan_days`, `add_tasks`, `add_habits`, `update_task`, `set_frontmatter`, `edit_note`, `create_workstream`, `roll_over`, `review_period`, `harvest_workstream`).
 
-New vault abilities go here and in the vault libraries, not in the coach (ADR-AIC-0048):
+## How to extend it
 
-1. Add the behaviour to [`vault-domain`](../../libs/vault/domain/README.md) or [`vault-application`](../../libs/vault/application/README.md), with tests. If it needs something new from outside (a file, a library), add a port to `vault-application` and an adapter for it.
-2. Add a tool in `src/tools/vault/` and register it in `src/tools/vault.ts`.
-3. Wrap it in [`adapter-vault-mcp`](../../libs/coach/adapter-vault-mcp/README.md) if the coach needs it. Update [`.agents/skills/vault-planning/tools.md`](../../.agents/skills/vault-planning/tools.md) if a planning skill uses it.
+1. Implement the domain rule or use case in [`vault-domain`](../../libs/vault/domain/README.md) or [`vault-application`](../../libs/vault/application/README.md) with unit tests.
+2. Add a thin MCP tool under the matching domain folder in `src/mcp/` (`notes/`, `reading/`, `climb/`, or `planning/`) reusing primitives from `src/mcp/shared/schemas.ts`, and register it in `src/mcp/registry.ts`.
+3. If `coach` or a planning skill calls the tool, wrap it in [`adapter-vault-mcp`](../../libs/coach/adapter-vault-mcp/README.md) and update [`.agents/skills/vault-planning/tools.md`](../../.agents/skills/vault-planning/tools.md).
+4. Add handler/MCP tests in `src/mcp/mcp.test.ts` and run `npm exec nx run @ai-coach/vault-server:lint`, `typecheck`, `test`, and `build`.
 
-This package may import only the `scope:vault` libraries, the MCP SDK, `zod` and Node. The Nx tags (`scope:vault`, `architecture:hexagonal`, `type:app`, `app:vault-server`) enforce that, and nothing may import this app.
+## Running & testing
 
-## Tests
+The build outputs `dist/main.js` (the `coach-vault` binary). The vault path comes from `--vault`, `DOCS_MCP_VAULT`, or `~/.config/docs-mcp/config.json`:
 
-`npx nx test @ai-coach/vault-server` runs two groups of tests against temporary vaults:
+```sh
+node apps/vault-server/dist/main.js serve --vault ~/Documents/my-vault
+node apps/vault-server/dist/main.js view --vault ~/Documents/my-vault --port=4747
+```
 
-- `src/vault/__tests__/` tests the composed vault: `composeVault` with the real adapters, and the graph view over real HTTP on loopback. No test touches your vault.
-- `src/tools/__tests__/` calls the tools, mostly through their handlers. One test connects a real MCP client over an in-memory transport.
+See [Setup](../../docs/guide/setup.md), [Vault view](../../docs/guide/vault-view.md), and the [planning skills](../../.agents/skills/README.md#set-it-up) for full usage.
 
-`src/compose.ts` is where the vault's ports meet their adapters ([ADR-AIC-0052](../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0052-split-the-vault-into-hexagonal-domain-application-and-adapter-libraries.md)).
+```sh
+npm exec nx lint @ai-coach/vault-server
+npm exec nx typecheck @ai-coach/vault-server
+npm exec nx test @ai-coach/vault-server
+npm exec nx build @ai-coach/vault-server
+```
+
+### Tests
+
+Tests run with Vitest against isolated temporary directories and never touch your vault: `src/cli/*.test.ts` tests CLI flag parsing and the loopback HTTP view server, `src/mcp/mcp.test.ts` tests MCP tool handlers and an in-memory MCP client/server connection, and `src/integration/` exercises `composeVault` with real adapters across `notes/`, `reading/`, `climb/`, and `planning/`.
+
+## Key ADRs
+
+- [ADR-AIC-0048](../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0048-keep-the-vault-server-in-this-repository-behind-the-same-mcp-boundary.md) — keeps the vault server in this monorepo behind the MCP boundary.
+- [ADR-AIC-0052](../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0052-split-the-vault-into-hexagonal-domain-application-and-adapter-libraries.md) — defines the hexagonal split that `src/compose.ts` wires together.
+- [ADR-AIC-0029](../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0029-plan-the-vault-with-agent-skills-through-the-vault-tools-only.md) — requires agent planning skills to go exclusively through the vault MCP tools.
+- [ADR-AIC-0011](../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0011-source-code-carries-no-comments.md) — keeps source code free of comments.
+- [ADR-AIC-0060](../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0060-standardize-documentation-roles-and-package-readmes-with-an-eight-section-blueprint-and-agent-skill.md) — governs this README's eight-section structure.

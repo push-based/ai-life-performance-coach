@@ -12,6 +12,7 @@ export * from './lib/filing.js';
 export * from './lib/harvest.js';
 export * from './lib/note-edits.js';
 export * from './lib/plans.js';
+export * from './lib/planning-overview.js';
 export * from './lib/plansview.js';
 export * from './lib/record.js';
 export * from './lib/review.js';

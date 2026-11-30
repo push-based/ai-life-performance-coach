@@ -20,12 +20,12 @@ export async function main(
   const [command, ...rest] = argv;
   switch (command) {
     case 'serve': {
-      const { serveVault } = await import('./serve-vault.js');
+      const { serveVault } = await import('./cli/serve.js');
       await serveVault({ cwd: io.cwd, argv: rest, env: process.env });
       return 0;
     }
     case 'view':
-      return (await import('./commands/view.js')).run(rest, io);
+      return (await import('./cli/view.js')).run(rest, io);
     default:
       console.error(USAGE);
       return command === undefined || command === '--help' ? 0 : 2;
