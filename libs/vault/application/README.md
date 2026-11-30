@@ -2,7 +2,7 @@
 
 **What you can do with your vault.** This package holds the vault's use cases: scanning notes, recording sessions, filing, converting books, concepts, the climb, planning, roll-over, review and the graph view's data. It reaches the vault only through ports, so it never opens a file itself.
 
-It has no MCP and no terminal. [`vault-server`](../../../apps/vault-server/README.md) composes it with its adapters and offers it as tools over MCP, and that server is how the coach and Claude Code reach it (ADR-AIC-0048). Nothing outside `scope:vault` may import it.
+It has no MCP and no terminal. [`vault-mcp-server`](../../../apps/vault-mcp-server/README.md) composes it with its adapters and offers it as tools over MCP, and [`vault-view-server`](../../../apps/vault-view-server/README.md) serves its local web UI (ADR-AIC-0048, ADR-AIC-0061). Nothing outside `scope:vault` may import it.
 
 ## What's inside
 
@@ -41,4 +41,4 @@ It has no MCP and no terminal. [`vault-server`](../../../apps/vault-server/READM
 npx nx test @ai-coach/vault-application
 ```
 
-These run in memory, with `createMemoryNoteStore` from `src/testing`. The tests of the composed vault, against real temporary folders, live in [`vault-server`](../../../apps/vault-server/README.md#tests).
+These run in memory, with `createMemoryNoteStore` from `src/testing`. The tests of the composed vault, against real temporary folders, live in [`vault-mcp-server`](../../../apps/vault-mcp-server/README.md#tests).

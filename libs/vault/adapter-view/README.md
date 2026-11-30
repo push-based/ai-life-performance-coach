@@ -16,4 +16,4 @@ Start it with `npm run coach -- view`.
 npx nx test @ai-coach/vault-adapter-view
 ```
 
-This checks that the pages load nothing from off the machine. The server itself is tested over real HTTP in [`vault-server`](../../../apps/vault-server/README.md#tests).
+This checks that the pages load nothing from off the machine. The server itself is tested over real HTTP in [`vault-view-server`](../../../apps/vault-view-server/README.md#tests).

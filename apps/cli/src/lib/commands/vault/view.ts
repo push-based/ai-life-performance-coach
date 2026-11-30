@@ -3,8 +3,9 @@ import type { CoachConfig } from '../../config.js';
 import { paint, type Terminal } from '../../terminal/index.js';
 
 export function view(config: CoachConfig, term: Terminal): Promise<void> {
-  const args = [config.docsMcpBin, 'view'];
+  const args = [config.vaultViewBin];
   if (config.vault) args.push('--vault', config.vault);
+  else args.push('--vault');
   term.print(
     paint(
       'dim',

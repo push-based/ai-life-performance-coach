@@ -2,9 +2,9 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig(() => ({
   root: import.meta.dirname,
-  cacheDir: '../../node_modules/.vite/apps/vault-server',
+  cacheDir: '../../node_modules/.vite/apps/vault-view-server',
   test: {
-    name: '@ai-coach/vault-server',
+    name: '@ai-coach/vault-view-server',
     watch: false,
     passWithNoTests: true,
     globals: true,

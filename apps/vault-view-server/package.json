@@ -1,5 +1,5 @@
 {
-  "name": "@ai-coach/vault-server",
+  "name": "@ai-coach/vault-view-server",
   "version": "0.0.1",
   "private": true,
   "type": "module",
@@ -20,7 +20,7 @@
       "scope:vault",
       "architecture:hexagonal",
       "type:app",
-      "app:vault-server"
+      "app:vault-view-server"
     ]
   },
   "dependencies": {
@@ -30,12 +30,9 @@
     "@ai-coach/vault-adapter-search": "*",
     "@ai-coach/vault-adapter-view": "*",
     "@ai-coach/vault-application": "*",
-    "@ai-coach/vault-domain": "*",
-    "@modelcontextprotocol/sdk": "^1.32.2",
-    "tslib": "^2.3.0",
-    "zod": "^4.6.7"
+    "tslib": "^2.3.0"
   },
   "bin": {
-    "coach-vault": "./dist/main.js"
+    "coach-vault-view": "./dist/main.js"
   }
 }

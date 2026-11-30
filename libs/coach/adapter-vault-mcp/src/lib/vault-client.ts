@@ -100,7 +100,7 @@ export function vaultOptionsFromEnv(
   const serverBin = env['DOCS_MCP_BIN'];
   if (!serverBin) {
     throw new Error(
-      'DOCS_MCP_BIN is not set: point it at apps/vault-server/dist/main.js',
+      'DOCS_MCP_BIN is not set: point it at apps/vault-mcp-server/dist/main.js',
     );
   }
   return { serverBin, vault: env['DOCS_MCP_VAULT'] || undefined };

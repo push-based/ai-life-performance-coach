@@ -1,4 +1,4 @@
-import { createVault } from '../integration/fixtures.js';
+import { composeVault as createVault } from './compose.js';
 import {
   existsSync,
   mkdtempSync,

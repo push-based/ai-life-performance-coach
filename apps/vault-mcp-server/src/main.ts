@@ -7,10 +7,9 @@ export interface CliIo {
 }
 
 export const USAGE = [
-  'usage: coach-vault <command> [options]',
+  'usage: coach-vault-mcp <command> [options]',
   '',
   '  serve --vault [<path>] [--vault-config=<path>]   serve the vault over MCP on stdio',
-  '  view --vault [<path>] [--port=<n>]               the vault graph, plans and climb pages on 127.0.0.1 (default port 4747)',
 ].join('\n');
 
 export async function main(
@@ -24,8 +23,6 @@ export async function main(
       await serveVault({ cwd: io.cwd, argv: rest, env: process.env });
       return 0;
     }
-    case 'view':
-      return (await import('./cli/view.js')).run(rest, io);
     default:
       console.error(USAGE);
       return command === undefined || command === '--help' ? 0 : 2;

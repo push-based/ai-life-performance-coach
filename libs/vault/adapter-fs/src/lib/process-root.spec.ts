@@ -1,20 +1,23 @@
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { parseVaultFlags, parseViewFlags } from './flags.js';
-import { workspaceRootsAbove } from './resolve.js';
+import {
+  parseVaultFlags,
+  parseViewFlags,
+  workspaceRootsAbove,
+} from './process-root.js';
 
 let dir: string;
 
 beforeEach(() => {
-  dir = mkdtempSync(join(tmpdir(), 'vault-cli-'));
+  dir = mkdtempSync(join(tmpdir(), 'vault-process-root-'));
 });
 
 afterEach(() => {
   rmSync(dir, { recursive: true, force: true });
 });
 
-describe('CLI flags and vault resolution', () => {
+describe('process vault flags and workspace root detection', () => {
   it('reads --vault in both spellings and --vault-config', () => {
     expect(parseVaultFlags(['--vault', '/v'])).toEqual({
       vault: '/v',

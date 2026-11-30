@@ -4,4 +4,4 @@
 
 ## Tests
 
-It has no tests of its own. The conversion tests in [`vault-server`](../../../apps/vault-server/README.md#tests) convert real PDFs through it.
+It has no tests of its own. The conversion tests in [`vault-mcp-server`](../../../apps/vault-mcp-server/README.md#tests) convert real PDFs through it.

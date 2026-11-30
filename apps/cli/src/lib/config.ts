@@ -17,15 +17,22 @@ import {
   type SparringRules,
 } from '@ai-coach/domain';
 
-function defaultVaultServerBin(): string {
+function defaultVaultMcpServerBin(): string {
   return fileURLToPath(
-    new URL('../../../vault-server/dist/main.js', import.meta.url),
+    new URL('../../../vault-mcp-server/dist/main.js', import.meta.url),
+  );
+}
+
+function defaultVaultViewServerBin(): string {
+  return fileURLToPath(
+    new URL('../../../vault-view-server/dist/main.js', import.meta.url),
   );
 }
 
 const ConfigFile = z.strictObject({
   vault: z.string().min(1).optional(),
   docsMcpBin: z.string().min(1).optional(),
+  vaultViewBin: z.string().min(1).optional(),
   stateDir: z.string().min(1).optional(),
   ollama: z
     .strictObject({
@@ -70,6 +77,7 @@ export interface CoachConfig {
   configFile: string | null;
   vault: string | undefined;
   docsMcpBin: string;
+  vaultViewBin: string;
   stateDir: string;
   ollama: {
     model: string | undefined;
@@ -176,7 +184,10 @@ export function loadConfig(options: LoadConfigOptions = {}): CoachConfig {
       : path(file.vault),
     docsMcpBin: fromEnv('DOCS_MCP_BIN')
       ? expand(env['DOCS_MCP_BIN']!, home, cwd)
-      : (path(file.docsMcpBin) ?? defaultVaultServerBin()),
+      : (path(file.docsMcpBin) ?? defaultVaultMcpServerBin()),
+    vaultViewBin: fromEnv('VAULT_VIEW_BIN')
+      ? expand(env['VAULT_VIEW_BIN']!, home, cwd)
+      : (path(file.vaultViewBin) ?? defaultVaultViewServerBin()),
     stateDir:
       path(file.stateDir) ??
       join(

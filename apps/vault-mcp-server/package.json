@@ -1,0 +1,40 @@
+{
+  "name": "@ai-coach/vault-mcp-server",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "main": "./dist/main.js",
+  "module": "./dist/main.js",
+  "types": "./dist/main.d.ts",
+  "exports": {
+    "./package.json": "./package.json",
+    ".": {
+      "@org/source": "./src/main.ts",
+      "types": "./dist/main.d.ts",
+      "import": "./dist/main.js",
+      "default": "./dist/main.js"
+    }
+  },
+  "nx": {
+    "tags": [
+      "scope:vault",
+      "architecture:hexagonal",
+      "type:app",
+      "app:vault-mcp-server"
+    ]
+  },
+  "dependencies": {
+    "@ai-coach/vault-adapter-fs": "*",
+    "@ai-coach/vault-adapter-markdown": "*",
+    "@ai-coach/vault-adapter-pdf": "*",
+    "@ai-coach/vault-adapter-search": "*",
+    "@ai-coach/vault-application": "*",
+    "@ai-coach/vault-domain": "*",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "tslib": "^2.3.0",
+    "zod": "^4.6.7"
+  },
+  "bin": {
+    "coach-vault-mcp": "./dist/main.js"
+  }
+}
