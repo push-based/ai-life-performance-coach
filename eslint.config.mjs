@@ -1,4 +1,5 @@
 import { builtinModules } from 'node:module';
+import angular from 'angular-eslint';
 import nx from '@nx/eslint-plugin';
 
 const NODE = ['node:*'];
@@ -206,6 +207,49 @@ export default [
           ],
         },
       ],
+    },
+  },
+  ...angular.configs.tsRecommended.map((config) => ({
+    ...config,
+    files: ['apps/vault-view/**/*.ts', 'libs/vault-view/**/*.ts'],
+  })),
+  {
+    files: ['apps/vault-view/**/*.ts', 'libs/vault-view/**/*.ts'],
+    processor: angular.processInlineTemplates,
+    rules: {
+      '@angular-eslint/prefer-on-push-component-change-detection': 'warn',
+      '@angular-eslint/directive-selector': [
+        'error',
+        { type: 'attribute', prefix: 'vault', style: 'camelCase' },
+      ],
+      '@angular-eslint/component-selector': [
+        'error',
+        { type: 'element', prefix: 'vault', style: 'kebab-case' },
+      ],
+      'no-restricted-syntax': [
+        'warn',
+        {
+          selector:
+            "Decorator[expression.callee.name='Component'] Property[key.name='styles']",
+          message:
+            'No internal CSS allowed: move component styles to a separate .css file referenced via styleUrl.',
+        },
+      ],
+    },
+  },
+  ...angular.configs.templateRecommended.map((config) => ({
+    ...config,
+    files: ['apps/vault-view/**/*.html', 'libs/vault-view/**/*.html'],
+  })),
+  ...angular.configs.templateAccessibility.map((config) => ({
+    ...config,
+    files: ['apps/vault-view/**/*.html', 'libs/vault-view/**/*.html'],
+  })),
+  {
+    files: ['apps/vault-view/**/*.html', 'libs/vault-view/**/*.html'],
+    rules: {
+      '@angular-eslint/template/click-events-have-key-events': 'warn',
+      '@angular-eslint/template/interactive-supports-focus': 'warn',
     },
   },
 ];

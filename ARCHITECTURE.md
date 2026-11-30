@@ -136,9 +136,19 @@ Adapters never import each other, and nothing imports `apps/*`. Nothing in `scop
 - The only data that may leave the machine is a `Tier2Payload`. The Gemini adapter accepts nothing else and re-checks it.
 - Source code carries no comments (ADR-AIC-0011). Names and tests carry the meaning.
 
+### Frontend standards (`vault-view`)
+
+`apps/vault-view` and `libs/vault-view/*` follow the Angular layered standards in [ADR-AIC-0062](kb/source/initiatives/ai-coach/decisions/ADR-AIC-0062-establish-angular-frontend-architecture-standards-ui-component-types-and-nx-guardrails-for-vault-view.md):
+
+- **`data-access`**: pure HTTP API services and focused signal stores/facades (no raw `globalThis.location`/`document`, no god-stores).
+- **`ui`**: pure presentational components (`input()`/`output()` only, `ChangeDetectionStrategy.OnPush`, zero `data-access` imports or injection), organized into **primitives** (atoms), **composite / wrapper UI components** (wrapping other `ui` components without injecting `data-access`), and **layout / shell UI components**.
+- **`feat-*`**: thin smart containers composing `ui` components and binding to `data-access` facades, lazy-loaded from `apps/vault-view`.
+- **`util`**: pure, framework-free TypeScript helpers.
+- **Components & files**: explicit `ChangeDetectionStrategy.OnPush`, **no internal CSS** (`styles:` is forbidden; all styles live in separate `.css` files via `styleUrl`), external `.html` templates once inline templates exceed ~40 lines, and a ~250 LOC soft cap per file.
+
 ## Enforcement
 
-`npm exec nx run-many -- -t lint` runs `@nx/enforce-module-boundaries` with the tags above (ADR-AIC-0051):
+`npm exec nx run-many -- -t lint` runs `@nx/enforce-module-boundaries` with the tags above (ADR-AIC-0051) and `angular-eslint` across `apps/vault-view` and `libs/vault-view/*` (ADR-AIC-0062):
 
 - `scope:*` isolates domains (`scope:coach`, `scope:vault`, `scope:vault-view`, `scope:docs`), allowing each to depend only on itself and `scope:shared`.
 - `architecture:hexagonal` and `architecture:layered` isolate architectural styles, allowing each to depend only on its own style and `scope:shared`.

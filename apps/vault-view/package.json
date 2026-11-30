@@ -48,6 +48,13 @@
           "command": "npm run build",
           "cwd": "apps/vault-view"
         }
+      },
+      "typecheck": {
+        "executor": "nx:run-commands",
+        "options": {
+          "command": "npx ngc --noEmit -p tsconfig.json",
+          "cwd": "apps/vault-view"
+        }
       }
     }
   }

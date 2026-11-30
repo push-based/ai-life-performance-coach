@@ -14,7 +14,16 @@
       "scope:vault-view",
       "architecture:layered",
       "type:feat"
-    ]
+    ],
+    "targets": {
+      "typecheck": {
+        "executor": "nx:run-commands",
+        "options": {
+          "command": "npx ngc --noEmit -p tsconfig.json",
+          "cwd": "libs/vault-view/feat-climb"
+        }
+      }
+    }
   },
   "dependencies": {
     "@ai-coach/vault-view-data-access": "*",

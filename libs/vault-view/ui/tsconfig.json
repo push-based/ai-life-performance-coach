@@ -1,0 +1,5 @@
+{
+  "extends": "../../../apps/vault-view/tsconfig.json",
+  "files": [],
+  "include": ["src/**/*.ts"]
+}
