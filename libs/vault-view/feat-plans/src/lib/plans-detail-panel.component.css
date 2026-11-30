@@ -1,0 +1,113 @@
+.vault-detail {
+  overflow: auto;
+  height: 100%;
+  border-left: 1px solid var(--line);
+  background: var(--panel);
+  padding: 16px 18px 24px;
+}
+h3 {
+  margin: 0 0 4px;
+  font-size: 16px;
+}
+h2 {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin: 16px 0 8px;
+}
+.close {
+  float: right;
+}
+.btn {
+  border: 1px solid var(--line-strong);
+  background: var(--raised);
+  border-radius: 8px;
+  padding: 4px 10px;
+  cursor: pointer;
+  color: inherit;
+}
+.btn:hover {
+  background: var(--raised-2);
+}
+.muted {
+  color: var(--muted);
+  font-size: 13px;
+}
+.faint {
+  color: var(--faint);
+  font-size: 13px;
+}
+.owner {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.owner.inline {
+  display: inline;
+  margin-left: 6px;
+}
+ul {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 16px;
+}
+li {
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+}
+.meta {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 3px;
+}
+.vault-tag {
+  display: inline-block;
+  font: 600 10.5px/1 var(--mono);
+  padding: 3px 5px;
+  border-radius: 5px;
+  background: var(--raised-2);
+  color: var(--muted);
+  white-space: nowrap;
+  margin-top: 4px;
+}
+.vault-tag.slip {
+  color: var(--slip);
+}
+.state-done {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+.links {
+  display: flex;
+  gap: 10px;
+  font-size: 12px;
+  margin-top: 4px;
+}
+.links a {
+  color: var(--accent);
+  text-decoration: none;
+}
+.links a:hover {
+  text-decoration: underline;
+}
+.dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+.dot.met {
+  background: var(--met);
+}
+.dot.open {
+  background: var(--open);
+}
+.dot.missed {
+  background: var(--missed);
+}
+.dot.dropped {
+  background: var(--dropped);
+}

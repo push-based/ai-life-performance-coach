@@ -1,0 +1,30 @@
+.vault-reader {
+  font: 14.5px/1.62 var(--serif);
+  color: color-mix(in srgb, var(--text) 85%, var(--bg));
+  max-height: 360px;
+  overflow: auto;
+}
+.muted {
+  color: var(--muted);
+  font-family: var(--font);
+  font-size: 13px;
+}
+.skeleton {
+  height: 12px;
+  border-radius: 6px;
+  background: var(--raised-2);
+  margin-bottom: 10px;
+}
+
+.w-100 {
+  width: 100%;
+}
+.w-92 {
+  width: 92%;
+}
+.w-96 {
+  width: 96%;
+}
+.w-70 {
+  width: 70%;
+}

@@ -97,63 +97,7 @@ import { ClimbStairsTabComponent } from './climb-stairs-tab.component.js';
       }
     </div>
   `,
-  styles: `
-    .vault-climb-shell {
-      display: flex;
-      flex-direction: column;
-      height: 100vh;
-      padding-top: 84px;
-    }
-    .vault-climb-bar {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      padding: 10px 18px;
-      border-bottom: 1px solid var(--line);
-      background: var(--panel);
-    }
-    .group-btns {
-      display: inline-flex;
-      gap: 4px;
-    }
-    .spacer {
-      flex: 1;
-    }
-    .btn {
-      border: 1px solid var(--line-strong);
-      background: var(--raised);
-      border-radius: 8px;
-      padding: 5px 10px;
-      cursor: pointer;
-      color: inherit;
-      font: inherit;
-    }
-    .btn:hover {
-      background: var(--raised-2);
-    }
-    .btn[aria-pressed='true'] {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-    }
-    select {
-      background: var(--raised);
-      border: 1px solid var(--line-strong);
-      border-radius: 8px;
-      padding: 5px 8px;
-      color: inherit;
-      font: inherit;
-    }
-    .vault-climb-body {
-      flex: 1;
-      min-height: 0;
-      overflow: auto;
-    }
-    .error {
-      padding: 24px;
-      color: var(--wrong);
-    }
-  `,
+  styleUrl: './climb-page.component.css',
 })
 export class ClimbPageComponent {
   public readonly store = inject(ClimbStore);

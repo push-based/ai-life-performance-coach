@@ -227,12 +227,12 @@ export default [
         { type: 'element', prefix: 'vault', style: 'kebab-case' },
       ],
       'no-restricted-syntax': [
-        'warn',
+        'error',
         {
           selector:
             "Decorator[expression.callee.name='Component'] Property[key.name='styles']",
           message:
-            'No internal CSS allowed: move component styles to a separate .css file referenced via styleUrl.',
+            'No inline styles allowed: move component styles to a separate .css file referenced via styleUrl.',
         },
       ],
     },
@@ -248,6 +248,10 @@ export default [
   {
     files: ['apps/vault-view/**/*.html', 'libs/vault-view/**/*.html'],
     rules: {
+      '@angular-eslint/template/no-inline-styles': [
+        'error',
+        { allowBindToStyle: true },
+      ],
       '@angular-eslint/template/click-events-have-key-events': 'warn',
       '@angular-eslint/template/interactive-supports-focus': 'warn',
     },

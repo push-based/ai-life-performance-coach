@@ -73,11 +73,7 @@ import {
             [class.off]="store.hiddenKinds().has(item[0])"
             (click)="store.toggleKind(item[0])"
           >
-            <i
-              class="mark"
-              [class]="item[2]"
-              style="background: var(--muted)"
-            ></i>
+            <i class="mark dot-muted" [class]="item[2]"></i>
             <span class="name">{{ item[1] }}</span>
             <span class="count">{{ kindCount(item[0]) }}</span>
           </button>
@@ -155,142 +151,7 @@ import {
       </div>
     </aside>
   `,
-  styles: `
-    .vault-filters {
-      width: 272px;
-      height: 100%;
-      padding: 14px;
-      overflow: auto;
-    }
-    .search {
-      position: relative;
-      display: block;
-    }
-    .search svg {
-      position: absolute;
-      left: 11px;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 16px;
-      height: 16px;
-      stroke: var(--faint);
-      fill: none;
-      stroke-width: 2;
-    }
-    .search input {
-      width: 100%;
-      height: 40px;
-      padding: 0 40px 0 36px;
-      border-radius: 11px;
-      border: 1px solid var(--line);
-      background: var(--raised);
-      color: inherit;
-      font: inherit;
-      outline: none;
-    }
-    .search input:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 4px var(--accent-soft);
-    }
-    .search kbd {
-      position: absolute;
-      right: 9px;
-      top: 50%;
-      transform: translateY(-50%);
-      font: 600 11px/1 var(--mono);
-      padding: 3px 6px;
-      border-radius: 5px;
-      border: 1px solid var(--line-strong);
-      border-bottom-width: 2px;
-      background: var(--raised);
-      color: var(--muted);
-    }
-    .section-title {
-      margin: 18px 4px 8px;
-      font-size: 11px;
-      font-weight: 650;
-      letter-spacing: 0.09em;
-      text-transform: uppercase;
-      color: var(--faint);
-    }
-    .chips {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-    .chip {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      width: 100%;
-      padding: 7px 8px;
-      border-radius: 9px;
-      border: 0;
-      background: none;
-      color: inherit;
-      font: inherit;
-      cursor: pointer;
-      text-align: left;
-    }
-    .chip:hover {
-      background: var(--raised);
-    }
-    .chip.off {
-      opacity: 0.38;
-    }
-    .chip .name {
-      flex: 1;
-      font-size: 13px;
-    }
-    .chip .count {
-      font: 550 12px var(--mono);
-      color: var(--muted);
-      font-variant-numeric: tabular-nums;
-    }
-    .mark {
-      width: 12px;
-      height: 12px;
-      flex: none;
-      border-radius: 50%;
-      display: inline-block;
-    }
-    .mark.sq {
-      border-radius: 3px;
-    }
-    .mark.dia {
-      border-radius: 2px;
-      transform: rotate(45deg) scale(0.82);
-    }
-    .mark.hex {
-      border-radius: 0;
-      clip-path: polygon(
-        50% 0%,
-        93.3% 25%,
-        93.3% 75%,
-        50% 100%,
-        6.7% 75%,
-        6.7% 25%
-      );
-    }
-    .mark.ring {
-      background: transparent;
-      border: 2.5px solid;
-    }
-    .mark.ws-draft {
-      border: 2px dashed;
-    }
-    .mark.ws-ready {
-      border: 2.5px solid;
-    }
-    .mark.ws-finished {
-      box-shadow: inset 0 0 0 2px var(--halo);
-    }
-    .mark.ws-migrated {
-      box-shadow:
-        0 0 0 1.5px var(--panel-solid),
-        0 0 0 3px currentColor;
-    }
-  `,
+  styleUrl: './graph-filters.component.css',
 })
 export class GraphFiltersComponent {
   public readonly store = inject(GraphStore);

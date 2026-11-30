@@ -117,10 +117,7 @@ import { PlansDetailPanelComponent } from './plans-detail-panel.component.js';
             />
             <div class="legend">
               <span>
-                <span
-                  class="legend-cell"
-                  style="background: rgba(var(--done-rgb), 0.55)"
-                ></span>
+                <span class="legend-cell done"></span>
                 done (size-weighted)
               </span>
               <span>
@@ -150,129 +147,7 @@ import { PlansDetailPanelComponent } from './plans-detail-panel.component.js';
       }
     </div>
   `,
-  styles: `
-    .vault-plans-shell {
-      display: flex;
-      flex-direction: column;
-      height: 100vh;
-      padding-top: 84px;
-    }
-    .vault-plans-bar {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      padding: 10px 18px;
-      border-bottom: 1px solid var(--line);
-      background: var(--panel);
-    }
-    .span {
-      font: 600 15px/1 var(--mono);
-      min-width: 7.5em;
-      text-align: center;
-    }
-    .btn {
-      border: 1px solid var(--line-strong);
-      background: var(--raised);
-      border-radius: 8px;
-      padding: 5px 10px;
-      cursor: pointer;
-      color: inherit;
-      font: inherit;
-    }
-    .btn:hover {
-      background: var(--raised-2);
-    }
-    .btn[aria-pressed='true'] {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-    }
-    .group {
-      display: inline-flex;
-      gap: 4px;
-    }
-    .vault-plans-grid {
-      flex: 1;
-      display: grid;
-      grid-template-columns: minmax(260px, 340px) 1fr;
-      min-height: 0;
-    }
-    .vault-plans-grid.with-panel {
-      grid-template-columns: minmax(260px, 340px) 1fr minmax(300px, 380px);
-    }
-    .pane {
-      overflow: auto;
-      min-height: 0;
-    }
-    .pane + .pane {
-      border-left: 1px solid var(--line);
-    }
-    h2 {
-      font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--muted);
-      margin: 16px 18px 8px;
-    }
-    .empty {
-      color: var(--faint);
-      padding: 8px 18px;
-    }
-    .legend {
-      display: flex;
-      gap: 14px;
-      flex-wrap: wrap;
-      align-items: center;
-      padding: 0 18px 18px;
-      color: var(--muted);
-      font-size: 12px;
-    }
-    .legend-cell {
-      width: 22px;
-      height: 14px;
-      border-radius: 4px;
-      display: inline-block;
-      vertical-align: middle;
-      margin-right: 5px;
-    }
-    .legend-cell.planned {
-      box-shadow: inset 0 0 0 1.5px var(--planned);
-      background-image: repeating-linear-gradient(
-        135deg,
-        transparent 0 5px,
-        var(--accent-soft) 5px 7px
-      );
-    }
-    .legend-dot {
-      display: inline-block;
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-    }
-    .legend-dot.met {
-      background: var(--met);
-    }
-    .legend-dot.open {
-      background: var(--open);
-    }
-    .legend-dot.missed {
-      background: var(--missed);
-    }
-    .legend-dot.dropped {
-      background: var(--dropped);
-    }
-    .legend-slip {
-      font: 600 10.5px/1 var(--mono);
-      padding: 3px 5px;
-      border-radius: 5px;
-      background: var(--raised-2);
-      color: var(--slip);
-    }
-    .error {
-      padding: 24px;
-      color: var(--missed);
-    }
-  `,
+  styleUrl: './plans-page.component.css',
 })
 export class PlansPageComponent {
   public readonly store = inject(PlansStore);
