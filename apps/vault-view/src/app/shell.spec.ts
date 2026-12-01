@@ -67,10 +67,7 @@ function createShellStore(options: {
 
 describe('ShellStore bootstrap', () => {
   beforeAll(() => {
-    TestBed.initTestEnvironment(
-      BrowserTestingModule,
-      platformBrowserTesting(),
-    );
+    TestBed.initTestEnvironment(BrowserTestingModule, platformBrowserTesting());
   });
 
   afterEach(() => {
