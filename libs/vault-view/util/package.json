@@ -14,6 +14,15 @@
       "scope:vault-view",
       "architecture:layered",
       "type:util"
-    ]
+    ],
+    "targets": {
+      "typecheck": {
+        "executor": "nx:run-commands",
+        "options": {
+          "command": "npx tsc --noEmit -p tsconfig.json",
+          "cwd": "libs/vault-view/util"
+        }
+      }
+    }
   }
 }

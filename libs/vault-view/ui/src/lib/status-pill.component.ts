@@ -14,18 +14,7 @@ import { Component, input } from '@angular/core';
       {{ label() }}
     </span>
   `,
-  styles: `
-    .vault-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      border: 1px solid;
-    }
-  `,
+  styleUrl: './status-pill.component.css',
 })
 export class StatusPillComponent {
   public readonly label = input.required<string>();

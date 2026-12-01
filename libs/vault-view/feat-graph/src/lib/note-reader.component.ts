@@ -98,76 +98,7 @@ import {
       }
     }
   `,
-  styles: `
-    p {
-      margin: 0 0 10px;
-    }
-    .nh {
-      margin: 14px 0 6px;
-      font: 650 13.5px/1.3 var(--font);
-      color: var(--text);
-    }
-    .code {
-      margin: 8px 0 12px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: var(--raised);
-      border: 1px solid var(--line);
-      font: 12px/1.5 var(--mono);
-      overflow-x: auto;
-      white-space: pre-wrap;
-    }
-    .quote,
-    .summary-box {
-      margin: 8px 0 12px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border-left: 3px solid var(--accent);
-      background: var(--raised);
-    }
-    .summary-box b {
-      display: block;
-      margin-bottom: 4px;
-      font: 650 11px/1.2 var(--font);
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--accent);
-    }
-    .li {
-      position: relative;
-      margin: 3px 0;
-    }
-    .bullet {
-      position: absolute;
-      left: 0;
-      color: var(--muted);
-    }
-    .wl {
-      display: inline;
-      padding: 0;
-      border: 0;
-      background: none;
-      color: var(--accent);
-      font: inherit;
-      cursor: pointer;
-    }
-    .wl:hover {
-      text-decoration: underline;
-    }
-    .wl.missing {
-      color: var(--faint);
-      cursor: default;
-    }
-    .mk-b {
-      font-weight: 700;
-      color: var(--text);
-    }
-    .mk-h {
-      background: color-mix(in srgb, var(--highlight) 32%, transparent);
-      border-radius: 3px;
-      padding: 0 2px;
-    }
-  `,
+  styleUrl: './note-reader.component.css',
 })
 export class NoteBlocksComponent {
   public readonly blocks = input.required<readonly NoteBlock[]>();
@@ -185,10 +116,10 @@ export class NoteBlocksComponent {
   template: `
     <div class="vault-reader">
       @if (loading()) {
-        <div class="skeleton" style="width: 100%"></div>
-        <div class="skeleton" style="width: 92%"></div>
-        <div class="skeleton" style="width: 96%"></div>
-        <div class="skeleton" style="width: 70%"></div>
+        <div class="skeleton w-100"></div>
+        <div class="skeleton w-92"></div>
+        <div class="skeleton w-96"></div>
+        <div class="skeleton w-70"></div>
       } @else if (failed()) {
         <p class="muted">Could not load the note.</p>
       } @else if (!blocks().length) {
@@ -202,25 +133,7 @@ export class NoteBlocksComponent {
       }
     </div>
   `,
-  styles: `
-    .vault-reader {
-      font: 14.5px/1.62 var(--serif);
-      color: color-mix(in srgb, var(--text) 85%, var(--bg));
-      max-height: 360px;
-      overflow: auto;
-    }
-    .muted {
-      color: var(--muted);
-      font-family: var(--font);
-      font-size: 13px;
-    }
-    .skeleton {
-      height: 12px;
-      border-radius: 6px;
-      background: var(--raised-2);
-      margin-bottom: 10px;
-    }
-  `,
+  styleUrl: './note-skeleton.component.css',
 })
 export class NoteReaderComponent {
   private readonly store = inject(GraphStore);

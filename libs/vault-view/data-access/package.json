@@ -14,7 +14,16 @@
       "scope:vault-view",
       "architecture:layered",
       "type:data-access"
-    ]
+    ],
+    "targets": {
+      "typecheck": {
+        "executor": "nx:run-commands",
+        "options": {
+          "command": "npx ngc --noEmit -p tsconfig.json",
+          "cwd": "libs/vault-view/data-access"
+        }
+      }
+    }
   },
   "dependencies": {
     "@ai-coach/vault-view-util": "*",

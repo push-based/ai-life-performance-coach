@@ -22,11 +22,7 @@ import { isGlobalShortcut } from '@ai-coach/vault-view-util';
       <router-outlet />
     </main>
   `,
-  styles: `
-    .vault-main {
-      min-height: 100vh;
-    }
-  `,
+  styleUrl: './app.component.css',
 })
 export class AppComponent {
   public readonly shell = inject(ShellStore);
