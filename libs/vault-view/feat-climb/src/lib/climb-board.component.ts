@@ -39,6 +39,7 @@ type BoardConfig = NonNullable<ReturnType<NgDiagramComponent['config']>>;
       <ng-diagram [model]="m" [config]="config" [nodeTemplateMap]="templates" />
     }
   `,
+  styleUrl: './climb-board.component.css',
 })
 export class ClimbBoardComponent {
   private readonly injector = inject(Injector);

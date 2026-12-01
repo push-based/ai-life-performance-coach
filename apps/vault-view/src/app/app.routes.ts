@@ -1,20 +1,27 @@
 import type { Routes } from '@angular/router';
-import { ClimbPageComponent } from '@ai-coach/vault-view-feat-climb';
-import { GraphPageComponent } from '@ai-coach/vault-view-feat-graph';
-import { PlansPageComponent } from '@ai-coach/vault-view-feat-plans';
 
 export const appRoutes: Routes = [
   {
     path: '',
-    component: GraphPageComponent,
+    pathMatch: 'full',
+    loadComponent: () =>
+      import('@ai-coach/vault-view-feat-graph').then(
+        (m) => m.GraphPageComponent,
+      ),
   },
   {
     path: 'plans',
-    component: PlansPageComponent,
+    loadComponent: () =>
+      import('@ai-coach/vault-view-feat-plans').then(
+        (m) => m.PlansPageComponent,
+      ),
   },
   {
     path: 'climb',
-    component: ClimbPageComponent,
+    loadComponent: () =>
+      import('@ai-coach/vault-view-feat-climb').then(
+        (m) => m.ClimbPageComponent,
+      ),
   },
   { path: '**', redirectTo: '' },
 ];
