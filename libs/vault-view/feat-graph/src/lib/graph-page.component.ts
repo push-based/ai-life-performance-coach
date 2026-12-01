@@ -1,5 +1,8 @@
 import { Component, inject, viewChild } from '@angular/core';
-import { GraphStore } from '@ai-coach/vault-view-data-access';
+import {
+  GraphStore,
+  provideGraphStores,
+} from '@ai-coach/vault-view-data-access';
 import { isGlobalShortcut } from '@ai-coach/vault-view-util';
 import { FocusReaderComponent } from './focus-reader.component.js';
 import { GraphCanvasComponent } from './graph-canvas.component.js';
@@ -14,6 +17,7 @@ import { GraphFiltersComponent } from './graph-filters.component.js';
     GraphDetailPanelComponent,
     FocusReaderComponent,
   ],
+  providers: [provideGraphStores()],
   host: {
     '(document:keydown)': 'onKeydown($event)',
   },

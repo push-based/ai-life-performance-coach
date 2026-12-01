@@ -1,0 +1,303 @@
+import { computed, effect, inject, Injectable, signal } from '@angular/core';
+import {
+  bucketOfNode,
+  kindOfNode,
+  type GraphBucketKey,
+  type GraphKindKey,
+  type GraphMasteryKey,
+  type GraphWorkstreamStateKey,
+} from '@ai-coach/vault-view-util';
+import { GraphDataStore } from './graph-data.store.js';
+import type { GraphNodeDto } from './graph.dto.js';
+import { UrlHashService } from '../shell/url-hash.service.js';
+
+@Injectable()
+export class GraphFilterStore {
+  private readonly data = inject(GraphDataStore);
+  private readonly urlHash = inject(UrlHashService);
+
+  public readonly selectedId = signal<string | null>(null);
+  public readonly query = signal('');
+  public readonly filtersOpen = signal(false);
+
+  public readonly hiddenBuckets = signal<ReadonlySet<GraphBucketKey>>(
+    new Set(['archive']),
+  );
+  public readonly hiddenKinds = signal<ReadonlySet<GraphKindKey>>(new Set());
+  public readonly hiddenPlanLevels = signal<ReadonlySet<string>>(new Set());
+  public readonly hiddenWorkstreamStates = signal<
+    ReadonlySet<GraphWorkstreamStateKey>
+  >(new Set());
+  public readonly hiddenMastery = signal<ReadonlySet<GraphMasteryKey>>(
+    new Set(),
+  );
+  public readonly expandedBooks = signal<ReadonlySet<string>>(new Set());
+  public readonly openChapters = signal<ReadonlySet<string>>(new Set());
+
+  public readonly selectedNode = computed<GraphNodeDto | null>(() => {
+    const id = this.selectedId();
+    return id ? (this.data.byId().get(id) ?? null) : null;
+  });
+
+  public readonly selectedNeighbors = computed<GraphNodeDto[]>(() => {
+    const sel = this.selectedNode();
+    if (!sel) return [];
+    const byId = this.data.byId();
+    return [...(this.data.adjacency().get(sel.id) ?? [])]
+      .map((id) => byId.get(id))
+      .filter((n): n is GraphNodeDto => Boolean(n));
+  });
+
+  public readonly visibleNodes = computed<GraphNodeDto[]>(() => {
+    const hiddenB = this.hiddenBuckets();
+    const hiddenK = this.hiddenKinds();
+    const hiddenP = this.hiddenPlanLevels();
+    const hiddenW = this.hiddenWorkstreamStates();
+    const hiddenM = this.hiddenMastery();
+    const q = this.query().trim().toLowerCase();
+    return this.data.nodes().filter((n) => {
+      if (hiddenB.has(bucketOfNode(n))) return false;
+      if (hiddenK.has(kindOfNode(n))) return false;
+      if (n.planLevel && hiddenP.has(n.planLevel)) return false;
+      if (
+        n.workstream &&
+        n.bucket === 'projects' &&
+        n.workstreamStatus &&
+        hiddenW.has(n.workstreamStatus)
+      ) {
+        return false;
+      }
+      if (!n.raw && hiddenM.has(n.mastery)) return false;
+      if (q && !(n.title + ' ' + n.id).toLowerCase().includes(q)) return false;
+      return true;
+    });
+  });
+
+  public readonly canvasVisibleIds = computed<ReadonlySet<string>>(() => {
+    const hiddenB = this.hiddenBuckets();
+    const hiddenK = this.hiddenKinds();
+    const hiddenP = this.hiddenPlanLevels();
+    const hiddenW = this.hiddenWorkstreamStates();
+    const hiddenM = this.hiddenMastery();
+    const expanded = this.expandedBooks();
+    const focal = this.selectedNode();
+
+    const shown = new Set<string>();
+    for (const n of this.data.nodes()) {
+      if (n.book && !expanded.has(n.book)) continue;
+      if (hiddenB.has(bucketOfNode(n))) continue;
+      if (hiddenK.has(kindOfNode(n))) continue;
+      if (n.planLevel && hiddenP.has(n.planLevel)) continue;
+      if (
+        n.workstream &&
+        n.bucket === 'projects' &&
+        n.workstreamStatus &&
+        hiddenW.has(n.workstreamStatus)
+      ) {
+        continue;
+      }
+      if (!this.isDailyAllowed(n, focal)) continue;
+      if (!n.raw && hiddenM.has(n.mastery)) continue;
+      shown.add(n.id);
+    }
+
+    if (focal) {
+      const keep = this.neighbourhoodOf(focal);
+      for (const id of [...shown]) {
+        if (!keep.has(id)) shown.delete(id);
+      }
+    }
+    return shown;
+  });
+
+  constructor() {
+    const open = this.urlHash.readParam('open');
+    if (open) this.selectedId.set(open);
+
+    effect(() => {
+      const graph = this.data.graph();
+      if (!graph) return;
+      const validIds = new Set(graph.nodes.map((n) => n.id));
+      this.expandedBooks.update(
+        (set) => new Set([...set].filter((id) => validIds.has(id))),
+      );
+      this.openChapters.update(
+        (set) => new Set([...set].filter((id) => validIds.has(id))),
+      );
+    });
+  }
+
+  public select(id: string | null): void {
+    this.selectedId.set(id);
+  }
+
+  public setQuery(value: string): void {
+    this.query.set(value);
+  }
+
+  public toggleFilters(): void {
+    this.filtersOpen.update((v) => !v);
+  }
+
+  public toggleBucket(key: GraphBucketKey): void {
+    this.hiddenBuckets.update((set) => this.toggleInSet(set, key));
+  }
+
+  public toggleKind(key: GraphKindKey): void {
+    this.hiddenKinds.update((set) => this.toggleInSet(set, key));
+  }
+
+  public togglePlanLevel(key: string): void {
+    this.hiddenPlanLevels.update((set) => this.toggleInSet(set, key));
+  }
+
+  public toggleWorkstreamState(key: GraphWorkstreamStateKey): void {
+    this.hiddenWorkstreamStates.update((set) => this.toggleInSet(set, key));
+  }
+
+  public toggleMastery(key: GraphMasteryKey): void {
+    this.hiddenMastery.update((set) => this.toggleInSet(set, key));
+  }
+
+  public toggleBook(bookId: string): boolean {
+    const wasExpanded = this.expandedBooks().has(bookId);
+    this.expandedBooks.update((set) => this.toggleInSet(set, bookId));
+    if (wasExpanded) {
+      const chapters = this.data.chaptersByBook().get(bookId) ?? [];
+      this.openChapters.update((set) => {
+        const next = new Set(set);
+        for (const c of chapters) next.delete(c.id);
+        return next;
+      });
+    }
+    return !wasExpanded;
+  }
+
+  public toggleChapterPages(chapterId: string): boolean {
+    const wasOpen = this.openChapters().has(chapterId);
+    const chapter = this.data.byId().get(chapterId);
+    this.openChapters.update((set) => {
+      const next = new Set(set);
+      if (wasOpen) {
+        next.delete(chapterId);
+        return next;
+      }
+      if (chapter?.book) {
+        for (const sibling of this.data.chaptersByBook().get(chapter.book) ??
+          []) {
+          next.delete(sibling.id);
+        }
+      }
+      next.add(chapterId);
+      return next;
+    });
+    return !wasOpen;
+  }
+
+  public expandBookForNode(node: GraphNodeDto): void {
+    if (!node.book || this.expandedBooks().has(node.book)) return;
+    this.expandedBooks.update((set) => {
+      const next = new Set(set);
+      next.add(node.book as string);
+      return next;
+    });
+  }
+
+  public ensureChapterOpen(chapterId: string): void {
+    const ch = this.data.byId().get(chapterId);
+    if (ch?.book) {
+      this.expandedBooks.update((set) => {
+        const next = new Set(set);
+        next.add(ch.book as string);
+        return next;
+      });
+    }
+    this.openChapters.update((set) => {
+      const next = new Set(set);
+      next.add(chapterId);
+      return next;
+    });
+  }
+
+  public matchesQuery(n: GraphNodeDto): boolean {
+    const q = this.query().trim().toLowerCase();
+    return !q || (n.title + ' ' + n.id).toLowerCase().includes(q);
+  }
+
+  private isOwnerFocus(n: GraphNodeDto | null): boolean {
+    if (!n) return false;
+    const b = bucketOfNode(n);
+    return b === 'projects' || b === 'workstreams' || b === 'areas';
+  }
+
+  private isDailyAllowed(n: GraphNodeDto, focal: GraphNodeDto | null): boolean {
+    if (n.planLevel !== 'day') return true;
+    return (
+      focal === n ||
+      this.isOwnerFocus(focal) ||
+      Boolean(focal && focal.planLevel === 'week')
+    );
+  }
+
+  private neighbourhoodOf(n: GraphNodeDto): ReadonlySet<string> {
+    const byId = this.data.byId();
+    const expanded = this.expandedBooks();
+    const keep = new Set<string>([n.id]);
+    const book = n.rawRole === 'index' ? n.id : n.book;
+    if (book) {
+      keep.add(book);
+      for (const c of this.data.chaptersByBook().get(book) ?? []) {
+        keep.add(c.id);
+      }
+    }
+    const projectWorkstreams =
+      bucketOfNode(n) === 'projects' && n.container
+        ? new Set(
+            this.data
+              .nodes()
+              .filter(
+                (w) =>
+                  w.workstream &&
+                  w.bucket === 'projects' &&
+                  w.container === n.container,
+              )
+              .map((w) => w.id),
+          )
+        : null;
+
+    const anchor = (
+      node: GraphNodeDto | undefined,
+    ): GraphNodeDto | undefined =>
+      node?.book && !expanded.has(node.book) ? byId.get(node.book) : node;
+
+    for (const e of this.data.graph()?.edges ?? []) {
+      let a = anchor(byId.get(e.source));
+      let b = anchor(byId.get(e.target));
+      if (a && b && this.data.isReadingEdge(a, b)) {
+        if (b.book) b = byId.get(b.book);
+        if (a.book) a = byId.get(a.book);
+      }
+      if (!a || !b || a === b) continue;
+      if (a.id === n.id) keep.add(b.id);
+      if (b.id === n.id) keep.add(a.id);
+      if (projectWorkstreams) {
+        if (projectWorkstreams.has(a.id) && b.planLevel === 'day') {
+          keep.add(a.id);
+          keep.add(b.id);
+        }
+        if (projectWorkstreams.has(b.id) && a.planLevel === 'day') {
+          keep.add(b.id);
+          keep.add(a.id);
+        }
+      }
+    }
+    return keep;
+  }
+
+  private toggleInSet<T>(set: ReadonlySet<T>, key: T): ReadonlySet<T> {
+    const next = new Set(set);
+    if (next.has(key)) next.delete(key);
+    else next.add(key);
+    return next;
+  }
+}

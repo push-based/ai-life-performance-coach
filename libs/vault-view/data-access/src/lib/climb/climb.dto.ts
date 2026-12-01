@@ -100,3 +100,28 @@ export interface SketchResultDto {
   bytes?: number;
   errors?: string[];
 }
+
+export type ClimbTargetDto = { topic: string } | { book: string | null };
+
+export type StructureRequestDto = ClimbTargetDto &
+  BoardDrawingDto & {
+    execute?: boolean;
+    versions?: Record<string, string>;
+  };
+
+export type RevealRequestDto = ClimbTargetDto &
+  BoardDrawingDto & {
+    idk: boolean;
+  };
+
+export interface GenerateRequestDto {
+  id: string;
+  marks: GenerateMarkInputDto[];
+  execute?: boolean;
+}
+
+export interface SketchRequestDto {
+  target: string;
+  png: string;
+  execute?: boolean;
+}

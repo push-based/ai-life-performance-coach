@@ -1,5 +1,11 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
-import { computed, effect, inject, Injectable, signal } from '@angular/core';
+import {
+  computed,
+  DestroyRef,
+  effect,
+  inject,
+  Injectable,
+  signal,
+} from '@angular/core';
 import {
   formatPlansHash,
   GOAL_STATUS_ORDER,
@@ -9,20 +15,26 @@ import {
   type GoalStatusName,
   type PlanLevelName,
 } from '@ai-coach/vault-view-util';
-import { firstValueFrom } from 'rxjs';
-import {
-  type GoalNodeDto,
-  type PlanColumnDto,
-  type PlanRowDto,
-  type PlansSelection,
-  type PlansViewDto,
+import { normalizeHttpError } from '../http/http-error.js';
+import { createLatestRequestRunner } from '../http/latest-request.js';
+import { PlansApi } from './plans.api.js';
+import type {
+  GoalNodeDto,
+  PlanColumnDto,
+  PlanRowDto,
+  PlansSelection,
+  PlansViewDto,
 } from './plans.dto.js';
-import { ShellStore } from './shell.store.js';
+import { ShellStore } from '../shell/shell.store.js';
+import { UrlHashService } from '../shell/url-hash.service.js';
 
-@Injectable({ providedIn: 'root' })
+@Injectable()
 export class PlansStore {
-  private readonly http = inject(HttpClient);
+  private readonly api = inject(PlansApi);
   private readonly shell = inject(ShellStore);
+  private readonly urlHash = inject(UrlHashService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly loader = createLatestRequestRunner(this.destroyRef);
 
   public readonly data = signal<PlansViewDto | null>(null);
   public readonly loading = signal(false);
@@ -91,15 +103,10 @@ export class PlansStore {
     })).filter((entry) => entry.count > 0);
   });
 
-  private initialized = false;
-
   constructor() {
     this.readHash();
     effect(() => {
       this.shell.refreshCount();
-      if (!this.initialized) {
-        this.initialized = true;
-      }
       void this.load();
     });
   }
@@ -118,30 +125,28 @@ export class PlansStore {
     return out;
   }
 
-  public async load(): Promise<void> {
-    this.loading.set(true);
-    this.error.set(null);
-    let params = new HttpParams();
-    const span = this.span();
-    const by = this.by();
-    if (span) params = params.set('span', span);
-    if (by) params = params.set('by', by);
-    try {
-      const view = await firstValueFrom(
-        this.http.get<PlansViewDto>('/plans.json', { params }),
-      );
-      this.data.set(view);
-      this.span.set(view.span.period);
-      this.by.set(view.by);
-      this.writeHash();
-    } catch (err) {
-      const message =
-        (err as { error?: { error?: string }; message?: string })?.error
-          ?.error ?? (err instanceof Error ? err.message : String(err));
-      this.error.set(message || 'Could not load plans');
-    } finally {
-      this.loading.set(false);
-    }
+  public load(): Promise<void> {
+    return this.loader.run(
+      this.api.getPlans({ span: this.span(), by: this.by() }),
+      {
+        onStart: () => {
+          this.loading.set(true);
+          this.error.set(null);
+        },
+        onNext: (view) => {
+          this.data.set(view);
+          this.span.set(view.span.period);
+          this.by.set(view.by);
+          this.writeHash();
+        },
+        onError: (err) => {
+          this.error.set(normalizeHttpError(err, 'Could not load plans'));
+        },
+        onFinally: () => {
+          this.loading.set(false);
+        },
+      },
+    );
   }
 
   public go(span: string, by: PlanLevelName | string | null): void {
@@ -188,7 +193,7 @@ export class PlansStore {
   }
 
   private readHash(): void {
-    const parsed = parsePlansHash(globalThis.location?.hash ?? '');
+    const parsed = parsePlansHash(this.urlHash.readHash());
     this.span.set(parsed.span);
     this.by.set(parsed.by);
     this.archived.set(parsed.archived);
@@ -200,8 +205,6 @@ export class PlansStore {
       by: this.by(),
       archived: this.archived(),
     });
-    if (globalThis.history?.replaceState) {
-      globalThis.history.replaceState(null, '', next);
-    }
+    this.urlHash.replaceHash(next);
   }
 }

@@ -1,4 +1,5 @@
 import type {
+  DistillMarkOp,
   GraphMasteryKey,
   GraphWorkstreamStateKey,
   PlanLevelName,
@@ -57,10 +58,36 @@ export interface VaultGraphDto {
   unresolved: number;
 }
 
+export interface VaultNoteBodyDto {
+  note: string;
+  title: string;
+  text: string;
+}
+
 export interface BookPageDto {
   note: string;
   title: string;
   page: number;
   text: string;
   chapterSummary: string | null;
+}
+
+export interface MarkPassageRequestDto {
+  note: string;
+  page: number;
+  start: number;
+  end: number;
+  mark: DistillMarkOp;
+  base: string;
+}
+
+export interface SaveSummaryRequestDto {
+  note: string;
+  page: number | null;
+  text: string;
+  base?: string;
+}
+
+export interface DistillMutationResultDto {
+  text: string;
 }

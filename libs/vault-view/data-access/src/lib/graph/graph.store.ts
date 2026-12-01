@@ -1,0 +1,220 @@
+import { inject, Injectable, type Provider } from '@angular/core';
+import type {
+  DistillMarkOp,
+  GraphBucketKey,
+  GraphKindKey,
+  GraphMasteryKey,
+  GraphWorkstreamStateKey,
+} from '@ai-coach/vault-view-util';
+import { DistillStore, type SelectedPageRef } from './distill.store.js';
+import { GraphDataStore } from './graph-data.store.js';
+import { GraphFilterStore } from './graph-filter.store.js';
+import type {
+  BookPageDto,
+  GraphNodeDto,
+  VaultNoteBodyDto,
+} from './graph.dto.js';
+import { ToastStore, type DistillToast } from './toast.store.js';
+
+export function provideGraphStores(): Provider[] {
+  return [
+    ToastStore,
+    GraphDataStore,
+    GraphFilterStore,
+    DistillStore,
+    GraphStore,
+  ];
+}
+
+@Injectable()
+export class GraphStore {
+  private readonly data = inject(GraphDataStore);
+  private readonly filters = inject(GraphFilterStore);
+  private readonly distill = inject(DistillStore);
+  private readonly toastStore = inject(ToastStore);
+
+  public readonly graph = this.data.graph;
+  public readonly loading = this.data.loading;
+  public readonly error = this.data.error;
+  public readonly nodes = this.data.nodes;
+  public readonly byId = this.data.byId;
+  public readonly chaptersByBook = this.data.chaptersByBook;
+  public readonly readersByBook = this.data.readersByBook;
+  public readonly readChapters = this.data.readChapters;
+  public readonly adjacency = this.data.adjacency;
+  public readonly books = this.data.books;
+  public readonly concepts = this.data.concepts;
+  public readonly sparrable = this.data.sparrable;
+  public readonly bucketStats = this.data.bucketStats;
+  public readonly masteryStats = this.data.masteryStats;
+
+  public readonly selectedId = this.filters.selectedId;
+  public readonly query = this.filters.query;
+  public readonly filtersOpen = this.filters.filtersOpen;
+  public readonly hiddenBuckets = this.filters.hiddenBuckets;
+  public readonly hiddenKinds = this.filters.hiddenKinds;
+  public readonly hiddenPlanLevels = this.filters.hiddenPlanLevels;
+  public readonly hiddenWorkstreamStates = this.filters.hiddenWorkstreamStates;
+  public readonly hiddenMastery = this.filters.hiddenMastery;
+  public readonly expandedBooks = this.filters.expandedBooks;
+  public readonly openChapters = this.filters.openChapters;
+  public readonly selectedNode = this.filters.selectedNode;
+  public readonly selectedNeighbors = this.filters.selectedNeighbors;
+  public readonly visibleNodes = this.filters.visibleNodes;
+  public readonly canvasVisibleIds = this.filters.canvasVisibleIds;
+
+  public readonly selectedPage = this.distill.selectedPage;
+  public readonly focusPage = this.distill.focusPage;
+  public readonly pageCache = this.distill.pageCache;
+
+  public readonly toast = this.toastStore.toast;
+
+  public load(): Promise<void> {
+    return this.data.load();
+  }
+
+  public select(id: string | null): void {
+    this.distill.clearSelectedPage();
+    this.filters.select(id);
+  }
+
+  public selectPage(chapterId: string, page: number): void {
+    this.distill.selectPage(chapterId, page);
+  }
+
+  public clearSelectedPage(): void {
+    this.distill.clearSelectedPage();
+  }
+
+  public setQuery(value: string): void {
+    this.filters.setQuery(value);
+  }
+
+  public toggleFilters(): void {
+    this.filters.toggleFilters();
+  }
+
+  public toggleBucket(key: GraphBucketKey): void {
+    this.filters.toggleBucket(key);
+  }
+
+  public toggleKind(key: GraphKindKey): void {
+    this.filters.toggleKind(key);
+  }
+
+  public togglePlanLevel(key: string): void {
+    this.filters.togglePlanLevel(key);
+  }
+
+  public toggleWorkstreamState(key: GraphWorkstreamStateKey): void {
+    this.filters.toggleWorkstreamState(key);
+  }
+
+  public toggleMastery(key: GraphMasteryKey): void {
+    this.filters.toggleMastery(key);
+  }
+
+  public toggleBook(bookId: string): boolean {
+    return this.filters.toggleBook(bookId);
+  }
+
+  public toggleChapterPages(chapterId: string): boolean {
+    return this.filters.toggleChapterPages(chapterId);
+  }
+
+  public expandBookForNode(node: GraphNodeDto): void {
+    this.filters.expandBookForNode(node);
+  }
+
+  public isReadingEdge(a: GraphNodeDto, b: GraphNodeDto): boolean {
+    return this.data.isReadingEdge(a, b);
+  }
+
+  public matchesQuery(n: GraphNodeDto): boolean {
+    return this.filters.matchesQuery(n);
+  }
+
+  public bookCounts(bookId: string): {
+    chapters: GraphNodeDto[];
+    total: number;
+    complete: number;
+    progress: number;
+    untouched: number;
+  } {
+    return this.data.bookCounts(bookId);
+  }
+
+  public resolveTarget(target: string): GraphNodeDto | null {
+    return this.data.resolveTarget(target);
+  }
+
+  public fetchNoteBody(noteId: string): Promise<VaultNoteBodyDto | null> {
+    return this.data.fetchNoteBody(noteId);
+  }
+
+  public pageKey(chapterId: string, page: number): string {
+    return this.distill.pageKey(chapterId, page);
+  }
+
+  public cachedPage(chapterId: string, page: number): BookPageDto | null {
+    return this.distill.cachedPage(chapterId, page);
+  }
+
+  public loadPage(
+    chapterId: string,
+    page: number,
+    force = false,
+  ): Promise<BookPageDto | null> {
+    return this.distill.loadPage(chapterId, page, force);
+  }
+
+  public openFocus(chapterId: string, page: number): void {
+    this.distill.openFocus(chapterId, page);
+  }
+
+  public closeFocus(): void {
+    this.distill.closeFocus();
+  }
+
+  public stepSelectedPage(dir: 1 | -1): void {
+    this.distill.stepSelectedPage(dir);
+  }
+
+  public stepFocusPage(dir: 1 | -1): void {
+    this.distill.stepFocusPage(dir);
+  }
+
+  public adjacentPage(
+    chapterId: string,
+    page: number,
+    dir: 1 | -1,
+  ): SelectedPageRef | null {
+    return this.distill.adjacentPage(chapterId, page, dir);
+  }
+
+  public markPassage(
+    chapterId: string,
+    page: number,
+    start: number,
+    end: number,
+    mark: DistillMarkOp,
+  ): Promise<boolean> {
+    return this.distill.markPassage(chapterId, page, start, end, mark);
+  }
+
+  public savePageSummary(
+    chapterId: string,
+    page: number,
+    text: string,
+  ): Promise<boolean> {
+    return this.distill.savePageSummary(chapterId, page, text);
+  }
+
+  public saveChapterSummary(chapterId: string, text: string): Promise<boolean> {
+    return this.distill.saveChapterSummary(chapterId, text);
+  }
+
+  public showToast(text: string, kind: DistillToast['kind']): void {
+    this.toastStore.show(text, kind);
+  }
+}
