@@ -17,6 +17,7 @@ import { PlansDetailPanelComponent } from './plans-detail-panel.component.js';
     EffortTimelineComponent,
     PlansDetailPanelComponent,
   ],
+  providers: [PlansStore],
   host: {
     '(document:keydown)': 'onKeydown($event)',
     '(window:hashchange)': 'onHashChange()',

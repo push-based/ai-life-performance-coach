@@ -1,0 +1,301 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { TestBed } from '@angular/core/testing';
+import { of, Subject, throwError } from 'rxjs';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { DistillStore } from './distill.store.js';
+import { GraphApi } from './graph.api.js';
+import { GraphDataStore } from './graph-data.store.js';
+import type { BookPageDto, GraphNodeDto, VaultGraphDto } from './graph.dto.js';
+import { GraphFilterStore } from './graph-filter.store.js';
+import { GraphStore, provideGraphStores } from './graph.store.js';
+import { ShellStore } from '../shell/shell.store.js';
+import { initAngularTestEnv, provideTestBase } from '../testing/test-env.js';
+import { ToastStore } from './toast.store.js';
+import { UrlHashService } from '../shell/url-hash.service.js';
+
+function makeNode(overrides: Partial<GraphNodeDto>): GraphNodeDto {
+  return {
+    id: 'notes/a.md',
+    title: 'Note A',
+    label: 'Note A',
+    bucket: 'resources',
+    container: null,
+    project: false,
+    workstream: false,
+    workstreamStatus: null,
+    plan: false,
+    planLevel: null,
+    raw: false,
+    rawRole: null,
+    concept: false,
+    book: null,
+    chapterCount: null,
+    stage: null,
+    readOn: null,
+    chaptersComplete: null,
+    notesFrom: null,
+    conceptsFrom: null,
+    distill: null,
+    mastery: 'unsparred',
+    nextReview: null,
+    ...overrides,
+  };
+}
+
+function makeGraph(): VaultGraphDto {
+  const book = makeNode({
+    id: 'books/clean.md',
+    title: 'Clean Code',
+    raw: true,
+    rawRole: 'index',
+    chapterCount: 2,
+  });
+  const ch1 = makeNode({
+    id: 'books/ch1.md',
+    title: 'Chapter 1',
+    raw: true,
+    rawRole: 'chapter',
+    book: book.id,
+    distill: {
+      state: 'in_progress',
+      summary: false,
+      pages: [
+        { page: 1, mark: 'none', summary: false, empty: false },
+        { page: 2, mark: 'bold', summary: false, empty: false },
+      ],
+    },
+  });
+  const ch2 = makeNode({
+    id: 'books/ch2.md',
+    title: 'Chapter 2',
+    raw: true,
+    rawRole: 'chapter',
+    book: book.id,
+    distill: {
+      state: 'complete',
+      summary: true,
+      pages: [{ page: 10, mark: 'highlight', summary: true, empty: false }],
+    },
+  });
+  const note = makeNode({
+    id: 'notes/solid.md',
+    title: 'SOLID',
+    bucket: 'resources',
+    mastery: 'tier1_passed',
+  });
+  const archived = makeNode({
+    id: 'archive/old.md',
+    title: 'Old Note',
+    bucket: 'archive',
+  });
+  return {
+    generatedAt: '2026-12-01T00:00:00Z',
+    vaultName: 'Test Vault',
+    nodes: [book, ch1, ch2, note, archived],
+    edges: [
+      { source: note.id, target: ch1.id, kind: 'wikilink' },
+      { source: book.id, target: ch1.id, kind: 'wikilink' },
+    ],
+    unresolved: 0,
+  };
+}
+
+function setupGraphStores(options?: {
+  hash?: string;
+  api?: Partial<GraphApi>;
+}) {
+  const graph = makeGraph();
+  const page1: BookPageDto = {
+    note: 'books/ch1.md',
+    title: 'Chapter 1',
+    page: 1,
+    text: 'Hello world',
+    chapterSummary: null,
+  };
+  const markPassage = vi.fn(() => of({ text: '**Hello** world' }));
+  const api = {
+    getGraph: vi.fn(() => of(graph)),
+    getNoteBody: vi.fn((note: string) =>
+      of({ note, title: 'T', text: 'Body' }),
+    ),
+    getPage: vi.fn(() => of(page1)),
+    markPassage,
+    saveSummary: vi.fn(() => of({ text: 'Hello world\n> summary' })),
+    ...options?.api,
+  };
+  const urlHash = {
+    readHash: vi.fn(() => options?.hash ?? ''),
+    readParam: vi.fn((name: string) =>
+      new URLSearchParams((options?.hash ?? '').replace(/^#/, '')).get(name),
+    ),
+    replaceHash: vi.fn(),
+  };
+  TestBed.configureTestingModule({
+    providers: [
+      ...provideTestBase(),
+      { provide: GraphApi, useValue: api },
+      { provide: UrlHashService, useValue: urlHash },
+      { provide: ShellStore, useValue: { refreshCount: vi.fn(() => 0) } },
+      ...provideGraphStores(),
+    ],
+  });
+
+  return {
+    api,
+    markPassage,
+    urlHash,
+    data: TestBed.inject(GraphDataStore),
+    filters: TestBed.inject(GraphFilterStore),
+    distill: TestBed.inject(DistillStore),
+    toast: TestBed.inject(ToastStore),
+    facade: TestBed.inject(GraphStore),
+  };
+}
+
+describe('Graph focused stores', () => {
+  beforeAll(() => {
+    initAngularTestEnv();
+  });
+
+  afterEach(() => {
+    TestBed.resetTestingModule();
+  });
+
+  it('GraphDataStore builds indexes, counts, and cancels overlapping loads', async () => {
+    const first$ = new Subject<VaultGraphDto>();
+    const second$ = new Subject<VaultGraphDto>();
+    let calls = 0;
+    const { data } = setupGraphStores({
+      api: {
+        getGraph: vi.fn(() => (++calls === 1 ? first$ : second$)),
+      },
+    });
+    TestBed.tick();
+
+    const p1 = data.load();
+    const p2 = data.load();
+
+    const newer = makeGraph();
+    newer.vaultName = 'Newer Vault';
+    second$.next(newer);
+    second$.complete();
+    first$.next({ ...makeGraph(), vaultName: 'Stale Vault' });
+    first$.complete();
+
+    await Promise.all([p1, p2]);
+    expect(data.graph()?.vaultName).toBe('Newer Vault');
+    expect(data.loading()).toBe(false);
+    expect(data.bookCounts('books/clean.md')).toMatchObject({
+      total: 2,
+      complete: 1,
+      progress: 1,
+      untouched: 0,
+    });
+    expect(data.resolveTarget('SOLID')?.id).toBe('notes/solid.md');
+    expect(data.readChapters().has('books/ch1.md')).toBe(true);
+  });
+
+  it('GraphFilterStore initializes selection from UrlHashService and filters nodes', () => {
+    const { filters } = setupGraphStores({ hash: '#open=notes%2Fsolid.md' });
+    TestBed.tick();
+
+    expect(filters.selectedId()).toBe('notes/solid.md');
+    expect(filters.selectedNode()?.title).toBe('SOLID');
+    expect(filters.visibleNodes().some((n) => n.bucket === 'archive')).toBe(
+      false,
+    );
+
+    filters.toggleBucket('archive');
+    expect(filters.visibleNodes().some((n) => n.bucket === 'archive')).toBe(
+      true,
+    );
+
+    filters.setQuery('solid');
+    expect(filters.visibleNodes().map((n) => n.id)).toEqual(['notes/solid.md']);
+
+    expect(filters.toggleBook('books/clean.md')).toBe(true);
+    expect(filters.expandedBooks().has('books/clean.md')).toBe(true);
+    expect(filters.toggleChapterPages('books/ch1.md')).toBe(true);
+    expect(filters.toggleChapterPages('books/ch2.md')).toBe(true);
+    expect(filters.openChapters().has('books/ch1.md')).toBe(false);
+    expect(filters.openChapters().has('books/ch2.md')).toBe(true);
+
+    expect(filters.toggleBook('books/clean.md')).toBe(false);
+    expect(filters.openChapters().has('books/ch2.md')).toBe(false);
+  });
+
+  it('DistillStore loads/caches pages, navigates across chapters, and handles 409 conflicts', async () => {
+    const { api, markPassage, distill, filters, toast } = setupGraphStores();
+    TestBed.tick();
+
+    distill.selectPage('books/ch1.md', 1);
+    expect(filters.expandedBooks().has('books/clean.md')).toBe(true);
+    expect(filters.openChapters().has('books/ch1.md')).toBe(true);
+    expect(distill.selectedPage()).toEqual({
+      chapterId: 'books/ch1.md',
+      page: 1,
+    });
+
+    expect(distill.adjacentPage('books/ch1.md', 2, 1)).toEqual({
+      chapterId: 'books/ch2.md',
+      page: 10,
+    });
+    expect(distill.adjacentPage('books/ch2.md', 10, -1)).toEqual({
+      chapterId: 'books/ch1.md',
+      page: 2,
+    });
+
+    const loaded = await distill.loadPage('books/ch1.md', 1);
+    expect(loaded?.text).toBe('Hello world');
+    await distill.loadPage('books/ch1.md', 1);
+    expect(api.getPage).toHaveBeenCalledTimes(1);
+
+    const ok = await distill.markPassage('books/ch1.md', 1, 0, 5, 'bold');
+    expect(ok).toBe(true);
+    expect(distill.cachedPage('books/ch1.md', 1)?.text).toBe('**Hello** world');
+    expect(toast.toast()).toEqual({ text: 'Bolded', kind: 'bold' });
+
+    markPassage.mockReturnValueOnce(
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 409,
+            error: { error: 'Conflict', text: 'Obsidian edited text' },
+          }),
+      ),
+    );
+    const conflictOk = await distill.markPassage(
+      'books/ch1.md',
+      1,
+      0,
+      5,
+      'highlight',
+    );
+    expect(conflictOk).toBe(false);
+    expect(distill.cachedPage('books/ch1.md', 1)?.text).toBe(
+      'Obsidian edited text',
+    );
+    expect(toast.toast()?.kind).toBe('warn');
+
+    const saved = await distill.saveChapterSummary('books/ch1.md', 'Key point');
+    expect(saved).toBe(true);
+    expect(distill.cachedPage('books/ch1.md', 1)?.chapterSummary).toBe(
+      'Key point',
+    );
+  });
+
+  it('GraphStore facade delegates cleanly to underlying stores', () => {
+    const { facade, distill } = setupGraphStores();
+    TestBed.tick();
+
+    facade.selectPage('books/ch1.md', 1);
+    expect(distill.selectedPage()).toEqual({
+      chapterId: 'books/ch1.md',
+      page: 1,
+    });
+
+    facade.select('notes/solid.md');
+    expect(facade.selectedId()).toBe('notes/solid.md');
+    expect(facade.selectedPage()).toBeNull();
+  });
+});

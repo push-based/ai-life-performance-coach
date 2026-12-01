@@ -1,29 +1,47 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
-import { computed, effect, inject, Injectable, signal } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
 import {
-  type BoardDrawingDto,
-  type ClimbBookDto,
-  type ClimbConceptDto,
-  type ClimbViewDto,
-  type GenerateMarkInputDto,
-  type GenerateResultDto,
-  type RevealResultDto,
-  type SketchResultDto,
-  type StructureDto,
-  type StructurePreviewDto,
+  computed,
+  DestroyRef,
+  effect,
+  inject,
+  Injectable,
+  signal,
+} from '@angular/core';
+import { firstValueFrom, type Observable } from 'rxjs';
+import { ClimbApi } from './climb.api.js';
+import type {
+  BoardDrawingDto,
+  ClimbBookDto,
+  ClimbConceptDto,
+  ClimbTargetDto,
+  ClimbViewDto,
+  GenerateMarkInputDto,
+  GenerateResultDto,
+  RevealResultDto,
+  SketchResultDto,
+  StructureDto,
+  StructurePreviewDto,
 } from './climb.dto.js';
-import { ShellStore } from './shell.store.js';
+import {
+  extractHttpErrorPayload,
+  normalizeHttpError,
+} from '../http/http-error.js';
+import { createLatestRequestRunner } from '../http/latest-request.js';
+import { ShellStore } from '../shell/shell.store.js';
+import { UrlHashService } from '../shell/url-hash.service.js';
 
 export type ClimbTab = 'stairs' | 'draw' | 'sketch';
 export type DrawMode = 'memory' | 'structure';
 
-@Injectable({ providedIn: 'root' })
+@Injectable()
 export class ClimbStore {
-  private readonly http = inject(HttpClient);
+  private readonly api = inject(ClimbApi);
   private readonly shell = inject(ShellStore);
+  private readonly urlHash = inject(UrlHashService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly loader = createLatestRequestRunner(this.destroyRef);
 
   public readonly data = signal<ClimbViewDto | null>(null);
+  public readonly loading = signal(false);
   public readonly tab = signal<ClimbTab>('stairs');
   public readonly book = signal<string | null>(null);
   public readonly selected = signal<string | null>(null);
@@ -71,9 +89,7 @@ export class ClimbStore {
   );
 
   constructor() {
-    const hashNote = new URLSearchParams(
-      (globalThis.location?.hash ?? '').slice(1),
-    ).get('note');
+    const hashNote = this.urlHash.readParam('note');
     if (hashNote) this.selected.set(hashNote);
 
     effect(() => {
@@ -82,26 +98,32 @@ export class ClimbStore {
     });
   }
 
-  public async load(): Promise<void> {
-    this.error.set(null);
-    try {
-      const view = await firstValueFrom(
-        this.http.get<ClimbViewDto>('/climb.json'),
-      );
-      this.data.set(view);
-      const bookNames = view.books.map((b) => b.book);
-      const currentBook = this.book();
-      if (!currentBook || !bookNames.includes(currentBook)) {
-        this.book.set(bookNames[0] ?? null);
-      }
-      const currentSel = this.selected();
-      if (!currentSel || !view.concepts.some((c) => c.path === currentSel)) {
-        const list = this.filteredConcepts();
-        this.selected.set(list[0]?.path ?? view.concepts[0]?.path ?? null);
-      }
-    } catch (err) {
-      this.error.set(err instanceof Error ? err.message : String(err));
-    }
+  public load(): Promise<void> {
+    return this.loader.run(this.api.getClimb(), {
+      onStart: () => {
+        this.loading.set(true);
+        this.error.set(null);
+      },
+      onNext: (view) => {
+        this.data.set(view);
+        const bookNames = view.books.map((b) => b.book);
+        const currentBook = this.book();
+        if (!currentBook || !bookNames.includes(currentBook)) {
+          this.book.set(bookNames[0] ?? null);
+        }
+        const currentSel = this.selected();
+        if (!currentSel || !view.concepts.some((c) => c.path === currentSel)) {
+          const list = this.filteredConcepts();
+          this.selected.set(list[0]?.path ?? view.concepts[0]?.path ?? null);
+        }
+      },
+      onError: (err) => {
+        this.error.set(normalizeHttpError(err, 'Could not load climb'));
+      },
+      onFinally: () => {
+        this.loading.set(false);
+      },
+    });
   }
 
   public setTab(tab: ClimbTab): void {
@@ -144,26 +166,25 @@ export class ClimbStore {
   }
 
   public async fetchStructure(book: string): Promise<StructureDto | null> {
-    const params = new HttpParams().set('book', book);
     try {
-      return await firstValueFrom(
-        this.http.get<StructureDto>('/structure.json', { params }),
-      );
+      return await firstValueFrom(this.api.getStructure(book));
     } catch {
       return null;
     }
   }
 
-  public async postStructure(
+  public postStructure(
     drawing: BoardDrawingDto,
     execute?: boolean,
     versions?: Record<string, string>,
   ): Promise<StructurePreviewDto> {
-    return this.postJson<StructurePreviewDto>('/api/structure', {
-      ...this.targetBody(),
-      ...drawing,
-      ...(execute ? { execute: true, versions } : {}),
-    });
+    return this.runMutation(
+      this.api.postStructure({
+        ...this.targetBody(),
+        ...drawing,
+        ...(execute ? { execute: true, versions } : {}),
+      }),
+    );
   }
 
   public async postReveal(
@@ -172,7 +193,7 @@ export class ClimbStore {
   ): Promise<{ ok: boolean; data: RevealResultDto }> {
     try {
       const data = await firstValueFrom(
-        this.http.post<RevealResultDto>('/api/reveal', {
+        this.api.postReveal({
           ...this.targetBody(),
           ...drawing,
           idk,
@@ -180,58 +201,61 @@ export class ClimbStore {
       );
       return { ok: true, data };
     } catch (err) {
-      const payload = (err as { error?: RevealResultDto })?.error ?? {
+      const payload = extractHttpErrorPayload<RevealResultDto>(err) ?? {
         id: '',
         attempted_at: '',
         revealed_at: '',
         structure: { groups: [], buildsOn: [] },
         marks: [],
-        error: 'could not reveal',
+        error: normalizeHttpError(err, 'Could not reveal'),
       };
       return { ok: false, data: payload };
     }
   }
 
-  public async postGenerate(
+  public postGenerate(
     id: string,
     marks: GenerateMarkInputDto[],
     execute?: boolean,
   ): Promise<GenerateResultDto> {
-    return this.postJson<GenerateResultDto>('/api/generate', {
-      id,
-      marks,
-      ...(execute ? { execute: true } : {}),
-    });
+    return this.runMutation(
+      this.api.postGenerate({
+        id,
+        marks,
+        ...(execute ? { execute: true } : {}),
+      }),
+    );
   }
 
-  public async postSketch(
+  public postSketch(
     target: string,
     png: string,
     execute?: boolean,
   ): Promise<SketchResultDto> {
-    return this.postJson<SketchResultDto>('/api/sketch', {
-      target,
-      png,
-      ...(execute ? { execute: true } : {}),
-    });
+    return this.runMutation(
+      this.api.postSketch({
+        target,
+        png,
+        ...(execute ? { execute: true } : {}),
+      }),
+    );
   }
 
-  private targetBody(): { topic: string } | { book: string | null } {
+  private targetBody(): ClimbTargetDto {
     const b = this.bookData();
     return b && b.kind === 'topic' ? { topic: b.book } : { book: this.book() };
   }
 
-  private async postJson<T extends { errors?: string[] }>(
-    url: string,
-    body: unknown,
+  private async runMutation<T extends { errors?: string[] }>(
+    request$: Observable<T>,
   ): Promise<T> {
     try {
-      return await firstValueFrom(this.http.post<T>(url, body));
+      return await firstValueFrom(request$);
     } catch (err) {
-      const payload = (err as { error?: T })?.error;
-      if (payload && typeof payload === 'object') return payload;
+      const payload = extractHttpErrorPayload<T>(err);
+      if (payload) return payload;
       return {
-        errors: [err instanceof Error ? err.message : String(err)],
+        errors: [normalizeHttpError(err, 'Request failed')],
       } as T;
     }
   }

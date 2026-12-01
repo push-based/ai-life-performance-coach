@@ -30,5 +30,9 @@
     "@angular/common": "21.2.25",
     "@angular/core": "21.2.25",
     "rxjs": "7.8.2"
+  },
+  "devDependencies": {
+    "@angular/compiler": "21.2.25",
+    "@angular/platform-browser": "21.2.25"
   }
 }

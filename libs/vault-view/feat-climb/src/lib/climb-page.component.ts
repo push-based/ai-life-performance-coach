@@ -12,6 +12,7 @@ import { ClimbStairsTabComponent } from './climb-stairs-tab.component.js';
     ClimbDrawTabComponent,
     ClimbSketchTabComponent,
   ],
+  providers: [ClimbStore],
   host: {
     '(document:keydown)': 'onKeydown($event)',
   },
