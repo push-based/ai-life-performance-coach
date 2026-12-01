@@ -1,0 +1,10 @@
+.concept {
+  padding: 6px 12px;
+  border-radius: 999px;
+  font: 13px/1.2 var(--font);
+  background: var(--ngd-node-bg-primary-default);
+  color: var(--ngd-txt-primary-default);
+  border: 1px solid var(--ngd-node-stroke-primary-default);
+  white-space: nowrap;
+  cursor: grab;
+}

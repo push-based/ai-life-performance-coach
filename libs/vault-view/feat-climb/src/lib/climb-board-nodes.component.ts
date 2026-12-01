@@ -22,6 +22,7 @@ export interface BoardLayerData {
   template: `<div class="concept" [title]="node().data.path">
     {{ node().data.title }}
   </div>`,
+  styleUrl: './concept-node.component.css',
 })
 export class ConceptNodeComponent implements NgDiagramNodeTemplate<BoardConceptData> {
   public readonly node = input.required<SimpleNode<BoardConceptData>>();
@@ -45,6 +46,7 @@ export class ConceptNodeComponent implements NgDiagramNodeTemplate<BoardConceptD
     <ng-diagram-port id="base" type="target" side="top" />
     <ng-diagram-port id="builds-on" type="source" side="bottom" />
   `,
+  styleUrl: './layer-node.component.css',
 })
 export class LayerNodeComponent implements NgDiagramGroupNodeTemplate<BoardLayerData> {
   public readonly node = input.required<GroupNode<BoardLayerData>>();

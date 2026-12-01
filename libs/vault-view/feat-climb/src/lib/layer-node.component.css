@@ -1,0 +1,28 @@
+.layer {
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+  padding: 8px;
+  border: 1.5px dashed var(--ngd-node-stroke-primary-default);
+  background: color-mix(
+    in srgb,
+    var(--ngd-node-bg-primary-default) 55%,
+    transparent
+  );
+}
+
+.layer.highlighted {
+  border-style: solid;
+  border-color: var(--ngd-colors-acc-500, #8fa8ff);
+}
+
+.layer .name {
+  width: 100%;
+  font: 600 14px/1.2 var(--font);
+  background: transparent;
+  color: var(--ngd-txt-primary-default);
+  border: none;
+  border-bottom: 1px solid var(--ngd-ui-border-color);
+  padding: 4px 2px;
+  outline: none;
+}
