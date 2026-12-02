@@ -1,1 +1,1 @@
-export * from './lib/feat-plans/plans-page.component.js';
+export * from './lib/plans.component.js';

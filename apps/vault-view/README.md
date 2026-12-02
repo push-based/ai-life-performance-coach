@@ -33,9 +33,9 @@ Browser ──HTTP──▶ [@ai-coach/vault-view-server] ──serves dist/brow
 
 ## Public surface
 
-- `/` (`path: ''`) — Lazy-loads `GraphPageComponent` from `@ai-coach/vault-view-feat-graph` (vault link graph, filters, note reader, and progressive distillation).
-- `/plans` — Lazy-loads `PlansPageComponent` from `@ai-coach/vault-view-feat-plans` (goal chain tree and effort timeline).
-- `/climb` — Lazy-loads `ClimbPageComponent` from `@ai-coach/vault-view-feat-climb` (seven-step learning ladder, structure drawing board, and sketch pad).
+- `/` (`path: ''`) — Lazy-loads `GraphFeatureComponent` from `@ai-coach/vault-view-feat-graph` (vault link graph, filters, note reader, and progressive distillation).
+- `/plans` — Lazy-loads `PlansFeatureComponent` from `@ai-coach/vault-view-feat-plans` (goal chain tree and effort timeline).
+- `/climb` — Lazy-loads `ClimbFeatureComponent` from `@ai-coach/vault-view-feat-climb` (seven-step learning ladder, structure drawing board, and sketch pad).
 - `/**` — Redirects unknown paths to `/`.
 - Built static bundle in `dist/browser/` (`index.html`, `main.js`, `styles.css`, and lazy `chunk-*.js` files) consumed by `@ai-coach/vault-adapter-view`.
 
@@ -76,4 +76,5 @@ npm exec nx build @ai-coach/vault-view
 - [ADR-AIC-0059](../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0059-migrate-the-vault-view-to-an-angular-layered-application-with-frontend-owned-dtos.md) — Migrates the vault view to an Angular layered application with frontend-owned DTOs.
 - [ADR-AIC-0061](../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0061-split-vault-server-into-pure-vault-mcp-server-and-dedicated-vault-view-server.md) — Splits the loopback HTTP view host into `apps/vault-view-server`.
 - [ADR-AIC-0062](../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0062-establish-angular-frontend-architecture-standards-ui-component-types-and-nx-guardrails-for-vault-view.md) — Establishes Angular layer responsibilities, component standards, lazy routes, and Nx guardrails for `vault-view`.
+- [ADR-AIC-0063](../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0063-adopt-typed-component-taxonomy-with-smart-components-ui-atoms-molecules-and-type-suffixes.md) — Adopts the six-role component taxonomy (feature, smart, composite, shell, UI atoms and molecules) with explicit type suffixes.
 - [ADR-AIC-0051](../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0051-organize-workspace-into-apps-and-libs-with-hexagonal-and-layered-boundaries.md) — Defines the workspace `apps/` + `libs/` layout and `@nx/enforce-module-boundaries` rules.

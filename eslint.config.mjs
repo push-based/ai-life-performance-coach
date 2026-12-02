@@ -217,7 +217,7 @@ export default [
     files: ['apps/vault-view/**/*.ts', 'libs/vault-view/**/*.ts'],
     processor: angular.processInlineTemplates,
     rules: {
-      '@angular-eslint/prefer-on-push-component-change-detection': 'warn',
+      '@angular-eslint/prefer-on-push-component-change-detection': 'error',
       '@angular-eslint/directive-selector': [
         'error',
         { type: 'attribute', prefix: 'vault', style: 'camelCase' },

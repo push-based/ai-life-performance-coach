@@ -1,0 +1,101 @@
+<h3>
+  {{
+    row().kind === 'workstream'
+      ? row().project + ' → ' + row().name
+      : row().name
+  }}
+</h3>
+<div class="muted">{{ rowSubtitle() }}</div>
+@if (rowDeadlineText(); as dl) {
+  <div class="muted">{{ dl }}</div>
+}
+@if (row().note; as note) {
+  <div class="links-row">
+    <vault-note-links
+      [vaultName]="vaultName()"
+      [notePath]="note"
+      [showGraph]="true"
+    />
+  </div>
+}
+
+<h2>Done · {{ doneWeight() }} weight</h2>
+@if (doneTasks().length) {
+  <ul>
+    @for (t of doneTasks(); track t.note + ':' + t.text + ':' + t.column) {
+      <li>
+        <div class="state-done">{{ plainText(t.text) }}</div>
+        <div class="meta">
+          @if (t.size) {
+            <vault-tag [label]="t.size" />
+          }
+          @if (t.doneOn) {
+            <vault-tag [label]="'✅ ' + t.doneOn" />
+          } @else if (t.scheduled) {
+            <vault-tag [label]="'⏳ ' + t.scheduled" />
+          }
+          @if (t.slipped.length) {
+            <vault-tag tone="slip" [label]="'↻ ' + t.slipped.join(', ')" />
+          }
+        </div>
+        <div class="links-row">
+          <vault-note-links
+            [vaultName]="vaultName()"
+            [notePath]="t.note"
+            [showGraph]="true"
+          />
+        </div>
+      </li>
+    }
+  </ul>
+} @else {
+  <div class="faint">Nothing done here.</div>
+}
+
+<h2>Planned · {{ openWeight() }} weight</h2>
+@if (openTasks().length) {
+  <ul>
+    @for (t of openTasks(); track t.note + ':' + t.text + ':' + t.column) {
+      <li>
+        <div>{{ plainText(t.text) }}</div>
+        <div class="meta">
+          @if (t.size) {
+            <vault-tag [label]="t.size" />
+          }
+          @if (t.scheduled) {
+            <vault-tag [label]="'⏳ ' + t.scheduled" />
+          }
+          @if (t.slipped.length) {
+            <vault-tag tone="slip" [label]="'↻ ' + t.slipped.join(', ')" />
+          }
+        </div>
+        <div class="links-row">
+          <vault-note-links
+            [vaultName]="vaultName()"
+            [notePath]="t.note"
+            [showGraph]="true"
+          />
+        </div>
+      </li>
+    }
+  </ul>
+} @else {
+  <div class="faint">Nothing scheduled here.</div>
+}
+@if (row().packets.length) {
+  <h2>Intermediate Packets</h2>
+  <ul>
+    @for (packet of row().packets; track packet.path) {
+      <li>
+        <div>{{ packet.title }}</div>
+        <div class="links-row">
+          <vault-note-links
+            [vaultName]="vaultName()"
+            [notePath]="packet.path"
+            [showGraph]="true"
+          />
+        </div>
+      </li>
+    }
+  </ul>
+}

@@ -1,1 +1,1 @@
-export * from './lib/feat-graph/graph-page.component.js';
+export * from './lib/graph.component.js';

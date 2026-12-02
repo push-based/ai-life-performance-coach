@@ -9,11 +9,11 @@ const APP_INDEX = new URL(
   import.meta.url,
 );
 const FILTERS_COMPONENT = new URL(
-  '../../../vault-view/feat-graph/src/lib/graph-filters/graph-filters.component.html',
+  '../../../vault-view/feat-graph/src/lib/smart/graph-filters/graph-filters.component.html',
   import.meta.url,
 );
 const FILTERS_STYLES = new URL(
-  '../../../vault-view/feat-graph/src/lib/graph-filters/graph-filters.component.css',
+  '../../../vault-view/feat-graph/src/lib/smart/graph-filters/graph-filters.component.css',
   import.meta.url,
 );
 

@@ -138,13 +138,13 @@ Adapters never import each other, and nothing imports `apps/*`. Nothing in `scop
 
 ### Frontend standards (`vault-view`)
 
-`apps/vault-view` and `libs/vault-view/*` follow the Angular layered standards in [ADR-AIC-0062](kb/source/initiatives/ai-coach/decisions/ADR-AIC-0062-establish-angular-frontend-architecture-standards-ui-component-types-and-nx-guardrails-for-vault-view.md):
+`apps/vault-view` and `libs/vault-view/*` follow the Angular layered standards in [ADR-AIC-0062](kb/source/initiatives/ai-coach/decisions/ADR-AIC-0062-establish-angular-frontend-architecture-standards-ui-component-types-and-nx-guardrails-for-vault-view.md) and the typed component taxonomy in [ADR-AIC-0063](kb/source/initiatives/ai-coach/decisions/ADR-AIC-0063-adopt-typed-component-taxonomy-with-smart-components-ui-atoms-molecules-and-type-suffixes.md):
 
 - **`data-access`**: pure HTTP API services and focused signal stores/facades (no raw `globalThis.location`/`document`, no god-stores).
-- **`ui`**: pure presentational components (`input()`/`output()` only, `ChangeDetectionStrategy.OnPush`, zero `data-access` imports or injection), organized into **primitives** (atoms), **composite / wrapper UI components** (wrapping other `ui` components without injecting `data-access`), and **layout / shell UI components**.
-- **`feat-*`**: thin smart containers composing `ui` components and binding to `data-access` facades, lazy-loaded from `apps/vault-view`.
+- **`ui`**: pure presentational components (`input()`/`output()` only, `ChangeDetectionStrategy.OnPush`, zero `data-access` imports or injection), organized into **atoms** (`atoms/`, `*AtomComponent`), **molecules** (`molecules/`, `*MoleculeComponent`), and **shell** frames (`shell/`, `*ShellComponent`), all using standard `*.component.{ts,html,css}` filenames.
+- **`feat-*`**: lazy-loaded feature libraries exporting only their route-level **feature** component (`src/lib/<domain>.component.ts` / `*FeatureComponent`), with private **smart** components (`smart/`, `*SmartComponent`, injecting `data-access` stores) and **composite** components (`composite/`, `*CompositeComponent`, pure `input()`/`output()` domain views) each in its own directory.
 - **`util`**: pure, framework-free TypeScript helpers.
-- **Components & files**: explicit `ChangeDetectionStrategy.OnPush`, explicit `public`/`private` access modifiers on all class members, **no internal or inline CSS** (`styles:` and static `style="..."` are forbidden; all styles live in separate `.css` files via `styleUrl`), external `.html` templates once inline templates exceed ~40 lines, and a ~250 LOC soft cap per file.
+- **Components & files**: explicit `ChangeDetectionStrategy.OnPush` (enforced as an ESLint error), explicit `public`/`private` access modifiers on all class members, **no internal or inline CSS** (`styles:` and static `style="..."` are forbidden; all styles live in separate `.css` files via `styleUrl`), external `.html` templates once inline templates exceed ~40 lines, and a ~250 LOC soft cap per file.
 
 ## Enforcement
 
