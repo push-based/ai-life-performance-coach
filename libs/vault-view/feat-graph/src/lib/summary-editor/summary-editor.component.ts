@@ -6,9 +6,11 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { ButtonComponent } from '@ai-coach/vault-view-ui';
 
 @Component({
   selector: 'vault-summary-editor',
+  imports: [ButtonComponent],
   template: `
     <div class="summary-edit">
       @if (editing()) {
@@ -24,31 +26,20 @@ import {
             (keydown)="onTextareaKeydown($event)"
           ></textarea>
           <div class="actions">
-            <button
-              type="button"
-              class="btn primary"
+            <vault-button
+              variant="primary"
               [disabled]="saving()"
-              (click)="commit(draft())"
+              (clicked)="commit(draft())"
             >
               Save
-            </button>
-            <button
-              type="button"
-              class="btn"
-              [disabled]="saving()"
-              (click)="cancel()"
-            >
+            </vault-button>
+            <vault-button [disabled]="saving()" (clicked)="cancel()">
               Cancel
-            </button>
+            </vault-button>
             @if (value()) {
-              <button
-                type="button"
-                class="btn"
-                [disabled]="saving()"
-                (click)="commit('')"
-              >
+              <vault-button [disabled]="saving()" (clicked)="commit('')">
                 Remove
-              </button>
+              </vault-button>
             }
           </div>
           <small class="muted">⌘↵ to save · Esc to cancel</small>

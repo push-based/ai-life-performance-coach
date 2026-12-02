@@ -13,28 +13,8 @@
   border-bottom: 1px solid var(--line);
   background: var(--panel);
 }
-.group-btns {
-  display: inline-flex;
-  gap: 4px;
-}
 .spacer {
   flex: 1;
-}
-.btn {
-  border: 1px solid var(--line-strong);
-  background: var(--raised);
-  border-radius: 8px;
-  padding: 5px 10px;
-  cursor: pointer;
-  color: inherit;
-  font: inherit;
-}
-.btn:hover {
-  background: var(--raised-2);
-}
-.btn[aria-pressed='true'] {
-  background: var(--accent-soft);
-  border-color: var(--accent);
 }
 select {
   background: var(--raised);

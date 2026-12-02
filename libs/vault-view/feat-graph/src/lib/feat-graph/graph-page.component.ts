@@ -4,10 +4,10 @@ import {
   provideGraphStores,
 } from '@ai-coach/vault-view-data-access';
 import { isGlobalShortcut } from '@ai-coach/vault-view-util';
-import { FocusReaderComponent } from './focus-reader.component.js';
-import { GraphCanvasComponent } from './graph-canvas.component.js';
-import { GraphDetailPanelComponent } from './graph-detail-panel.component.js';
-import { GraphFiltersComponent } from './graph-filters.component.js';
+import { FocusReaderComponent } from '../focus-reader/focus-reader.component.js';
+import { GraphCanvasComponent } from '../graph-canvas/graph-canvas.component.js';
+import { GraphDetailPanelComponent } from '../graph-detail-panel/graph-detail-panel.component.js';
+import { GraphFiltersComponent } from '../graph-filters/graph-filters.component.js';
 
 @Component({
   selector: 'vault-graph-page',

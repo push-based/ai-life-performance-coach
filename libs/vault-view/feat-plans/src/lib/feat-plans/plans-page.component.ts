@@ -4,15 +4,23 @@ import {
   type GoalNodeDto,
   type PlanColumnDto,
   type PlanRowDto,
+  type PlansViewDto,
 } from '@ai-coach/vault-view-data-access';
+import {
+  ButtonComponent,
+  SegmentedGroupComponent,
+  type SegmentedOption,
+} from '@ai-coach/vault-view-ui';
 import { isGlobalShortcut, PLAN_ZOOM_OPTIONS } from '@ai-coach/vault-view-util';
-import { EffortTimelineComponent } from './effort-timeline.component.js';
-import { GoalTreeComponent } from './goal-tree.component.js';
-import { PlansDetailPanelComponent } from './plans-detail-panel.component.js';
+import { EffortTimelineComponent } from '../effort-timeline/effort-timeline.component.js';
+import { GoalTreeComponent } from '../goal-tree/goal-tree.component.js';
+import { PlansDetailPanelComponent } from '../plans-detail-panel/plans-detail-panel.component.js';
 
 @Component({
   selector: 'vault-plans-page',
   imports: [
+    ButtonComponent,
+    SegmentedGroupComponent,
     GoalTreeComponent,
     EffortTimelineComponent,
     PlansDetailPanelComponent,
@@ -25,57 +33,41 @@ import { PlansDetailPanelComponent } from './plans-detail-panel.component.js';
   template: `
     <div class="vault-plans-shell">
       <div class="vault-plans-bar">
-        <button
-          type="button"
-          class="btn"
+        <vault-button
           title="Previous span (←)"
-          (click)="store.goPrevious()"
+          ariaLabel="Previous span"
+          (clicked)="store.goPrevious()"
         >
           ‹
-        </button>
+        </vault-button>
         <span class="span">{{ store.data()?.span?.period ?? '' }}</span>
-        <button
-          type="button"
-          class="btn"
+        <vault-button
           title="Next span (→)"
-          (click)="store.goNext()"
+          ariaLabel="Next span"
+          (clicked)="store.goNext()"
         >
           ›
-        </button>
-        <button
-          type="button"
-          class="btn"
-          title="Back to today (T)"
-          (click)="store.goToday()"
-        >
+        </vault-button>
+        <vault-button title="Back to today (T)" (clicked)="store.goToday()">
           Today
-        </button>
+        </vault-button>
 
         @if (store.data(); as view) {
-          <span class="group">
-            @for (opt of zoomOptions; track opt.level) {
-              <button
-                type="button"
-                class="btn"
-                [attr.aria-pressed]="view.span.level === opt.level"
-                [title]="opt.label + ' by ' + opt.by"
-                (click)="store.go(view.focusAt[opt.level], opt.by)"
-              >
-                {{ opt.label }}
-              </button>
-            }
-          </span>
+          <vault-segmented-group
+            [options]="zoomSegmentedOptions"
+            [value]="view.span.level"
+            ariaLabel="Zoom level"
+            (valueChange)="onZoomSelect($event, view)"
+          />
         }
 
-        <button
-          type="button"
-          class="btn"
-          [attr.aria-pressed]="store.archived()"
+        <vault-button
+          [pressed]="store.archived()"
           title="Show archived projects (A)"
-          (click)="store.toggleArchived()"
+          (clicked)="store.toggleArchived()"
         >
           Archived
-        </button>
+        </vault-button>
       </div>
 
       @if (store.error(); as err) {
@@ -152,10 +144,21 @@ import { PlansDetailPanelComponent } from './plans-detail-panel.component.js';
 })
 export class PlansPageComponent {
   public readonly store = inject(PlansStore);
-  public readonly zoomOptions = PLAN_ZOOM_OPTIONS;
+  public readonly zoomSegmentedOptions: readonly SegmentedOption[] =
+    PLAN_ZOOM_OPTIONS.map((opt) => ({
+      value: opt.level,
+      label: opt.label,
+      title: `${opt.label} by ${opt.by}`,
+    }));
 
   public readonly resolvePins = (rowId: string, col: PlanColumnDto) =>
     this.store.pinsFor(rowId, col);
+
+  public onZoomSelect(level: string, view: PlansViewDto): void {
+    const opt = PLAN_ZOOM_OPTIONS.find((o) => o.level === level);
+    if (!opt) return;
+    this.store.go(view.focusAt[opt.level], opt.by);
+  }
 
   public selectedGoal(): GoalNodeDto | null {
     const sel = this.store.selected();

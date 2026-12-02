@@ -1,9 +1,11 @@
 import { Component, input, output } from '@angular/core';
 import type { GoalNodeDto } from '@ai-coach/vault-view-data-access';
+import { TagComponent } from '@ai-coach/vault-view-ui';
 import { goalDisplayText } from '@ai-coach/vault-view-util';
 
 @Component({
   selector: 'vault-goal-tree',
+  imports: [TagComponent],
   template: `
     <ul class="vault-tree" [class.nested]="nested()">
       @for (g of goals(); track g.note + ':' + g.period + ':' + g.text) {
@@ -21,9 +23,9 @@ import { goalDisplayText } from '@ai-coach/vault-view-util';
                 <span class="owner">{{ owner }}</span>
               }
             </span>
-            <span class="vault-tag">{{ g.period }}</span>
+            <vault-tag [label]="g.period" />
             @if (g.slipped.length) {
-              <span class="vault-tag slip">↻{{ g.slipped.length }}</span>
+              <vault-tag tone="slip" [label]="'↻' + g.slipped.length" />
             }
           </div>
           @if (g.children.length) {

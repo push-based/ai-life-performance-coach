@@ -6,7 +6,13 @@ import {
   type RevealResultDto,
   type StructurePreviewDto,
 } from '@ai-coach/vault-view-data-access';
-import { ClimbBoardComponent } from './climb-board.component.js';
+import {
+  ButtonComponent,
+  ResultPanelComponent,
+  SegmentedGroupComponent,
+  type SegmentedOption,
+} from '@ai-coach/vault-view-ui';
+import { ClimbBoardComponent } from '../climb-board/climb-board.component.js';
 
 interface MarkRowState {
   assertion: string;
@@ -17,30 +23,21 @@ interface MarkRowState {
 
 @Component({
   selector: 'vault-climb-draw-tab',
-  imports: [ClimbBoardComponent],
+  imports: [
+    ButtonComponent,
+    ResultPanelComponent,
+    SegmentedGroupComponent,
+    ClimbBoardComponent,
+  ],
   template: `
     <div class="vault-draw-tab">
       <div>
-        <div class="group-btns">
-          <button
-            type="button"
-            class="btn"
-            [attr.aria-pressed]="store.mode() === 'memory'"
-            title="Draw it without looking, then compare"
-            (click)="store.setMode('memory')"
-          >
-            From memory
-          </button>
-          <button
-            type="button"
-            class="btn"
-            [attr.aria-pressed]="store.mode() === 'structure'"
-            title="Draw and save the book's structure note"
-            (click)="store.setMode('structure')"
-          >
-            Structure
-          </button>
-        </div>
+        <vault-segmented-group
+          [options]="modeOptions"
+          [value]="store.mode()"
+          ariaLabel="Draw mode"
+          (valueChange)="onModeChange($event)"
+        />
 
         <form
           class="topic-form"
@@ -48,7 +45,7 @@ interface MarkRowState {
           (submit)="onAddTopic($event, topicInput)"
         >
           <input #topicInput type="text" placeholder="New topic, e.g. ADHD" />
-          <button class="btn" type="submit">Start</button>
+          <vault-button type="submit">Start</vault-button>
         </form>
 
         <p class="hint">
@@ -62,26 +59,20 @@ interface MarkRowState {
 
       <div>
         <div class="bar">
-          <button type="button" class="btn" (click)="addGroup()">
-            + Group
-          </button>
-          <button type="button" class="btn" (click)="resetBoard()">
-            Start over
-          </button>
+          <vault-button (clicked)="addGroup()">+ Group</vault-button>
+          <vault-button (clicked)="resetBoard()">Start over</vault-button>
           <span class="spacer"></span>
           @if (store.mode() === 'memory') {
-            <button
-              type="button"
-              class="btn"
+            <vault-button
               title="Record that you could not draw it"
-              (click)="onGo(true)"
+              (clicked)="onGo(true)"
             >
               I don't know
-            </button>
+            </vault-button>
           }
-          <button type="button" class="btn primary" (click)="onGo(false)">
+          <vault-button variant="primary" (clicked)="onGo(false)">
             {{ store.mode() === 'memory' ? 'Reveal' : 'Preview save' }}
-          </button>
+          </vault-button>
         </div>
 
         <div class="board">
@@ -89,16 +80,21 @@ interface MarkRowState {
         </div>
 
         @if (message(); as msg) {
-          <div class="result">
+          <vault-result-panel
+            [tone]="msg.isError ? 'error' : 'default'"
+            [role]="msg.isError ? 'alert' : 'status'"
+          >
             <p [class.err]="msg.isError">{{ msg.text }}</p>
-          </div>
+          </vault-result-panel>
         }
 
         @if (structurePreview(); as preview) {
-          <div class="result">
+          <vault-result-panel
+            [tone]="preview.errors?.length ? 'error' : 'default'"
+          >
             @if (preview.errors?.length) {
               <b>Refused</b>
-              <ul>
+              <ul class="result-list">
                 @for (err of preview.errors; track err) {
                   <li class="err">{{ err }}</li>
                 }
@@ -106,32 +102,31 @@ interface MarkRowState {
             } @else {
               <b>Preview: {{ preview.path }}</b>
               @if (preview.climbs?.length) {
-                <ul>
+                <ul class="result-list">
                   @for (c of preview.climbs; track c.path) {
                     <li>{{ c.path }}: climb.group {{ c.climb.group }}</li>
                   }
                 </ul>
               }
               @if (preview.warnings?.length) {
-                <ul>
+                <ul class="result-list">
                   @for (w of preview.warnings; track w) {
                     <li class="muted">{{ w }}</li>
                   }
                 </ul>
               }
-              <button
-                type="button"
-                class="btn primary"
-                (click)="confirmStructure(preview)"
+              <vault-button
+                variant="primary"
+                (clicked)="confirmStructure(preview)"
               >
                 Write it
-              </button>
+              </vault-button>
             }
-          </div>
+          </vault-result-panel>
         }
 
         @if (revealResult(); as rev) {
-          <div class="result">
+          <vault-result-panel role="region">
             <p class="muted">
               Your drawing was saved at {{ rev.attempted_at }}, before the
               reveal at {{ rev.revealed_at }}.
@@ -183,18 +178,17 @@ interface MarkRowState {
                   }
                 </ul>
 
-                <button
-                  type="button"
-                  class="btn primary"
-                  (click)="previewGenerate(rev.id)"
+                <vault-button
+                  variant="primary"
+                  (clicked)="previewGenerate(rev.id)"
                 >
                   Preview record
-                </button>
+                </vault-button>
 
                 @if (generatePreview(); as gen) {
                   <div class="gen-status">
                     @if (gen.errors?.length) {
-                      <ul>
+                      <ul class="result-list">
                         @for (err of gen.errors; track err) {
                           <li class="err">{{ err }}</li>
                         }
@@ -209,25 +203,24 @@ interface MarkRowState {
                         on {{ gen.climbs?.length ?? 0 }} concept notes.
                       </p>
                       @if (gen.warnings?.length) {
-                        <ul>
+                        <ul class="result-list">
                           @for (w of gen.warnings; track w) {
                             <li class="muted">{{ w }}</li>
                           }
                         </ul>
                       }
-                      <button
-                        type="button"
-                        class="btn primary"
-                        (click)="confirmGenerate(rev.id)"
+                      <vault-button
+                        variant="primary"
+                        (clicked)="confirmGenerate(rev.id)"
                       >
                         Record it
-                      </button>
+                      </vault-button>
                     }
                   </div>
                 }
               </div>
             </div>
-          </div>
+          </vault-result-panel>
         }
       </div>
     </div>
@@ -237,6 +230,21 @@ interface MarkRowState {
 export class ClimbDrawTabComponent {
   public readonly store = inject(ClimbStore);
   private readonly board = viewChild(ClimbBoardComponent);
+
+  public readonly modeOptions: readonly SegmentedOption<
+    'memory' | 'structure'
+  >[] = [
+    {
+      value: 'memory',
+      label: 'From memory',
+      title: 'Draw it without looking, then compare',
+    },
+    {
+      value: 'structure',
+      label: 'Structure',
+      title: "Draw and save the book's structure note",
+    },
+  ];
 
   public readonly message = signal<{ text: string; isError: boolean } | null>(
     null,
@@ -256,6 +264,10 @@ export class ClimbDrawTabComponent {
       if (!boardCmp) return;
       void this.loadBoard(boardCmp, b, mode);
     });
+  }
+
+  public onModeChange(mode: string): void {
+    this.store.setMode(mode as 'memory' | 'structure');
   }
 
   public addGroup(): void {

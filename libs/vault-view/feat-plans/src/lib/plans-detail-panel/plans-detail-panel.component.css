@@ -1,10 +1,3 @@
-.vault-detail {
-  overflow: auto;
-  height: 100%;
-  border-left: 1px solid var(--line);
-  background: var(--panel);
-  padding: 16px 18px 24px;
-}
 h3 {
   margin: 0 0 4px;
   font-size: 16px;
@@ -15,20 +8,6 @@ h2 {
   letter-spacing: 0.08em;
   color: var(--muted);
   margin: 16px 0 8px;
-}
-.close {
-  float: right;
-}
-.btn {
-  border: 1px solid var(--line-strong);
-  background: var(--raised);
-  border-radius: 8px;
-  padding: 4px 10px;
-  cursor: pointer;
-  color: inherit;
-}
-.btn:hover {
-  background: var(--raised-2);
 }
 .muted {
   color: var(--muted);
@@ -60,37 +39,17 @@ li {
   display: flex;
   gap: 6px;
   flex-wrap: wrap;
-  margin-top: 3px;
+  margin-top: 5px;
 }
-.vault-tag {
-  display: inline-block;
-  font: 600 10.5px/1 var(--mono);
-  padding: 3px 5px;
-  border-radius: 5px;
-  background: var(--raised-2);
-  color: var(--muted);
-  white-space: nowrap;
+.slip-row {
+  margin-top: 6px;
+}
+.links-row {
   margin-top: 4px;
-}
-.vault-tag.slip {
-  color: var(--slip);
 }
 .state-done {
   text-decoration: line-through;
   color: var(--muted);
-}
-.links {
-  display: flex;
-  gap: 10px;
-  font-size: 12px;
-  margin-top: 4px;
-}
-.links a {
-  color: var(--accent);
-  text-decoration: none;
-}
-.links a:hover {
-  text-decoration: underline;
 }
 .dot {
   display: inline-block;

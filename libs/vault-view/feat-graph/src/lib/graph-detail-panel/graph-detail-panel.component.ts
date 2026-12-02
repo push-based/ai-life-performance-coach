@@ -3,7 +3,19 @@ import {
   GraphStore,
   type GraphNodeDto,
 } from '@ai-coach/vault-view-data-access';
-import { StatusPillComponent } from '@ai-coach/vault-view-ui';
+import {
+  ButtonComponent,
+  DetailDrawerComponent,
+  EyebrowComponent,
+  MetricTilesComponent,
+  NoteLinksComponent,
+  PagerComponent,
+  SectionCardComponent,
+  StatusPillComponent,
+  StepperComponent,
+  type MetricTileItem,
+  type StepperItem,
+} from '@ai-coach/vault-view-ui';
 import {
   bucketOfNode,
   chapterFillOf,
@@ -18,30 +30,37 @@ import {
   GRAPH_STAGES,
   GRAPH_WORKSTREAM_STATES,
   labelOf,
-  obsidianUri,
   pluralize,
   workstreamFillOf,
 } from '@ai-coach/vault-view-util';
-import { NoteReaderComponent } from './note-reader.component.js';
-import { PassageEditorComponent } from './passage-editor.component.js';
-import { SummaryEditorComponent } from './summary-editor.component.js';
+import { NoteReaderComponent } from '../note-reader/note-reader.component.js';
+import { PassageEditorComponent } from '../passage-editor/passage-editor.component.js';
+import { SummaryEditorComponent } from '../summary-editor/summary-editor.component.js';
 
 @Component({
   selector: 'vault-graph-detail-panel',
   imports: [
+    ButtonComponent,
+    DetailDrawerComponent,
+    EyebrowComponent,
+    MetricTilesComponent,
+    NoteLinksComponent,
+    PagerComponent,
+    SectionCardComponent,
     StatusPillComponent,
+    StepperComponent,
     NoteReaderComponent,
     PassageEditorComponent,
     SummaryEditorComponent,
   ],
   template: `
-    <aside class="glass vault-detail" aria-live="polite">
+    <vault-detail-drawer ariaLabel="Graph details">
       @if (selectedPageInfo(); as pi) {
-        <section class="card">
-          <span class="eyebrow">
-            <i [style.background]="pi.markColor"></i>
-            Page {{ pi.page.page }}
-          </span>
+        <vault-section-card>
+          <vault-eyebrow
+            [label]="'Page ' + pi.page.page"
+            [color]="pi.markColor"
+          />
           <h2>{{ pi.chapter.title }}</h2>
           <div class="pills">
             <vault-status-pill [label]="pi.markLabel" [color]="pi.markColor" />
@@ -50,102 +69,79 @@ import { SummaryEditorComponent } from './summary-editor.component.js';
             }
           </div>
           <div class="actions">
-            <button
-              type="button"
-              class="btn primary"
+            <vault-button
+              variant="primary"
               title="Read and distil in the middle of the screen (E)"
-              (click)="store.openFocus(pi.chapter.id, pi.page.page)"
+              (clicked)="store.openFocus(pi.chapter.id, pi.page.page)"
             >
               Edit mode
-            </button>
-            <button
-              type="button"
-              class="btn"
-              (click)="store.clearSelectedPage()"
-            >
+            </vault-button>
+            <vault-button (clicked)="store.clearSelectedPage()">
               ↑ Chapter
-            </button>
-            <a class="btn" [href]="pi.obsidianHref">Obsidian</a>
+            </vault-button>
+            <vault-note-links
+              variant="button"
+              [vaultName]="pi.vaultName"
+              [notePath]="pi.obsidianNotePath"
+              obsidianLabel="Obsidian"
+            />
           </div>
-        </section>
+        </vault-section-card>
 
-        <section class="card">
-          <div class="pager">
-            <button
-              type="button"
-              class="btn"
-              [disabled]="!pi.hasPrev"
-              title="Previous page (←)"
-              (click)="store.stepSelectedPage(-1)"
-            >
-              ← Prev
-            </button>
-            <span class="muted">
-              Page {{ pi.pageIndex + 1 }} of {{ pi.totalPages }} in this chapter
-            </span>
-            <button
-              type="button"
-              class="btn"
-              [disabled]="!pi.hasNext"
-              title="Next page (→)"
-              (click)="store.stepSelectedPage(1)"
-            >
-              Next →
-            </button>
-          </div>
-        </section>
+        <vault-section-card>
+          <vault-pager
+            [label]="
+              'Page ' +
+              (pi.pageIndex + 1) +
+              ' of ' +
+              pi.totalPages +
+              ' in this chapter'
+            "
+            [hasPrev]="pi.hasPrev"
+            [hasNext]="pi.hasNext"
+            (prev)="store.stepSelectedPage(-1)"
+            (next)="store.stepSelectedPage(1)"
+          />
+        </vault-section-card>
 
-        <section class="card">
+        <vault-section-card>
           <vault-passage-editor
             [chapterId]="pi.chapter.id"
             [page]="pi.page.page"
           />
-        </section>
+        </vault-section-card>
 
-        <section class="card">
+        <vault-section-card>
           <p class="hint-text">
             Select text to bold or highlight it. Changes are saved to the
             chapter note, so Obsidian shows them at once.
           </p>
-        </section>
+        </vault-section-card>
       } @else if (store.selectedNode(); as n) {
         @if (n.rawRole === 'index') {
-          <section class="card">
-            <span class="eyebrow">
-              <i [style.background]="fillOf(n)"></i>
-              Book
-            </span>
+          <vault-section-card>
+            <vault-eyebrow label="Book" [color]="fillOf(n)" />
             <h2>{{ n.title }}</h2>
             <div class="path">{{ n.id }}</div>
             <div class="actions">
-              <a class="btn" [href]="obsidianHref(n.id)">Open in Obsidian</a>
+              <vault-note-links
+                variant="button"
+                [vaultName]="vaultName()"
+                [notePath]="obsidianNotePath(n.id)"
+              />
             </div>
-          </section>
+          </vault-section-card>
 
-          <section class="card">
-            <h3>Stage · {{ stageLabel(n.stage) }}</h3>
-            <div class="stepper">
-              @for (step of bookSteps(n); track step.name; let i = $index) {
-                <div class="step" [class.done]="step.done">
-                  <i>{{ step.done ? '✓' : i + 1 }}</i>
-                  <span>{{ step.name }}</span>
-                </div>
-              }
-            </div>
-          </section>
+          <vault-section-card [heading]="'Stage · ' + stageLabel(n.stage)">
+            <vault-stepper [steps]="bookSteps(n)" ariaLabel="Book stage" />
+          </vault-section-card>
 
           @let counts = store.bookCounts(n.id);
-          <section class="card">
-            <h3>Chapters distilled</h3>
-            <div class="tiles">
-              <div class="tile wide">
-                <b>{{ counts.complete }} / {{ counts.total }}</b>
-                <span>
-                  chapters complete — a chapter is complete once its summary is
-                  written
-                </span>
-              </div>
-            </div>
+          <vault-section-card heading="Chapters distilled">
+            <vault-metric-tiles
+              class="tiles-gap"
+              [tiles]="bookTiles(counts.complete, counts.total)"
+            />
             <div class="cells">
               @for (ch of counts.chapters; track ch.id; let i = $index) {
                 <button
@@ -159,46 +155,42 @@ import { SummaryEditorComponent } from './summary-editor.component.js';
                 </button>
               }
             </div>
-          </section>
+          </vault-section-card>
         } @else if (n.distill) {
-          <section class="card">
-            <span class="eyebrow">
-              <i [style.background]="chapterBg(n)"></i>
-              Chapter
-            </span>
+          <vault-section-card>
+            <vault-eyebrow label="Chapter" [color]="chapterBg(n)" />
             <h2>{{ n.title }}</h2>
             @if (bookOf(n); as parentBook) {
-              <button
-                type="button"
-                class="btn small"
-                (click)="store.select(parentBook.id)"
-              >
-                ↑ {{ parentBook.title }}
-              </button>
+              <div class="parent-link">
+                <vault-button size="sm" (clicked)="store.select(parentBook.id)">
+                  ↑ {{ parentBook.title }}
+                </vault-button>
+              </div>
             }
             <div class="actions">
               @if (n.distill.pages.length) {
-                <button
-                  type="button"
-                  class="btn primary"
+                <vault-button
+                  variant="primary"
                   title="Read and distil in the middle of the screen (E)"
-                  (click)="store.openFocus(n.id, n.distill.pages[0].page)"
+                  (clicked)="store.openFocus(n.id, n.distill.pages[0].page)"
                 >
                   Edit mode
-                </button>
+                </vault-button>
               }
-              <a class="btn" [href]="obsidianHref(n.id)">Open in Obsidian</a>
-            </div>
-          </section>
-
-          <section class="card">
-            <div class="row-head">
-              <h3>Pages</h3>
-              <vault-status-pill
-                [label]="chapterStateLabel(n.distill.state)"
-                [color]="chapterBg(n)"
+              <vault-note-links
+                variant="button"
+                [vaultName]="vaultName()"
+                [notePath]="obsidianNotePath(n.id)"
               />
             </div>
+          </vault-section-card>
+
+          <vault-section-card heading="Pages">
+            <vault-status-pill
+              vaultCardHeaderEnd
+              [label]="chapterStateLabel(n.distill.state)"
+              [color]="chapterBg(n)"
+            />
             <div class="cells pages">
               @for (p of n.distill.pages; track p.page) {
                 <button
@@ -215,9 +207,9 @@ import { SummaryEditorComponent } from './summary-editor.component.js';
                 </button>
               }
             </div>
-          </section>
+          </vault-section-card>
 
-          <section class="card">
+          <vault-section-card>
             <vault-summary-editor
               title="Chapter summary"
               hint="The whole chapter in your own words. Writing it completes the chapter."
@@ -225,25 +217,26 @@ import { SummaryEditorComponent } from './summary-editor.component.js';
               [value]="chapterSummaryOf(n)"
               [saveFn]="saveChapterSummaryFn(n.id)"
             />
-          </section>
+          </vault-section-card>
         } @else {
-          <section class="card">
-            <span class="eyebrow">
-              <i [style.background]="fillOf(n)"></i>
-              {{ kindLabel(n) }}
-            </span>
+          <vault-section-card>
+            <vault-eyebrow [label]="kindLabel(n)" [color]="fillOf(n)" />
             <h2>{{ n.title }}</h2>
             <div class="path">{{ n.id }}</div>
             <div class="actions">
-              <a class="btn" [href]="obsidianHref(n.id)">Open in Obsidian</a>
+              <vault-note-links
+                variant="button"
+                [vaultName]="vaultName()"
+                [notePath]="obsidianNotePath(n.id)"
+              />
             </div>
-          </section>
+          </vault-section-card>
 
-          <section class="card">
+          <vault-section-card>
             <vault-note-reader [noteId]="n.id" />
-          </section>
+          </vault-section-card>
 
-          <section class="card">
+          <vault-section-card>
             <dl class="rows">
               <dt>PARA</dt>
               <dd>{{ bucketLabel(n) }}</dd>
@@ -270,11 +263,10 @@ import { SummaryEditorComponent } from './summary-editor.component.js';
               <dt>Links</dt>
               <dd>{{ store.selectedNeighbors().length }}</dd>
             </dl>
-          </section>
+          </vault-section-card>
 
           @if (store.selectedNeighbors().length) {
-            <section class="card">
-              <h3>Linked</h3>
+            <vault-section-card heading="Linked">
               <ul class="list">
                 @for (m of store.selectedNeighbors().slice(0, 12); track m.id) {
                   <li>
@@ -294,42 +286,21 @@ import { SummaryEditorComponent } from './summary-editor.component.js';
                   </li>
                 }
               </ul>
-            </section>
+            </vault-section-card>
           }
         }
       } @else if (store.graph(); as g) {
-        <section class="card">
-          <span class="eyebrow">
-            <i class="dot-accent"></i>
-            Second brain
-          </span>
+        <vault-section-card>
+          <vault-eyebrow label="Second brain" />
           <h2>{{ g.vaultName }}</h2>
           <p class="lede">
             Notes filed by PARA, books distilled page by page, and the concept
             notes that get sparred. Pick a note to read it.
           </p>
-          <div class="tiles">
-            <div class="tile">
-              <b>{{ g.nodes.length }}</b>
-              <span>notes</span>
-            </div>
-            <div class="tile">
-              <b>{{ g.edges.length }}</b>
-              <span>links</span>
-            </div>
-            <div class="tile">
-              <b>{{ store.books().length }}</b>
-              <span>{{ store.books().length === 1 ? 'book' : 'books' }}</span>
-            </div>
-            <div class="tile">
-              <b>{{ store.concepts().length }}</b>
-              <span>concept notes</span>
-            </div>
-          </div>
-        </section>
+          <vault-metric-tiles [tiles]="overviewTiles()" />
+        </vault-section-card>
 
-        <section class="card">
-          <h3>Where notes live</h3>
+        <vault-section-card heading="Where notes live">
           <div class="bar">
             @for (p of nonZeroBuckets(); track p.key) {
               <i
@@ -348,11 +319,10 @@ import { SummaryEditorComponent } from './summary-editor.component.js';
               </span>
             }
           </div>
-        </section>
+        </vault-section-card>
 
         @if (store.books().length) {
-          <section class="card">
-            <h3>Reading</h3>
+          <vault-section-card heading="Reading">
             <ul class="list">
               @for (b of store.books(); track b.id) {
                 @let c = store.bookCounts(b.id);
@@ -372,11 +342,10 @@ import { SummaryEditorComponent } from './summary-editor.component.js';
                 </li>
               }
             </ul>
-          </section>
+          </vault-section-card>
         }
 
-        <section class="card">
-          <h3>Sparring</h3>
+        <vault-section-card heading="Sparring">
           <div class="bar">
             @for (p of nonZeroMastery(); track p.key) {
               <i
@@ -395,15 +364,18 @@ import { SummaryEditorComponent } from './summary-editor.component.js';
               </span>
             }
           </div>
-        </section>
+        </vault-section-card>
       }
-    </aside>
+    </vault-detail-drawer>
   `,
   styleUrl: './graph-detail-panel.component.css',
 })
 export class GraphDetailPanelComponent {
   public readonly store = inject(GraphStore);
 
+  public readonly vaultName = computed(
+    () => this.store.graph()?.vaultName ?? '',
+  );
   public readonly totalNodes = computed(() =>
     Math.max(1, this.store.nodes().length),
   );
@@ -417,6 +389,18 @@ export class GraphDetailPanelComponent {
     this.store.masteryStats().filter((m) => m.value > 0),
   );
 
+  public readonly overviewTiles = computed<readonly MetricTileItem[]>(() => {
+    const g = this.store.graph();
+    if (!g) return [];
+    const bookCount = this.store.books().length;
+    return [
+      { value: g.nodes.length, label: 'notes' },
+      { value: g.edges.length, label: 'links' },
+      { value: bookCount, label: bookCount === 1 ? 'book' : 'books' },
+      { value: this.store.concepts().length, label: 'concept notes' },
+    ];
+  });
+
   public readonly selectedPageInfo = computed(() => {
     const sel = this.store.selectedPage();
     if (!sel) return null;
@@ -425,24 +409,32 @@ export class GraphDetailPanelComponent {
     const page = pages.find((p) => p.page === sel.page);
     if (!chapter || !page) return null;
     const pageIndex = pages.findIndex((p) => p.page === page.page);
-    const vaultName = this.store.graph()?.vaultName ?? '';
     return {
       chapter,
       page,
       pageIndex,
       totalPages: pages.length,
+      vaultName: this.vaultName(),
       markLabel: distillMarkLabel(page.mark, page.empty),
       markColor: page.empty
         ? 'var(--muted)'
         : (GRAPH_MARK_FILL[page.mark] ?? 'var(--untouched)'),
       hasPrev: Boolean(this.store.adjacentPage(chapter.id, page.page, -1)),
       hasNext: Boolean(this.store.adjacentPage(chapter.id, page.page, 1)),
-      obsidianHref: obsidianUri(
-        vaultName,
-        `${chapter.id.replace(/\.md$/, '')}#Page ${page.page}`,
-      ),
+      obsidianNotePath: `${chapter.id.replace(/\.md$/, '')}#Page ${page.page}`,
     };
   });
+
+  public bookTiles(complete: number, total: number): readonly MetricTileItem[] {
+    return [
+      {
+        value: `${complete} / ${total}`,
+        label:
+          'chapters complete — a chapter is complete once its summary is written',
+        wide: true,
+      },
+    ];
+  }
 
   public chapterSummaryOf(n: GraphNodeDto): string | null {
     const firstPage = n.distill?.pages[0]?.page;
@@ -524,7 +516,7 @@ export class GraphDetailPanelComponent {
       : this.bucketLabel(m);
   }
 
-  public bookSteps(b: GraphNodeDto): { name: string; done: boolean }[] {
+  public bookSteps(b: GraphNodeDto): StepperItem[] {
     const c = this.store.bookCounts(b.id);
     return [
       { name: 'Read', done: Boolean(b.readOn) },
@@ -543,8 +535,7 @@ export class GraphDetailPanelComponent {
     return `${this.stageLabel(b.stage)} · ${complete}/${total} chapters · ${pluralize(b.notesFrom?.length ?? 0, 'note')} · ${pluralize(b.conceptsFrom?.length ?? 0, 'concept')}`;
   }
 
-  public obsidianHref(id: string): string {
-    const vaultName = this.store.graph()?.vaultName ?? '';
-    return obsidianUri(vaultName, id.replace(/\.md$/, ''));
+  public obsidianNotePath(id: string): string {
+    return id.replace(/\.md$/, '');
   }
 }

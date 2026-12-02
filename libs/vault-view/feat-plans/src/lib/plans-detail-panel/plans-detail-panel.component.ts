@@ -6,26 +6,26 @@ import type {
   PlansSelection,
 } from '@ai-coach/vault-view-data-access';
 import {
+  DetailDrawerComponent,
+  NoteLinksComponent,
+  TagComponent,
+} from '@ai-coach/vault-view-ui';
+import {
   goalDisplayText,
-  graphNoteHref,
-  obsidianUri,
   stripWikilinks,
   type GoalStatusName,
 } from '@ai-coach/vault-view-util';
 
 @Component({
   selector: 'vault-plans-detail-panel',
+  imports: [DetailDrawerComponent, NoteLinksComponent, TagComponent],
   template: `
-    <aside class="vault-detail">
-      <button
-        type="button"
-        class="btn close"
-        title="Close (Esc)"
-        (click)="closed.emit()"
-      >
-        ×
-      </button>
-
+    <vault-detail-drawer
+      surface="panel"
+      [closable]="true"
+      ariaLabel="Plan details"
+      (closed)="closed.emit()"
+    >
       @if (selection(); as sel) {
         @if (sel.kind === 'goal') {
           <h3>{{ goalWords(sel.goal.text) }}</h3>
@@ -37,14 +37,20 @@ import {
             {{ sel.goal.status }}
           </div>
           @if (sel.goal.slipped.length) {
-            <div class="vault-tag slip">
-              slipped from {{ sel.goal.slipped.join(', ') }}
+            <div class="slip-row">
+              <vault-tag
+                tone="slip"
+                [label]="'slipped from ' + sel.goal.slipped.join(', ')"
+              />
             </div>
           }
-          <span class="links">
-            <a [href]="obsidianHref(sel.goal.note)">Open in Obsidian</a>
-            <a [href]="graphHref(sel.goal.note)">Show in graph</a>
-          </span>
+          <div class="links-row">
+            <vault-note-links
+              [vaultName]="vaultName()"
+              [notePath]="sel.goal.note"
+              [showGraph]="true"
+            />
+          </div>
 
           <h2>Goals serving it</h2>
           @if (descendants().length) {
@@ -60,11 +66,12 @@ import {
                     }
                   </div>
                   <div class="meta">
-                    <span class="vault-tag">{{ kid.period }}</span>
+                    <vault-tag [label]="kid.period" />
                     @if (kid.slipped.length) {
-                      <span class="vault-tag slip"
-                        >↻{{ kid.slipped.length }}</span
-                      >
+                      <vault-tag
+                        tone="slip"
+                        [label]="'↻' + kid.slipped.length"
+                      />
                     }
                   </div>
                 </li>
@@ -86,10 +93,13 @@ import {
             <div class="muted">{{ dl }}</div>
           }
           @if (sel.row.note; as note) {
-            <span class="links">
-              <a [href]="obsidianHref(note)">Open in Obsidian</a>
-              <a [href]="graphHref(note)">Show in graph</a>
-            </span>
+            <div class="links-row">
+              <vault-note-links
+                [vaultName]="vaultName()"
+                [notePath]="note"
+                [showGraph]="true"
+              />
+            </div>
           }
 
           <h2>Done · {{ doneWeight() }} weight</h2>
@@ -103,23 +113,27 @@ import {
                   <div class="state-done">{{ plainText(t.text) }}</div>
                   <div class="meta">
                     @if (t.size) {
-                      <span class="vault-tag">{{ t.size }}</span>
+                      <vault-tag [label]="t.size" />
                     }
                     @if (t.doneOn) {
-                      <span class="vault-tag">✅ {{ t.doneOn }}</span>
+                      <vault-tag [label]="'✅ ' + t.doneOn" />
                     } @else if (t.scheduled) {
-                      <span class="vault-tag">⏳ {{ t.scheduled }}</span>
+                      <vault-tag [label]="'⏳ ' + t.scheduled" />
                     }
                     @if (t.slipped.length) {
-                      <span class="vault-tag slip"
-                        >↻ {{ t.slipped.join(', ') }}</span
-                      >
+                      <vault-tag
+                        tone="slip"
+                        [label]="'↻ ' + t.slipped.join(', ')"
+                      />
                     }
                   </div>
-                  <span class="links">
-                    <a [href]="obsidianHref(t.note)">Open in Obsidian</a>
-                    <a [href]="graphHref(t.note)">Show in graph</a>
-                  </span>
+                  <div class="links-row">
+                    <vault-note-links
+                      [vaultName]="vaultName()"
+                      [notePath]="t.note"
+                      [showGraph]="true"
+                    />
+                  </div>
                 </li>
               }
             </ul>
@@ -138,21 +152,25 @@ import {
                   <div>{{ plainText(t.text) }}</div>
                   <div class="meta">
                     @if (t.size) {
-                      <span class="vault-tag">{{ t.size }}</span>
+                      <vault-tag [label]="t.size" />
                     }
                     @if (t.scheduled) {
-                      <span class="vault-tag">⏳ {{ t.scheduled }}</span>
+                      <vault-tag [label]="'⏳ ' + t.scheduled" />
                     }
                     @if (t.slipped.length) {
-                      <span class="vault-tag slip"
-                        >↻ {{ t.slipped.join(', ') }}</span
-                      >
+                      <vault-tag
+                        tone="slip"
+                        [label]="'↻ ' + t.slipped.join(', ')"
+                      />
                     }
                   </div>
-                  <span class="links">
-                    <a [href]="obsidianHref(t.note)">Open in Obsidian</a>
-                    <a [href]="graphHref(t.note)">Show in graph</a>
-                  </span>
+                  <div class="links-row">
+                    <vault-note-links
+                      [vaultName]="vaultName()"
+                      [notePath]="t.note"
+                      [showGraph]="true"
+                    />
+                  </div>
                 </li>
               }
             </ul>
@@ -166,17 +184,20 @@ import {
               @for (packet of sel.row.packets; track packet.path) {
                 <li>
                   <div>{{ packet.title }}</div>
-                  <span class="links">
-                    <a [href]="obsidianHref(packet.path)">Open in Obsidian</a>
-                    <a [href]="graphHref(packet.path)">Show in graph</a>
-                  </span>
+                  <div class="links-row">
+                    <vault-note-links
+                      [vaultName]="vaultName()"
+                      [notePath]="packet.path"
+                      [showGraph]="true"
+                    />
+                  </div>
                 </li>
               }
             </ul>
           }
         }
       }
-    </aside>
+    </vault-detail-drawer>
   `,
   styleUrl: './plans-detail-panel.component.css',
 })
@@ -258,13 +279,5 @@ export class PlansDetailPanelComponent {
 
   public ownerOf(g: GoalNodeDto): string | null {
     return g.owner.workstream || g.owner.project || g.owner.area || null;
-  }
-
-  public obsidianHref(path: string): string {
-    return obsidianUri(this.vaultName(), path);
-  }
-
-  public graphHref(path: string): string {
-    return graphNoteHref(path);
   }
 }

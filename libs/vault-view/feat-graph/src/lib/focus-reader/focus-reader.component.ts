@@ -1,20 +1,27 @@
 import { Component, computed, inject } from '@angular/core';
 import { GraphStore } from '@ai-coach/vault-view-data-access';
-import { StatusPillComponent } from '@ai-coach/vault-view-ui';
+import {
+  EyebrowComponent,
+  NoteLinksComponent,
+  PagerComponent,
+  StatusPillComponent,
+} from '@ai-coach/vault-view-ui';
 import {
   chapterFillOf,
   distillMarkLabel,
   fillOfNode,
   GRAPH_CHAPTER_STATE_LABEL,
   GRAPH_MARK_FILL,
-  obsidianUri,
 } from '@ai-coach/vault-view-util';
-import { PassageEditorComponent } from './passage-editor.component.js';
-import { SummaryEditorComponent } from './summary-editor.component.js';
+import { PassageEditorComponent } from '../passage-editor/passage-editor.component.js';
+import { SummaryEditorComponent } from '../summary-editor/summary-editor.component.js';
 
 @Component({
   selector: 'vault-focus-reader',
   imports: [
+    EyebrowComponent,
+    NoteLinksComponent,
+    PagerComponent,
     StatusPillComponent,
     PassageEditorComponent,
     SummaryEditorComponent,
@@ -30,14 +37,19 @@ import { SummaryEditorComponent } from './summary-editor.component.js';
       >
         <div class="focus-head">
           <div class="head-meta">
-            <span class="eyebrow">
-              <i [style.background]="info.chapterFill"></i>
-              {{ info.bookTitle }}
-            </span>
+            <vault-eyebrow
+              [label]="info.bookTitle"
+              [color]="info.chapterFill"
+            />
             <h2>{{ info.chapter.title }}</h2>
           </div>
           <div class="spacer"></div>
-          <a class="btn" [href]="info.obsidianHref">Obsidian</a>
+          <vault-note-links
+            variant="button"
+            [vaultName]="info.vaultName"
+            [notePath]="info.obsidianNotePath"
+            obsidianLabel="Obsidian"
+          />
           <button
             type="button"
             class="icon-btn"
@@ -87,29 +99,16 @@ import { SummaryEditorComponent } from './summary-editor.component.js';
                   </button>
                 }
               </div>
-              <div class="pager">
-                <button
-                  type="button"
-                  class="btn"
-                  [disabled]="!info.hasPrev"
-                  title="Previous page (←)"
-                  (click)="store.stepFocusPage(-1)"
-                >
-                  ← Prev
-                </button>
-                <span class="muted">
-                  Page {{ info.pageIndex + 1 }} of {{ info.pages.length }}
-                </span>
-                <button
-                  type="button"
-                  class="btn"
-                  [disabled]="!info.hasNext"
-                  title="Next page (→)"
-                  (click)="store.stepFocusPage(1)"
-                >
-                  Next →
-                </button>
-              </div>
+              <vault-pager
+                class="focus-pager"
+                [label]="
+                  'Page ' + (info.pageIndex + 1) + ' of ' + info.pages.length
+                "
+                [hasPrev]="info.hasPrev"
+                [hasNext]="info.hasNext"
+                (prev)="store.stepFocusPage(-1)"
+                (next)="store.stepFocusPage(1)"
+              />
             </section>
 
             <section>
@@ -179,12 +178,12 @@ export class FocusReaderComponent {
     const book = chapter.book ? this.store.byId().get(chapter.book) : null;
     const textPages = distill.pages.filter((x) => !x.empty);
     const cached = this.store.cachedPage(chapter.id, page.page);
-    const vaultName = this.store.graph()?.vaultName ?? '';
     return {
       chapter,
       page,
       pages: distill.pages,
       pageIndex,
+      vaultName: this.store.graph()?.vaultName ?? '',
       bookTitle: book?.title ?? 'Book',
       chapterFill: chapterFillOf(chapter) ?? fillOfNode(chapter),
       markLabel: distillMarkLabel(page.mark, page.empty),
@@ -199,10 +198,7 @@ export class FocusReaderComponent {
       chapterSummary: cached?.chapterSummary ?? null,
       hasPrev: Boolean(this.store.adjacentPage(chapter.id, page.page, -1)),
       hasNext: Boolean(this.store.adjacentPage(chapter.id, page.page, 1)),
-      obsidianHref: obsidianUri(
-        vaultName,
-        `${chapter.id.replace(/\.md$/, '')}#Page ${page.page}`,
-      ),
+      obsidianNotePath: `${chapter.id.replace(/\.md$/, '')}#Page ${page.page}`,
     };
   });
 

@@ -12,6 +12,12 @@ import {
   ShellStore,
   type SketchResultDto,
 } from '@ai-coach/vault-view-data-access';
+import {
+  ButtonComponent,
+  ResultPanelComponent,
+  SegmentedGroupComponent,
+  type SegmentedOption,
+} from '@ai-coach/vault-view-ui';
 import { sketchImageHref } from '@ai-coach/vault-view-util';
 
 interface Stroke {
@@ -21,6 +27,7 @@ interface Stroke {
 
 @Component({
   selector: 'vault-climb-sketch-tab',
+  imports: [ButtonComponent, ResultPanelComponent, SegmentedGroupComponent],
   host: {
     '(window:resize)': 'onResize()',
   },
@@ -38,28 +45,18 @@ interface Stroke {
             }
           </select>
         </label>
-        <button
-          type="button"
-          class="btn"
-          [attr.aria-pressed]="!eraser()"
-          (click)="eraser.set(false)"
-        >
-          Pen
-        </button>
-        <button
-          type="button"
-          class="btn"
-          [attr.aria-pressed]="eraser()"
-          (click)="eraser.set(true)"
-        >
-          Eraser
-        </button>
-        <button type="button" class="btn" (click)="undo()">Undo</button>
-        <button type="button" class="btn" (click)="clear()">Clear</button>
+        <vault-segmented-group
+          [options]="toolOptions"
+          [value]="eraser() ? 'eraser' : 'pen'"
+          ariaLabel="Drawing tool"
+          (valueChange)="eraser.set($event === 'eraser')"
+        />
+        <vault-button (clicked)="undo()">Undo</vault-button>
+        <vault-button (clicked)="clear()">Clear</vault-button>
         <span class="spacer"></span>
-        <button type="button" class="btn primary" (click)="saveSketch()">
+        <vault-button variant="primary" (clicked)="saveSketch()">
           Save sketch
-        </button>
+        </vault-button>
       </div>
 
       <canvas
@@ -72,13 +69,16 @@ interface Stroke {
       ></canvas>
 
       @if (notice(); as msg) {
-        <div class="result">
+        <vault-result-panel
+          [tone]="msg.isError ? 'error' : 'default'"
+          [role]="msg.isError ? 'alert' : 'status'"
+        >
           <p [class.err]="msg.isError">{{ msg.text }}</p>
-        </div>
+        </vault-result-panel>
       }
 
       @if (preview(); as p) {
-        <div class="result">
+        <vault-result-panel [tone]="p.errors?.length ? 'error' : 'default'">
           @if (p.errors?.length) {
             <ul>
               @for (err of p.errors; track err) {
@@ -87,11 +87,11 @@ interface Stroke {
             </ul>
           } @else {
             <p>Will write {{ p.path }} ({{ kbOf(p.bytes) }} KB).</p>
-            <button type="button" class="btn primary" (click)="confirmSave()">
+            <vault-button variant="primary" (clicked)="confirmSave()">
               Save it
-            </button>
+            </vault-button>
           }
-        </div>
+        </vault-result-panel>
       }
 
       <h2>Saved sketches</h2>
@@ -113,6 +113,11 @@ export class ClimbSketchTabComponent {
   public readonly store = inject(ClimbStore);
   private readonly shell = inject(ShellStore);
   private readonly padRef = viewChild<ElementRef<HTMLCanvasElement>>('pad');
+
+  public readonly toolOptions: readonly SegmentedOption<'pen' | 'eraser'>[] = [
+    { value: 'pen', label: 'Pen' },
+    { value: 'eraser', label: 'Eraser' },
+  ];
 
   public readonly eraser = signal(false);
   public readonly selectedTarget = signal<string | null>(null);

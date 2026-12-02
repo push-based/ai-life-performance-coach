@@ -82,30 +82,6 @@ textarea:focus {
   gap: 8px;
   margin: 10px 0 6px;
 }
-.btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 32px;
-  padding: 0 12px;
-  border-radius: 9px;
-  border: 1px solid var(--line-strong);
-  background: var(--raised);
-  color: var(--text);
-  font: inherit;
-  font-size: 12.5px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.btn.primary {
-  background: var(--accent);
-  border-color: transparent;
-  color: #0b1020;
-}
-.btn:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
 .muted {
   color: var(--muted);
   font-size: 12px;

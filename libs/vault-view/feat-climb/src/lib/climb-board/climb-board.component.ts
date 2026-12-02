@@ -18,7 +18,7 @@ import {
   LayerNodeComponent,
   type BoardConceptData,
   type BoardLayerData,
-} from './climb-board-nodes.component.js';
+} from '../climb-board-nodes/climb-board-nodes.component.js';
 
 export interface ClimbBoardInput {
   concepts: BoardConceptData[];

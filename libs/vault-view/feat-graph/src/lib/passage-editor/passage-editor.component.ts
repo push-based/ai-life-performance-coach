@@ -14,7 +14,7 @@ import {
   splitPageSummary,
   type DistillMarkOp,
 } from '@ai-coach/vault-view-util';
-import { SummaryEditorComponent } from './summary-editor.component.js';
+import { SummaryEditorComponent } from '../summary-editor/summary-editor.component.js';
 
 interface SelectionBox {
   start: number;

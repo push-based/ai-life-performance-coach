@@ -1,13 +1,24 @@
 import { Component, inject, signal } from '@angular/core';
-import { ClimbStore, ShellStore } from '@ai-coach/vault-view-data-access';
+import {
+  ClimbStore,
+  ShellStore,
+  type ClimbTab,
+} from '@ai-coach/vault-view-data-access';
+import {
+  ButtonComponent,
+  SegmentedGroupComponent,
+  type SegmentedOption,
+} from '@ai-coach/vault-view-ui';
 import { isGlobalShortcut } from '@ai-coach/vault-view-util';
-import { ClimbDrawTabComponent } from './climb-draw-tab.component.js';
-import { ClimbSketchTabComponent } from './climb-sketch-tab.component.js';
-import { ClimbStairsTabComponent } from './climb-stairs-tab.component.js';
+import { ClimbDrawTabComponent } from '../climb-draw-tab/climb-draw-tab.component.js';
+import { ClimbSketchTabComponent } from '../climb-sketch-tab/climb-sketch-tab.component.js';
+import { ClimbStairsTabComponent } from '../climb-stairs-tab/climb-stairs-tab.component.js';
 
 @Component({
   selector: 'vault-climb-page',
   imports: [
+    ButtonComponent,
+    SegmentedGroupComponent,
     ClimbStairsTabComponent,
     ClimbDrawTabComponent,
     ClimbSketchTabComponent,
@@ -19,32 +30,13 @@ import { ClimbStairsTabComponent } from './climb-stairs-tab.component.js';
   template: `
     <div class="vault-climb-shell">
       <div class="vault-climb-bar">
-        <span class="group-btns hide-present">
-          <button
-            type="button"
-            class="btn"
-            [attr.aria-pressed]="store.tab() === 'stairs'"
-            (click)="store.setTab('stairs')"
-          >
-            Stairs
-          </button>
-          <button
-            type="button"
-            class="btn"
-            [attr.aria-pressed]="store.tab() === 'draw'"
-            (click)="store.setTab('draw')"
-          >
-            Draw
-          </button>
-          <button
-            type="button"
-            class="btn"
-            [attr.aria-pressed]="store.tab() === 'sketch'"
-            (click)="store.setTab('sketch')"
-          >
-            Sketch
-          </button>
-        </span>
+        <vault-segmented-group
+          class="hide-present"
+          [options]="tabOptions"
+          [value]="store.tab()"
+          ariaLabel="Climb view"
+          (valueChange)="onTabChange($event)"
+        />
 
         @if (store.data()?.books?.length) {
           <select
@@ -64,14 +56,12 @@ import { ClimbStairsTabComponent } from './climb-stairs-tab.component.js';
         <span class="spacer"></span>
 
         @if (store.tab() === 'stairs') {
-          <button
-            type="button"
-            class="btn"
+          <vault-button
             title="Draw the stairs one step at a time (A)"
-            (click)="triggerAnimate()"
+            (clicked)="triggerAnimate()"
           >
             Animate
-          </button>
+          </vault-button>
         }
       </div>
 
@@ -104,6 +94,15 @@ export class ClimbPageComponent {
   public readonly store = inject(ClimbStore);
   private readonly shell = inject(ShellStore);
   public readonly animateTick = signal(0);
+  public readonly tabOptions: readonly SegmentedOption<ClimbTab>[] = [
+    { value: 'stairs', label: 'Stairs' },
+    { value: 'draw', label: 'Draw' },
+    { value: 'sketch', label: 'Sketch' },
+  ];
+
+  public onTabChange(tab: string): void {
+    this.store.setTab(tab as ClimbTab);
+  }
 
   public triggerAnimate(): void {
     this.animateTick.update((n) => n + 1);
