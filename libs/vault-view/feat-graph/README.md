@@ -1,0 +1,61 @@
+# @ai-coach/vault-view-feat-graph
+
+**Interactive vault link graph, filter sidebar, note reader, and progressive distillation feature for the [vault view](../../../docs/guide/vault-view.md).** It is lazy-loaded at `/` and wires `GraphStore` state to the SVG force canvas, detail views, and focus-mode distillation editor.
+
+## What it does not do
+
+- **No direct HTTP calls or raw backend imports.** All API calls and state live in [`@ai-coach/vault-view-data-access`](../data-access/README.md); `@nx/enforce-module-boundaries` restricts `type:feat` to `type:ui`, `type:data-access`, `type:util`, and `scope:shared`.
+- **No sibling feature imports.** Feature libraries (`feat-graph`, `feat-plans`, `feat-climb`) never import each other.
+- **No leaked internal sub-components.** Only `GraphPageComponent` is exported from `src/index.ts`; all sub-components stay private to this library.
+
+## Architecture fit
+
+- **Scope:** `scope:vault-view`
+- **Style:** `architecture:layered` (`type:feat`)
+- **Depends on:** [`@ai-coach/vault-view-data-access`](../data-access/README.md), [`@ai-coach/vault-view-ui`](../ui/README.md), [`@ai-coach/vault-view-util`](../util/README.md)
+- **Used by:** [`@ai-coach/vault-view`](../../../apps/vault-view/README.md) (lazy-loaded on `/`)
+
+```text
+[apps/vault-view route '/']
+            │
+            ▼
+  [GraphPageComponent] ──provides──▶ [provideGraphStores()]
+     │      │      │
+     ▼      ▼      ▼
+[Canvas] [Filters] [Detail views & Focus reader] ──▶ [@ai-coach/vault-view-ui]
+```
+
+## Internal architecture & rules
+
+- **One directory per component:** The route entry lives in `src/lib/feat-graph/`, with private views in dedicated folders (`graph-canvas/`, `graph-canvas-controls/`, `graph-filters/`, `graph-detail-panel/`, `graph-page-detail/`, `graph-book-detail/`, `graph-chapter-detail/`, `graph-note-detail/`, `graph-overview-detail/`, `note-reader/`, `note-blocks/`, `passage-editor/`, `summary-editor/`, `focus-reader/`).
+- **Separated canvas concerns:** `graph-canvas/` splits pure SVG scene builders (`graph-canvas-scene.ts`), camera/pointer navigation (`graph-camera.controller.ts`), and floating controls (`graph-canvas-controls/`) from the `GraphCanvasComponent` orchestrator.
+- **Focused detail views:** `GraphDetailPanelComponent` delegates rendering to five pure `input()`/`output()` detail views (`Page`, `Book`, `Chapter`, `Note`, `Overview`) composed from `@ai-coach/vault-view-ui` primitives.
+- **Component standards (ADR-AIC-0062):** `ChangeDetectionStrategy.OnPush` everywhere, external `.html`/`.css` files for templates over ~40 lines, explicit `public`/`private` member accessibility, and zero comments in source code (ADR-AIC-0011).
+
+## Public surface
+
+- `GraphPageComponent` (`vault-graph-page`) — Root route component providing `provideGraphStores()` and coordinating keyboard shortcuts, canvas framing, filters, detail views, and focus distillation.
+
+## How to extend it
+
+1. Add any new state or API methods to the matching store in `@ai-coach/vault-view-data-access` and pure layout/formatting helpers to `@ai-coach/vault-view-util`.
+2. Create a private `OnPush` component in its own `src/lib/<name>/` folder (with separate `.html` and `.css` files) using primitives from `@ai-coach/vault-view-ui`.
+3. Wire the new component into `GraphPageComponent` or `GraphDetailPanelComponent` without exporting it from `src/index.ts`.
+4. Run `npm exec nx lint @ai-coach/vault-view-feat-graph`, `npm exec nx typecheck @ai-coach/vault-view-feat-graph`, and `npm exec nx test @ai-coach/vault-view-feat-graph`.
+
+## Running & testing
+
+Unit tests run in Vitest; `ngc` verifies all external templates and strict signal bindings.
+
+```sh
+npm exec nx test @ai-coach/vault-view-feat-graph
+npm exec nx lint @ai-coach/vault-view-feat-graph
+npm exec nx typecheck @ai-coach/vault-view-feat-graph
+```
+
+## Key ADRs
+
+- [ADR-AIC-0059](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0059-migrate-the-vault-view-to-an-angular-layered-application-with-frontend-owned-dtos.md) — Establishes the Angular layered frontend and feature library split for the vault view.
+- [ADR-AIC-0062](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0062-establish-angular-frontend-architecture-standards-ui-component-types-and-nx-guardrails-for-vault-view.md) — Codifies smart container responsibilities, `OnPush`, external templates/styles, and Nx guardrails.
+- [ADR-AIC-0051](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0051-organize-workspace-into-apps-and-libs-with-hexagonal-and-layered-boundaries.md) — Defines workspace tags and `@nx/enforce-module-boundaries` constraints.
+- [ADR-AIC-0060](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0060-standardize-documentation-roles-and-package-readmes-with-an-eight-section-blueprint-and-agent-skill.md) — Governs the eight-section package README structure and Docusaurus ingestion.
