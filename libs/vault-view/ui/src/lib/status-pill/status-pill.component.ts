@@ -1,7 +1,8 @@
-import { Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 @Component({
   selector: 'vault-status-pill',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <span
       class="vault-pill"
