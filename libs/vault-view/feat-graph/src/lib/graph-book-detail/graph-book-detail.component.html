@@ -1,0 +1,33 @@
+<vault-section-card>
+  <vault-eyebrow label="Book" [color]="fill()" />
+  <h2>{{ node().title }}</h2>
+  <div class="path">{{ node().id }}</div>
+  <div class="actions">
+    <vault-note-links
+      variant="button"
+      [vaultName]="vaultName()"
+      [notePath]="obsidianNotePath()"
+    />
+  </div>
+</vault-section-card>
+
+<vault-section-card [heading]="'Stage · ' + stageLabel()">
+  <vault-stepper [steps]="steps()" ariaLabel="Book stage" />
+</vault-section-card>
+
+<vault-section-card heading="Chapters distilled">
+  <vault-metric-tiles class="tiles-gap" [tiles]="tiles()" />
+  <div class="cells">
+    @for (ch of chapters(); track ch.id; let i = $index) {
+      <button
+        type="button"
+        class="cell"
+        [title]="ch.title"
+        [style.background]="chapterBg(ch)"
+        (click)="selectNode.emit(ch.id)"
+      >
+        {{ i + 1 }}
+      </button>
+    }
+  </div>
+</vault-section-card>

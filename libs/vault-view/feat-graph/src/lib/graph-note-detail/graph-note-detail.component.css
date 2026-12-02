@@ -1,0 +1,98 @@
+h2 {
+  margin: 12px 0 4px;
+  font-size: 21px;
+  line-height: 1.22;
+  font-weight: 680;
+}
+.path {
+  font: 12px/1.45 var(--mono);
+  color: var(--faint);
+  word-break: break-all;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.rows {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 9px 16px;
+  margin: 0;
+  font-size: 13px;
+}
+.rows dt {
+  color: var(--muted);
+}
+.rows dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 550;
+}
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.list button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: var(--raised);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+.list button:hover {
+  border-color: var(--line-strong);
+}
+.list .grow {
+  flex: 1;
+  min-width: 0;
+}
+.list .grow b {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.list .grow small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.mark {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  border-radius: 50%;
+  display: inline-block;
+}
+.mark.sq {
+  border-radius: 3px;
+}
+.mark.dia {
+  border-radius: 2px;
+  transform: rotate(45deg) scale(0.82);
+}
+.mark.hex {
+  border-radius: 0;
+  clip-path: polygon(
+    50% 0%,
+    93.3% 25%,
+    93.3% 75%,
+    50% 100%,
+    6.7% 75%,
+    6.7% 25%
+  );
+}

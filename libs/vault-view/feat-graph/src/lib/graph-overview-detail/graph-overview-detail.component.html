@@ -1,0 +1,69 @@
+<vault-section-card>
+  <vault-eyebrow label="Second brain" />
+  <h2>{{ vaultName() }}</h2>
+  <p class="lede">
+    Notes filed by PARA, books distilled page by page, and the concept notes
+    that get sparred. Pick a note to read it.
+  </p>
+  <vault-metric-tiles [tiles]="overviewTiles()" />
+</vault-section-card>
+
+<vault-section-card heading="Where notes live">
+  <div class="bar">
+    @for (p of nonZeroBuckets(); track p.key) {
+      <i
+        [title]="p.name + ': ' + p.value"
+        [style.width.%]="(p.value / totalNodes()) * 100"
+        [style.background]="p.color"
+      ></i>
+    }
+  </div>
+  <div class="bar-legend">
+    @for (p of nonZeroBuckets(); track p.key) {
+      <span>
+        <i class="mark" [style.background]="p.color"></i>
+        <b>{{ p.value }}</b>
+        {{ p.name }}
+      </span>
+    }
+  </div>
+</vault-section-card>
+
+@if (books().length) {
+  <vault-section-card heading="Reading">
+    <ul class="list">
+      @for (b of books(); track b.id) {
+        <li>
+          <button type="button" (click)="selectNode.emit(b.id)">
+            <i class="mark sq mark-lg" [style.background]="b.fill"></i>
+            <span class="grow">
+              <b>{{ b.title }}</b>
+              <small>{{ b.summary }}</small>
+            </span>
+          </button>
+        </li>
+      }
+    </ul>
+  </vault-section-card>
+}
+
+<vault-section-card heading="Sparring">
+  <div class="bar">
+    @for (p of nonZeroMastery(); track p.key) {
+      <i
+        [title]="p.name + ': ' + p.value"
+        [style.width.%]="(p.value / totalSparrable()) * 100"
+        [style.background]="p.color"
+      ></i>
+    }
+  </div>
+  <div class="bar-legend">
+    @for (p of masteryStats(); track p.key) {
+      <span>
+        <i class="mark" [style.background]="p.color"></i>
+        <b>{{ p.value }}</b>
+        {{ p.name }}
+      </span>
+    }
+  </div>
+</vault-section-card>

@@ -1,0 +1,124 @@
+<aside class="glass vault-filters" aria-label="Filters">
+  <label class="search">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-3.5-3.5" />
+    </svg>
+    <input
+      #searchInput
+      type="search"
+      placeholder="Search notes"
+      autocomplete="off"
+      spellcheck="false"
+      [value]="store.query()"
+      (input)="store.setQuery($any($event.target).value)"
+      (keydown.enter)="submitSearch()"
+      (keydown.escape)="clearSearch(searchInput)"
+    />
+    <kbd>/</kbd>
+  </label>
+
+  <div class="section-title">PARA</div>
+  <div class="chips">
+    @for (item of buckets; track item[0]) {
+      <button
+        type="button"
+        class="chip"
+        [class.off]="store.hiddenBuckets().has(item[0])"
+        (click)="store.toggleBucket(item[0])"
+      >
+        <i
+          class="mark"
+          [class.hex]="item[0] === 'plans'"
+          [style.background]="'var(--' + item[0] + ')'"
+        ></i>
+        <span class="name">{{ item[1] }}</span>
+        <span class="count">{{ bucketCount(item[0]) }}</span>
+      </button>
+    }
+  </div>
+
+  <div class="section-title">Kinds</div>
+  <div class="chips">
+    @for (item of kinds; track item[0]) {
+      <button
+        type="button"
+        class="chip"
+        [class.off]="store.hiddenKinds().has(item[0])"
+        (click)="store.toggleKind(item[0])"
+      >
+        <i class="mark dot-muted" [class]="item[2]"></i>
+        <span class="name">{{ item[1] }}</span>
+        <span class="count">{{ kindCount(item[0]) }}</span>
+      </button>
+    }
+  </div>
+
+  <div class="section-title">Plan levels</div>
+  <div class="chips">
+    @for (item of planLevels; track item[0]) {
+      <button
+        type="button"
+        class="chip"
+        [class.off]="store.hiddenPlanLevels().has(item[0])"
+        (click)="store.togglePlanLevel(item[0])"
+      >
+        <i
+          class="mark hex"
+          [style.background]="'var(--plan-' + item[0] + ')'"
+        ></i>
+        <span class="name">{{ item[1] }}</span>
+        <span class="count">{{ planLevelCount(item[0]) }}</span>
+      </button>
+    }
+  </div>
+
+  <div class="section-title">Workstream states</div>
+  <div class="chips">
+    @for (item of workstreamStates; track item[0]) {
+      <button
+        type="button"
+        class="chip"
+        [class.off]="store.hiddenWorkstreamStates().has(item[0])"
+        (click)="store.toggleWorkstreamState(item[0])"
+      >
+        <i
+          class="mark"
+          [class.ws-draft]="item[0] === 'draft'"
+          [class.ws-ready]="item[0] === 'ready'"
+          [class.ws-finished]="item[0] === 'finished'"
+          [class.ws-migrated]="item[0] === 'migrated'"
+          [style.background]="
+            item[0] === 'draft' || item[0] === 'ready'
+              ? 'transparent'
+              : 'var(--ws-' + item[0] + ')'
+          "
+          [style.border-color]="'var(--ws-' + item[0] + ')'"
+          [style.color]="'var(--ws-' + item[0] + ')'"
+        ></i>
+        <span class="name">{{ item[1] }}</span>
+        <span class="count">{{ workstreamStateCount(item[0]) }}</span>
+      </button>
+    }
+  </div>
+
+  <div class="section-title">Sparring mastery</div>
+  <div class="chips">
+    @for (item of masteryLevels; track item[0]) {
+      <button
+        type="button"
+        class="chip"
+        [class.off]="store.hiddenMastery().has(item[0])"
+        (click)="store.toggleMastery(item[0])"
+      >
+        <i
+          class="mark ring"
+          [style.border-color]="masteryColor(item[0])"
+          [style.border-style]="item[0] === 'attempted' ? 'dashed' : 'solid'"
+        ></i>
+        <span class="name">{{ item[1] }}</span>
+        <span class="count">{{ masteryCount(item[0]) }}</span>
+      </button>
+    }
+  </div>
+</aside>

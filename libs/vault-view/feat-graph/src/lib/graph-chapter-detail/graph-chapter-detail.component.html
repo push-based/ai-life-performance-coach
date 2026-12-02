@@ -1,0 +1,59 @@
+<vault-section-card>
+  <vault-eyebrow label="Chapter" [color]="chapterBg()" />
+  <h2>{{ node().title }}</h2>
+  @if (parentBook(); as parent) {
+    <div class="parent-link">
+      <vault-button size="sm" (clicked)="selectNode.emit(parent.id)">
+        ↑ {{ parent.title }}
+      </vault-button>
+    </div>
+  }
+  <div class="actions">
+    @if (pages().length) {
+      <vault-button
+        variant="primary"
+        title="Read and distil in the middle of the screen (E)"
+        (clicked)="openFocus.emit(pages()[0].page)"
+      >
+        Edit mode
+      </vault-button>
+    }
+    <vault-note-links
+      variant="button"
+      [vaultName]="vaultName()"
+      [notePath]="obsidianNotePath()"
+    />
+  </div>
+</vault-section-card>
+
+<vault-section-card heading="Pages">
+  <vault-status-pill
+    vaultCardHeaderEnd
+    [label]="stateLabel()"
+    [color]="chapterBg()"
+  />
+  <div class="cells pages">
+    @for (p of pages(); track p.page) {
+      <button
+        type="button"
+        class="cell"
+        [class.empty]="p.empty"
+        [class.summ]="p.summary"
+        [style.background]="p.empty ? 'transparent' : pageFill(p.mark)"
+        (click)="selectPage.emit(p.page)"
+      >
+        {{ p.page }}
+      </button>
+    }
+  </div>
+</vault-section-card>
+
+<vault-section-card>
+  <vault-summary-editor
+    title="Chapter summary"
+    hint="The whole chapter in your own words. Writing it completes the chapter."
+    emptyLabel="Write the chapter summary to complete it"
+    [value]="chapterSummary()"
+    [saveFn]="saveSummaryFn()"
+  />
+</vault-section-card>

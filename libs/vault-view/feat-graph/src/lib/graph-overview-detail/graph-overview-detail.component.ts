@@ -1,0 +1,53 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+  output,
+} from '@angular/core';
+import {
+  EyebrowComponent,
+  MetricTilesComponent,
+  SectionCardComponent,
+  type MetricTileItem,
+} from '@ai-coach/vault-view-ui';
+
+export interface StatBarItem {
+  key: string;
+  name: string;
+  value: number;
+  color: string;
+}
+
+export interface BookOverviewItem {
+  id: string;
+  title: string;
+  fill: string;
+  summary: string;
+}
+
+@Component({
+  selector: 'vault-graph-overview-detail',
+  imports: [EyebrowComponent, MetricTilesComponent, SectionCardComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './graph-overview-detail.component.html',
+  styleUrl: './graph-overview-detail.component.css',
+})
+export class GraphOverviewDetailComponent {
+  public readonly vaultName = input.required<string>();
+  public readonly overviewTiles = input.required<readonly MetricTileItem[]>();
+  public readonly bucketStats = input.required<readonly StatBarItem[]>();
+  public readonly masteryStats = input.required<readonly StatBarItem[]>();
+  public readonly books = input.required<readonly BookOverviewItem[]>();
+  public readonly totalNodes = input.required<number>();
+  public readonly totalSparrable = input.required<number>();
+
+  public readonly selectNode = output<string>();
+
+  public readonly nonZeroBuckets = computed(() =>
+    this.bucketStats().filter((b) => b.value > 0),
+  );
+  public readonly nonZeroMastery = computed(() =>
+    this.masteryStats().filter((m) => m.value > 0),
+  );
+}
