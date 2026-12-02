@@ -55,8 +55,14 @@ const PACKAGE_ORDER = [
   'libs/vault/adapter-view',
   'apps/vault-mcp-server',
   'apps/vault-view-server',
+  'libs/vault-view/util',
+  'libs/vault-view/data-access',
+  'libs/vault-view/ui',
+  'libs/vault-view/feat-graph',
+  'libs/vault-view/feat-plans',
+  'libs/vault-view/feat-climb',
   'apps/vault-view',
-  'apps/climb-board',
+  'apps/docs',
 ];
 
 export function siteFiles() {
