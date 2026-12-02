@@ -1,4 +1,9 @@
-import { Component, inject, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  input,
+} from '@angular/core';
 import {
   NgDiagramModelService,
   NgDiagramPortComponent,
@@ -19,6 +24,7 @@ export interface BoardLayerData {
 
 @Component({
   selector: 'vault-concept-node',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<div class="concept" [title]="node().data.path">
     {{ node().data.title }}
   </div>`,
@@ -31,6 +37,7 @@ export class ConceptNodeComponent implements NgDiagramNodeTemplate<BoardConceptD
 @Component({
   selector: 'vault-layer-node',
   imports: [NgDiagramPortComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="layer" [class.highlighted]="node().highlighted">
       <input

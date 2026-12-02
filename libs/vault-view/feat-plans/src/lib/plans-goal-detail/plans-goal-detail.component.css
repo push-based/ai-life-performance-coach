@@ -1,0 +1,68 @@
+h3 {
+  margin: 0 0 4px;
+  font-size: 16px;
+}
+h2 {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin: 16px 0 8px;
+}
+.muted {
+  color: var(--muted);
+  font-size: 13px;
+}
+.faint {
+  color: var(--faint);
+  font-size: 13px;
+}
+.owner {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.owner.inline {
+  display: inline;
+  margin-left: 6px;
+}
+ul {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 16px;
+}
+li {
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+}
+.meta {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 5px;
+}
+.slip-row {
+  margin-top: 6px;
+}
+.links-row {
+  margin-top: 4px;
+}
+.dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+.dot.met {
+  background: var(--met);
+}
+.dot.open {
+  background: var(--open);
+}
+.dot.missed {
+  background: var(--missed);
+}
+.dot.dropped {
+  background: var(--dropped);
+}

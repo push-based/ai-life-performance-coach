@@ -1,0 +1,34 @@
+h2 {
+  margin: 12px 0 4px;
+  font-size: 21px;
+  line-height: 1.22;
+  font-weight: 680;
+}
+.parent-link {
+  margin-top: 6px;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.cells {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(24px, 1fr));
+  gap: 5px;
+}
+.cell {
+  display: grid;
+  place-items: center;
+  height: 26px;
+  border-radius: 6px;
+  border: 0;
+  cursor: pointer;
+  font: 600 10px var(--mono);
+  color: rgba(0, 0, 0, 0.65);
+}
+.cell.empty {
+  border: 1.5px dashed var(--line-strong);
+  color: var(--faint);
+}

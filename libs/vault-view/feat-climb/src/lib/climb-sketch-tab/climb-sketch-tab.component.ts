@@ -1,4 +1,5 @@
 import {
+  ChangeDetectionStrategy,
   Component,
   computed,
   effect,
@@ -28,85 +29,11 @@ interface Stroke {
 @Component({
   selector: 'vault-climb-sketch-tab',
   imports: [ButtonComponent, ResultPanelComponent, SegmentedGroupComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '(window:resize)': 'onResize()',
   },
-  template: `
-    <div class="vault-sketch-tab">
-      <div class="bar">
-        <label class="muted">
-          Sketch of
-          <select
-            [value]="activeTarget()"
-            (change)="selectedTarget.set($any($event.target).value)"
-          >
-            @for (t of store.sketchTargets(); track t.value) {
-              <option [value]="t.value">{{ t.label }}</option>
-            }
-          </select>
-        </label>
-        <vault-segmented-group
-          [options]="toolOptions"
-          [value]="eraser() ? 'eraser' : 'pen'"
-          ariaLabel="Drawing tool"
-          (valueChange)="eraser.set($event === 'eraser')"
-        />
-        <vault-button (clicked)="undo()">Undo</vault-button>
-        <vault-button (clicked)="clear()">Clear</vault-button>
-        <span class="spacer"></span>
-        <vault-button variant="primary" (clicked)="saveSketch()">
-          Save sketch
-        </vault-button>
-      </div>
-
-      <canvas
-        #pad
-        class="pad"
-        (pointerdown)="onPointerDown($event)"
-        (pointermove)="onPointerMove($event)"
-        (pointerup)="onPointerEnd()"
-        (pointercancel)="onPointerEnd()"
-      ></canvas>
-
-      @if (notice(); as msg) {
-        <vault-result-panel
-          [tone]="msg.isError ? 'error' : 'default'"
-          [role]="msg.isError ? 'alert' : 'status'"
-        >
-          <p [class.err]="msg.isError">{{ msg.text }}</p>
-        </vault-result-panel>
-      }
-
-      @if (preview(); as p) {
-        <vault-result-panel [tone]="p.errors?.length ? 'error' : 'default'">
-          @if (p.errors?.length) {
-            <ul>
-              @for (err of p.errors; track err) {
-                <li class="err">{{ err }}</li>
-              }
-            </ul>
-          } @else {
-            <p>Will write {{ p.path }} ({{ kbOf(p.bytes) }} KB).</p>
-            <vault-button variant="primary" (clicked)="confirmSave()">
-              Save it
-            </vault-button>
-          }
-        </vault-result-panel>
-      }
-
-      <h2>Saved sketches</h2>
-      <div class="thumbs">
-        @for (s of reversedSketches(); track s.path) {
-          <figure>
-            <img [src]="sketchSrc(s.path)" [alt]="s.name" />
-            <figcaption>{{ s.name }}</figcaption>
-          </figure>
-        } @empty {
-          <p class="faint">None yet.</p>
-        }
-      </div>
-    </div>
-  `,
+  templateUrl: './climb-sketch-tab.component.html',
   styleUrl: './climb-sketch-tab.component.css',
 })
 export class ClimbSketchTabComponent {

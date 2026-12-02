@@ -1,0 +1,63 @@
+<vault-detail-drawer ariaLabel="Graph details">
+  @if (selectedPageInfo(); as pi) {
+    <vault-graph-page-detail
+      [chapterId]="pi.chapter.id"
+      [chapterTitle]="pi.chapter.title"
+      [pageNumber]="pi.page.page"
+      [pageIndex]="pi.pageIndex"
+      [totalPages]="pi.totalPages"
+      [vaultName]="pi.vaultName"
+      [obsidianNotePath]="pi.obsidianNotePath"
+      [markLabel]="pi.markLabel"
+      [markColor]="pi.markColor"
+      [hasSummary]="!!pi.page.summary"
+      [hasPrev]="pi.hasPrev"
+      [hasNext]="pi.hasNext"
+      (openFocus)="store.openFocus(pi.chapter.id, pi.page.page)"
+      (backToChapter)="store.clearSelectedPage()"
+      (stepPage)="store.stepSelectedPage($event)"
+    />
+  } @else if (store.selectedNode(); as n) {
+    @if (n.rawRole === 'index') {
+      @let counts = store.bookCounts(n.id);
+      <vault-graph-book-detail
+        [node]="n"
+        [vaultName]="vaultName()"
+        [chapters]="counts.chapters"
+        [complete]="counts.complete"
+        [progress]="counts.progress"
+        [total]="counts.total"
+        (selectNode)="store.select($event)"
+      />
+    } @else if (n.distill) {
+      <vault-graph-chapter-detail
+        [node]="n"
+        [parentBook]="bookOf(n)"
+        [vaultName]="vaultName()"
+        [chapterSummary]="chapterSummaryOf(n)"
+        [saveSummaryFn]="saveChapterSummaryFn(n.id)"
+        (selectNode)="store.select($event)"
+        (selectPage)="store.selectPage(n.id, $event)"
+        (openFocus)="store.openFocus(n.id, $event)"
+      />
+    } @else {
+      <vault-graph-note-detail
+        [node]="n"
+        [vaultName]="vaultName()"
+        [neighbors]="store.selectedNeighbors()"
+        (selectNode)="store.select($event)"
+      />
+    }
+  } @else if (store.graph(); as g) {
+    <vault-graph-overview-detail
+      [vaultName]="g.vaultName"
+      [overviewTiles]="overviewTiles()"
+      [bucketStats]="store.bucketStats()"
+      [masteryStats]="store.masteryStats()"
+      [books]="bookOverviewItems()"
+      [totalNodes]="totalNodes()"
+      [totalSparrable]="totalSparrable()"
+      (selectNode)="store.select($event)"
+    />
+  }
+</vault-detail-drawer>

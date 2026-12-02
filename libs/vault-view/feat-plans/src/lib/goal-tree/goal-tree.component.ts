@@ -1,4 +1,9 @@
-import { Component, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  input,
+  output,
+} from '@angular/core';
 import type { GoalNodeDto } from '@ai-coach/vault-view-data-access';
 import { TagComponent } from '@ai-coach/vault-view-ui';
 import { goalDisplayText } from '@ai-coach/vault-view-util';
@@ -6,6 +11,7 @@ import { goalDisplayText } from '@ai-coach/vault-view-util';
 @Component({
   selector: 'vault-goal-tree',
   imports: [TagComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ul class="vault-tree" [class.nested]="nested()">
       @for (g of goals(); track g.note + ':' + g.period + ':' + g.text) {

@@ -19,17 +19,13 @@
   gap: 6px;
   margin-top: 12px;
 }
-.topic-form input,
-select,
-.marks input {
+.topic-form input {
   background: var(--raised);
   border: 1px solid var(--line-strong);
   border-radius: 8px;
   padding: 5px 8px;
   color: inherit;
   font: inherit;
-}
-.topic-form input {
   flex: 1;
   min-width: 0;
 }
@@ -55,49 +51,4 @@ select,
 }
 .muted {
   color: var(--muted);
-}
-.compare {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-}
-.compare h2 {
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--muted);
-  margin: 12px 0 8px;
-}
-.marks {
-  list-style: none;
-  padding: 0;
-  margin: 0 0 12px;
-}
-.marks li {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 4px 10px;
-  padding: 8px 0;
-  border-bottom: 1px solid var(--line);
-}
-.marks .why {
-  grid-column: 1 / -1;
-  color: var(--muted);
-  font-size: 12.5px;
-}
-.marks input {
-  grid-column: 1 / -1;
-}
-.real .layer-box {
-  border: 1.5px solid var(--done);
-  border-radius: 10px;
-  padding: 8px 10px;
-  margin-bottom: 8px;
-}
-.real .layer-box b {
-  display: block;
-  margin-bottom: 4px;
-}
-.gen-status {
-  margin-top: 10px;
 }

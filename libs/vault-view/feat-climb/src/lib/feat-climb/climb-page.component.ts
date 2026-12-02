@@ -1,4 +1,9 @@
-import { Component, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  signal,
+} from '@angular/core';
 import {
   ClimbStore,
   ShellStore,
@@ -24,70 +29,11 @@ import { ClimbStairsTabComponent } from '../climb-stairs-tab/climb-stairs-tab.co
     ClimbSketchTabComponent,
   ],
   providers: [ClimbStore],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '(document:keydown)': 'onKeydown($event)',
   },
-  template: `
-    <div class="vault-climb-shell">
-      <div class="vault-climb-bar">
-        <vault-segmented-group
-          class="hide-present"
-          [options]="tabOptions"
-          [value]="store.tab()"
-          ariaLabel="Climb view"
-          (valueChange)="onTabChange($event)"
-        />
-
-        @if (store.data()?.books?.length) {
-          <select
-            class="hide-present"
-            title="Book"
-            [value]="store.book() ?? ''"
-            (change)="store.selectBook($any($event.target).value)"
-          >
-            @for (b of store.data()!.books; track b.book) {
-              <option [value]="b.book">
-                {{ b.kind === 'topic' ? 'Topic: ' + b.book : b.book }}
-              </option>
-            }
-          </select>
-        }
-
-        <span class="spacer"></span>
-
-        @if (store.tab() === 'stairs') {
-          <vault-button
-            title="Draw the stairs one step at a time (A)"
-            (clicked)="triggerAnimate()"
-          >
-            Animate
-          </vault-button>
-        }
-      </div>
-
-      @if (store.error(); as err) {
-        <div class="error">{{ err }}</div>
-      } @else if (store.data(); as view) {
-        <div class="vault-climb-body">
-          @if (store.tab() === 'stairs') {
-            <vault-climb-stairs-tab
-              [concepts]="store.filteredConcepts()"
-              [selectedConcept]="store.selectedConcept()"
-              [selectedPath]="store.selected()"
-              [book]="store.book()"
-              [vaultName]="view.vaultName"
-              [animateTick]="animateTick()"
-              (conceptSelect)="store.selectConcept($event)"
-            />
-          } @else if (store.tab() === 'draw') {
-            <vault-climb-draw-tab />
-          } @else {
-            <vault-climb-sketch-tab />
-          }
-        </div>
-      }
-    </div>
-  `,
+  templateUrl: './climb-page.component.html',
   styleUrl: './climb-page.component.css',
 })
 export class ClimbPageComponent {

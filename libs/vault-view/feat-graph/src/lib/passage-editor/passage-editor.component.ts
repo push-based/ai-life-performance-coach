@@ -1,4 +1,5 @@
 import {
+  ChangeDetectionStrategy,
   Component,
   computed,
   effect,
@@ -26,106 +27,13 @@ interface SelectionBox {
 @Component({
   selector: 'vault-passage-editor',
   imports: [SummaryEditorComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '(document:selectionchange)': 'onSelectionChange()',
     '(window:scroll)': 'onSelectionChange()',
     '(document:keydown)': 'onKeydown($event)',
   },
-  template: `
-    <div class="editor" [class.large]="large()">
-      @if (loading()) {
-        <div class="reader">
-          @for (w of skeletonWidths; track $index) {
-            <div class="skeleton" [style.width.%]="w"></div>
-          }
-        </div>
-      } @else if (pageData(); as data) {
-        <vault-summary-editor
-          title="My page summary"
-          hint="This page in your own words (optional)"
-          emptyLabel="Add a page summary (optional)"
-          [value]="pageSummary()"
-          [saveFn]="saveSummaryFn"
-        />
-
-        <div #readerEl class="reader">
-          @for (block of blocks(); track $index) {
-            @if (block.kind === 'empty') {
-              <p class="muted">No text on this page.</p>
-            } @else if (block.kind === 'head') {
-              <div class="head">
-                @for (s of block.spans; track $index) {
-                  <span
-                    [attr.data-s]="s.src"
-                    [class.mk-b]="s.bold"
-                    [class.mk-h]="s.highlight"
-                    >{{ s.text }}</span
-                  >
-                }
-              </div>
-            } @else {
-              <p>
-                @for (s of block.spans; track $index) {
-                  <span
-                    [attr.data-s]="s.src"
-                    [class.mk-b]="s.bold"
-                    [class.mk-h]="s.highlight"
-                    >{{ s.text }}</span
-                  >
-                }
-              </p>
-            }
-          }
-        </div>
-      } @else {
-        <p class="muted">Could not load the page.</p>
-      }
-    </div>
-
-    @if (selection(); as sel) {
-      <div
-        class="marker glass"
-        role="toolbar"
-        aria-label="Mark the selection"
-        [style.left.px]="sel.left"
-        [style.top.px]="sel.top"
-      >
-        <button
-          type="button"
-          class="mk-btn bold"
-          title="Bold (B)"
-          (mousedown)="$event.preventDefault()"
-          (click)="applyMark('bold')"
-        >
-          <i></i>
-          <span>Bold</span>
-          <kbd>B</kbd>
-        </button>
-        <button
-          type="button"
-          class="mk-btn highlight"
-          title="Highlight (H)"
-          (mousedown)="$event.preventDefault()"
-          (click)="applyMark('highlight')"
-        >
-          <i></i>
-          <span>Highlight</span>
-          <kbd>H</kbd>
-        </button>
-        <button
-          type="button"
-          class="mk-btn clear"
-          title="Clear (X)"
-          (mousedown)="$event.preventDefault()"
-          (click)="applyMark('clear')"
-        >
-          <i></i>
-          <span>Clear</span>
-          <kbd>X</kbd>
-        </button>
-      </div>
-    }
-  `,
+  templateUrl: './passage-editor.component.html',
   styleUrl: './passage-editor.component.css',
 })
 export class PassageEditorComponent {

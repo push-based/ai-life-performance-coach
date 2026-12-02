@@ -1,4 +1,9 @@
-import { Component, inject, viewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  viewChild,
+} from '@angular/core';
 import {
   GraphStore,
   provideGraphStores,
@@ -18,46 +23,11 @@ import { GraphFiltersComponent } from '../graph-filters/graph-filters.component.
     FocusReaderComponent,
   ],
   providers: [provideGraphStores()],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '(document:keydown)': 'onKeydown($event)',
   },
-  template: `
-    <vault-graph-canvas />
-
-    <button
-      type="button"
-      class="icon-btn glass filters-toggle hide-present"
-      [class.open]="store.filtersOpen()"
-      [attr.aria-pressed]="store.filtersOpen()"
-      title="Toggle filters (/)"
-      (click)="store.toggleFilters()"
-    >
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M4 6h16M7 12h10M10 18h4" />
-      </svg>
-      <span class="txt">Filters</span>
-    </button>
-
-    @if (store.filtersOpen()) {
-      <div class="filters-dock hide-present">
-        <vault-graph-filters (searchSubmit)="onSearchSubmit()" />
-      </div>
-    }
-
-    @if (store.error(); as err) {
-      <div class="glass error-banner" role="alert">{{ err }}</div>
-    }
-
-    <div class="detail-dock">
-      <vault-graph-detail-panel />
-    </div>
-
-    <vault-focus-reader />
-
-    @if (store.toast(); as t) {
-      <div class="toast glass" [class]="t.kind" role="status">{{ t.text }}</div>
-    }
-  `,
+  templateUrl: './graph-page.component.html',
   styleUrl: './graph-page.component.css',
 })
 export class GraphPageComponent {

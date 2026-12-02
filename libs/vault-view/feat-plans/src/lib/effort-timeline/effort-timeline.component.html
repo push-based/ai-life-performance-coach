@@ -1,0 +1,58 @@
+<table class="vault-timeline">
+  <thead>
+    <tr>
+      <th class="name"></th>
+      @for (col of columns(); track col.period) {
+        <th
+          [class.current]="col.current"
+          [title]="columnTitle(col)"
+          (click)="columnZoom.emit(col)"
+        >
+          {{ columnLabel(col) }}
+        </th>
+      }
+    </tr>
+  </thead>
+  <tbody>
+    @for (row of rows(); track row.id; let idx = $index) {
+      <tr
+        [class]="rowClass(row, idx)"
+        [class.lit]="litRowIds().has(row.id)"
+        [class.selected]="selectedRow() === row"
+      >
+        <th
+          class="name"
+          [title]="row.status ? row.name + ' · ' + row.status : row.name"
+          (click)="rowSelect.emit({ row })"
+        >
+          {{ row.name }}
+        </th>
+        @for (cell of row.cells; track $index; let ci = $index) {
+          @let col = columns()[ci];
+          @let pins = pinsResolver()(row.id, col);
+          <td [class.current]="col.current">
+            <div
+              class="vault-cell"
+              [class.planned]="cell.planned > 0"
+              [style.background]="cellBackground(cell.done)"
+              [title]="
+                cellTitle(row, col, cell.done, cell.planned, pins.length)
+              "
+              (click)="rowSelect.emit({ row, column: ci })"
+            >
+              {{
+                cell.done ? cell.done : cell.planned ? '+' + cell.planned : ''
+              }}
+              @if (pins.length) {
+                <span class="pin" [class]="pinStatus(pins)"></span>
+              }
+              @if (hasSlippedOpen(row, ci)) {
+                <span class="slip">↻</span>
+              }
+            </div>
+          </td>
+        }
+      </tr>
+    }
+  </tbody>
+</table>

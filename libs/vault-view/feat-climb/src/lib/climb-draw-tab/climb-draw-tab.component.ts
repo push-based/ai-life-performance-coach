@@ -1,4 +1,11 @@
-import { Component, effect, inject, signal, viewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  effect,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import {
   ClimbStore,
   type AssertionMarkValue,
@@ -13,13 +20,10 @@ import {
   type SegmentedOption,
 } from '@ai-coach/vault-view-ui';
 import { ClimbBoardComponent } from '../climb-board/climb-board.component.js';
-
-interface MarkRowState {
-  assertion: string;
-  why: string;
-  mark: AssertionMarkValue;
-  correction: string;
-}
+import {
+  ClimbRevealPanelComponent,
+  type MarkRowState,
+} from '../climb-reveal-panel/climb-reveal-panel.component.js';
 
 @Component({
   selector: 'vault-climb-draw-tab',
@@ -28,203 +32,10 @@ interface MarkRowState {
     ResultPanelComponent,
     SegmentedGroupComponent,
     ClimbBoardComponent,
+    ClimbRevealPanelComponent,
   ],
-  template: `
-    <div class="vault-draw-tab">
-      <div>
-        <vault-segmented-group
-          [options]="modeOptions"
-          [value]="store.mode()"
-          ariaLabel="Draw mode"
-          (valueChange)="onModeChange($event)"
-        />
-
-        <form
-          class="topic-form"
-          title="A subject you read several books on, such as ADHD"
-          (submit)="onAddTopic($event, topicInput)"
-        >
-          <input #topicInput type="text" placeholder="New topic, e.g. ADHD" />
-          <vault-button type="submit">Start</vault-button>
-        </form>
-
-        <p class="hint">
-          A topic gathers concepts from any book into one structure. The
-          concepts wait on the left. Add a group, name it, and drag concepts
-          into it. Drag from a group's bottom handle to another group's top
-          handle: the first builds on the second. Select an arrow or a group and
-          press Delete to remove it.
-        </p>
-      </div>
-
-      <div>
-        <div class="bar">
-          <vault-button (clicked)="addGroup()">+ Group</vault-button>
-          <vault-button (clicked)="resetBoard()">Start over</vault-button>
-          <span class="spacer"></span>
-          @if (store.mode() === 'memory') {
-            <vault-button
-              title="Record that you could not draw it"
-              (clicked)="onGo(true)"
-            >
-              I don't know
-            </vault-button>
-          }
-          <vault-button variant="primary" (clicked)="onGo(false)">
-            {{ store.mode() === 'memory' ? 'Reveal' : 'Preview save' }}
-          </vault-button>
-        </div>
-
-        <div class="board">
-          <vault-climb-board />
-        </div>
-
-        @if (message(); as msg) {
-          <vault-result-panel
-            [tone]="msg.isError ? 'error' : 'default'"
-            [role]="msg.isError ? 'alert' : 'status'"
-          >
-            <p [class.err]="msg.isError">{{ msg.text }}</p>
-          </vault-result-panel>
-        }
-
-        @if (structurePreview(); as preview) {
-          <vault-result-panel
-            [tone]="preview.errors?.length ? 'error' : 'default'"
-          >
-            @if (preview.errors?.length) {
-              <b>Refused</b>
-              <ul class="result-list">
-                @for (err of preview.errors; track err) {
-                  <li class="err">{{ err }}</li>
-                }
-              </ul>
-            } @else {
-              <b>Preview: {{ preview.path }}</b>
-              @if (preview.climbs?.length) {
-                <ul class="result-list">
-                  @for (c of preview.climbs; track c.path) {
-                    <li>{{ c.path }}: climb.group {{ c.climb.group }}</li>
-                  }
-                </ul>
-              }
-              @if (preview.warnings?.length) {
-                <ul class="result-list">
-                  @for (w of preview.warnings; track w) {
-                    <li class="muted">{{ w }}</li>
-                  }
-                </ul>
-              }
-              <vault-button
-                variant="primary"
-                (clicked)="confirmStructure(preview)"
-              >
-                Write it
-              </vault-button>
-            }
-          </vault-result-panel>
-        }
-
-        @if (revealResult(); as rev) {
-          <vault-result-panel role="region">
-            <p class="muted">
-              Your drawing was saved at {{ rev.attempted_at }}, before the
-              reveal at {{ rev.revealed_at }}.
-            </p>
-            <div class="compare">
-              <div class="real">
-                <h2>The structure note</h2>
-                @for (g of reversedGroups(rev); track g.name) {
-                  <div class="layer-box">
-                    <b>{{ g.name }}</b>
-                    <span class="muted">{{ conceptTitles(g.concepts) }}</span>
-                  </div>
-                }
-                @if (rev.structure.buildsOn.length) {
-                  <p class="muted">{{ buildsOnText(rev) }}</p>
-                }
-              </div>
-
-              <div>
-                <h2>Check each one</h2>
-                <ul class="marks">
-                  @for (
-                    row of markRows();
-                    track row.assertion;
-                    let idx = $index
-                  ) {
-                    <li>
-                      <b>{{ row.assertion }}</b>
-                      <select
-                        [value]="row.mark"
-                        (change)="setMark(idx, $any($event.target).value)"
-                      >
-                        <option value="got it">got it</option>
-                        <option value="wrong">wrong</option>
-                        <option value="missed">missed</option>
-                      </select>
-                      <span class="why">suggested: {{ row.why }}</span>
-                      @if (row.mark === 'wrong') {
-                        <input
-                          type="text"
-                          placeholder="Your correction, in your own words"
-                          [value]="row.correction"
-                          (input)="
-                            setCorrection(idx, $any($event.target).value)
-                          "
-                        />
-                      }
-                    </li>
-                  }
-                </ul>
-
-                <vault-button
-                  variant="primary"
-                  (clicked)="previewGenerate(rev.id)"
-                >
-                  Preview record
-                </vault-button>
-
-                @if (generatePreview(); as gen) {
-                  <div class="gen-status">
-                    @if (gen.errors?.length) {
-                      <ul class="result-list">
-                        @for (err of gen.errors; track err) {
-                          <li class="err">{{ err }}</li>
-                        }
-                      </ul>
-                    } @else if (gen.executed) {
-                      <p>
-                        Recorded as a Generate attempt: {{ gen.session_id }}
-                      </p>
-                    } @else {
-                      <p>
-                        Will write {{ gen.sessionFile }} and set climb.generate
-                        on {{ gen.climbs?.length ?? 0 }} concept notes.
-                      </p>
-                      @if (gen.warnings?.length) {
-                        <ul class="result-list">
-                          @for (w of gen.warnings; track w) {
-                            <li class="muted">{{ w }}</li>
-                          }
-                        </ul>
-                      }
-                      <vault-button
-                        variant="primary"
-                        (clicked)="confirmGenerate(rev.id)"
-                      >
-                        Record it
-                      </vault-button>
-                    }
-                  </div>
-                }
-              </div>
-            </div>
-          </vault-result-panel>
-        }
-      </div>
-    </div>
-  `,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './climb-draw-tab.component.html',
   styleUrl: './climb-draw-tab.component.css',
 })
 export class ClimbDrawTabComponent {
@@ -333,8 +144,7 @@ export class ClimbDrawTabComponent {
     }
   }
 
-  public setMark(index: number, value: string): void {
-    const mark = value as AssertionMarkValue;
+  public setMark(index: number, mark: AssertionMarkValue): void {
     this.markRows.update((rows) =>
       rows.map((r, i) => (i === index ? { ...r, mark } : r)),
     );
@@ -355,18 +165,6 @@ export class ClimbDrawTabComponent {
     const res = await this.store.postGenerate(id, this.buildMarkInputs(), true);
     this.generatePreview.set(res);
     if (res.executed) await this.store.load();
-  }
-
-  public reversedGroups(rev: RevealResultDto) {
-    return rev.structure.groups.slice().reverse();
-  }
-
-  public conceptTitles(concepts: { title: string }[]): string {
-    return concepts.map((c) => c.title).join(', ');
-  }
-
-  public buildsOnText(rev: RevealResultDto): string {
-    return rev.structure.buildsOn.map((e) => `${e.from} → ${e.to}`).join(' · ');
   }
 
   private buildMarkInputs() {

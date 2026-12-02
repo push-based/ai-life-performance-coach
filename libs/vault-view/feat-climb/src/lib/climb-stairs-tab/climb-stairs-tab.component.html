@@ -1,0 +1,137 @@
+<div class="vault-stairs-tab">
+  <div class="list">
+    <h2>Concepts</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Concept</th>
+          @for (h of headers; track h.step) {
+            <th [title]="h.label">{{ h.short }}</th>
+          }
+          <th>Next</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (section of groupedConcepts(); track section.group) {
+          @if (showGroupHeaders()) {
+            <tr class="group-row">
+              <td colspan="9">{{ section.group }}</td>
+            </tr>
+          }
+          @for (c of section.items; track c.path) {
+            <tr
+              class="concept"
+              [class.selected]="c.path === selectedPath()"
+              (click)="conceptSelect.emit(c.path)"
+            >
+              <td>{{ c.title }}</td>
+              @for (s of steps; track s) {
+                <td class="cell" [title]="pipTitle(c, s)">
+                  <span [class]="pipClass(c, s)"></span>
+                </td>
+              }
+              <td class="next">
+                {{ c.next ? 'next: ' + c.next : 'done' }}
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+    @if (!concepts().length) {
+      <p class="empty faint">
+        No concept notes yet. create_concept writes them.
+      </p>
+    }
+  </div>
+
+  <div class="stage">
+    @if (selectedConcept(); as c) {
+      <h3>{{ c.title }}</h3>
+      <p class="muted">{{ stageSubtitle(c) }}</p>
+      <svg
+        class="stair"
+        viewBox="0 0 760 420"
+        role="img"
+        [attr.aria-label]="chartLabel(c)"
+      >
+        @for (s of steps; track s; let i = $index) {
+          @let box = boxAt(i);
+          @let done = c.steps[s];
+          <g [class]="stepClass(c, s, i)">
+            <title>{{ stepTooltip(c, s) }}</title>
+            <rect
+              [attr.x]="box.x"
+              [attr.y]="box.y"
+              [attr.width]="box.width"
+              [attr.height]="box.height"
+              rx="8"
+            />
+            <text
+              [attr.x]="box.centerX"
+              [attr.y]="box.y + 26"
+              text-anchor="middle"
+            >
+              {{ s.toUpperCase() }}
+            </text>
+            @if (done) {
+              <text
+                class="date"
+                [attr.x]="box.centerX"
+                [attr.y]="box.y + 44"
+                text-anchor="middle"
+              >
+                {{ done.date }}
+              </text>
+            }
+          </g>
+        }
+        <g class="labels">
+          <text x="4" y="412">fluency</text>
+          <text x="756" y="412" text-anchor="end">mastery</text>
+        </g>
+      </svg>
+
+      <dl class="facts">
+        <dt>Next</dt>
+        <dd>{{ c.next || 'all seven steps done' }}</dd>
+        @if (c.skipped.length) {
+          <dt>Skipped</dt>
+          <dd>{{ c.skipped.join(', ') }}</dd>
+        }
+        <dt>Teach</dt>
+        <dd>
+          {{
+            c.steps.teach
+              ? 'done ' + c.steps.teach.date
+              : c.teach.ok
+                ? 'unlocked'
+                : c.teach.reason
+          }}
+        </dd>
+        @if (c.books && c.books.length > 1) {
+          <dt>Books</dt>
+          <dd>{{ booksSummary(c) }}</dd>
+        }
+        <dt>Summary</dt>
+        <dd>
+          {{
+            c.current
+              ? 'climb: matches the evidence'
+              : 'climb: differs from the evidence; run rebuild_climb'
+          }}
+        </dd>
+        <dt>Note</dt>
+        <dd>
+          <vault-note-links
+            [vaultName]="vaultName()"
+            [notePath]="c.path"
+            [obsidianLabel]="c.path"
+          />
+        </dd>
+      </dl>
+    } @else {
+      <p class="faint">Pick a concept.</p>
+    }
+  </div>
+</div>

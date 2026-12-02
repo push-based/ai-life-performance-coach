@@ -1,0 +1,108 @@
+<div class="vault-plans-shell">
+  <div class="vault-plans-bar">
+    <vault-button
+      title="Previous span (←)"
+      ariaLabel="Previous span"
+      (clicked)="store.goPrevious()"
+    >
+      ‹
+    </vault-button>
+    <span class="span">{{ store.data()?.span?.period ?? '' }}</span>
+    <vault-button
+      title="Next span (→)"
+      ariaLabel="Next span"
+      (clicked)="store.goNext()"
+    >
+      ›
+    </vault-button>
+    <vault-button title="Back to today (T)" (clicked)="store.goToday()">
+      Today
+    </vault-button>
+
+    @if (store.data(); as view) {
+      <vault-segmented-group
+        [options]="zoomSegmentedOptions"
+        [value]="view.span.level"
+        ariaLabel="Zoom level"
+        (valueChange)="onZoomSelect($event, view)"
+      />
+    }
+
+    <vault-button
+      [pressed]="store.archived()"
+      title="Show archived projects (A)"
+      (clicked)="store.toggleArchived()"
+    >
+      Archived
+    </vault-button>
+  </div>
+
+  @if (store.error(); as err) {
+    <div class="error">{{ err }}</div>
+  } @else if (store.data(); as view) {
+    <div
+      class="vault-plans-grid"
+      [class.with-panel]="store.selected() !== null"
+    >
+      <section class="pane">
+        <h2>Goals</h2>
+        @if (view.goals.length) {
+          <vault-goal-tree
+            [goals]="view.goals"
+            [selectedGoal]="selectedGoal()"
+            (goalSelect)="onGoalSelect($event)"
+          />
+        } @else {
+          <div class="empty">
+            No goals in plans overlapping this span. Write them in Plans/ or
+            with plan_period.
+          </div>
+        }
+      </section>
+
+      <section class="pane">
+        <h2>
+          Effort by {{ view.by }} · {{ view.span.start }} to
+          {{ view.span.end }}
+        </h2>
+        <vault-effort-timeline
+          [columns]="view.columns"
+          [rows]="store.visibleRows()"
+          [maxDoneWeight]="store.maxDoneWeight()"
+          [litRowIds]="store.litRowIds()"
+          [selectedRow]="selectedRow()"
+          [pinsResolver]="resolvePins"
+          (columnZoom)="store.zoomInto($event)"
+          (rowSelect)="onRowSelect($event)"
+        />
+        <div class="legend">
+          <span>
+            <span class="legend-cell done"></span>
+            done (size-weighted)
+          </span>
+          <span>
+            <span class="legend-cell planned"></span>
+            planned, open
+          </span>
+          <span><span class="legend-dot met"></span> met</span>
+          <span><span class="legend-dot open"></span> open</span>
+          <span><span class="legend-dot missed"></span> missed</span>
+          <span><span class="legend-dot dropped"></span> dropped</span>
+          <span class="legend-slip">↻ slipped</span>
+        </div>
+      </section>
+
+      @if (store.selected(); as sel) {
+        <vault-plans-detail-panel
+          [selection]="sel"
+          [vaultName]="view.vaultName"
+          [spanPeriod]="view.span.period"
+          [columns]="view.columns"
+          [descendants]="store.selectedGoalDescendants()"
+          [statusCounts]="store.selectedGoalStatusCounts()"
+          (closed)="store.select(null)"
+        />
+      }
+    </div>
+  }
+</div>
