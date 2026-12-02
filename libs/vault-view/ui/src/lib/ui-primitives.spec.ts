@@ -21,20 +21,20 @@ import {
   it,
   vi,
 } from 'vitest';
-import { ButtonComponent } from './button/button.component.js';
-import { DetailDrawerComponent } from './detail-drawer/detail-drawer.component.js';
-import { EyebrowComponent } from './eyebrow/eyebrow.component.js';
-import { GlassCardComponent } from './glass-card/glass-card.component.js';
-import { MetricTilesComponent } from './metric-tiles/metric-tiles.component.js';
-import { NoteLinksComponent } from './note-links/note-links.component.js';
-import { PagerComponent } from './pager/pager.component.js';
-import { ResultPanelComponent } from './result-panel/result-panel.component.js';
-import { SectionCardComponent } from './section-card/section-card.component.js';
-import { SegmentedGroupComponent } from './segmented-group/segmented-group.component.js';
-import { ShellHeaderComponent } from './shell-header/shell-header.component.js';
-import { StatusPillComponent } from './status-pill/status-pill.component.js';
-import { StepperComponent } from './stepper/stepper.component.js';
-import { TagComponent } from './tag/tag.component.js';
+import { ButtonAtomComponent } from './atoms/button/button.component.js';
+import { EyebrowAtomComponent } from './atoms/eyebrow/eyebrow.component.js';
+import { GlassCardAtomComponent } from './atoms/glass-card/glass-card.component.js';
+import { ResultPanelAtomComponent } from './atoms/result-panel/result-panel.component.js';
+import { SectionCardAtomComponent } from './atoms/section-card/section-card.component.js';
+import { StatusPillAtomComponent } from './atoms/status-pill/status-pill.component.js';
+import { TagAtomComponent } from './atoms/tag/tag.component.js';
+import { DetailDrawerMoleculeComponent } from './molecules/detail-drawer/detail-drawer.component.js';
+import { MetricTilesMoleculeComponent } from './molecules/metric-tiles/metric-tiles.component.js';
+import { NoteLinksMoleculeComponent } from './molecules/note-links/note-links.component.js';
+import { PagerMoleculeComponent } from './molecules/pager/pager.component.js';
+import { SegmentedGroupMoleculeComponent } from './molecules/segmented-group/segmented-group.component.js';
+import { StepperMoleculeComponent } from './molecules/stepper/stepper.component.js';
+import { HeaderShellComponent } from './shell/header/header.component.js';
 
 let initialized = false;
 
@@ -68,7 +68,7 @@ function getComponentDef(ctor: Type<unknown>): { onPush?: boolean } {
   return (ctor as unknown as { ɵcmp?: { onPush?: boolean } }).ɵcmp ?? {};
 }
 
-describe('vault-view UI primitives', () => {
+describe('vault-view UI atoms, molecules, and shell', () => {
   beforeAll(async () => {
     await initTestEnv();
   });
@@ -87,20 +87,20 @@ describe('vault-view UI primitives', () => {
   });
 
   const allComponents: [string, Type<unknown>][] = [
-    ['vault-button', ButtonComponent],
-    ['vault-detail-drawer', DetailDrawerComponent],
-    ['vault-eyebrow', EyebrowComponent],
-    ['vault-glass-card', GlassCardComponent],
-    ['vault-metric-tiles', MetricTilesComponent],
-    ['vault-note-links', NoteLinksComponent],
-    ['vault-pager', PagerComponent],
-    ['vault-result-panel', ResultPanelComponent],
-    ['vault-section-card', SectionCardComponent],
-    ['vault-segmented-group', SegmentedGroupComponent],
-    ['vault-shell-header', ShellHeaderComponent],
-    ['vault-status-pill', StatusPillComponent],
-    ['vault-stepper', StepperComponent],
-    ['vault-tag', TagComponent],
+    ['vault-button', ButtonAtomComponent],
+    ['vault-eyebrow', EyebrowAtomComponent],
+    ['vault-glass-card', GlassCardAtomComponent],
+    ['vault-result-panel', ResultPanelAtomComponent],
+    ['vault-section-card', SectionCardAtomComponent],
+    ['vault-status-pill', StatusPillAtomComponent],
+    ['vault-tag', TagAtomComponent],
+    ['vault-detail-drawer', DetailDrawerMoleculeComponent],
+    ['vault-metric-tiles', MetricTilesMoleculeComponent],
+    ['vault-note-links', NoteLinksMoleculeComponent],
+    ['vault-pager', PagerMoleculeComponent],
+    ['vault-segmented-group', SegmentedGroupMoleculeComponent],
+    ['vault-stepper', StepperMoleculeComponent],
+    ['vault-shell-header', HeaderShellComponent],
   ];
 
   it.each(allComponents)(
@@ -115,8 +115,8 @@ describe('vault-view UI primitives', () => {
     },
   );
 
-  it('ButtonComponent emits clicked when enabled and reflects default inputs', () => {
-    const cmp = createInContext(ButtonComponent);
+  it('ButtonAtomComponent emits clicked when enabled and reflects default inputs', () => {
+    const cmp = createInContext(ButtonAtomComponent);
     const spy = vi.fn();
     cmp.clicked.subscribe(spy);
 
@@ -133,8 +133,8 @@ describe('vault-view UI primitives', () => {
     expect(spy).toHaveBeenCalledWith(event);
   });
 
-  it('SegmentedGroupComponent emits selected value', () => {
-    const cmp = createInContext(SegmentedGroupComponent);
+  it('SegmentedGroupMoleculeComponent emits selected value', () => {
+    const cmp = createInContext(SegmentedGroupMoleculeComponent);
     const spy = vi.fn();
     cmp.valueChange.subscribe(spy);
 
@@ -143,16 +143,16 @@ describe('vault-view UI primitives', () => {
     expect(spy).toHaveBeenCalledWith('draw');
   });
 
-  it('DetailDrawerComponent exposes glass defaults and closable flag', () => {
-    const cmp = createInContext(DetailDrawerComponent);
+  it('DetailDrawerMoleculeComponent exposes glass defaults and closable flag', () => {
+    const cmp = createInContext(DetailDrawerMoleculeComponent);
     expect(cmp.surface()).toBe('glass');
     expect(cmp.closable()).toBe(false);
     expect(cmp.ariaLive()).toBe('polite');
     expect(cmp.ariaLabel()).toBe('Details');
   });
 
-  it('PagerComponent has accessible default labels and disabled nav states', () => {
-    const cmp = createInContext(PagerComponent);
+  it('PagerMoleculeComponent has accessible default labels and disabled nav states', () => {
+    const cmp = createInContext(PagerMoleculeComponent);
     expect(cmp.hasPrev()).toBe(false);
     expect(cmp.hasNext()).toBe(false);
     expect(cmp.prevLabel()).toBe('← Prev');
@@ -160,8 +160,8 @@ describe('vault-view UI primitives', () => {
     expect(cmp.ariaLabel()).toBe('Page navigation');
   });
 
-  it('NoteLinksComponent exposes Obsidian and Graph link defaults and computed signals', () => {
-    const cmp = createInContext(NoteLinksComponent);
+  it('NoteLinksMoleculeComponent exposes Obsidian and Graph link defaults and computed signals', () => {
+    const cmp = createInContext(NoteLinksMoleculeComponent);
     expect(typeof cmp.vaultName).toBe('function');
     expect(typeof cmp.notePath).toBe('function');
     expect(typeof cmp.obsidianHref).toBe('function');
@@ -172,39 +172,39 @@ describe('vault-view UI primitives', () => {
     expect(cmp.variant()).toBe('link');
   });
 
-  it('TagComponent and ResultPanelComponent expose expected default tones', () => {
-    const tag = createInContext(TagComponent);
+  it('TagAtomComponent and ResultPanelAtomComponent expose expected default tones', () => {
+    const tag = createInContext(TagAtomComponent);
     expect(tag.tone()).toBe('default');
     expect(tag.label()).toBe('');
 
-    const panel = createInContext(ResultPanelComponent);
+    const panel = createInContext(ResultPanelAtomComponent);
     expect(panel.tone()).toBe('default');
     expect(panel.role()).toBe('status');
   });
 
-  it('StepperComponent and MetricTilesComponent expose expected inputs and defaults', () => {
-    const stepper = createInContext(StepperComponent);
+  it('StepperMoleculeComponent and MetricTilesMoleculeComponent expose expected inputs and defaults', () => {
+    const stepper = createInContext(StepperMoleculeComponent);
     expect(typeof stepper.steps).toBe('function');
     expect(stepper.ariaLabel()).toBe('Progress steps');
 
-    const tiles = createInContext(MetricTilesComponent);
+    const tiles = createInContext(MetricTilesMoleculeComponent);
     expect(typeof tiles.tiles).toBe('function');
   });
 
-  it('EyebrowComponent, StatusPillComponent, GlassCardComponent, SectionCardComponent, and ShellHeaderComponent expose defaults', () => {
-    const eyebrow = createInContext(EyebrowComponent);
+  it('EyebrowAtomComponent, StatusPillAtomComponent, GlassCardAtomComponent, SectionCardAtomComponent, and HeaderShellComponent expose defaults', () => {
+    const eyebrow = createInContext(EyebrowAtomComponent);
     expect(eyebrow.color()).toBe('var(--accent)');
 
-    const pill = createInContext(StatusPillComponent);
+    const pill = createInContext(StatusPillAtomComponent);
     expect(pill.color()).toBe('var(--accent)');
 
-    const card = createInContext(GlassCardComponent);
+    const card = createInContext(GlassCardAtomComponent);
     expect(card.heading()).toBe('');
 
-    const section = createInContext(SectionCardComponent);
+    const section = createInContext(SectionCardAtomComponent);
     expect(section.heading()).toBe('');
 
-    const header = createInContext(ShellHeaderComponent);
+    const header = createInContext(HeaderShellComponent);
     expect(header.title()).toBe('Vault');
     expect(header.subtitle()).toBe('Second brain');
     expect(header.theme()).toBe('dark');

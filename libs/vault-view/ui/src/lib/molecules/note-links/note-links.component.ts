@@ -5,13 +5,13 @@ import {
   input,
 } from '@angular/core';
 import { graphNoteHref, obsidianUri } from '@ai-coach/vault-view-util';
-import { ButtonComponent } from '../button/button.component.js';
+import { ButtonAtomComponent } from '../../atoms/button/button.component.js';
 
 export type NoteLinksVariant = 'link' | 'button';
 
 @Component({
   selector: 'vault-note-links',
-  imports: [ButtonComponent],
+  imports: [ButtonAtomComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (variant() === 'button') {
@@ -34,7 +34,7 @@ export type NoteLinksVariant = 'link' | 'button';
   `,
   styleUrl: './note-links.component.css',
 })
-export class NoteLinksComponent {
+export class NoteLinksMoleculeComponent {
   public readonly vaultName = input.required<string>();
   public readonly notePath = input.required<string>();
   public readonly obsidianLabel = input<string>('Open in Obsidian');

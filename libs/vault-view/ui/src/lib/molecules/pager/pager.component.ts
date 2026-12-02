@@ -4,11 +4,11 @@ import {
   input,
   output,
 } from '@angular/core';
-import { ButtonComponent } from '../button/button.component.js';
+import { ButtonAtomComponent } from '../../atoms/button/button.component.js';
 
 @Component({
   selector: 'vault-pager',
-  imports: [ButtonComponent],
+  imports: [ButtonAtomComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <nav class="vault-pager" [attr.aria-label]="ariaLabel()">
@@ -31,7 +31,7 @@ import { ButtonComponent } from '../button/button.component.js';
   `,
   styleUrl: './pager.component.css',
 })
-export class PagerComponent {
+export class PagerMoleculeComponent {
   public readonly label = input.required<string>();
   public readonly hasPrev = input<boolean>(false);
   public readonly hasNext = input<boolean>(false);

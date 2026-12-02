@@ -41,7 +41,7 @@ export type ButtonSize = 'md' | 'sm';
   `,
   styleUrl: './button.component.css',
 })
-export class ButtonComponent {
+export class ButtonAtomComponent {
   public readonly variant = input<ButtonVariant>('default');
   public readonly size = input<ButtonSize>('md');
   public readonly type = input<'button' | 'submit'>('button');

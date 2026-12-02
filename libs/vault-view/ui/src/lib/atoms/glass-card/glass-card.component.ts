@@ -13,6 +13,6 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
   `,
   styleUrl: './glass-card.component.css',
 })
-export class GlassCardComponent {
+export class GlassCardAtomComponent {
   public readonly heading = input<string>('');
 }

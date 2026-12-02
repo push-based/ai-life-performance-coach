@@ -11,7 +11,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
   `,
   styleUrl: './eyebrow.component.css',
 })
-export class EyebrowComponent {
+export class EyebrowAtomComponent {
   public readonly label = input.required<string>();
   public readonly color = input<string>('var(--accent)');
 }

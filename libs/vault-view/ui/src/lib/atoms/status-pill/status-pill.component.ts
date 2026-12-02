@@ -17,7 +17,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
   `,
   styleUrl: './status-pill.component.css',
 })
-export class StatusPillComponent {
+export class StatusPillAtomComponent {
   public readonly label = input.required<string>();
   public readonly color = input<string>('var(--accent)');
 }

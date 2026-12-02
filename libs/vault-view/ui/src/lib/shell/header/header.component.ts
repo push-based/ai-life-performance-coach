@@ -18,10 +18,10 @@ export interface ShellNavItem {
   selector: 'vault-shell-header',
   imports: [RouterLink, RouterLinkActive],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  templateUrl: './shell-header.component.html',
-  styleUrl: './shell-header.component.css',
+  templateUrl: './header.component.html',
+  styleUrl: './header.component.css',
 })
-export class ShellHeaderComponent {
+export class HeaderShellComponent {
   public readonly title = input<string>('Vault');
   public readonly subtitle = input<string>('Second brain');
   public readonly theme = input<ThemeMode>('dark');

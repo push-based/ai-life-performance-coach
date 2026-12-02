@@ -16,6 +16,6 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
   `,
   styleUrl: './section-card.component.css',
 })
-export class SectionCardComponent {
+export class SectionCardAtomComponent {
   public readonly heading = input<string>('');
 }

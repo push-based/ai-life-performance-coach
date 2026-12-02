@@ -16,7 +16,7 @@ export type ResultPanelTone = 'default' | 'error';
   `,
   styleUrl: './result-panel.component.css',
 })
-export class ResultPanelComponent {
+export class ResultPanelAtomComponent {
   public readonly tone = input<ResultPanelTone>('default');
   public readonly role = input<'status' | 'alert' | 'region'>('status');
 }

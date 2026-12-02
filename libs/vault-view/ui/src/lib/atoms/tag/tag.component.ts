@@ -20,7 +20,7 @@ export type TagTone = 'default' | 'slip';
   `,
   styleUrl: './tag.component.css',
 })
-export class TagComponent {
+export class TagAtomComponent {
   public readonly label = input<string>('');
   public readonly tone = input<TagTone>('default');
   public readonly title = input<string>('');

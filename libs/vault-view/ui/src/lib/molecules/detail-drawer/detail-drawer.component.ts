@@ -4,13 +4,13 @@ import {
   input,
   output,
 } from '@angular/core';
-import { ButtonComponent } from '../button/button.component.js';
+import { ButtonAtomComponent } from '../../atoms/button/button.component.js';
 
 export type DrawerSurface = 'glass' | 'panel';
 
 @Component({
   selector: 'vault-detail-drawer',
-  imports: [ButtonComponent],
+  imports: [ButtonAtomComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <aside
@@ -36,7 +36,7 @@ export type DrawerSurface = 'glass' | 'panel';
   `,
   styleUrl: './detail-drawer.component.css',
 })
-export class DetailDrawerComponent {
+export class DetailDrawerMoleculeComponent {
   public readonly surface = input<DrawerSurface>('glass');
   public readonly closable = input<boolean>(false);
   public readonly ariaLive = input<'polite' | 'off'>('polite');

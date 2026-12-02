@@ -20,7 +20,7 @@ export interface StepperItem {
   `,
   styleUrl: './stepper.component.css',
 })
-export class StepperComponent {
+export class StepperMoleculeComponent {
   public readonly steps = input.required<readonly StepperItem[]>();
   public readonly ariaLabel = input<string>('Progress steps');
 }

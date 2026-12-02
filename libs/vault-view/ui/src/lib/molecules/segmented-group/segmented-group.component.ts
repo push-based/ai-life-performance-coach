@@ -4,7 +4,7 @@ import {
   input,
   output,
 } from '@angular/core';
-import { ButtonComponent } from '../button/button.component.js';
+import { ButtonAtomComponent } from '../../atoms/button/button.component.js';
 
 export interface SegmentedOption<T extends string = string> {
   value: T;
@@ -14,7 +14,7 @@ export interface SegmentedOption<T extends string = string> {
 
 @Component({
   selector: 'vault-segmented-group',
-  imports: [ButtonComponent],
+  imports: [ButtonAtomComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
@@ -35,7 +35,7 @@ export interface SegmentedOption<T extends string = string> {
   `,
   styleUrl: './segmented-group.component.css',
 })
-export class SegmentedGroupComponent {
+export class SegmentedGroupMoleculeComponent {
   public readonly options = input.required<readonly SegmentedOption[]>();
   public readonly value = input<string | null>(null);
   public readonly ariaLabel = input<string>('');

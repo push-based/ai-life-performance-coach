@@ -21,6 +21,6 @@ export interface MetricTileItem {
   `,
   styleUrl: './metric-tiles.component.css',
 })
-export class MetricTilesComponent {
+export class MetricTilesMoleculeComponent {
   public readonly tiles = input.required<readonly MetricTileItem[]>();
 }
