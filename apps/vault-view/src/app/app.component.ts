@@ -2,14 +2,14 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { ShellStore } from '@ai-coach/vault-view-data-access';
 import {
-  ShellHeaderComponent,
+  HeaderShellComponent,
   type ShellNavItem,
 } from '@ai-coach/vault-view-ui';
 import { handleShellShortcut } from './shell-shortcuts.js';
 
 @Component({
   selector: 'vault-root',
-  imports: [RouterOutlet, ShellHeaderComponent],
+  imports: [RouterOutlet, HeaderShellComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '(document:keydown)': 'onKeydown($event)',

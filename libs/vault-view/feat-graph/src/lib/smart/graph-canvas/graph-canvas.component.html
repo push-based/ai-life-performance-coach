@@ -1,0 +1,377 @@
+<div class="canvas-wrap">
+  <svg
+    #svgEl
+    class="vault-graph-svg"
+    [class.dragging]="camera.isDragging()"
+    role="img"
+    aria-label="Link graph of the vault's notes"
+    (pointerdown)="onPointerDown($event)"
+    (wheel)="onWheel($event)"
+    (click)="onBackgroundClick()"
+  >
+    <defs>
+      <filter id="vault-glow" x="-100%" y="-100%" width="300%" height="300%">
+        <feGaussianBlur stdDeviation="6" result="b" />
+        <feMerge>
+          <feMergeNode in="b" />
+          <feMergeNode in="SourceGraphic" />
+        </feMerge>
+      </filter>
+    </defs>
+
+    <g
+      [attr.transform]="camera.cameraTransform()"
+      [class.focusing]="hoveredId() !== null"
+    >
+      <g>
+        @for (e of renderedEdges(); track e.key) {
+          <path
+            class="edge"
+            [class.spoke]="e.spoke"
+            [class.read]="e.read"
+            [class.reading]="e.reading"
+            [class.dim]="e.dim"
+            [class.lit]="isEdgeLit(e)"
+            [attr.d]="e.d"
+            [style.stroke]="e.stroke"
+          />
+        }
+      </g>
+
+      <g>
+        @for (ring of renderedPageRings(); track ring.chapterId) {
+          <circle
+            class="page-ring"
+            [attr.cx]="ring.cx"
+            [attr.cy]="ring.cy"
+            [attr.r]="ring.r"
+          />
+          <path class="edge spoke" [attr.d]="ring.spokeD" />
+          @for (p of ring.pages; track p.page) {
+            <g
+              class="node"
+              [attr.transform]="'translate(' + p.x + ',' + p.y + ')'"
+              tabindex="0"
+              role="button"
+              [attr.aria-label]="'Page ' + p.page"
+              (click)="onPageClick($event, p.chapterId, p.page)"
+              (keydown.enter)="onPageClick($event, p.chapterId, p.page)"
+            >
+              <title>{{ p.tooltip }}</title>
+              <circle r="9" fill="transparent" />
+              @if (p.selected) {
+                <circle
+                  r="13"
+                  fill="none"
+                  stroke="var(--accent)"
+                  stroke-width="2"
+                  class="pulse"
+                />
+              }
+              @if (p.summary) {
+                <circle
+                  r="9"
+                  fill="none"
+                  stroke="var(--text)"
+                  stroke-width="1.6"
+                />
+              }
+              <circle
+                class="shape"
+                [attr.r]="p.selected ? 6.5 : 5.5"
+                [attr.fill]="p.fill"
+                [attr.stroke]="p.stroke"
+                [attr.stroke-width]="p.selected ? 2 : 1.2"
+                [attr.stroke-dasharray]="p.empty ? '2 2' : null"
+                [attr.filter]="p.selected ? 'url(#vault-glow)' : null"
+              />
+              @if (p.showLabel) {
+                <text
+                  class="label page"
+                  [attr.x]="p.labelX"
+                  [attr.y]="p.labelY"
+                  [attr.text-anchor]="p.labelAnchor"
+                  [style.font-size]="p.labelFontSize"
+                >
+                  {{ p.page }}
+                </text>
+              }
+            </g>
+          }
+        }
+      </g>
+
+      <g>
+        @for (item of renderedNodes(); track item.node.id) {
+          <g
+            class="node"
+            [class.dim]="item.dim"
+            [class.lit]="isNodeLit(item.node.id)"
+            [attr.transform]="'translate(' + item.x + ',' + item.y + ')'"
+            tabindex="0"
+            role="button"
+            [attr.aria-label]="item.node.title"
+            (click)="onNodeClick($event, item.node)"
+            (keydown.enter)="onNodeKeydown($event, item.node)"
+            (keydown.space)="onNodeKeydown($event, item.node)"
+            (mouseenter)="onNodeHover(item.node.id)"
+            (mouseleave)="onNodeHover(null)"
+          >
+            <title>{{ item.titleTooltip }}</title>
+            <circle [attr.r]="item.r + 10" fill="transparent" />
+
+            @if (item.selected) {
+              <circle
+                [attr.r]="item.r + (item.isBook ? 16 : 11)"
+                fill="none"
+                stroke="var(--accent)"
+                stroke-width="2"
+                class="pulse"
+              />
+            }
+            @if (item.isBook) {
+              <circle
+                [attr.r]="item.bookRingR + 9"
+                [attr.fill]="item.fill"
+                opacity="0.1"
+              />
+              <circle
+                [attr.r]="item.bookRingR"
+                fill="none"
+                stroke="var(--line-strong)"
+                stroke-width="4"
+              />
+              @if (item.bookMidArc > 0) {
+                <circle
+                  [attr.r]="item.bookRingR"
+                  fill="none"
+                  stroke="var(--bold)"
+                  stroke-width="4"
+                  [attr.stroke-dasharray]="
+                    item.bookDoneArc +
+                    item.bookMidArc +
+                    ' ' +
+                    item.bookCircumference
+                  "
+                  transform="rotate(-90)"
+                  stroke-linecap="round"
+                />
+              }
+              @if (item.bookDoneArc > 0) {
+                <circle
+                  [attr.r]="item.bookRingR"
+                  fill="none"
+                  stroke="var(--complete)"
+                  stroke-width="4"
+                  [attr.stroke-dasharray]="
+                    item.bookDoneArc + ' ' + item.bookCircumference
+                  "
+                  transform="rotate(-90)"
+                  stroke-linecap="round"
+                />
+              }
+              <rect
+                class="shape"
+                [attr.x]="-item.r + 3"
+                [attr.y]="-item.r + 3"
+                [attr.width]="2 * item.r - 6"
+                [attr.height]="2 * item.r - 6"
+                rx="6"
+                [attr.fill]="item.fill"
+                [attr.stroke]="item.stroke"
+                [attr.stroke-width]="item.strokeWidth"
+                [attr.filter]="item.selected ? 'url(#vault-glow)' : null"
+              />
+              <path
+                d="M0,-5.5V6.5M-6,-5Q-3,-6.5 0,-5.5Q3,-6.5 6,-5V6Q3,5 0,6.5Q-3,5 -6,6Z"
+                fill="none"
+                stroke="var(--halo)"
+                stroke-width="1.4"
+                stroke-linejoin="round"
+                opacity="0.85"
+              />
+            } @else if (item.node.raw) {
+              <rect
+                class="shape"
+                [attr.x]="-item.r"
+                [attr.y]="-item.r"
+                [attr.width]="2 * item.r"
+                [attr.height]="2 * item.r"
+                [attr.rx]="item.node.book ? 3 : 2.5"
+                [attr.fill]="item.fill"
+                [attr.stroke]="item.stroke"
+                [attr.stroke-width]="item.strokeWidth"
+                [attr.filter]="item.selected ? 'url(#vault-glow)' : null"
+              />
+            } @else if (item.node.concept) {
+              @if (item.masteryRingColor) {
+                <path
+                  [attr.d]="diamond(item.r + 9)"
+                  fill="none"
+                  [attr.stroke]="item.masteryRingColor"
+                  stroke-width="2.5"
+                  [attr.stroke-dasharray]="item.masteryDashed ? '3 2.5' : null"
+                />
+              }
+              <path
+                class="shape"
+                [attr.d]="diamond(item.r + 3)"
+                [attr.fill]="item.fill"
+                [attr.stroke]="item.stroke"
+                [attr.stroke-width]="item.strokeWidth"
+                stroke-linejoin="round"
+                [attr.filter]="item.selected ? 'url(#vault-glow)' : null"
+              />
+            } @else if (item.node.plan) {
+              @if (item.masteryRingColor) {
+                <path
+                  [attr.d]="hexagon(item.r + 7)"
+                  fill="none"
+                  [attr.stroke]="item.masteryRingColor"
+                  stroke-width="2.5"
+                  [attr.stroke-dasharray]="item.masteryDashed ? '3 2.5' : null"
+                />
+              }
+              <path
+                class="shape"
+                [attr.d]="hexagon(item.r + 2)"
+                [attr.fill]="item.fill"
+                [attr.stroke]="item.stroke"
+                [attr.stroke-width]="item.strokeWidth"
+                stroke-linejoin="round"
+                [attr.filter]="item.selected ? 'url(#vault-glow)' : null"
+              />
+            } @else if (
+              item.node.workstream &&
+              item.node.bucket === 'projects' &&
+              item.node.workstreamStatus
+            ) {
+              @if (item.masteryRingColor) {
+                <circle
+                  [attr.r]="item.r + 4.5"
+                  fill="none"
+                  [attr.stroke]="item.masteryRingColor"
+                  stroke-width="2.5"
+                  [attr.stroke-dasharray]="item.masteryDashed ? '3 2.5' : null"
+                />
+              }
+              @if (item.node.workstreamStatus === 'draft') {
+                <circle
+                  class="shape"
+                  [attr.r]="item.r"
+                  [attr.fill]="item.fill"
+                  fill-opacity="0.16"
+                  [attr.stroke]="
+                    item.selected
+                      ? 'var(--text)'
+                      : item.hit
+                        ? 'var(--accent)'
+                        : item.fill
+                  "
+                  [attr.stroke-width]="item.strokeWidth"
+                  stroke-dasharray="3 2.5"
+                  [attr.filter]="item.selected ? 'url(#vault-glow)' : null"
+                />
+              } @else if (item.node.workstreamStatus === 'ready') {
+                <circle
+                  class="shape"
+                  [attr.r]="item.r"
+                  fill="var(--bg)"
+                  [attr.stroke]="
+                    item.selected
+                      ? 'var(--text)'
+                      : item.hit
+                        ? 'var(--accent)'
+                        : item.fill
+                  "
+                  stroke-width="2.5"
+                  [attr.filter]="item.selected ? 'url(#vault-glow)' : null"
+                />
+              } @else if (item.node.workstreamStatus === 'finished') {
+                <circle
+                  class="shape"
+                  [attr.r]="item.r"
+                  [attr.fill]="item.fill"
+                  [attr.stroke]="item.stroke"
+                  [attr.stroke-width]="item.strokeWidth"
+                  [attr.filter]="item.selected ? 'url(#vault-glow)' : null"
+                />
+                <path
+                  [attr.d]="finishedCheckPath(item.r)"
+                  fill="none"
+                  stroke="var(--halo)"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              } @else if (item.node.workstreamStatus === 'migrated') {
+                <circle
+                  [attr.r]="item.r + 3.5"
+                  fill="none"
+                  [attr.stroke]="item.fill"
+                  stroke-width="1.6"
+                  opacity="0.85"
+                />
+                <circle
+                  class="shape"
+                  [attr.r]="item.r - 0.5 > 3 ? item.r - 0.5 : 3"
+                  [attr.fill]="item.fill"
+                  fill-opacity="0.78"
+                  [attr.stroke]="item.stroke"
+                  [attr.stroke-width]="item.strokeWidth"
+                  [attr.filter]="item.selected ? 'url(#vault-glow)' : null"
+                />
+              } @else {
+                <circle
+                  class="shape"
+                  [attr.r]="item.r"
+                  [attr.fill]="item.fill"
+                  [attr.stroke]="item.stroke"
+                  [attr.stroke-width]="item.strokeWidth"
+                  [attr.filter]="item.selected ? 'url(#vault-glow)' : null"
+                />
+              }
+            } @else {
+              @if (item.masteryRingColor) {
+                <circle
+                  [attr.r]="item.r + 4.5"
+                  fill="none"
+                  [attr.stroke]="item.masteryRingColor"
+                  stroke-width="2.5"
+                  [attr.stroke-dasharray]="item.masteryDashed ? '3 2.5' : null"
+                />
+              }
+              <circle
+                class="shape"
+                [attr.r]="item.r"
+                [attr.fill]="item.fill"
+                [attr.stroke]="item.stroke"
+                [attr.stroke-width]="item.strokeWidth"
+                [attr.filter]="item.selected ? 'url(#vault-glow)' : null"
+              />
+            }
+
+            <text
+              class="label"
+              [class.strong]="item.isBook"
+              [class.quiet]="item.labelQuiet"
+              [attr.x]="item.labelX"
+              [attr.y]="item.labelY"
+              [attr.text-anchor]="item.labelAnchor"
+              [style.font-size]="item.labelFontSize"
+            >
+              {{ item.labelText }}
+            </text>
+          </g>
+        }
+      </g>
+    </g>
+  </svg>
+
+  <vault-graph-canvas-controls
+    [statusText]="statusText()"
+    (zoomIn)="zoomIn()"
+    (zoomOut)="zoomOut()"
+    (fitAll)="fitAll()"
+  />
+</div>

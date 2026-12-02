@@ -6,21 +6,21 @@ export const appRoutes: Routes = [
     pathMatch: 'full',
     loadComponent: () =>
       import('@ai-coach/vault-view-feat-graph').then(
-        (m) => m.GraphPageComponent,
+        (m) => m.GraphFeatureComponent,
       ),
   },
   {
     path: 'plans',
     loadComponent: () =>
       import('@ai-coach/vault-view-feat-plans').then(
-        (m) => m.PlansPageComponent,
+        (m) => m.PlansFeatureComponent,
       ),
   },
   {
     path: 'climb',
     loadComponent: () =>
       import('@ai-coach/vault-view-feat-climb').then(
-        (m) => m.ClimbPageComponent,
+        (m) => m.ClimbFeatureComponent,
       ),
   },
   { path: '**', redirectTo: '' },

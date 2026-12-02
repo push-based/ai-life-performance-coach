@@ -1,0 +1,280 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  type ElementRef,
+  inject,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
+import {
+  GraphStore,
+  type GraphNodeDto,
+} from '@ai-coach/vault-view-data-access';
+import {
+  computeForceLayout,
+  diamondPath,
+  hexagonPath,
+  placeBookChaptersAndReaders,
+  type GraphPoint,
+  type GraphPositionedPoint,
+} from '@ai-coach/vault-view-util';
+import { GraphCanvasControlsCompositeComponent } from '../../composite/graph-canvas-controls/graph-canvas-controls.component.js';
+import { GraphCameraController } from './graph-camera.controller.js';
+import {
+  buildRenderedEdges,
+  buildRenderedNodes,
+  buildRenderedPageRings,
+  type RenderedEdge,
+} from './graph-canvas-scene.js';
+
+@Component({
+  selector: 'vault-graph-canvas-smart',
+  imports: [GraphCanvasControlsCompositeComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '(window:pointermove)': 'onPointerMove($event)',
+    '(window:pointerup)': 'onPointerUp()',
+    '(window:resize)': 'onResize()',
+  },
+  templateUrl: './graph-canvas.component.html',
+  styleUrl: './graph-canvas.component.css',
+})
+export class GraphCanvasSmartComponent {
+  public readonly store = inject(GraphStore);
+  public readonly camera = new GraphCameraController();
+  public readonly hoveredId = signal<string | null>(null);
+
+  private readonly svgRef = viewChild<ElementRef<SVGSVGElement>>('svgEl');
+  private readonly homePositions = signal<ReadonlyMap<string, GraphPoint>>(
+    new Map(),
+  );
+  private hasInitialFit = false;
+
+  public readonly positions = computed<
+    ReadonlyMap<string, GraphPositionedPoint>
+  >(() =>
+    placeBookChaptersAndReaders(
+      this.store.nodes(),
+      this.homePositions(),
+      this.store.chaptersByBook(),
+      this.store.readersByBook(),
+      this.store.expandedBooks(),
+    ),
+  );
+
+  private readonly edgeGraph = computed(() =>
+    buildRenderedEdges({
+      edges: this.store.graph()?.edges ?? [],
+      byId: this.store.byId(),
+      shown: this.store.canvasVisibleIds(),
+      expanded: this.store.expandedBooks(),
+      positions: this.positions(),
+      readChapters: this.store.readChapters(),
+      query: this.store.query(),
+      isReadingEdge: (a, b) => this.store.isReadingEdge(a, b),
+      matchesQuery: (n) => this.store.matchesQuery(n),
+    }),
+  );
+
+  public readonly renderedEdges = computed(() => this.edgeGraph().edges);
+
+  public readonly renderedNodes = computed(() =>
+    buildRenderedNodes({
+      nodes: this.store.nodes(),
+      shown: this.store.canvasVisibleIds(),
+      positions: this.positions(),
+      adj: this.edgeGraph().adj,
+      selectedId: this.store.selectedId(),
+      hasSelectedPage: Boolean(this.store.selectedPage()),
+      query: this.store.query(),
+      zoom: this.camera.view().k,
+      expanded: this.store.expandedBooks(),
+      readersByBook: this.store.readersByBook(),
+      matchesQuery: (n) => this.store.matchesQuery(n),
+      bookCounts: (id) => this.store.bookCounts(id),
+    }),
+  );
+
+  public readonly renderedPageRings = computed(() =>
+    buildRenderedPageRings({
+      openChapters: this.store.openChapters(),
+      shown: this.store.canvasVisibleIds(),
+      byId: this.store.byId(),
+      positions: this.positions(),
+      selectedPage: this.store.selectedPage(),
+      zoom: this.camera.view().k,
+    }),
+  );
+
+  public readonly statusText = computed(() => {
+    const shown = this.store.canvasVisibleIds().size;
+    const total = this.store.nodes().length;
+    const focal = this.store.selectedNode();
+    return focal
+      ? `${shown} of ${total} notes · linked to ${focal.title} · Esc shows all`
+      : `${shown} of ${total} notes`;
+  });
+
+  constructor() {
+    effect(() => {
+      const graph = this.store.graph();
+      if (!graph) return;
+      const { w, h } = this.camera.viewportSize();
+      const prev = untracked(() => this.homePositions());
+      const next = computeForceLayout(
+        graph.nodes,
+        graph.edges,
+        w,
+        h,
+        prev.size > 0 ? prev : undefined,
+      );
+      this.homePositions.set(next);
+      if (!this.hasInitialFit) {
+        this.hasInitialFit = true;
+        queueMicrotask(() => this.fitAll(0));
+      }
+    });
+  }
+
+  public diamond(k: number): string {
+    return diamondPath(k);
+  }
+
+  public hexagon(k: number): string {
+    return hexagonPath(k);
+  }
+
+  public finishedCheckPath(r: number): string {
+    return `M${(-r * 0.42).toFixed(2)},${(r * 0.04).toFixed(2)}L${(-r * 0.1).toFixed(2)},${(r * 0.36).toFixed(2)}L${(r * 0.45).toFixed(2)},${(-r * 0.32).toFixed(2)}`;
+  }
+
+  public isNodeLit(id: string): boolean {
+    const hovered = this.hoveredId();
+    return Boolean(
+      hovered &&
+      (hovered === id || (this.edgeGraph().adj.get(hovered)?.has(id) ?? false)),
+    );
+  }
+
+  public isEdgeLit(edge: RenderedEdge): boolean {
+    const hovered = this.hoveredId();
+    return Boolean(hovered && (edge.aId === hovered || edge.bId === hovered));
+  }
+
+  public fitAll(ms = 700): void {
+    const pos = this.positions();
+    const pts: GraphPoint[] = [];
+    for (const id of this.store.canvasVisibleIds()) {
+      const p = pos.get(id);
+      if (p) pts.push(p);
+    }
+    this.camera.fitPoints(pts, this.store.filtersOpen(), ms);
+  }
+
+  public zoomIn(): void {
+    this.camera.zoomBy(1.35, this.store.filtersOpen());
+  }
+
+  public zoomOut(): void {
+    this.camera.zoomBy(1 / 1.35, this.store.filtersOpen());
+  }
+
+  public frameNode(nodeId: string, ms = 700): void {
+    const node = this.store.byId().get(nodeId);
+    if (!node) return;
+    this.store.expandBookForNode(node);
+    const p = this.positions().get(nodeId);
+    if (!p) return;
+    if (node.rawRole === 'index') {
+      const chapters = this.store.chaptersByBook().get(nodeId) ?? [];
+      this.camera.frameBookRing(
+        p,
+        chapters.length,
+        this.store.filtersOpen(),
+        ms,
+      );
+      return;
+    }
+    this.camera.framePoint(p, 180, 140, 1.6, this.store.filtersOpen(), ms);
+  }
+
+  public onNodeClick(ev: Event, node: GraphNodeDto): void {
+    ev.stopPropagation();
+    if (!this.camera.didDragMove()) this.activateNode(node);
+  }
+
+  public onNodeKeydown(ev: Event, node: GraphNodeDto): void {
+    ev.preventDefault();
+    ev.stopPropagation();
+    this.activateNode(node);
+  }
+
+  public onPageClick(ev: Event, chapterId: string, page: number): void {
+    ev.stopPropagation();
+    if (!this.camera.didDragMove()) this.store.selectPage(chapterId, page);
+  }
+
+  public onNodeHover(id: string | null): void {
+    if (!this.camera.didDragMove()) this.hoveredId.set(id);
+  }
+
+  public onBackgroundClick(): void {
+    if (!this.camera.didDragMove()) this.store.select(null);
+  }
+
+  public onPointerDown(ev: PointerEvent): void {
+    this.camera.onPointerDown(ev);
+  }
+
+  public onPointerMove(ev: PointerEvent): void {
+    this.camera.onPointerMove(ev, () => this.hoveredId.set(null));
+  }
+
+  public onPointerUp(): void {
+    this.camera.onPointerUp();
+  }
+
+  public onWheel(ev: WheelEvent): void {
+    this.camera.onWheel(
+      ev,
+      this.svgRef()?.nativeElement.getBoundingClientRect(),
+    );
+  }
+
+  public onResize(): void {
+    this.camera.onResize();
+  }
+
+  private activateNode(node: GraphNodeDto): void {
+    if (node.rawRole === 'index') {
+      const expanded = this.store.toggleBook(node.id);
+      this.store.select(node.id);
+      const b = this.positions().get(node.id);
+      if (!b) return;
+      if (expanded) {
+        const chapters = this.store.chaptersByBook().get(node.id) ?? [];
+        this.camera.frameBookRing(b, chapters.length, this.store.filtersOpen());
+      } else {
+        this.camera.framePoint(b, 260, 200, 1.2, this.store.filtersOpen());
+      }
+      return;
+    }
+    if (node.distill) {
+      const opened = this.store.toggleChapterPages(node.id);
+      this.store.select(node.id);
+      const p = this.positions().get(node.id);
+      if (opened && p) {
+        this.camera.frameChapterRing(
+          p,
+          node.distill.pages,
+          this.store.filtersOpen(),
+        );
+      }
+      return;
+    }
+    this.store.select(node.id);
+  }
+}

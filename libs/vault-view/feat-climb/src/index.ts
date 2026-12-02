@@ -1,1 +1,1 @@
-export * from './lib/feat-climb/climb-page.component.js';
+export * from './lib/climb.component.js';
