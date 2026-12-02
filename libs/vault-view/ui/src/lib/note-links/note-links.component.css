@@ -1,0 +1,27 @@
+:host {
+  display: inline-flex;
+}
+
+.vault-note-links {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.vault-note-links.buttons {
+  gap: 8px;
+}
+
+.vault-note-links.inline {
+  gap: 10px;
+  font-size: 12px;
+}
+
+.vault-note-links.inline a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.vault-note-links.inline a:hover {
+  text-decoration: underline;
+}

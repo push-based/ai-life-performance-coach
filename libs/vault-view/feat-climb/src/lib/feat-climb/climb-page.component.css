@@ -1,0 +1,35 @@
+.vault-climb-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  padding-top: 84px;
+}
+.vault-climb-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 18px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+.spacer {
+  flex: 1;
+}
+select {
+  background: var(--raised);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  padding: 5px 8px;
+  color: inherit;
+  font: inherit;
+}
+.vault-climb-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.error {
+  padding: 24px;
+  color: var(--wrong);
+}

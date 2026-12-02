@@ -1,0 +1,24 @@
+:host {
+  display: block;
+  height: 100%;
+  min-height: 0;
+}
+
+.vault-detail {
+  height: 100%;
+  overflow: auto;
+}
+
+.vault-detail.glass {
+  width: 392px;
+}
+
+.vault-detail.panel {
+  border-left: 1px solid var(--line);
+  background: var(--panel);
+  padding: 16px 18px 24px;
+}
+
+.close-btn {
+  float: right;
+}

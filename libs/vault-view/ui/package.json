@@ -29,5 +29,10 @@
     "@ai-coach/vault-view-util": "*",
     "@angular/core": "21.2.25",
     "@angular/router": "21.2.25"
+  },
+  "devDependencies": {
+    "@angular/common": "21.2.25",
+    "@angular/compiler": "21.2.25",
+    "@angular/platform-browser": "21.2.25"
   }
 }
