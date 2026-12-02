@@ -1,0 +1,41 @@
+h3 {
+  margin: 0 0 4px;
+  font-size: 16px;
+}
+h2 {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin: 16px 0 8px;
+}
+.muted {
+  color: var(--muted);
+  font-size: 13px;
+}
+.faint {
+  color: var(--faint);
+  font-size: 13px;
+}
+ul {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 16px;
+}
+li {
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+}
+.meta {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 5px;
+}
+.links-row {
+  margin-top: 4px;
+}
+.state-done {
+  text-decoration: line-through;
+  color: var(--muted);
+}

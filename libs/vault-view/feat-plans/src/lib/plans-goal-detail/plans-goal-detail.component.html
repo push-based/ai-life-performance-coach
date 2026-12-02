@@ -1,0 +1,48 @@
+<h3>{{ goalWords(goal().text) }}</h3>
+@if (ownerOf(goal()); as owner) {
+  <div class="owner">for {{ owner }}</div>
+}
+<div class="muted">
+  {{ goal().level }} goal · {{ goal().period }} · {{ goal().status }}
+</div>
+@if (goal().slipped.length) {
+  <div class="slip-row">
+    <vault-tag
+      tone="slip"
+      [label]="'slipped from ' + goal().slipped.join(', ')"
+    />
+  </div>
+}
+<div class="links-row">
+  <vault-note-links
+    [vaultName]="vaultName()"
+    [notePath]="goal().note"
+    [showGraph]="true"
+  />
+</div>
+
+<h2>Goals serving it</h2>
+@if (descendants().length) {
+  <div class="muted">{{ statusSummary() }}</div>
+  <ul>
+    @for (kid of descendants(); track kid.note + ':' + kid.text) {
+      <li>
+        <div>
+          <span class="dot" [class]="kid.status"></span>
+          {{ goalWords(kid.text) }}
+          @if (ownerOf(kid); as kOwner) {
+            <span class="owner inline">{{ kOwner }}</span>
+          }
+        </div>
+        <div class="meta">
+          <vault-tag [label]="kid.period" />
+          @if (kid.slipped.length) {
+            <vault-tag tone="slip" [label]="'↻' + kid.slipped.length" />
+          }
+        </div>
+      </li>
+    }
+  </ul>
+} @else {
+  <div class="faint">None yet.</div>
+}
