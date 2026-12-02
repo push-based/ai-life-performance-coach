@@ -1,0 +1,91 @@
+<vault-result-panel role="region">
+  <p class="muted">
+    Your drawing was saved at {{ reveal().attempted_at }}, before the reveal at
+    {{ reveal().revealed_at }}.
+  </p>
+  <div class="compare">
+    <div class="real">
+      <h2>The structure note</h2>
+      @for (g of reversedGroups(); track g.name) {
+        <div class="layer-box">
+          <b>{{ g.name }}</b>
+          <span class="muted">{{ conceptTitles(g.concepts) }}</span>
+        </div>
+      }
+      @if (reveal().structure.buildsOn.length) {
+        <p class="muted">{{ buildsOnText() }}</p>
+      }
+    </div>
+
+    <div>
+      <h2>Check each one</h2>
+      <ul class="marks">
+        @for (row of markRows(); track row.assertion; let idx = $index) {
+          <li>
+            <b>{{ row.assertion }}</b>
+            <select
+              [value]="row.mark"
+              (change)="
+                markChange.emit({
+                  index: idx,
+                  mark: $any($event.target).value,
+                })
+              "
+            >
+              <option value="got it">got it</option>
+              <option value="wrong">wrong</option>
+              <option value="missed">missed</option>
+            </select>
+            <span class="why">suggested: {{ row.why }}</span>
+            @if (row.mark === 'wrong') {
+              <input
+                type="text"
+                placeholder="Your correction, in your own words"
+                [value]="row.correction"
+                (input)="
+                  correctionChange.emit({
+                    index: idx,
+                    correction: $any($event.target).value,
+                  })
+                "
+              />
+            }
+          </li>
+        }
+      </ul>
+
+      <vault-button variant="primary" (clicked)="previewGenerate.emit()">
+        Preview record
+      </vault-button>
+
+      @if (generatePreview(); as gen) {
+        <div class="gen-status">
+          @if (gen.errors?.length) {
+            <ul class="result-list">
+              @for (err of gen.errors; track err) {
+                <li class="err">{{ err }}</li>
+              }
+            </ul>
+          } @else if (gen.executed) {
+            <p>Recorded as a Generate attempt: {{ gen.session_id }}</p>
+          } @else {
+            <p>
+              Will write {{ gen.sessionFile }} and set climb.generate on
+              {{ gen.climbs?.length ?? 0 }} concept notes.
+            </p>
+            @if (gen.warnings?.length) {
+              <ul class="result-list">
+                @for (w of gen.warnings; track w) {
+                  <li class="muted">{{ w }}</li>
+                }
+              </ul>
+            }
+            <vault-button variant="primary" (clicked)="confirmGenerate.emit()">
+              Record it
+            </vault-button>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</vault-result-panel>

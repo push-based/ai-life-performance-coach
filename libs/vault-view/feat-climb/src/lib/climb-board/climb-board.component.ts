@@ -1,4 +1,10 @@
-import { Component, Injector, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  Injector,
+  inject,
+  signal,
+} from '@angular/core';
 import type {
   BoardDrawingDto,
   StructureDto,
@@ -34,6 +40,7 @@ type BoardConfig = NonNullable<ReturnType<NgDiagramComponent['config']>>;
   selector: 'vault-climb-board',
   imports: [NgDiagramComponent],
   providers: [provideNgDiagram()],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @for (m of models(); track m) {
       <ng-diagram [model]="m" [config]="config" [nodeTemplateMap]="templates" />
