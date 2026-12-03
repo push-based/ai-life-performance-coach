@@ -1,6 +1,6 @@
 import { posix } from '@ai-coach/util-path';
-import { yamlString } from './md.js';
-import { COACH_ROOT } from './para.js';
+import { yamlString } from '../note/md.js';
+import { COACH_ROOT } from '../note/para.js';
 
 export const SESSIONS_DIR = posix.join(COACH_ROOT, 'sessions');
 

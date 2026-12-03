@@ -1,14 +1,14 @@
-import { classify } from './para.js';
-import { noteFromContent, type VaultNote } from './note.js';
-import type { FrontmatterParser } from './md.js';
-import type { VaultListing } from './listing.js';
+import { classify } from '../note/para.js';
+import { noteFromContent, type VaultNote } from '../note/note.js';
+import type { FrontmatterParser } from '../note/md.js';
+import type { VaultListing } from '../vault/listing.js';
 import {
   isPlanPath,
   isPlanTemplatePath,
   isProjectNotePath,
   isWorkstreamPath,
   planning,
-} from './planning.js';
+} from './index.js';
 
 const parse: FrontmatterParser = (content) => {
   const match = content.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);

@@ -1,7 +1,7 @@
 import { posix } from '@ai-coach/util-path';
-import { LinkResolver } from './links.js';
-import type { ParaBucket } from './para.js';
-import type { VaultNote } from './note.js';
+import { LinkResolver } from '../note/links.js';
+import type { ParaBucket } from '../note/para.js';
+import type { VaultNote } from '../note/note.js';
 
 export interface VaultGraphNode {
   id: string;

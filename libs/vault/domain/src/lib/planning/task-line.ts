@@ -1,4 +1,4 @@
-import type { Priority, TaskState } from './planning.js';
+import type { Priority, TaskState } from './parse-tasks.js';
 
 export const FIELD_ORDER = [
   'id',
