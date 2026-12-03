@@ -65,6 +65,13 @@ function call(
     req.end(payload);
   });
 }
+const parseBody = (body: string) => {
+  try {
+    return JSON.parse(body);
+  } catch {
+    return { text: body };
+  }
+};
 const post = async (
   path: string,
   body: unknown,
@@ -76,13 +83,7 @@ const post = async (
     { 'content-type': 'application/json', 'x-vault-token': TOKEN, ...headers },
     JSON.stringify(body),
   );
-  let data: Record<string, unknown> & { [k: string]: any } = {};
-  try {
-    data = JSON.parse(r.body);
-  } catch {
-    data = { text: r.body };
-  }
-  return { status: r.status, data };
+  return { status: r.status, data: parseBody(r.body) };
 };
 const getJson = async (path: string) => JSON.parse((await call(path)).body);
 

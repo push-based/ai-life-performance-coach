@@ -19,7 +19,7 @@ export interface ToolDef {
   description: string;
   annotations?: ToolAnnotations;
   schema: ZodRawShape;
-  handler: (args: Record<string, any>) => Promise<ToolResult>;
+  handler: (args: Record<string, unknown>) => Promise<ToolResult>;
 }
 
 type InferShape<S extends ZodRawShape> = { [K in keyof S]: z.infer<S[K]> };
@@ -31,5 +31,5 @@ export function defineTool<S extends ZodRawShape>(def: {
   schema: S;
   handler: (args: InferShape<S>) => Promise<ToolResult>;
 }): ToolDef {
-  return def as ToolDef;
+  return def as unknown as ToolDef;
 }
