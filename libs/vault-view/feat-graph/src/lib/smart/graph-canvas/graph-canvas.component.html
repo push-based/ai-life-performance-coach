@@ -8,6 +8,7 @@
     (pointerdown)="onPointerDown($event)"
     (wheel)="onWheel($event)"
     (click)="onBackgroundClick()"
+    (keydown.escape)="onBackgroundClick()"
   >
     <defs>
       <filter id="vault-glow" x="-100%" y="-100%" width="300%" height="300%">

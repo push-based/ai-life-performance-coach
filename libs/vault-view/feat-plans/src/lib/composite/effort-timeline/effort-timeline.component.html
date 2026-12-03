@@ -37,7 +37,13 @@
               [title]="
                 cellTitle(row, col, cell.done, cell.planned, pins.length)
               "
+              role="button"
+              tabindex="0"
               (click)="rowSelect.emit({ row, column: ci })"
+              (keydown.enter)="rowSelect.emit({ row, column: ci })"
+              (keydown.space)="
+                $event.preventDefault(); rowSelect.emit({ row, column: ci })
+              "
             >
               {{
                 cell.done ? cell.done : cell.planned ? '+' + cell.planned : ''

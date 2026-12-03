@@ -1,5 +1,10 @@
 @if (focusInfo(); as info) {
-  <div class="focus-backdrop" (click)="store.closeFocus()"></div>
+  <div
+    class="focus-backdrop"
+    tabindex="-1"
+    (click)="store.closeFocus()"
+    (keydown.escape)="store.closeFocus()"
+  ></div>
   <div
     class="focus-panel glass"
     role="dialog"
