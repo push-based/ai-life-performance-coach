@@ -1,9 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import {
-  type Vault,
-  type DrawnStructure,
-  MAX_SKETCH_BYTES,
-} from '@ai-coach/vault-application';
+import type { DrawnStructure } from '@ai-coach/vault-domain';
+import { MAX_SKETCH_BYTES, type Vault } from '@ai-coach/vault-application';
 
 export const HEADERS = {
   'Content-Security-Policy':

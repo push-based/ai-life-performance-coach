@@ -1,3 +1,11 @@
+export {
+  noteResolver,
+  buildVaultGraph,
+  type VaultGraphNode,
+  type VaultGraphEdge,
+  type VaultGraph,
+} from './graph.js';
+
 export type { VaultListing } from './listing.js';
 
 export {
@@ -6,11 +14,3 @@ export {
   type TreeEntry,
   type TreeDirent,
 } from './tree.js';
-
-export {
-  noteResolver,
-  buildVaultGraph,
-  type VaultGraphNode,
-  type VaultGraphEdge,
-  type VaultGraph,
-} from './graph.js';

@@ -1,12 +1,12 @@
-import { writeViewGraph } from './view-graph.js';
-import { readNote, scanVault } from '../scan/scan.js';
-import { searchNotes } from '../search/search.js';
-import { createVaultRuntime } from './helpers.js';
-import { createSessionsSlice } from './sessions-slice.js';
-import { createFilingSlice } from './filing-slice.js';
-import { createPlanningSlice } from './planning-slice.js';
+import { readNote, scanVault } from '../notes/scan.js';
+import { searchNotes } from '../notes/search.js';
 import { createClimbSlice } from './climb-slice.js';
+import { createNotesSlice } from './notes-slice.js';
+import { createVaultRuntime } from './helpers.js';
+import { createPlanningSlice } from './planning-slice.js';
+import { createReadingSlice } from './reading-slice.js';
 import type { Vault, VaultDeps, VaultOptions } from './types.js';
+import { writeViewGraph } from './view-graph.js';
 
 export function createVault(deps: VaultDeps, opts: VaultOptions = {}): Vault {
   const rt = createVaultRuntime(deps, opts);
@@ -24,10 +24,10 @@ export function createVault(deps: VaultDeps, opts: VaultOptions = {}): Vault {
       if (!rel) return null;
       return readNote(store, parse, rel);
     },
-    ...createSessionsSlice(rt),
-    ...createFilingSlice(rt),
-    ...createPlanningSlice(rt),
+    ...createNotesSlice(rt),
+    ...createReadingSlice(rt),
     ...createClimbSlice(rt),
+    ...createPlanningSlice(rt),
   };
   return vault;
 }

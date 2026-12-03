@@ -1,23 +1,23 @@
 import { posix } from '@ai-coach/util-path';
+import type { VaultNote } from '../note/note.js';
 import { PARA_FOLDERS, PLANS_ROOT } from '../note/para.js';
 import { noteResolver } from '../vault/graph.js';
-import type { VaultNote } from '../note/note.js';
 import type { VaultListing } from '../vault/listing.js';
 import { HABIT_RULES, parseHabits } from './habits.js';
+import { parseTasks } from './parse-tasks.js';
 import {
+  flatDay,
   PACKETS_FOLDER,
+  parseWorkstreamStatus,
   PLAN_LEVELS,
   PLAN_TEMPLATES,
-  STATUSES,
-  WORKSTREAMS_FOLDER,
-  WORKSTREAM_STATUSES,
-  flatDay,
-  parseWorkstreamStatus,
   planOf,
   type Status,
+  STATUSES,
+  WORKSTREAM_STATUSES,
+  WORKSTREAMS_FOLDER,
   type WorkstreamStatus,
 } from './plan-paths.js';
-import { parseTasks } from './parse-tasks.js';
 import type {
   Area,
   Habit,

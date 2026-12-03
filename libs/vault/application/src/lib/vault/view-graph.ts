@@ -1,34 +1,32 @@
 import { posix } from '@ai-coach/util-path';
-import type { Vault } from './types.js';
-import type { NoteStore } from '../ports/note-store.js';
-import { RAW_TEXT } from '../convert/index.js';
-import { periodAt } from '../plans/index.js';
 import {
   bookProgress,
-  citations,
-  type ChapterState,
-  type PageMark,
-  type ReadingStage,
-} from '../distill/index.js';
-import {
-  COACH_ROOT,
-  type ParaBucket,
-  type PlanLevel,
-  type WorkstreamStatus,
   buildVaultGraph,
+  type ChapterState,
+  citations,
+  COACH_ROOT,
   isPlanPath,
   isPlanTemplatePath,
   isProjectNotePath,
   isWorkstreamPath,
+  type Mastery,
+  type PageMark,
+  type ParaBucket,
   parseTasks,
   parseWorkstreamStatus,
+  periodAt,
+  type PlanLevel,
   planOf,
   planPathIn,
   planPathOf,
-  workstreamMainNotePath,
-  type Mastery,
+  RAW_TEXT,
+  type ReadingStage,
   type VaultNote,
+  workstreamMainNotePath,
+  type WorkstreamStatus,
 } from '@ai-coach/vault-domain';
+import type { NoteStore } from '../ports/note-store.js';
+import type { Vault } from './types.js';
 
 export const GRAPH_FILE = posix.join(COACH_ROOT, 'graph.json');
 

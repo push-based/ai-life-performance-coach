@@ -10,14 +10,13 @@ import {
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import {
-  type Vault,
-  interleave,
-  sharesRun,
   CLIMB_STEPS,
   type ConceptClimb,
-  type RecordSessionInput,
-} from '@ai-coach/vault-application';
-import { parseSession } from '@ai-coach/vault-domain';
+  interleave,
+  parseSession,
+  sharesRun,
+} from '@ai-coach/vault-domain';
+import type { RecordSessionInput, Vault } from '@ai-coach/vault-application';
 
 let dir: string;
 let vault: Vault;

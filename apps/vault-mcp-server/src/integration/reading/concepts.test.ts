@@ -9,13 +9,13 @@ import {
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import {
-  type Vault,
-  conceptOf,
   checkPassages,
-  fold,
   type ConceptInput,
-} from '@ai-coach/vault-application';
-import { noteResolver } from '@ai-coach/vault-domain';
+  conceptOf,
+  fold,
+  noteResolver,
+} from '@ai-coach/vault-domain';
+import type { Vault } from '@ai-coach/vault-application';
 
 let dir: string;
 let vault: Vault;

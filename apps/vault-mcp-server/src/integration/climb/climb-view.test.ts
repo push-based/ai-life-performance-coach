@@ -11,12 +11,12 @@ import { request } from 'node:http';
 import type { Server } from 'node:http';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { type Vault, compareStructure } from '@ai-coach/vault-application';
+import { compareStructure, parseSession } from '@ai-coach/vault-domain';
+import type { Vault } from '@ai-coach/vault-application';
 import {
   createVaultViewServer,
   listenOnLoopback,
 } from '@ai-coach/vault-adapter-view';
-import { parseSession } from '@ai-coach/vault-domain';
 
 let dir: string;
 let vault: Vault;

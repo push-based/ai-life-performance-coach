@@ -1,20 +1,20 @@
 export { createVault } from './create-vault.js';
 
-export { notePathOf, vaultPathOf } from './helpers.js';
+export { vaultPathOf, notePathOf } from './helpers.js';
 
 export type {
-  DueReport,
-  FilingResult,
-  HarvestResult,
-  NoteWithHistory,
-  PublicEdit,
-  RawListing,
-  Vault,
   VaultDeps,
   VaultOptions,
+  NoteWithHistory,
+  DueReport,
+  HarvestResult,
   Versions,
   WriteOutcome,
+  PublicEdit,
   WriteResult,
+  FilingResult,
+  RawListing,
+  Vault,
 } from './types.js';
 
 export {
