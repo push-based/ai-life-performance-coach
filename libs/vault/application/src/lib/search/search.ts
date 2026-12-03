@@ -1,4 +1,4 @@
-import { withoutSummaries } from './distill.js';
+import { withoutSummaries } from '../distill/index.js';
 import { type ParaBucket, type VaultNote } from '@ai-coach/vault-domain';
 
 export interface NoteHit {

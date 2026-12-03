@@ -6,7 +6,7 @@ import {
   type InvalidSession,
   type SessionRecord,
 } from '@ai-coach/vault-domain';
-import type { NoteStore } from './ports/note-store.js';
+import type { NoteStore } from '../ports/note-store.js';
 
 export async function loadSessions(
   store: NoteStore,

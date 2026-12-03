@@ -5,7 +5,7 @@ import {
   type TreeEntry,
   type VaultNote,
 } from '@ai-coach/vault-domain';
-import type { NoteStore } from './ports/note-store.js';
+import type { NoteStore } from '../ports/note-store.js';
 
 export async function loadTree(
   store: NoteStore,

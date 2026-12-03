@@ -6,7 +6,7 @@ import {
   type Task,
   type VaultNote,
 } from '@ai-coach/vault-domain';
-import { periodOf, type Period } from './plans.js';
+import { periodOf, type Period } from './periods.js';
 
 type GroupKey = 'folder' | 'filename';
 

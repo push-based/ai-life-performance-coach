@@ -1,6 +1,6 @@
-import { createMemoryNoteStore } from '../testing/memory-store.js';
+import { createMemoryNoteStore } from '../../testing/memory-store.js';
 import { loadTree, snapshot } from './scan.js';
-import { executeWrites } from './plans.js';
+import { executeWrites } from '../plans/index.js';
 import { loadSessions } from './sessions.js';
 
 const parse = (content: string) => {

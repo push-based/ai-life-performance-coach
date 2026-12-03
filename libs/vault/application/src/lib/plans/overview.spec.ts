@@ -1,5 +1,5 @@
 import type { Planning } from '@ai-coach/vault-domain';
-import { planningOverview } from './planning-overview.js';
+import { planningOverview } from './overview.js';
 
 const basePlanning: Planning = {
   projects: [

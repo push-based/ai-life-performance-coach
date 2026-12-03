@@ -1,12 +1,12 @@
 import { posix } from '@ai-coach/util-path';
-import { RAW_TEXT } from './convert.js';
+import { RAW_TEXT } from '../convert/index.js';
 import {
   parseMarks,
   sourceOf,
   withoutSummaries,
   type MarkChar,
-} from './distill.js';
-import { locateQuote } from './concept.js';
+} from '../distill/index.js';
+import { locateQuote } from './passages.js';
 import { type VaultNote } from '@ai-coach/vault-domain';
 
 export const MAX_PASSAGE_CHARS = 600;

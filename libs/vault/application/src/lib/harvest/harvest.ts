@@ -1,7 +1,7 @@
-import type { NoteStore } from './ports/note-store.js';
+import type { NoteStore } from '../ports/note-store.js';
 import { posix } from '@ai-coach/util-path';
-import { safeName } from './filing.js';
-import { setFrontmatter } from './note-edits.js';
+import { safeName } from '../filing/index.js';
+import { setFrontmatter } from '../note-edits/index.js';
 import {
   noteResolver,
   DATED_SIGNIFIER,

@@ -1,15 +1,15 @@
 import { posix } from '@ai-coach/util-path';
-import type { Vault } from './vault.js';
-import type { NoteStore } from './ports/note-store.js';
-import { RAW_TEXT } from './convert.js';
-import { periodAt } from './plans.js';
+import type { Vault } from './types.js';
+import type { NoteStore } from '../ports/note-store.js';
+import { RAW_TEXT } from '../convert/index.js';
+import { periodAt } from '../plans/index.js';
 import {
   bookProgress,
   citations,
   type ChapterState,
   type PageMark,
   type ReadingStage,
-} from './distill.js';
+} from '../distill/index.js';
 import {
   COACH_ROOT,
   type ParaBucket,

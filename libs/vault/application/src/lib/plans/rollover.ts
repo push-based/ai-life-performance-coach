@@ -1,15 +1,13 @@
+import { nextPeriod, periodOf, type Period } from './periods.js';
+import { templateFor } from './templates.js';
 import {
   addToSection,
-  nextPeriod,
-  periodOf,
   scheduleLine,
   slug,
-  templateFor,
   TaskLineEditor,
   type NoteEdit,
-  type NoteWrites,
-  type Period,
-} from './plans.js';
+} from './task-line-editor.js';
+import type { NoteWrites } from './writes.js';
 import {
   PARA_FOLDERS,
   FIRST_SIGNIFIER,

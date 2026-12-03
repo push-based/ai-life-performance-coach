@@ -8,7 +8,7 @@ import {
   type Project,
   type Workstream,
 } from '@ai-coach/vault-domain';
-import { periodOf, type Period } from './plans.js';
+import { periodOf, type Period } from './periods.js';
 
 export type PlanningOverviewScope = 'all' | 'period' | 'tasks';
 

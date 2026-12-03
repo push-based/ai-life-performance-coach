@@ -1,4 +1,4 @@
-import { periodOf, type Period } from './plans.js';
+import { periodOf, type Period } from './periods.js';
 import {
   planning,
   type OwnedTask,

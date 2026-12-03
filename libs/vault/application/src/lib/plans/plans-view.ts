@@ -4,7 +4,7 @@ import {
   periodOf,
   previousPeriod,
   type Period,
-} from './plans.js';
+} from './periods.js';
 import {
   planning,
   PLAN_LEVELS,
