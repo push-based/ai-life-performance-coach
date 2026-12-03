@@ -13,7 +13,7 @@
 - **Scope:** `scope:vault`
 - **Style:** `architecture:hexagonal` (`type:application`)
 - **Depends on:** `@ai-coach/vault-domain`, `@ai-coach/util-path`
-- **Used by:** `@ai-coach/vault-adapter-view`, `@ai-coach/vault-mcp-server`, `@ai-coach/vault-view-server`
+- **Used by:** `@ai-coach/vault-mcp-server`, `@ai-coach/vault-view-server`, `@ai-coach/vault-adapter-view`, and the adapters that implement its ports (`@ai-coach/vault-adapter-fs`, `@ai-coach/vault-adapter-pdf`, `@ai-coach/vault-adapter-search`)
 
 ```text
 [vault-mcp-server / vault-view-server]

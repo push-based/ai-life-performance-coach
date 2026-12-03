@@ -13,7 +13,7 @@
 - **Scope:** `scope:vault`
 - **Style:** `architecture:hexagonal` (`type:adapter`, `adapter:vault-view`)
 - **Depends on:** `@ai-coach/vault-application`, `@ai-coach/vault-domain` (and build output of `apps/vault-view`)
-- **Used by:** [`@ai-coach/vault-view-server`](../../../apps/vault-view-server/README.md)
+- **Used by:** [`@ai-coach/vault-view-server`](../../../apps/vault-view-server/README.md), and the view integration tests in `@ai-coach/vault-mcp-server`
 
 ```text
 [Browser (apps/vault-view)]

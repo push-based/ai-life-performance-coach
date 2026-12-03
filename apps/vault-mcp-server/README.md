@@ -13,7 +13,7 @@
 
 - **Scope:** `scope:vault`
 - **Style:** `architecture:hexagonal` (`type:app`, `app:vault-mcp-server`)
-- **Depends on:** `@ai-coach/vault-application`, `@ai-coach/vault-domain`, `@ai-coach/vault-adapter-fs`, `@ai-coach/vault-adapter-markdown`, `@ai-coach/vault-adapter-pdf`, `@ai-coach/vault-adapter-search`, `@modelcontextprotocol/sdk`, `zod`
+- **Depends on:** `@ai-coach/vault-application`, `@ai-coach/vault-domain`, `@ai-coach/vault-adapter-fs`, `@ai-coach/vault-adapter-markdown`, `@ai-coach/vault-adapter-pdf`, `@ai-coach/vault-adapter-search`, `@modelcontextprotocol/sdk`, `zod` (and `@ai-coach/vault-adapter-view` in its view integration tests)
 - **Used by:** `coach` CLI (via [`adapter-vault-mcp`](../../libs/coach/adapter-vault-mcp/README.md) over stdio MCP) and external AI agents configured with `life-vault`
 
 ```text
