@@ -1,0 +1,48 @@
+export {
+  ASSERTION_MARKS,
+  MIN_ATTEMPT_WORDS,
+  IDK,
+  isIdk,
+  attempt,
+  parseMark,
+  correctionProblem,
+  checkMarks,
+  attemptCameFirst,
+  type AssertionMark,
+  type MarkedAssertion,
+  type GenerateAttempt,
+} from './generate.js';
+
+export {
+  ELABORATION_KINDS,
+  FOLLOW_UPS,
+  MAX_FOLLOW_UPS,
+  nextFollowUp,
+  CONNECT_ANGLES,
+  MIN_REASON_WORDS,
+  fallbackQuestions,
+  linksIn,
+  hasReason,
+  givesAway,
+  elaborationProblem,
+  type ElaborationKind,
+  type ElaborationQuestions,
+  type FollowUp,
+  type ElaborationAnswer,
+} from './elaborate.js';
+
+export {
+  StudyRoundError,
+  StudyRound,
+  stem,
+  quotedPassage,
+  scorePassage,
+  bestQuote,
+  locatePassage,
+  groundedIn,
+  closestGap,
+  type GapStatus,
+  type StudiedGap,
+  type StudyProgress,
+  type Passage,
+} from './study-round.js';

@@ -6,7 +6,7 @@ import {
   validateLadder,
   type Tier2Outcome,
 } from './review-ladder.js';
-import { DomainError } from './errors.js';
+import { DomainError } from '../shared/errors.js';
 
 const pass: Tier2Outcome = { verdict: 'pass', gaps: 0 };
 const fail = (gaps: number): Tier2Outcome => ({ verdict: 'fail', gaps });

@@ -1,4 +1,4 @@
-import type { Verdict } from './vocabulary.js';
+import type { Verdict } from '../shared/vocabulary.js';
 
 export const FALLACIES = [
   'circular_reasoning',

@@ -1,4 +1,7 @@
-import { ChallengeQuotesNoteError, SparringRoundError } from './errors.js';
+import {
+  ChallengeQuotesNoteError,
+  SparringRoundError,
+} from '../shared/errors.js';
 import { SparringRound } from './sparring-round.js';
 import { sparringRules } from './sparring-rules.js';
 

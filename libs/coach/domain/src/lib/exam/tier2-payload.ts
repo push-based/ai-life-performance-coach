@@ -1,5 +1,8 @@
-import { isCoachingStyle, type CoachingStyle } from './coaching-style.js';
-import { InvalidTier2PayloadError } from './errors.js';
+import {
+  isCoachingStyle,
+  type CoachingStyle,
+} from '../shared/coaching-style.js';
+import { InvalidTier2PayloadError } from '../shared/errors.js';
 
 export interface Tier2Item {
   readonly challenge: string;

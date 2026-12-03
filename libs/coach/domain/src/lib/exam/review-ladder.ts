@@ -1,5 +1,5 @@
-import { DomainError } from './errors.js';
-import type { Tier, Verdict } from './vocabulary.js';
+import { DomainError } from '../shared/errors.js';
+import type { Tier, Verdict } from '../shared/vocabulary.js';
 
 export interface Tier2Outcome {
   verdict: Verdict;

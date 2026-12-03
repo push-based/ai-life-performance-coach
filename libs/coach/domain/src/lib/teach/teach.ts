@@ -1,6 +1,6 @@
-import { DomainError } from './errors.js';
-import { findBuzzwords, fold, quotesSource, words } from './text.js';
-import type { Verdict } from './vocabulary.js';
+import { DomainError } from '../shared/errors.js';
+import { findBuzzwords, fold, quotesSource, words } from '../shared/text.js';
+import type { Verdict } from '../shared/vocabulary.js';
 
 export interface Misconception {
   assertion: number;

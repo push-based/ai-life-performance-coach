@@ -2,8 +2,8 @@ import {
   COACHING_STYLES,
   isCoachingStyle,
   type CoachingStyle,
-} from './coaching-style.js';
-import { DomainError } from './errors.js';
+} from '../shared/coaching-style.js';
+import { DomainError } from '../shared/errors.js';
 
 export const DEFAULT_BUZZWORDS = [
   'synergy',

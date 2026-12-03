@@ -1,5 +1,5 @@
-import { DomainError } from './errors.js';
-import { longestSharedRun, words } from './text.js';
+import { DomainError } from '../shared/errors.js';
+import { longestSharedRun, words } from '../shared/text.js';
 
 export class StudyRoundError extends DomainError {
   override readonly name = 'StudyRoundError';

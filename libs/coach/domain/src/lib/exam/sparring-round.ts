@@ -1,7 +1,10 @@
-import { ChallengeQuotesNoteError, SparringRoundError } from './errors.js';
+import {
+  ChallengeQuotesNoteError,
+  SparringRoundError,
+} from '../shared/errors.js';
 import type { SparringRules } from './sparring-rules.js';
-import { findBuzzwords, quotesSource } from './text.js';
-import type { Exchange, Note, Verdict } from './vocabulary.js';
+import { findBuzzwords, quotesSource } from '../shared/text.js';
+import type { Exchange, Note, Verdict } from '../shared/vocabulary.js';
 
 export type Submission =
   | { kind: 'rephrase'; question: string; buzzwords: string[] }

@@ -1,5 +1,5 @@
-import { DomainError } from './errors.js';
-import { quotesSource, words } from './text.js';
+import { DomainError } from '../shared/errors.js';
+import { quotesSource, words } from '../shared/text.js';
 
 export const ASSERTION_MARKS = ['got it', 'wrong', 'missed'] as const;
 export type AssertionMark = (typeof ASSERTION_MARKS)[number];

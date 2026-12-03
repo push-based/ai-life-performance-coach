@@ -1,4 +1,4 @@
-import { DomainError, InvalidTier2PayloadError } from './errors.js';
+import { DomainError, InvalidTier2PayloadError } from '../shared/errors.js';
 import { sparringRules } from './sparring-rules.js';
 import { tier2Payload } from './tier2-payload.js';
 

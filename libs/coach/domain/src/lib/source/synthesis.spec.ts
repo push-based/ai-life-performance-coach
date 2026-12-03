@@ -6,7 +6,7 @@ import {
   quotesFrom,
   type MaterialItem,
 } from './synthesis.js';
-import { DomainError } from './errors.js';
+import { DomainError } from '../shared/errors.js';
 
 const CHAPTER = [
   '# Chapter 6: Distill',

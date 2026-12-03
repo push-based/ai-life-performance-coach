@@ -1,5 +1,5 @@
-import type { CoachingStyle } from './coaching-style.js';
-import { quotesSource, words } from './text.js';
+import type { CoachingStyle } from '../shared/coaching-style.js';
+import { quotesSource, words } from '../shared/text.js';
 
 export const ELABORATION_KINDS = ['why', 'connect', 'apply'] as const;
 export type ElaborationKind = (typeof ELABORATION_KINDS)[number];

@@ -1,5 +1,5 @@
-import { DomainError } from './errors.js';
-import { fold } from './text.js';
+import { DomainError } from '../shared/errors.js';
+import { fold } from '../shared/text.js';
 
 export const MIN_GROUPS = 2;
 export const MAX_GROUPS = 7;

@@ -1,5 +1,5 @@
 import { extractMarks } from './synthesis.js';
-import { quotesSource, words } from './text.js';
+import { quotesSource, words } from '../shared/text.js';
 
 export const NOTE_SHARE_LIMIT = 0.2;
 export const MIN_SUMMARY_SENTENCES = 1;

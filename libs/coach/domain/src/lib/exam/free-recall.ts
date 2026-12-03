@@ -1,4 +1,4 @@
-import { words } from './text.js';
+import { words } from '../shared/text.js';
 
 export const FREE_RECALL_MIN_WORDS = 10;
 

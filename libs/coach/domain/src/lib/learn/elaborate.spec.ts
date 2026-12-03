@@ -1,4 +1,4 @@
-import { COACHING_STYLES } from './coaching-style.js';
+import { COACHING_STYLES } from '../shared/coaching-style.js';
 import {
   CONNECT_ANGLES,
   elaborationProblem,
