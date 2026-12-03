@@ -20,7 +20,11 @@ import { goalDisplayText } from '@ai-coach/vault-view-util';
             class="vault-goal"
             [class.selected]="selectedGoal() === g"
             [title]="g.level + ' ' + g.period"
+            role="button"
+            tabindex="0"
             (click)="goalSelect.emit(g)"
+            (keydown.enter)="goalSelect.emit(g)"
+            (keydown.space)="$event.preventDefault(); goalSelect.emit(g)"
           >
             <span class="vault-dot" [class]="g.status"></span>
             <span class="text">

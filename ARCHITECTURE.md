@@ -116,13 +116,13 @@ Adapters never import each other, and nothing imports `apps/*`. Nothing in `scop
 
 ### The vault's ports
 
-| Port                  | File                                       | Adapter                                 |
-| --------------------- | ------------------------------------------ | --------------------------------------- |
-| `NoteStore`           | `vault/application/…/ports/note-store.ts`  | `adapter-fs` (`createFsNoteStore`)      |
-| `FrontmatterParser`   | `vault/domain/…/md.ts`                     | `adapter-markdown` (`parseMatter`)      |
-| `SearchRanker`        | `vault/application/…/search.ts`            | `adapter-search` (`rankWithFlexSearch`) |
-| `PdfReader`           | `vault/application/…/convert.ts`           | `adapter-pdf` (`readPdf`)               |
-| `Digest`, `randomHex` | `vault/application/…/plans.ts`, `vault.ts` | `adapter-fs` (`sha256Hex`, `randomHex`) |
+| Port                  | File                                                    | Adapter                                 |
+| --------------------- | ------------------------------------------------------- | --------------------------------------- |
+| `NoteStore`           | `vault/application/…/ports/note-store.ts`               | `adapter-fs` (`createFsNoteStore`)      |
+| `FrontmatterParser`   | `vault/domain/…/note/md.ts`                             | `adapter-markdown` (`parseMatter`)      |
+| `SearchRanker`        | `vault/application/…/search/search.ts`                  | `adapter-search` (`rankWithFlexSearch`) |
+| `PdfReader`           | `vault/application/…/convert/units.ts`                  | `adapter-pdf` (`readPdf`)               |
+| `Digest`, `randomHex` | `vault/application/…/plans/writes.ts`, `vault/types.ts` | `adapter-fs` (`sha256Hex`, `randomHex`) |
 
 `createVault` takes these as `VaultDeps`, and `composeVault` in `apps/vault-mcp-server` and `apps/vault-view-server` supplies them (ADR-AIC-0052, ADR-AIC-0061). Planners never touch the disk: they read a `VaultTree` snapshot loaded through the `NoteStore`, and only the execute step writes.
 
