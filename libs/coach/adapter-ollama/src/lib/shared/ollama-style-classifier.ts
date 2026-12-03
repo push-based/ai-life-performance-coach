@@ -1,7 +1,7 @@
 import type { StyleClassifier } from '@ai-coach/application';
 import type { CoachingStyle, Note, SparringRules } from '@ai-coach/domain';
 import { OllamaClient, type OllamaOptions } from './ollama-client.js';
-import { classifyMessages } from './prompts.js';
+import { classifyMessages } from './style-prompts.js';
 
 export class OllamaStyleClassifier implements StyleClassifier {
   private readonly client: OllamaClient;

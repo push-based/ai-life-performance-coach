@@ -6,8 +6,11 @@ import {
 } from '@ai-coach/application';
 import type { ElaborationQuestions, FollowUp } from '@ai-coach/domain';
 import { z } from 'zod';
-import { OllamaClient, type OllamaOptions } from './ollama-client.js';
-import { elaborationQuestionsMessages, followUpMessages } from './prompts.js';
+import { OllamaClient, type OllamaOptions } from '../shared/ollama-client.js';
+import {
+  elaborationQuestionsMessages,
+  followUpMessages,
+} from './elaboration-prompts.js';
 
 const Questions = z.object({
   why: z.string().min(1),

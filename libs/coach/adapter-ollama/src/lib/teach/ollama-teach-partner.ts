@@ -1,8 +1,8 @@
 import type { MisconceptionRequest, TeachPartner } from '@ai-coach/application';
 import type { Misconception } from '@ai-coach/domain';
 import { z } from 'zod';
-import { OllamaClient, type OllamaOptions } from './ollama-client.js';
-import { misconceptionMessages } from './prompts.js';
+import { OllamaClient, type OllamaOptions } from '../shared/ollama-client.js';
+import { misconceptionMessages } from './teach-prompts.js';
 
 const Reply = z.object({ assertion: z.number().int(), text: z.string() });
 

@@ -11,14 +11,14 @@ import {
   assertLoopback,
   cleanSentence,
   firstSentence,
-} from './ollama-client.js';
+} from '../shared/ollama-client.js';
 import { OllamaSparringPartner } from './ollama-sparring-partner.js';
 import {
   challengeMessages,
   focusMessages,
   nextTurnMessages,
-  plainLinks,
-} from './prompts.js';
+} from './sparring-prompts.js';
+import { plainLinks } from '../shared/prompts.js';
 
 const LOOPBACK = new Set(['127.0.0.1', 'localhost', '[::1]']);
 const NOTE = {

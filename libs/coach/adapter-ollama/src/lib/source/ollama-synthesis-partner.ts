@@ -1,13 +1,13 @@
 import type { SynthesisPartner, IdeaProposal } from '@ai-coach/application';
 import type { Exchange, MaterialItem, SparringRules } from '@ai-coach/domain';
 import { z } from 'zod';
-import { OllamaClient, type OllamaOptions } from './ollama-client.js';
+import { OllamaClient, type OllamaOptions } from '../shared/ollama-client.js';
 import {
   assertionsMessages,
   buzzwordsMessages,
   synthesisQuestionsMessages,
   ideasMessages,
-} from './prompts.js';
+} from './synthesis-prompts.js';
 
 const Ideas = z.object({
   ideas: z

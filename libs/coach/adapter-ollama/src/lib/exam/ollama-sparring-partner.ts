@@ -14,7 +14,7 @@ import {
   OllamaClient,
   firstSentence,
   type OllamaOptions,
-} from './ollama-client.js';
+} from '../shared/ollama-client.js';
 import {
   assertionCheckMessages,
   challengeMessages,
@@ -24,7 +24,7 @@ import {
   nextTurnMessages,
   scopeMessages,
   titleFocus,
-} from './prompts.js';
+} from './sparring-prompts.js';
 
 const FOCUS_OPENING = /^this note teaches that\b/i;
 

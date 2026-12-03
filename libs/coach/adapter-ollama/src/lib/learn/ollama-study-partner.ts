@@ -4,7 +4,7 @@ import {
   type StudyPartner,
   type StudyRequest,
 } from '@ai-coach/application';
-import { OllamaClient, type OllamaOptions } from './ollama-client.js';
+import { OllamaClient, type OllamaOptions } from '../shared/ollama-client.js';
 import {
   clueMessages,
   hintMessages,
@@ -12,7 +12,7 @@ import {
   quoteMessages,
   referenceMessages,
   sameAsReferenceMessages,
-} from './prompts.js';
+} from './study-prompts.js';
 
 export class OllamaStudyPartner implements StudyPartner {
   private readonly client: OllamaClient;

@@ -3,8 +3,8 @@ import type {
   StructureQuestionRequest,
 } from '@ai-coach/application';
 import { z } from 'zod';
-import { OllamaClient, type OllamaOptions } from './ollama-client.js';
-import { structureQuestionsMessages } from './prompts.js';
+import { OllamaClient, type OllamaOptions } from '../shared/ollama-client.js';
+import { structureQuestionsMessages } from './structure-prompts.js';
 
 const Questions = z.object({ questions: z.array(z.string()) });
 

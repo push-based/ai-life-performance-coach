@@ -3,7 +3,7 @@ import type { AddressInfo } from 'node:net';
 import { UnavailableError } from '@ai-coach/application';
 import { sparringRules } from '@ai-coach/domain';
 import { OllamaStudyPartner } from './ollama-study-partner.js';
-import { OllamaStyleClassifier } from './ollama-style-classifier.js';
+import { OllamaStyleClassifier } from '../shared/ollama-style-classifier.js';
 
 const NOTE = {
   title: 'Distill',
