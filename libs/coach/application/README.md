@@ -1,41 +1,42 @@
 # @ai-coach/application
 
-**The things you can do with the coach**, written once and independent of any particular model, vault or screen.
+**The things you can do with the coach**, written once and independent of any model, vault or screen. Each command you type maps to one _use case_ here. A use case says what it needs ("something that can read notes", "a sparring partner", "a judge") as an interface called a **port**; adapters provide the real implementations and the `cli` plugs them in. You change this package when a command's flow changes.
 
-Each command you type in the terminal maps to one _use case_ here. A use case describes what it needs ("something that can read notes", "a sparring partner", "a judge") as an interface, called a **port**. The adapter packages provide the real implementations, and the `cli` package plugs them in.
+## What it does not do
 
-## The use cases
+- **No I/O.** No Node built-ins, no SDKs, no files, network or clock. Lint enforces it; anything touching the outside world is a port.
+- **No learning rules.** What a pass, a gap or a review date means lives in [`@ai-coach/domain`](../domain/README.md); use cases call those rules.
+- **No adapters and no `scope:vault`.** Nx boundaries let `type:application` depend only on domain, application and util libraries.
 
-| Use case         | What it does                                                                                                                                                                                                                                        | Behind the command                         |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
-| **Review**       | Lists what's due today, what was never sparred, what's waiting for the judge, and what's waiting to be filed.                                                                                                                                       | `coach due`, `coach list`                  |
-| **Sparring**     | Picks the notes to spar, runs each conversation, plans the session with next review dates, records it after you confirm, and queues it for the judge.                                                                                               | `coach spar`                               |
-| **Judging**      | Takes queued sessions, builds the privacy-checked payload, asks the judge, applies the verdict rule and records the result.                                                                                                                         | `coach judge`                              |
-| **Studying**     | Walks the gaps of a note's latest failed session with hints, the author's passage and a limited number of tries. Can keep your explanations as a new note.                                                                                          | `coach study`                              |
-| **Synthesizing** | Finds a book, gathers your marks and reading notes (placing a kept quote in the chapter that holds it), proposes ideas, asks gap questions, drafts assertions and quotes, then previews and writes a concept note.                                  | `coach synthesize`                         |
-| **Climbing**     | Finds a concept note by title, path or coach id and asks the vault for its climb: each step's evidence, the next step and whether Teach is open. Adds whether a round waits for the judge, and closes Teach when the judge failed the latest round. | `coach climb`                              |
-| **Generating**   | Shows a concept's title or a chapter's place, takes an attempt before the reveal, checks every mark and correction, and records an ungraded generate session.                                                                                       | `coach generate`                           |
-| **Elaborating**  | Asks a why, a connect and an apply question about a concept, in the note's coaching style, checks each answer and its links, allows two follow-ups on why and one on the others, and records an elaborate session.                                  | `coach elaborate`                          |
-| **Grouping**     | Lists a book's concepts by title, checks the learner's groups and layers, asks up to three filtered questions about them, and writes the structure note.                                                                                            | `coach group`                              |
-| **Reading**      | Opens a chapter page by page, classes each note as the learner's words or a quote, checks the summary, and writes notes and summary with fresh preview versions.                                                                                    | `coach read`                               |
-| **Teaching**     | Opens a lesson only after passed spaced reviews in two styles, drafts the student's one misconception, runs the scripted student, decides the verdict and records a teach session, with an optional guideline.                                      | `coach teach`                              |
-| **Filing**       | Previews and applies moves in the vault: file, capture, archive, set up PARA.                                                                                                                                                                       | `coach file`, `capture`, `archive`, `init` |
+## Architecture fit
 
-## The ports
+- **Scope:** `scope:coach`
+- **Style:** `architecture:hexagonal` (`type:application`)
+- **Depends on:** `@ai-coach/domain`
+- **Used by:** `@ai-coach/cli` and every `adapter-*` package (which implement its ports)
 
-These are the interfaces an adapter has to provide:
+```text
+[cli command] ──▶ [use case] ──▶ domain rules
+                      │
+                      └──▶ ports ◀── adapter-vault-mcp · adapter-ollama · adapter-gemini · adapter-local-state
+```
 
-| Port                                                                     | Provided by           | In plain words                               |
-| ------------------------------------------------------------------------ | --------------------- | -------------------------------------------- |
-| `NotesRepository`, `SessionLog`, `VaultFiling`                           | `adapter-vault-mcp`   | read notes, record sessions, move notes      |
-| `Library`                                                                | `adapter-vault-mcp`   | books, passage search, writing concept notes |
-| `SparringPartner`, `StudyPartner`, `StyleClassifier`, `SynthesisPartner` | `adapter-ollama`      | the local model, in its different jobs       |
-| `Judge`                                                                  | `adapter-gemini`      | the online judge                             |
-| `PendingJudgements`, `Clock`                                             | `adapter-local-state` | the judge's queue, and today's date          |
+## Internal architecture & rules
 
-## Using it
+- **One folder per CLI command group** under `src/lib/`, the same split as the [`cli`](../../../apps/cli/README.md) and [`@ai-coach/domain`](../domain/README.md): `source/` (`Reading`, `Synthesizing`, `Grouping`), `learn/` (`Generating`, `Elaborating`, `Studying`), `exam/` (`Review`, `Sparring` and its conversation, `Judging`), `teach/` (`Teaching`), `progress/` (`Climbing`) and `vault/` (`Filing`). Each use case takes its ports in its constructor, and each folder is re-exported through its own `index.ts`.
+- **`shared/`** holds the errors, the note-history helpers and `findBook`. Every folder depends only on `shared/` and `ports/`, never on another command group.
+- **Ports live in `src/lib/ports/`**, grouped by who provides them: `vault.ts`, `library.ts`, `models.ts`, `state.ts`.
+- **Errors are user-ready.** All errors extend `ApplicationError` with a message you can show as is; most use cases fall back sensibly on `UnusableReplyError` instead of ending your session.
+- **Preview before write.** Use cases plan a change, show it, and execute only after confirmation, passing the vault's version hashes back.
+- **The judge sees only the Tier 2 payload.** Judging builds it from the vault and refuses to send it if it doesn't match what was recorded (`PayloadMismatchError`).
+- **Test fakes mirror the ports.** `src/testing/` holds in-memory fakes split like `ports/`: `vault.ts` (`InMemoryVault`), `library.ts` (`InMemoryLibrary`), `models.ts` (scripted partners, judge and classifier) and `state.ts` (`InMemoryPending`, `FixedClock`), re-exported through `index.ts`. They're for specs only and aren't part of the build.
+- **No comments in source code** ([ADR-AIC-0011](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0011-source-code-carries-no-comments.md)).
 
-Create a use case with whatever implements its ports. This is how the CLI does it:
+## Public surface
+
+- **Use cases** — `Review` (`coach due`, `list`), `Sparring`, `Judging`, `Studying`, `Synthesizing`, `Climbing`, `Generating`, `Elaborating`, `Grouping`, `Reading`, `Teaching`, and `Filing` (`coach file`, `capture`, `archive`, `init`). The [commands guide](../../../docs/guide/commands.md) describes what each command does.
+- **Ports** — `NotesRepository`, `SessionLog`, `VaultFiling`, `Library` (provided by `adapter-vault-mcp`); `SparringPartner`, `StudyPartner`, `StyleClassifier`, `SynthesisPartner`, `ElaborationPartner`, `StructurePartner`, `TeachPartner` (`adapter-ollama`); `Judge` (`adapter-gemini`); `PendingJudgements`, `Clock` (`adapter-local-state`).
+- **Errors** — `UnavailableError`, `UnusableReplyError`, `VaultRefusedError`, `NotFoundError`, `NotSparrableError`, `ChallengeLeakError`, `PayloadMismatchError`, `ContextTooSmallError`.
 
 ```ts
 import { Studying } from '@ai-coach/application';
@@ -49,30 +50,27 @@ const studying = new Studying({
 const { note, session } = await studying.open(path);
 ```
 
-## Errors you'll meet
+## How to extend it
 
-All errors extend `ApplicationError` and carry a message that's fine to show to a user:
+1. Describe what the use case needs as a port method in the matching file under `src/lib/ports/`.
+2. Write the flow in the folder of the command group that runs it, calling domain rules for every decision and ports for every effect.
+3. Add the method to the matching fake in `src/testing/` and cover the flow in a spec next to the use case.
+4. Run `npm exec nx test @ai-coach/application` and `npm exec nx lint @ai-coach/application`, then implement the port in its adapter.
 
-| Error                  | Means                                                                     |
-| ---------------------- | ------------------------------------------------------------------------- |
-| `UnavailableError`     | Ollama, Gemini or the vault server can't be reached.                      |
-| `UnusableReplyError`   | A model answered with something unusable, even after a retry.             |
-| `VaultRefusedError`    | The vault server said no, e.g. a quote that isn't in the book.            |
-| `NotFoundError`        | No note, session or book matches what you asked for.                      |
-| `NotSparrableError`    | The note is outside `3.Resources`, or is raw source material.             |
-| `ChallengeLeakError`   | The model kept quoting the note in its question, so the note was skipped. |
-| `PayloadMismatchError` | What would be sent to the judge doesn't match what was recorded.          |
-| `ContextTooSmallError` | The note is too long for the model's context window.                      |
-
-Most use cases recover from an unusable model reply on their own, with a sensible fallback, rather than ending your session.
-
-## Good to know
-
-- **No Node built-ins and no SDKs here.** Lint enforces it. Anything that touches the outside world is a port.
-- **In-memory fakes** for every port live in `src/testing/in-memory.ts`: a vault, a library, scripted partners and judge, a fixed clock. They're for tests only and aren't part of the build.
-
-## Tests
+## Running & testing
 
 ```sh
-npx nx test @ai-coach/application
+npm exec nx test @ai-coach/application
+npm exec nx lint @ai-coach/application
+npm exec nx typecheck @ai-coach/application
+npm exec nx build @ai-coach/application
 ```
+
+Specs run with Vitest against the in-memory fakes in `src/testing/`, so they need no model, vault or network.
+
+## Key ADRs
+
+- [ADR-AIC-0008](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0008-hexagonal-architecture-enforced-by-nx-boundaries.md) — use cases and ports in a hexagonal layer enforced by Nx boundaries.
+- [ADR-AIC-0004](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0004-only-the-tier2-payload-leaves-the-machine.md) — only the Tier 2 payload leaves the machine.
+- [ADR-AIC-0009](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0009-a-terminal-cli-with-previews-before-every-write.md) — every write is previewed before it runs.
+- [ADR-AIC-0010](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0010-test-each-layer-and-drop-server-dependent-tests-for-now.md) — each layer is tested with fakes instead of real services.
