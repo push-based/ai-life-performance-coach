@@ -1,58 +1,70 @@
 # @ai-coach/adapter-vault-mcp
 
-**The bridge to your Obsidian vault.** ai-coach never opens the files in your vault itself. Every read and every change goes through the [vault MCP server](../../../apps/vault-mcp-server/README.md), which this package starts and talks to over [MCP](https://modelcontextprotocol.io).
+**The bridge to your Obsidian vault.** ai-coach never opens the files in your vault itself. Every read and every change goes through the [vault server](../../../docs/guide/glossary.md#vault-server), which this package starts and talks to over [MCP](https://modelcontextprotocol.io). You change this package when the coach needs a vault ability the server already offers, or when a server reply changes shape.
 
-That keeps one program in charge of your vault: it knows the folder layout, keeps sparring history, checks quotes against books and refuses unsafe moves. ai-coach just asks.
+## What it does not do
 
-## What it lets the coach do
+- **No vault logic.** Folder layout, sparring history, quote checks and safe moves belong to [`vault-application`](../../vault/application/README.md) and the [`vault-mcp-server`](../../../apps/vault-mcp-server/README.md). If something is missing, add it there; this package only wraps what the server offers.
+- **No file access.** It never reads or writes vault files directly.
+- **No imports from `scope:vault`.** It speaks to the server over MCP only; Nx boundaries (`adapter:vault-mcp`) allow just `@modelcontextprotocol/sdk`, `zod` and Node built-ins.
+- **No writes without a preview.** Every writing tool is called with `execute: false` first; the CLI executes only after you confirm.
 
-| The coach wants to…                       | Vault server tool                                       |
-| ----------------------------------------- | ------------------------------------------------------- |
-| list notes and read one, with its history | `list_notes`, `read_note`                               |
-| see what's due for review                 | `due_for_review`                                        |
-| record a sparring or judging session      | `record_session`                                        |
-| get exactly what may be sent to the judge | `tier2_payload`                                         |
-| file, capture, archive, set up PARA       | `file_note`, `capture`, `archive_project`, `init_vault` |
-| see where each book stands                | `reading_progress`                                      |
-| find a passage in a book                  | `find_passages`                                         |
-| write a concept note                      | `create_concept`                                        |
+## Architecture fit
 
-`VaultClient` also wraps `search` and `vault_graph`, which the coach doesn't use yet. The server's planning tools are used by the [planning skills](../../../.agents/skills/README.md), not by this package.
+- **Scope:** `scope:coach`
+- **Style:** `architecture:hexagonal` (`type:adapter`, `adapter:vault-mcp`)
+- **Depends on:** `@ai-coach/application` (the ports), `@ai-coach/domain`
+- **Used by:** `@ai-coach/cli`, which calls `McpVault.connect` in its composition root
 
-Every tool that writes **previews first**. ai-coach only executes after you confirm in the terminal.
-
-## Setting it up
-
-Build the workspace, then point ai-coach at your vault:
-
-```json
-{
-  "vault": "~/Documents/my-vault"
-}
+```text
+[use cases] ──▶ McpVault ──▶ McpNotesRepository ─┐
+                         ├─▶ McpSessionLog ───────┤
+                         ├─▶ McpVaultFiling ──────┼─▶ <Port>Tools ──▶ VaultClient.call ──▶ vault-mcp-server (stdio)
+                         └─▶ McpLibrary ──────────┘
 ```
 
-or with the environment variable `DOCS_MCP_VAULT`.
+## Internal architecture & rules
 
-The server is `apps/vault-mcp-server/dist/main.js` in this checkout, and ai-coach finds it there by itself. Set `docsMcpBin` (or `DOCS_MCP_BIN`) only to use a server somewhere else.
+- **One folder per port** under `src/lib/`: `notes/` (`NotesRepository`), `sessions/` (`SessionLog`), `filing/` (`VaultFiling`) and `library/` (`Library`). Each holds the reply schemas for its tools (`schemas.ts`), a typed wrapper per server tool (`tools.ts`) and the port adapter (`mcp-*.ts`). A port folder never imports another port folder.
+- **`client/`** starts the server (`node <docsMcpBin> serve --vault <vault>`), keeps the end of its stderr for start-up errors, and offers one generic `call(tool, args, schema)`.
+- **`shared/`** holds the schemas every port uses (PARA buckets, mastery, verdicts, dates, the climb write result) and `translate`, which turns client errors into application errors.
+- **`McpVault` only composes.** It connects once, builds the four port adapters on the same client and delegates each port method to them.
+- **Every reply is validated.** A reply that doesn't match its schema throws `VaultContractError`, surfaced as `UnusableReplyError`; a server refusal comes through as `VaultRefusedError` with the server's own words.
+- **Tier 2 stays strict.** `McpSessionLog.tier2Payload` passes core assertions only when asked and re-checks the payload with the domain's `tier2Payload`, so nothing beyond questions and answers can reach the judge ([privacy](../../../docs/guide/privacy.md)).
+- **No comments in source code** ([ADR-AIC-0011](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0011-source-code-carries-no-comments.md)).
 
-`VaultClient.connect` starts the server as a child process, `node <docsMcpBin> serve --vault <vault>`, and talks to it over MCP on stdio. It identifies itself as `ai-coach` and keeps the server's stderr, so a failed start can show the end of the log. `McpVault.close()` stops the server.
+## Public surface
 
-Always set the vault. Without it the server looks for one in `DOCS_MCP_VAULT` and `~/.config/docs-mcp/config.json`, and stops if it finds none.
+- `McpVault` — what the coach uses: `connect`, `close`, and every method of `NotesRepository`, `SessionLog`, `VaultFiling` and `Library`.
+- `McpNotesRepository`, `McpSessionLog`, `McpVaultFiling`, `McpLibrary` — the same ports one at a time, built on a `VaultClient`.
+- `NotesTools`, `SessionTools`, `FilingTools`, `LibraryTools` — typed wrappers around each server tool, including `search` and `vault_graph`, which the coach doesn't use yet.
+- `VaultClient`, `vaultOptionsFromEnv`, `VaultToolError`, `VaultContractError` — the connection and its errors.
+- The `zod` reply schemas (`ReadNoteResult`, `Tier2Payload`, `FilingResult`, …).
 
-## Good to know
+Pointing ai-coach at your vault (`vault`, `DOCS_MCP_VAULT`, `docsMcpBin`) is covered in the [configuration guide](../../../docs/guide/configuration.md).
 
-- **Everything that comes back is checked.** Replies are validated against a schema. If the server changes a reply's shape, you get a clear "unexpected response from the vault server" error rather than odd behaviour.
-- **Refusals come through as they are.** When the server refuses something (a quote not found in the book, a name collision), you see its own explanation as a `VaultRefusedError`.
-- **If something is missing, add it to the server, not this package.** New vault abilities belong in [`vault-application`](../../vault/application/README.md) and [`vault-mcp-server`](../../../apps/vault-mcp-server/README.md) (ADR-AIC-0048, ADR-AIC-0061). This package only wraps what the server offers.
-- **Server problems are easy to see.** If the server won't start, the error includes the end of its log.
+## How to extend it
 
-## Classes
+1. Make sure the server offers the tool; if not, add it to `vault-application` and `vault-mcp-server` first.
+2. Add its reply schema to the port folder's `schemas.ts` and a typed method to that folder's `tools.ts`.
+3. Map the reply to the application's types in the port adapter (`mcp-*.ts`), catching errors with `translate`; if the port gained a method, add the delegating method to `McpVault`.
+4. Add a spec with a fake `VaultClient` next to the adapter and run `npm exec nx test @ai-coach/adapter-vault-mcp` and `npm exec nx lint @ai-coach/adapter-vault-mcp`.
 
-| Class         | What it is                                                                 |
-| ------------- | -------------------------------------------------------------------------- |
-| `McpVault`    | What the coach uses: implements the application's vault and library ports. |
-| `VaultClient` | A thin, typed wrapper around each vault server tool.                       |
+## Running & testing
 
-## Tests
+```sh
+npm exec nx test @ai-coach/adapter-vault-mcp
+npm exec nx lint @ai-coach/adapter-vault-mcp
+npm exec nx typecheck @ai-coach/adapter-vault-mcp
+npm exec nx build @ai-coach/adapter-vault-mcp
+```
 
-There are no automated tests here for now. They would need a running vault server (see ADR-AIC-0010). Try changes by hand against a **copy** of a vault, never your real one.
+The specs replace `VaultClient` with a fake that validates canned replies, so they need no running server. End-to-end changes are still tried by hand against a **copy** of a vault, never your real one.
+
+## Key ADRs
+
+- [ADR-AIC-0003](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0003-reach-the-vault-only-through-the-kb-template-mcp-server.md) — the coach reaches the vault only through the MCP server.
+- [ADR-AIC-0048](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0048-keep-the-vault-server-in-this-repository-behind-the-same-mcp-boundary.md) — the server lives in this repository but stays behind the same MCP boundary.
+- [ADR-AIC-0004](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0004-only-the-tier2-payload-leaves-the-machine.md) — only the Tier 2 payload leaves the machine.
+- [ADR-AIC-0009](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0009-a-terminal-cli-with-previews-before-every-write.md) — every write is previewed before it runs.
+- [ADR-AIC-0010](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0010-test-each-layer-and-drop-server-dependent-tests-for-now.md) — each layer is tested without depending on a running server.

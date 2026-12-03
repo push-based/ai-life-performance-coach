@@ -1,0 +1,170 @@
+import {
+  type BookProgress,
+  type ConceptCheck,
+  type GuidelineCheck,
+  type GuidelineInput,
+  type Library,
+  type PassageHit,
+  type ReadingNotesCheck,
+  type ReadingNotesInput,
+  type StructureCheck,
+  type StructureInput,
+  type SummaryCheck,
+} from '@ai-coach/application';
+import { type ConceptDraft } from '@ai-coach/domain';
+import type { VaultClient } from '../client/vault-client.js';
+import { translate } from '../shared/translate.js';
+import { LibraryTools } from './tools.js';
+
+export class McpLibrary implements Library {
+  private readonly tools: LibraryTools;
+
+  constructor(client: VaultClient) {
+    this.tools = new LibraryTools(client);
+  }
+
+  async readingProgress(book?: string): Promise<BookProgress[]> {
+    const books = await this.tools
+      .readingProgress(book ? { book } : {})
+      .catch(translate);
+    return books.map((b) => ({
+      index: b.index,
+      folder: b.index.replace(/\/[^/]+$/, ''),
+      title: b.title,
+      author: b.author,
+      stage: b.stage,
+      notes: b.steps.notes,
+      concepts: b.steps.concepts,
+      chapters: b.chapters.map(({ path, title, summary, state }) => ({
+        path,
+        title,
+        summary,
+        state,
+      })),
+    }));
+  }
+
+  async addReadingNotes(
+    input: ReadingNotesInput,
+    execute: boolean,
+    versions?: Record<string, string>,
+  ): Promise<ReadingNotesCheck> {
+    const result = await this.tools
+      .addReadingNotes({
+        chapter: input.chapter,
+        ...(input.page !== null ? { page: input.page } : {}),
+        notes: input.notes,
+        execute,
+        ...(versions ? { versions } : {}),
+      })
+      .catch(translate);
+    return {
+      path: result.path,
+      entries: result.entries,
+      warnings: result.warnings,
+      climbs: result.climbs.map((c) => c.path),
+      versions: result.versions,
+      executed: result.executed,
+    };
+  }
+
+  async writeSummary(
+    chapter: string,
+    text: string,
+    execute: boolean,
+  ): Promise<SummaryCheck> {
+    const result = await this.tools
+      .writeSummary({ path: chapter, text, execute })
+      .catch(translate);
+    return { warnings: result.warnings, executed: result.executed };
+  }
+
+  async saveGuideline(
+    input: GuidelineInput,
+    execute: boolean,
+  ): Promise<GuidelineCheck> {
+    const result = await this.tools
+      .saveGuideline({
+        session_id: input.sessionId,
+        note: input.note,
+        title: input.title,
+        folder: input.folder,
+        execute,
+      })
+      .catch(translate);
+    return {
+      path: result.path,
+      warnings: result.warnings,
+      executed: result.executed,
+    };
+  }
+
+  async writeStructure(
+    input: StructureInput,
+    execute: boolean,
+    versions?: Record<string, string>,
+  ): Promise<StructureCheck> {
+    const result = await this.tools
+      .writeStructure({
+        book: input.book,
+        groups: input.groups,
+        builds_on: input.buildsOn,
+        execute,
+        ...(versions ? { versions } : {}),
+      })
+      .catch(translate);
+    return {
+      path: result.path,
+      warnings: result.warnings,
+      climbs: result.climbs.map((c) => c.path),
+      versions: result.versions,
+      executed: result.executed,
+    };
+  }
+
+  async findPassages(
+    query: string,
+    options: { within?: string; limit?: number } = {},
+  ): Promise<PassageHit[]> {
+    const hits = await this.tools
+      .findPassages({ query, ...options })
+      .catch(translate);
+    return hits.map(({ note, title, page, snippet }) => ({
+      note,
+      title,
+      page,
+      snippet,
+    }));
+  }
+
+  async createConcept(
+    draft: ConceptDraft,
+    execute: boolean,
+  ): Promise<ConceptCheck> {
+    const result = await this.tools
+      .createConcept({
+        title: draft.title,
+        summary: draft.summary,
+        core_assertions: draft.assertions,
+        ...(draft.buzzwords.length
+          ? { forbidden_buzzwords: draft.buzzwords }
+          : {}),
+        passages: draft.passages,
+        ...(draft.fromNotes.length ? { from_notes: draft.fromNotes } : {}),
+        execute,
+      })
+      .catch(translate);
+    return {
+      path: result.path,
+      collisions: result.collisions,
+      passages: result.passages.map((p) => ({
+        note: p.note,
+        quote: p.quote,
+        pages: p.pages ?? null,
+        found: p.found,
+        problem: p.problem ?? null,
+      })),
+      executed: result.executed,
+    };
+  }
+}
