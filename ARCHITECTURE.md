@@ -69,7 +69,7 @@ All executable code lives in `apps/` and `libs/<domain>/<lib>` (ADR-AIC-0051). N
 | `libs/coach/adapter-local-state` | `scope:coach`, `architecture:hexagonal`, `type:adapter`, `adapter:local-state`    | `FilePendingJudgements`, `SystemClock`                                                                                                                                                                                                                    | core, `scope:shared` `type:util`; `zod`, Node                                            |
 | `apps/cli`                       | `scope:coach`, `architecture:hexagonal`, `type:app`, `app:cli`                    | Terminal I/O, config, commands, and `composeCoach`, the only place a port meets its adapter                                                                                                                                                               | `scope:coach` libs, `scope:shared` `type:util`; `zod`, Node                              |
 | `libs/shared/util-path`          | `scope:shared`, `type:util`                                                       | Pure `posix` path helpers that behave like `node:path`'s                                                                                                                                                                                                  | nothing                                                                                  |
-| `libs/vault/domain`              | `scope:vault`, `architecture:hexagonal`, `type:domain`                            | PARA, notes and links, the link graph, sessions and mastery, the Tier 2 payload, task lines, habits, planning, and `VaultTree`, the snapshot planners read                                                                                                | `domain`, `scope:shared` `type:util`; no npm package, no Node                            |
+| `libs/vault/domain`              | `scope:vault`, `architecture:hexagonal`, `type:domain`                            | PARA, notes and links, the link graph, reading rules (marks, passages, concept notes), the climb, sessions and mastery, the Tier 2 payload, task lines, habits, planning and periods, and `VaultTree`, the snapshot planners read                         | `domain`, `scope:shared` `type:util`; no npm package, no Node                            |
 | `libs/vault/application`         | `scope:vault`, `architecture:hexagonal`, `type:application`                       | The `Vault` facade and its use cases (filing, conversion, concepts, distilling, records, the climb, planning writes, roll-over, review, harvest, the view graph), the `NoteStore` port and the other ports, an in-memory `NoteStore` for tests            | `domain`, `application`, `scope:shared` `type:util`; no npm package, no Node             |
 | `libs/vault/adapter-fs`          | `scope:vault`, `architecture:hexagonal`, `type:adapter`, `adapter:vault-fs`       | `createFsNoteStore`, vault root resolution, SHA-256 and random ids                                                                                                                                                                                        | core, `scope:shared` `type:util`; Node                                                   |
 | `libs/vault/adapter-markdown`    | `scope:vault`, `architecture:hexagonal`, `type:adapter`, `adapter:vault-markdown` | `parseMatter`: YAML frontmatter with `gray-matter`                                                                                                                                                                                                        | core; `gray-matter`                                                                      |
@@ -93,7 +93,7 @@ Adapters never import each other, and nothing imports `apps/*`. Nothing in `scop
 | [`libs/coach/adapter-local-state`](libs/coach/adapter-local-state/README.md) | Remembers which sessions are waiting for the judge, and what day it is.         |
 | [`apps/cli`](apps/cli/README.md)                                             | The `coach` command you type.                                                   |
 | [`libs/shared/util-path`](libs/shared/util-path/README.md)                   | Path helpers any library may use.                                               |
-| [`libs/vault/domain`](libs/vault/domain/README.md)                           | The rules of the vault: folders, notes, links, sessions, planning. No I/O.      |
+| [`libs/vault/domain`](libs/vault/domain/README.md)                           | The rules of the vault: notes, reading, the climb, planning. No I/O.            |
 | [`libs/vault/application`](libs/vault/application/README.md)                 | What you can do with your vault, and the ports it needs.                        |
 | [`libs/vault/adapter-fs`](libs/vault/adapter-fs/README.md)                   | Reads and writes the vault's files.                                             |
 | [`libs/vault/adapter-markdown`](libs/vault/adapter-markdown/README.md)       | Reads a note's YAML frontmatter.                                                |
@@ -116,13 +116,13 @@ Adapters never import each other, and nothing imports `apps/*`. Nothing in `scop
 
 ### The vault's ports
 
-| Port                  | File                                                    | Adapter                                 |
-| --------------------- | ------------------------------------------------------- | --------------------------------------- |
-| `NoteStore`           | `vault/application/…/ports/note-store.ts`               | `adapter-fs` (`createFsNoteStore`)      |
-| `FrontmatterParser`   | `vault/domain/…/note/md.ts`                             | `adapter-markdown` (`parseMatter`)      |
-| `SearchRanker`        | `vault/application/…/search/search.ts`                  | `adapter-search` (`rankWithFlexSearch`) |
-| `PdfReader`           | `vault/application/…/convert/units.ts`                  | `adapter-pdf` (`readPdf`)               |
-| `Digest`, `randomHex` | `vault/application/…/plans/writes.ts`, `vault/types.ts` | `adapter-fs` (`sha256Hex`, `randomHex`) |
+| Port                  | File                                                     | Adapter                                 |
+| --------------------- | -------------------------------------------------------- | --------------------------------------- |
+| `NoteStore`           | `vault/application/…/ports/note-store.ts`                | `adapter-fs` (`createFsNoteStore`)      |
+| `FrontmatterParser`   | `vault/domain/…/note/md.ts`                              | `adapter-markdown` (`parseMatter`)      |
+| `SearchRanker`        | `vault/application/…/notes/search.ts`                    | `adapter-search` (`rankWithFlexSearch`) |
+| `PdfReader`           | `vault/application/…/reading/convert-units.ts`           | `adapter-pdf` (`readPdf`)               |
+| `Digest`, `randomHex` | `vault/application/…/shared/writes.ts`, `vault/types.ts` | `adapter-fs` (`sha256Hex`, `randomHex`) |
 
 `createVault` takes these as `VaultDeps`, and `composeVault` in `apps/vault-mcp-server` and `apps/vault-view-server` supplies them (ADR-AIC-0052, ADR-AIC-0061). Planners never touch the disk: they read a `VaultTree` snapshot loaded through the `NoteStore`, and only the execute step writes.
 

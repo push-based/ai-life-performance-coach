@@ -1,57 +1,58 @@
 export {
-  CLIMB_STEPS,
-  READING_NOTES_TYPE,
-  STRUCTURE_TYPE,
-  GUIDELINE_TYPE,
-  VERBATIM_RUN_WORDS,
-  MIN_ATTEMPT_WORDS,
-  SPACING_DAYS,
-  sharesRun,
-  wordCount,
-  dayDiff,
-  addDays,
-  bookOf,
-  chaptersOf,
-  conceptBook,
-  conceptBooks,
-  isConceptNote,
-  sectionText,
-  readingEntries,
-  readEvidence,
-  type ClimbStep,
-  type StepEvidence,
-  type ClimbSteps,
-  type ConceptClimb,
-  type ReadingEntry,
-} from './evidence.js';
+  READING_NOTES_FOLDER,
+  STRUCTURES_FOLDER,
+  NOTE_SHARE_WARNING,
+  type ClimbWritePlan,
+} from './climb-plan.js';
 
 export {
-  structureOf,
-  structureErrors,
-  structureLabels,
-  compareStructure,
-  drawingText,
-  MIN_DRAWN_GROUPS,
-  drawingErrors,
-  drawnGroupsIn,
-  type StructureGroup,
-  type Structure,
-  type DrawnStructure,
-  type SuggestedMark,
-} from './structure.js';
+  SKETCHES_FOLDER,
+  MAX_SKETCH_BYTES,
+  climbs,
+  rebuildClimbs,
+  conceptWithClimb,
+  climbView,
+  revealStructure,
+  planSketch,
+  type ClimbView,
+  type SketchPlan,
+} from './climb-view.js';
 
 export {
-  generateCounts,
-  spacedReviews,
-  climbOf,
-  teachGate,
-  storedClimb,
-  climbLines,
-  setFrontmatterLines,
-  withClimb,
-  interleave,
-  groupsOf,
-  topicOf,
-  groupOf,
-  queueKey,
-} from './progress.js';
+  extendConcept,
+  type ExtendConceptInput,
+  type ExtendConceptPlan,
+} from './extend-concept.js';
+
+export {
+  saveGuideline,
+  type GuidelineInput,
+  type GuidelinePlan,
+} from './guideline.js';
+
+export {
+  addReadingNotes,
+  type ReadingNotesInput,
+  type ReadingNotesPlan,
+} from './reading-notes.js';
+
+export { stepDates, planSession, executeSession } from './record-session.js';
+
+export {
+  localDate,
+  type SessionItemInput,
+  type RecordSessionInput,
+  type NoteChange,
+  type RecordPlan,
+  type RecordContext,
+} from './record-types.js';
+
+export { appendElaborations } from './record-validators.js';
+
+export {
+  writeStructure,
+  listTopics,
+  type StructureInput,
+  type StructurePlan,
+  type TopicListing,
+} from './structure-writes.js';

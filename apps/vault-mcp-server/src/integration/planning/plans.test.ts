@@ -15,15 +15,12 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
+import { isoWeekOf, periodOf, planning } from '@ai-coach/vault-domain';
 import {
-  periodOf,
-  isoWeekOf,
-  planPeriod,
   executePlanPeriod,
+  planPeriod,
   TEMPLATES,
 } from '@ai-coach/vault-application';
-
-import { planning } from '@ai-coach/vault-domain';
 
 let dir: string;
 

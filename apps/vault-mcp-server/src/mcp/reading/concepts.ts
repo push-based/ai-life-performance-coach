@@ -1,11 +1,11 @@
 import { z } from 'zod';
 import { defineTool, type ToolDef } from '../tool-types.js';
-import type { Vault } from '@ai-coach/vault-application';
 import {
   MAX_ASSERTIONS,
   MAX_BUZZWORDS,
   MAX_PASSAGES,
-} from '@ai-coach/vault-application';
+} from '@ai-coach/vault-domain';
+import type { Vault } from '@ai-coach/vault-application';
 import { json, fail } from '../shared/json.js';
 import {
   executeFlag,

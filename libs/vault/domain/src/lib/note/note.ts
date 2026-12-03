@@ -1,7 +1,7 @@
 import { posix } from '@ai-coach/util-path';
-import { parseFrontmatter, extractBody, type FrontmatterParser } from './md.js';
-import { classify, type ParaLocation } from './para.js';
 import { extractLinks, type RawLink } from './links.js';
+import { extractBody, type FrontmatterParser, parseFrontmatter } from './md.js';
+import { classify, type ParaLocation } from './para.js';
 
 export interface VaultNote extends ParaLocation {
   path: string;

@@ -1,6 +1,6 @@
 import { extractLinks, type RawLink } from '../note/links.js';
 import { HABITS_HEADING } from './habits.js';
-import { SIZE_WEIGHTS, type PlanRef, type Size } from './plan-paths.js';
+import { type PlanRef, type Size, SIZE_WEIGHTS } from './plan-paths.js';
 
 export type Priority = 'highest' | 'high' | 'medium' | 'low' | 'lowest';
 const PRIORITY: Record<string, Priority> = {

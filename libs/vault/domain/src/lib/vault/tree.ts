@@ -1,7 +1,7 @@
 import { posix } from '@ai-coach/util-path';
-import { COACH_ROOT } from '../note/para.js';
-import { noteFromContent, type VaultNote } from '../note/note.js';
 import type { FrontmatterParser } from '../note/md.js';
+import { noteFromContent, type VaultNote } from '../note/note.js';
+import { COACH_ROOT } from '../note/para.js';
 import type { VaultListing } from './listing.js';
 
 export type EntryKind = 'file' | 'dir';

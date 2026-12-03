@@ -1,21 +1,17 @@
-import { planning } from '@ai-coach/vault-domain';
-import { localDate } from '../record/index.js';
-import { periodAt, planDays, planPeriod } from '../plans/index.js';
-import {
-  addHabits,
-  addTasks,
-  createWorkstream,
-  editNote,
-  setFrontmatter,
-  updateTasks,
-} from '../note-edits/index.js';
-import { rollOver } from '../plans/rollover.js';
-import { planningOverview } from '../plans/overview.js';
-import { reviewPeriod } from '../plans/review.js';
-import { executeHarvest, harvestWorkstream } from '../harvest/harvest.js';
-import { plansView } from '../plans/plans-view.js';
-import type { Vault } from './types.js';
+import { periodAt, planning } from '@ai-coach/vault-domain';
+import { localDate } from '../climb/record-types.js';
+import { addHabits } from '../planning/add-habits.js';
+import { addTasks } from '../planning/add-tasks.js';
+import { createWorkstream } from '../planning/create-workstream.js';
+import { executeHarvest, harvestWorkstream } from '../planning/harvest.js';
+import { planningOverview } from '../planning/overview.js';
+import { planDays, planPeriod } from '../planning/plan-period.js';
+import { plansView } from '../planning/plans-view.js';
+import { reviewPeriod } from '../planning/review.js';
+import { rollOver } from '../planning/rollover.js';
+import { updateTasks } from '../planning/update-tasks.js';
 import { applyNoteWrites, type VaultRuntime } from './helpers.js';
+import type { Vault } from './types.js';
 
 export function createPlanningSlice(
   rt: VaultRuntime,
@@ -29,8 +25,6 @@ export function createPlanningSlice(
   | 'updateTasks'
   | 'addTasks'
   | 'addHabits'
-  | 'setFrontmatter'
-  | 'editNote'
   | 'createWorkstream'
   | 'reviewPeriod'
   | 'harvestWorkstream'
@@ -55,6 +49,13 @@ export function createPlanningSlice(
       applyNoteWrites(
         rt.deps,
         planDays(...(await rt.snapshot()), days),
+        execute,
+        versions,
+      ),
+    rollOver: async (period, execute, versions) =>
+      applyNoteWrites(
+        rt.deps,
+        rollOver(...(await rt.snapshot()), period),
         execute,
         versions,
       ),
@@ -85,20 +86,6 @@ export function createPlanningSlice(
         execute,
         versions,
       ),
-    setFrontmatter: async (note, set, execute, versions) =>
-      applyNoteWrites(
-        rt.deps,
-        setFrontmatter(...(await rt.snapshot()), note, set),
-        execute,
-        versions,
-      ),
-    editNote: async (input, execute, versions) =>
-      applyNoteWrites(
-        rt.deps,
-        editNote(...(await rt.snapshot()), input),
-        execute,
-        versions,
-      ),
     createWorkstream: async (input, execute, versions) =>
       applyNoteWrites(
         rt.deps,
@@ -106,15 +93,12 @@ export function createPlanningSlice(
         execute,
         versions,
       ),
-    async plansView(span, by) {
-      const today = localDate(rt.now());
-      return plansView(
+    reviewPeriod: async (period, today) =>
+      reviewPeriod(
         ...(await rt.snapshot()),
-        span || periodAt('quarter', today).period,
-        by || 'week',
-        today,
-      );
-    },
+        period,
+        today ?? localDate(rt.now()),
+      ),
     async harvestWorkstream(project, workstream, packets, execute) {
       const plan = harvestWorkstream(
         ...(await rt.snapshot()),
@@ -132,18 +116,14 @@ export function createPlanningSlice(
       if (ok) await executeHarvest(store, plan);
       return { ...shown, contents: writes, executed: ok };
     },
-    reviewPeriod: async (period, today) =>
-      reviewPeriod(
+    async plansView(span, by) {
+      const today = localDate(rt.now());
+      return plansView(
         ...(await rt.snapshot()),
-        period,
-        today ?? localDate(rt.now()),
-      ),
-    rollOver: async (period, execute, versions) =>
-      applyNoteWrites(
-        rt.deps,
-        rollOver(...(await rt.snapshot()), period),
-        execute,
-        versions,
-      ),
+        span || periodAt('quarter', today).period,
+        by || 'week',
+        today,
+      );
+    },
   };
 }

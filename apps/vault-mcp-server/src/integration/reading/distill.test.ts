@@ -9,14 +9,14 @@ import {
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import {
-  type Vault,
+  applyMark,
   chapterProgress,
+  checkPassages,
+  pageSection,
   summaryOf,
   withoutSummaries,
-  applyMark,
-  pageSection,
-  checkPassages,
-} from '@ai-coach/vault-application';
+} from '@ai-coach/vault-domain';
+import type { Vault } from '@ai-coach/vault-application';
 
 let dir: string;
 let vault: Vault;

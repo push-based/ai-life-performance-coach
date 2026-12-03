@@ -1,10 +1,12 @@
 import { z } from 'zod';
 import { defineTool, type ToolDef } from '../tool-types.js';
-import type { Vault } from '@ai-coach/vault-application';
-import { noteResolver } from '@ai-coach/vault-domain';
-import { pagesOf } from '@ai-coach/vault-application';
-import { conceptOf, checkPassages } from '@ai-coach/vault-application';
-import { chapterProgress } from '@ai-coach/vault-application';
+import {
+  chapterProgress,
+  checkPassages,
+  conceptOf,
+  noteResolver,
+} from '@ai-coach/vault-domain';
+import { pagesOf, type Vault } from '@ai-coach/vault-application';
 import { json, fail } from '../shared/json.js';
 
 export function readNoteTool(vault: Vault): ToolDef {

@@ -1,11 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import { posix } from 'node:path';
 import {
+  type AssertionMark,
   compareStructure,
   drawingErrors,
   drawingText,
-} from '@ai-coach/vault-application';
-import { type AssertionMark } from '@ai-coach/vault-domain';
+} from '@ai-coach/vault-domain';
 import { drawingOf, type RouteContext } from '../http-helpers.js';
 
 export async function handleClimbReadRoute(

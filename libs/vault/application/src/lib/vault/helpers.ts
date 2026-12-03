@@ -1,29 +1,31 @@
 import { posix } from '@ai-coach/util-path';
 import {
   COACH_ROOT,
+  type EditResult,
   histories,
   historyOf,
   type InvalidSession,
   type NoteHistory,
   type VaultNote,
-  type VaultTree,
+  VaultTree,
 } from '@ai-coach/vault-domain';
-import type { NoteStore } from '../ports/note-store.js';
-import { readNote, scanVault, snapshot as loadSnapshot } from '../scan/scan.js';
-import { loadSessions } from '../scan/sessions.js';
-import { executeFiling, type FilingPlan } from '../filing/index.js';
-import type { PdfLoader } from '../convert/index.js';
+import { executeFiling } from '../notes/filing-execute.js';
+import type { FilingPlan } from '../notes/filing-types.js';
 import {
-  executeWrite,
-  type EditResult,
-  type WritePlan,
-} from '../distill/index.js';
+  readNote,
+  scanVault,
+  snapshot as loadSnapshot,
+} from '../notes/scan.js';
+import { loadSessions } from '../notes/sessions.js';
+import type { NoteStore } from '../ports/note-store.js';
+import type { PdfLoader } from '../reading/convert-plan.js';
+import { executeWrite, type WritePlan } from '../reading/distill-writes.js';
 import {
   executeWrites,
+  type NoteWrites,
   staleNotes,
   versionsOf,
-  type NoteWrites,
-} from '../plans/index.js';
+} from '../shared/writes.js';
 import type {
   FilingResult,
   NoteWithHistory,

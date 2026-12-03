@@ -1,81 +1,83 @@
-import type { NoteStore } from '../ports/note-store.js';
-import type { VaultViewGraph } from './view-graph.js';
-import type { RecordPlan, RecordSessionInput } from '../record/index.js';
 import type {
-  ArchiveOptions,
-  FilingPlan,
-  InitOptions,
-} from '../filing/index.js';
-import type {
-  ConvertOptions,
-  ConvertPlan,
-  PdfReader,
-  RawItem,
-} from '../convert/index.js';
-import type { ConceptInput, ConceptPlan } from '../concept/index.js';
-import type { BookProgress, MarkOp, WritePlan } from '../distill/index.js';
-import type {
-  NoteHit,
-  NoteSearchOptions,
-  PassageHit,
-  PassageSearchOptions,
-  SearchRanker,
-} from '../search/search.js';
-import type { MarkedPassage } from '../concept/marked-passages.js';
-import type {
-  DayInput,
-  Digest,
-  PlanPeriodInput,
-  planDays,
-  planPeriod,
-} from '../plans/index.js';
-import type {
-  AddHabitsInput,
-  AddTasksInput,
-  CreateWorkstreamInput,
-  EditNoteInput,
-  FrontmatterValue,
-  TaskUpdate,
-  addHabits,
-  addTasks,
-  createWorkstream,
-  editNote,
-  setFrontmatter,
-  updateTasks,
-} from '../note-edits/index.js';
-import type { rollOver } from '../plans/rollover.js';
-import type {
-  PlanningOverview,
-  PlanningOverviewOptions,
-} from '../plans/overview.js';
-import type { PeriodReview } from '../plans/review.js';
-import type { HarvestPlan, PacketInput } from '../harvest/harvest.js';
-import type { PlansView } from '../plans/plans-view.js';
-import type { ConceptClimb } from '../climb/index.js';
-import type {
-  ClimbView,
-  ClimbWritePlan,
-  ExtendConceptInput,
-  ExtendConceptPlan,
-  GuidelineInput,
-  GuidelinePlan,
-  ReadingNotesInput,
-  ReadingNotesPlan,
-  SketchPlan,
-  StructureInput,
-  StructurePlan,
-  TopicListing,
-  revealStructure,
-} from '../climb-writes/index.js';
-import type {
+  BookProgress,
+  ConceptClimb,
+  ConceptInput,
   FrontmatterParser,
   InvalidSession,
+  MarkOp,
   NoteHistory,
   Planning,
   SessionRecord,
   Tier2Payload,
   VaultNote,
 } from '@ai-coach/vault-domain';
+import type { ClimbWritePlan } from '../climb/climb-plan.js';
+import {
+  type ClimbView,
+  revealStructure,
+  type SketchPlan,
+} from '../climb/climb-view.js';
+import type {
+  ExtendConceptInput,
+  ExtendConceptPlan,
+} from '../climb/extend-concept.js';
+import type { GuidelineInput, GuidelinePlan } from '../climb/guideline.js';
+import type {
+  ReadingNotesInput,
+  ReadingNotesPlan,
+} from '../climb/reading-notes.js';
+import type { RecordPlan, RecordSessionInput } from '../climb/record-types.js';
+import type {
+  StructureInput,
+  StructurePlan,
+  TopicListing,
+} from '../climb/structure-writes.js';
+import { editNote, type EditNoteInput } from '../notes/edit-note.js';
+import type {
+  ArchiveOptions,
+  FilingPlan,
+  InitOptions,
+} from '../notes/filing-types.js';
+import type {
+  NoteHit,
+  NoteSearchOptions,
+  PassageHit,
+  PassageSearchOptions,
+  SearchRanker,
+} from '../notes/search.js';
+import { addHabits, type AddHabitsInput } from '../planning/add-habits.js';
+import { addTasks, type AddTasksInput } from '../planning/add-tasks.js';
+import {
+  createWorkstream,
+  type CreateWorkstreamInput,
+} from '../planning/create-workstream.js';
+import type { HarvestPlan, PacketInput } from '../planning/harvest.js';
+import type {
+  PlanningOverview,
+  PlanningOverviewOptions,
+} from '../planning/overview.js';
+import {
+  type DayInput,
+  planDays,
+  planPeriod,
+  type PlanPeriodInput,
+} from '../planning/plan-period.js';
+import type { PlansView } from '../planning/plans-view.js';
+import type { PeriodReview } from '../planning/review.js';
+import { rollOver } from '../planning/rollover.js';
+import { type TaskUpdate, updateTasks } from '../planning/update-tasks.js';
+import type { NoteStore } from '../ports/note-store.js';
+import type { ConceptPlan } from '../reading/concept-plan.js';
+import type { ConvertOptions, ConvertPlan } from '../reading/convert-plan.js';
+import type { PdfReader, RawItem } from '../reading/convert-units.js';
+import type { WritePlan } from '../reading/distill-writes.js';
+import type { MarkedPassage } from '../reading/marked-passages.js';
+import {
+  type FrontmatterValue,
+  setFrontmatter,
+} from '../shared/frontmatter.js';
+import type { Digest } from '../shared/writes.js';
+import type { VaultViewGraph } from './view-graph.js';
 
 export interface VaultDeps {
   store: NoteStore;

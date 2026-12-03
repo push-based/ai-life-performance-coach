@@ -1,3 +1,42 @@
+export { planning } from './build-planning.js';
+
+export {
+  HABITS_HEADING,
+  habitDays,
+  HABIT_RULES,
+  weekdayOf,
+  isHabitDue,
+  habitKey,
+  parseHabits,
+  daysBetween,
+  dayBefore,
+  type HabitDefinition,
+} from './habits.js';
+
+export {
+  DATED_SIGNIFIER,
+  PRIORITY_SIGNIFIER,
+  FIRST_SIGNIFIER,
+  TASK_ID,
+  BLOCKED_BY,
+  OPEN_CHECKBOX,
+  lines,
+  parseTasks,
+  type Priority,
+  type TaskState,
+  type Task,
+} from './parse-tasks.js';
+
+export {
+  isoWeekOf,
+  periodOf,
+  periodAt,
+  nextPeriod,
+  previousPeriod,
+  PARENT_LEVEL,
+  type Period,
+} from './periods.js';
+
 export {
   WORKSTREAMS_FOLDER,
   PACKETS_FOLDER,
@@ -24,20 +63,6 @@ export {
   type PlanRef,
 } from './plan-paths.js';
 
-export {
-  DATED_SIGNIFIER,
-  PRIORITY_SIGNIFIER,
-  FIRST_SIGNIFIER,
-  TASK_ID,
-  BLOCKED_BY,
-  OPEN_CHECKBOX,
-  lines,
-  parseTasks,
-  type Priority,
-  type TaskState,
-  type Task,
-} from './parse-tasks.js';
-
 export type {
   Workstream,
   Project,
@@ -48,21 +73,6 @@ export type {
   Habit,
   Planning,
 } from './planning-model.js';
-
-export { planning } from './build-planning.js';
-
-export {
-  HABITS_HEADING,
-  habitDays,
-  HABIT_RULES,
-  weekdayOf,
-  isHabitDue,
-  habitKey,
-  parseHabits,
-  daysBetween,
-  dayBefore,
-  type HabitDefinition,
-} from './habits.js';
 
 export {
   FIELD_ORDER,
