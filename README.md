@@ -12,36 +12,35 @@
 
 ## The problem and how ai-coach solves it
 
-Why do we even take notes and learn? To deliver real projects. Everything starts with one crazy idea, a dream that comes into your mind while you walk, listen to music, or whenever your subconscious gets a moment to bring it to you. If you never write it down, it gets lost or caught by someone else. So you write it in a note, and that is where everything starts.
+Why do we even take notes and learn? To deliver real projects and to change how we live and work. Everything starts with one crazy idea, a dream that comes into your mind while you walk, listen to music, or whenever your subconscious gets a moment to bring it to you. If you never write it down, it gets lost or caught by someone else. So you write it in a note, and that is where everything starts.
 
-One note becomes a habit or grows into a huge project that demands resources, books, and deep learning (just like this repository). Yet without a system, ideas get buried in folders, books fade a month after you read them, and daily to-do lists drift away from the projects that matter. You need a system that helps you make it happen. That is what `ai-coach` is made for: bringing your craziest projects and dreams to life.
+One note grows into a huge [project](docs/guide/glossary.md#project) that demands resources, books, and deep learning (just like this repository). Another becomes a change in an [area](docs/guide/glossary.md#area) of your life or work, such as your health or your craft: a good [habit](docs/guide/glossary.md#habit) you want to build, or a bad one you want to break. Areas have no deadline, but they need the same care as projects.
 
-`ai-coach` works directly on your own [Obsidian](https://obsidian.md) vault (plain Markdown files) to carry an idea from first note to shipped project:
+Yet without a system, ideas get buried in folders, books fade a month after you read them, and daily to-do lists drift away from the projects and areas that matter. You need a system that helps you make it happen. That is what `ai-coach` is made for: bringing your craziest projects, dreams, and better habits to life.
 
-- **Plan (from year to day).** Connects to your AI coding agent through [planning skills](.agents/skills/README.md) so you can turn an idea into a project, split it into workstreams and tasks, and cascade goals from your year, quarter, and month down to your week and day alongside daily habits and period reviews.
-- **Organize.** Keeps every note in [PARA](docs/guide/glossary.md#para) plus the folders managed by the vault server, so one quick inbox note can grow into a full project where every task, goal, and resource links back to its owner. When a workstream finishes, its reusable checklists and notes become [Intermediate Packets](docs/guide/glossary.md#intermediate-packet) for your next project:
+`ai-coach` works directly on your own [Obsidian](https://obsidian.md) vault (plain Markdown files) to carry an idea from first note to a shipped project or a lasting habit:
+
+- **Plan (from year to day).** Talk your plans through with your AI coding agent, using the [planning skills](.agents/skills/README.md). Turn an idea into a project or a new habit in one of your areas. Break a project into workstreams and tasks. Set goals for the year, and let them flow down through the quarter and month to your week and today. Your daily habits and regular reviews fit right in.
+- **Organize.** Every note has its place, using [PARA](docs/guide/glossary.md#para) plus a few folders the [vault server](docs/guide/glossary.md#vault-server) looks after. A quick inbox note can grow into a full project, and every task, goal, and resource links back to where it belongs. When a [workstream](docs/guide/glossary.md#workstream) is done, keep its useful checklists and notes as [Intermediate Packets](docs/guide/glossary.md#intermediate-packet) for your next project:
 
   ```text
   0.Inbox/        quick notes waiting to be filed
   1.Projects/     work with a deadline, each split into workstreams
-  2.Areas/        areas of your life and work with no end date - place where habits starts
+  2.Areas/        areas of your life and work with no end date, where habits start
   3.Resources/    what you know and learn (0.Raw/ for sources, Concepts/ for distilled ideas)
   4.Archive/      finished projects
   Plans/          year, quarter, month, week, and day plans
   Coach/          sparring sessions and graph data, managed by the vault server
   ```
 
-- **Learn what your project needs.** Turns PDFs of books, courses, and papers into chapter notes, distills your marks into [concept notes](docs/guide/glossary.md#concept-note) in your own words, and walks each idea through a seven-step [climb](docs/guide/the-climb.md) from _Read_ to _Teach_. A demanding offline tutor spars with you without giving away the answer, and an online judge checks your explanations for gaps.
-- **See.** Opens your vault locally in the browser ([vault view](docs/guide/vault-view.md)) with your plans and goal timelines, an interactive note graph, a chapter reader, and your learning climb.
+- **Learn what your project needs.** Turn PDFs of books, courses, and papers into chapter notes. Mark what matters as you read, then put it in your own words as [concept notes](docs/guide/glossary.md#concept-note). Each idea then goes through a seven-step [climb](docs/guide/the-climb.md), from _Read_ all the way to _Teach_. A tough offline tutor [spars](docs/guide/glossary.md#spar) with you and never gives the answer away, and an online [judge](docs/guide/glossary.md#judge) points out what your explanations miss.
+- **See.** Open your vault in the browser, right on your own machine, with the [vault view](docs/guide/vault-view.md). Browse your plans and goal timelines, explore a graph of your notes, read chapters, and watch each idea climb.
 
 ## How it all started
 
-`ai-coach` grew out of reading many books and articles, talking with intelligent people, and listening to talks on learning, knowledge management, and personal effectiveness. I built it at the beginning to help control my own flood of crazy ideas, ambitious goals, and huge appetite for learning new things, turning all of it into an organized sequence of tasks that I can grind through and brute-force myself into completing. The idea for offline sparring came to me while traveling by train with zero internet for 7 hours: one crazy idea popped into my head that I needed a workflow to master books with minimal to zero internet access. I wrote a note about it, and now it is a feature in this repo. Once it genuinely worked in daily practice, I decided to open-source it.
+`ai-coach` grew out of reading many books and articles, talking with intelligent people, and listening to talks on learning, knowledge management, and personal effectiveness. I built it at the beginning to help control my own flood of crazy ideas, ambitious goals, and huge appetite for learning new things, turning all of it into an organized sequence of tasks that I can grind through and brute-force myself into completing.
 
-It is built around two non-negotiable guarantees:
-
-- **One gatekeeper.** Only the [vault server](docs/guide/glossary.md#vault-server) reads or writes your vault. The CLI, the browser view, and your AI agent all go through it.
-- **Preview first.** Every change is shown before it is written, and nothing is saved until you confirm. A note you edited in Obsidian in the meantime is never silently overwritten.
+The idea for offline sparring came to me on a 7-hour train ride with zero internet: I needed a workflow to master books with little or no internet access. I wrote a note about it, and now it is a feature in this repo. Once it genuinely worked in daily practice, I decided to open-source it.
 
 ## Quick start
 
