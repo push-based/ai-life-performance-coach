@@ -2,6 +2,10 @@
 
 The words ai-coach uses, in plain language.
 
+## Area
+
+A part of your life or work you keep up with no end date, such as health, home or your craft. It lives in `2.Areas/<Area>.md`, holds its own tasks and [habits](#habit), and is where you build a good habit or break a bad one. See [Planning and habits](planning.md#the-pieces).
+
 ## Buzzword
 
 A word you may not hide behind when you explain an idea, such as "synergy" or "best practice". The coach asks you to rephrase when you use one. You set them per concept note, and globally with [`sparring.buzzwords`](configuration.md#settings).
@@ -73,6 +77,10 @@ The `reasonry/` folder, where the [decision records](#decision-record) live. It'
 ## PARA
 
 The folder layout of your vault: Projects, Areas, Resources, Archive, plus an Inbox. ai-coach numbers them `0.Inbox` to `4.Archive`. See [how your vault is laid out](setup.md#how-your-vault-is-laid-out).
+
+## Project
+
+Work with an end: a status, a deadline and one sentence saying when it's done, such as a conference talk or a book you want to master. It lives in `1.Projects/<Project>/<Project>.md` and splits into [workstreams](#workstream). When it's done, you archive it. See [Planning and habits](planning.md#the-pieces).
 
 ## Raw material
 
