@@ -24,7 +24,7 @@ One note becomes a habit or grows into a huge project that demands resources, bo
   ```text
   0.Inbox/        quick notes waiting to be filed
   1.Projects/     work with a deadline, each split into workstreams
-  2.Areas/        ongoing responsibilities with no end date
+  2.Areas/        areas of your life and work with no end date - place where habits starts
   3.Resources/    what you know and learn (0.Raw/ for sources, Concepts/ for distilled ideas)
   4.Archive/      finished projects
   Plans/          year, quarter, month, week, and day plans
