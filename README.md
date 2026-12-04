@@ -12,7 +12,9 @@
 
 ## The problem and how ai-coach solves it
 
-Why do we even take notes and learn? To deliver real projects. Everything starts from one simple note: one crazy idea you jot down can grow into a huge project that demands resources, books, and deep learning (just like this repository). Yet in practice, ideas get buried in folders, books fade a month after we read them, and daily to-do lists drift away from the projects that actually matter.
+Why do we even take notes and learn? To deliver real projects. Everything starts with one crazy idea, a dream that comes into your mind while you walk, listen to music, or whenever your subconscious gets a moment to bring it to you. If you never write it down, it gets lost or caught by someone else. So you write it in a note, and that is where everything starts.
+
+One note becomes a habit or grows into a huge project that demands resources, books, and deep learning (just like this repository). Yet without a system, ideas get buried in folders, books fade a month after you read them, and daily to-do lists drift away from the projects that matter. You need a system that helps you make it happen. That is what `ai-coach` is made for: bringing your craziest projects and dreams to life.
 
 `ai-coach` works directly on your own [Obsidian](https://obsidian.md) vault (plain Markdown files) to carry an idea from first note to shipped project:
 
