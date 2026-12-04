@@ -28,14 +28,14 @@
 
 ## Internal architecture & rules
 
-- **Three UI folders with explicit class suffixes (ADR-AIC-0063):**
+- **Three UI folders with explicit class suffixes (DEC-AIC-0063):**
   - _Atoms (`src/lib/atoms/`, `*AtomComponent`):_ `ButtonAtomComponent`, `EyebrowAtomComponent`, `GlassCardAtomComponent`, `ResultPanelAtomComponent`, `SectionCardAtomComponent`, `StatusPillAtomComponent`, `TagAtomComponent`.
   - _Molecules (`src/lib/molecules/`, `*MoleculeComponent`):_ `DetailDrawerMoleculeComponent`, `MetricTilesMoleculeComponent`, `NoteLinksMoleculeComponent`, `PagerMoleculeComponent`, `SegmentedGroupMoleculeComponent`, `StepperMoleculeComponent`.
   - _Shell (`src/lib/shell/`, `*ShellComponent`):_ `HeaderShellComponent`.
 - **Zoneless & `OnPush` everywhere:** Every component sets `ChangeDetectionStrategy.OnPush`, uses standalone `imports`, and uses `vault-*` kebab-case element selectors.
 - **Separate CSS and external templates:** Every component uses standard `*.component.{ts,html,css}` filenames with `styleUrl` (never inline `styles:` or static `style="..."`), and templates longer than ~40 lines live in a sibling `.html` file (`header.component.html`).
 - **Shared surface primitives:** `src/styles/primitives.css` (imported by `apps/vault-view/src/styles.css`) provides `.glass` and `.icon-btn` for floating chrome and canvas overlays.
-- **Code hygiene:** Explicit `public`/`private` member accessibility on every class member and zero comments in source code (ADR-AIC-0011).
+- **Code hygiene:** Explicit `public`/`private` member accessibility on every class member and zero comments in source code (DEC-AIC-0011).
 
 ## Public surface
 
@@ -62,8 +62,8 @@ npm exec nx typecheck @ai-coach/vault-view-ui
 
 ## Key ADRs
 
-- [ADR-AIC-0059](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0059-migrate-the-vault-view-to-an-angular-layered-application-with-frontend-owned-dtos.md) — Establishes the Angular layered frontend architecture for the vault view.
-- [ADR-AIC-0062](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0062-establish-angular-frontend-architecture-standards-ui-component-types-and-nx-guardrails-for-vault-view.md) — Codifies `OnPush`, separate CSS/HTML standards, and Nx lint/typecheck/test guardrails.
-- [ADR-AIC-0063](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0063-adopt-typed-component-taxonomy-with-smart-components-ui-atoms-molecules-and-type-suffixes.md) — Splits UI into `atoms/`, `molecules/`, and `shell/` with explicit component type suffixes.
-- [ADR-AIC-0051](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0051-organize-workspace-into-apps-and-libs-with-hexagonal-and-layered-boundaries.md) — Defines workspace tags and `@nx/enforce-module-boundaries` rules.
-- [ADR-AIC-0060](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0060-standardize-documentation-roles-and-package-readmes-with-an-eight-section-blueprint-and-agent-skill.md) — Governs the eight-section package README structure and Docusaurus ingestion.
+- [DEC-AIC-0059](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0059-migrate-the-vault-view-to-an-angular-layered-application-with-frontend-owned-dtos.md) — Establishes the Angular layered frontend architecture for the vault view.
+- [DEC-AIC-0062](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0062-establish-angular-frontend-architecture-standards-ui-component-types-and-nx-guardrails-for-vault-view.md) — Codifies `OnPush`, separate CSS/HTML standards, and Nx lint/typecheck/test guardrails.
+- [DEC-AIC-0063](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0063-adopt-typed-component-taxonomy-with-smart-components-ui-atoms-molecules-and-type-suffixes.md) — Splits UI into `atoms/`, `molecules/`, and `shell/` with explicit component type suffixes.
+- [DEC-AIC-0051](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0051-organize-workspace-into-apps-and-libs-with-hexagonal-and-layered-boundaries.md) — Defines workspace tags and `@nx/enforce-module-boundaries` rules.
+- [DEC-AIC-0060](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0060-standardize-documentation-roles-and-package-readmes-with-an-eight-section-blueprint-and-agent-skill.md) — Governs the eight-section package README structure and Docusaurus ingestion.

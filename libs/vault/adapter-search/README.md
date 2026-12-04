@@ -24,7 +24,7 @@
 - **One function,** `rankWithFlexSearch` in `src/lib/flexsearch-ranker.ts`.
 - **Titles count more than bodies,** and diacritics are folded, so Polish and English match alike.
 - **Known gap:** it folds `ż`, `ó`, `ę` and `ś`, but not `ł`.
-- **No comments in source code** ([ADR-AIC-0011](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0011-source-code-carries-no-comments.md)).
+- **No comments in source code** ([DEC-AIC-0011](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0011-source-code-carries-no-comments.md)).
 
 ## Public surface
 
@@ -50,5 +50,5 @@ The specs rank small in-memory units with Vitest.
 
 ## Key ADRs
 
-- [ADR-AIC-0052](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0052-split-the-vault-into-hexagonal-domain-application-and-adapter-libraries.md) — puts ranking behind the `SearchRanker` port in its own adapter.
-- [ADR-KI-0058](../../../kb/source/initiatives/vault/decisions/ADR-KI-0058-serve-a-personal-obsidian-vault-through-a-separate-vault-mode-with-fixed-para-folders-per-session-files-and-a-third-user-owned-mcp-server.md) — the vault server offers full-text search over the user's vault.
+- [DEC-AIC-0052](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0052-split-the-vault-into-hexagonal-domain-application-and-adapter-libraries.md) — puts ranking behind the `SearchRanker` port in its own adapter.
+- [DEC-KI-0058](../../../reasonry/source/initiatives/vault/decisions/DEC-KI-0058-serve-a-personal-obsidian-vault-through-a-separate-vault-mode-with-fixed-para-folders-per-session-files-and-a-third-user-owned-mcp-server.md) — the vault server offers full-text search over the user's vault.

@@ -3,7 +3,8 @@
   "version": "0.0.0",
   "license": "MIT",
   "scripts": {
-    "coach": "node --env-file-if-exists=.env apps/cli/dist/main.js"
+    "coach": "node --env-file-if-exists=.env apps/cli/dist/main.js",
+    "kb:check": "reasonry check"
   },
   "private": true,
   "devDependencies": {
@@ -14,6 +15,7 @@
     "@nx/eslint-plugin": "^24.0.0",
     "@nx/js": "24.0.0",
     "@nx/vitest": "24.0.0",
+    "@push-based/reasonry": "^2.0.0",
     "@swc-node/register": "1.11.1",
     "@swc/core": "1.15.8",
     "@swc/helpers": "0.5.18",

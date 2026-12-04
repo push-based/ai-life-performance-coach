@@ -28,7 +28,7 @@ export default {
       type: 'category',
       label: 'Decisions',
       collapsed: true,
-      link: { type: 'doc', id: 'kb/README' },
+      link: { type: 'doc', id: 'reasonry/README' },
       items: adrFiles().map((name) => `${ADR_DIR}/${adrId(name)}`),
     },
   ],

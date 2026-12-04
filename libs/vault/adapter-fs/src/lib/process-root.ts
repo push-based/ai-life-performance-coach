@@ -76,10 +76,21 @@ export function parseViewFlags(argv: string[]): {
   };
 }
 
+const WORKSPACE_CONFIG_FILES = [
+  'reasonry.config.json',
+  'docs-mcp.config.json',
+] as const;
+
 export function workspaceRootsAbove(cwd: string): string[] {
   const roots: string[] = [];
   for (let dir = resolve(cwd); ; dir = dirname(dir)) {
-    if (existsSync(join(dir, 'docs-mcp.config.json'))) roots.push(dir);
+    if (WORKSPACE_CONFIG_FILES.some((file) => existsSync(join(dir, file)))) {
+      roots.push(dir);
+    }
+    const embeddedReasonry = join(dir, 'reasonry');
+    if (existsSync(join(embeddedReasonry, 'reasonry.config.json'))) {
+      roots.push(embeddedReasonry);
+    }
     if (dirname(dir) === dir) return roots;
   }
 }

@@ -1,0 +1,89 @@
+# Renamed document IDs
+
+The migration from docs-mcp to Reasonry renamed the ID starts of the decision and question
+types. The following table lists each earlier ID, the ID that replaced it, and the document's
+file. To find a document from a reference written before the migration, search this file for
+the earlier ID.
+
+| Earlier ID | ID | File |
+| --- | --- | --- |
+| ADR-AIC-0001 | DEC-AIC-0001 | source/initiatives/ai-coach/decisions/DEC-AIC-0001-record-important-changes-in-adrs.md |
+| ADR-AIC-0002 | DEC-AIC-0002 | source/initiatives/ai-coach/decisions/DEC-AIC-0002-two-tier-coach-offline-gemma-and-zero-knowledge-gemini.md |
+| ADR-AIC-0003 | DEC-AIC-0003 | source/initiatives/ai-coach/decisions/DEC-AIC-0003-reach-the-vault-only-through-the-kb-template-mcp-server.md |
+| ADR-AIC-0004 | DEC-AIC-0004 | source/initiatives/ai-coach/decisions/DEC-AIC-0004-only-the-tier2-payload-leaves-the-machine.md |
+| ADR-AIC-0005 | DEC-AIC-0005 | source/initiatives/ai-coach/decisions/DEC-AIC-0005-tier1-socratic-dialogue-rules.md |
+| ADR-AIC-0006 | DEC-AIC-0006 | source/initiatives/ai-coach/decisions/DEC-AIC-0006-blind-claim-extraction-and-the-verdict-rule.md |
+| ADR-AIC-0007 | DEC-AIC-0007 | source/initiatives/ai-coach/decisions/DEC-AIC-0007-schedule-reviews-on-a-fixed-ladder-from-vault-history.md |
+| ADR-AIC-0008 | DEC-AIC-0008 | source/initiatives/ai-coach/decisions/DEC-AIC-0008-hexagonal-architecture-enforced-by-nx-boundaries.md |
+| ADR-AIC-0009 | DEC-AIC-0009 | source/initiatives/ai-coach/decisions/DEC-AIC-0009-a-terminal-cli-with-previews-before-every-write.md |
+| ADR-AIC-0010 | DEC-AIC-0010 | source/initiatives/ai-coach/decisions/DEC-AIC-0010-test-each-layer-and-drop-server-dependent-tests-for-now.md |
+| ADR-AIC-0011 | DEC-AIC-0011 | source/initiatives/ai-coach/decisions/DEC-AIC-0011-source-code-carries-no-comments.md |
+| ADR-AIC-0012 | DEC-AIC-0012 | source/initiatives/ai-coach/decisions/DEC-AIC-0012-spar-book-chapters-never-the-book-index.md |
+| ADR-AIC-0013 | DEC-AIC-0013 | source/initiatives/ai-coach/decisions/DEC-AIC-0013-set-gemma-context-window-explicitly.md |
+| ADR-AIC-0014 | DEC-AIC-0014 | source/initiatives/ai-coach/decisions/DEC-AIC-0014-anchor-tier1-on-a-focus-and-keep-the-note-out-of-the-dialogue.md |
+| ADR-AIC-0015 | DEC-AIC-0015 | source/initiatives/ai-coach/decisions/DEC-AIC-0015-load-secrets-from-a-git-ignored-env-file.md |
+| ADR-AIC-0016 | DEC-AIC-0016 | source/initiatives/ai-coach/decisions/DEC-AIC-0016-check-each-tier1-gap-against-the-transcript.md |
+| ADR-AIC-0017 | DEC-AIC-0017 | source/initiatives/ai-coach/decisions/DEC-AIC-0017-study-the-gaps-of-a-failed-round-with-hints-and-the-authors-words.md |
+| ADR-AIC-0018 | DEC-AIC-0018 | source/initiatives/ai-coach/decisions/DEC-AIC-0018-keep-every-round-inside-its-chapter.md |
+| ADR-AIC-0019 | DEC-AIC-0019 | source/initiatives/ai-coach/decisions/DEC-AIC-0019-coaching-styles.md |
+| ADR-AIC-0020 | DEC-AIC-0020 | source/initiatives/ai-coach/decisions/DEC-AIC-0020-asking-for-help-in-study-never-costs-an-attempt.md |
+| ADR-AIC-0021 | DEC-AIC-0021 | source/initiatives/ai-coach/decisions/DEC-AIC-0021-the-judge-may-see-core-assertions.md |
+| ADR-AIC-0022 | DEC-AIC-0022 | source/initiatives/ai-coach/decisions/DEC-AIC-0022-keep-knowledge-notes-when-archiving-a-project.md |
+| ADR-AIC-0023 | DEC-AIC-0023 | source/initiatives/ai-coach/decisions/DEC-AIC-0023-distill-concept-notes-from-the-learners-own-words.md |
+| ADR-AIC-0024 | DEC-AIC-0024 | source/initiatives/ai-coach/decisions/DEC-AIC-0024-drop-a-tier1-gap-only-on-the-learners-own-words.md |
+| ADR-AIC-0025 | DEC-AIC-0025 | source/initiatives/ai-coach/decisions/DEC-AIC-0025-judge-each-answer-by-the-style-it-was-sparred-in.md |
+| ADR-AIC-0026 | DEC-AIC-0026 | source/initiatives/ai-coach/decisions/DEC-AIC-0026-quote-whole-marked-sentences-and-ask-why-an-idea-matters.md |
+| ADR-AIC-0027 | DEC-AIC-0027 | source/initiatives/ai-coach/decisions/DEC-AIC-0027-check-each-core-assertion-on-a-larger-local-model.md |
+| ADR-AIC-0028 | DEC-AIC-0028 | source/initiatives/ai-coach/decisions/DEC-AIC-0028-call-making-concept-notes-synthesis.md |
+| ADR-AIC-0029 | DEC-AIC-0029 | source/initiatives/ai-coach/decisions/DEC-AIC-0029-plan-the-vault-with-agent-skills-through-the-vault-tools-only.md |
+| ADR-AIC-0030 | DEC-AIC-0030 | source/initiatives/ai-coach/decisions/DEC-AIC-0030-plan-the-vault-with-the-full-set-of-vault-planning-tools.md |
+| ADR-AIC-0031 | DEC-AIC-0031 | source/initiatives/ai-coach/decisions/DEC-AIC-0031-plan-habits-as-definitions-checked-off-per-day-never-carried-over.md |
+| ADR-AIC-0032 | DEC-AIC-0032 | source/initiatives/ai-coach/decisions/DEC-AIC-0032-publish-the-docs-with-docusaurus-from-the-markdown-where-it-lives.md |
+| ADR-AIC-0033 | DEC-AIC-0033 | source/initiatives/ai-coach/decisions/DEC-AIC-0033-write-commit-messages-as-conventional-commits.md |
+| ADR-AIC-0034 | DEC-AIC-0034 | source/initiatives/ai-coach/decisions/DEC-AIC-0034-split-the-docs-into-a-short-readme-a-guide-and-contributing.md |
+| ADR-AIC-0035 | DEC-AIC-0035 | source/initiatives/ai-coach/decisions/DEC-AIC-0035-keep-day-plans-in-a-folder-per-month.md |
+| ADR-AIC-0036 | DEC-AIC-0036 | source/initiatives/ai-coach/decisions/DEC-AIC-0036-fix-ticked-tasks-with-update-task-and-place-tasks-by-heading-path.md |
+| ADR-AIC-0037 | DEC-AIC-0037 | source/initiatives/ai-coach/decisions/DEC-AIC-0037-track-the-climb-of-seven-learning-steps-per-concept.md |
+| ADR-AIC-0038 | DEC-AIC-0038 | source/initiatives/ai-coach/decisions/DEC-AIC-0038-review-a-new-idea-the-next-day-and-mix-topics-in-the-due-queue.md |
+| ADR-AIC-0039 | DEC-AIC-0039 | source/initiatives/ai-coach/decisions/DEC-AIC-0039-open-a-concept-round-with-free-recall-behind-an-option.md |
+| ADR-AIC-0040 | DEC-AIC-0040 | source/initiatives/ai-coach/decisions/DEC-AIC-0040-guess-before-you-look-with-coach-generate.md |
+| ADR-AIC-0041 | DEC-AIC-0041 | source/initiatives/ai-coach/decisions/DEC-AIC-0041-elaborate-a-concept-with-a-why-a-connection-and-a-use.md |
+| ADR-AIC-0042 | DEC-AIC-0042 | source/initiatives/ai-coach/decisions/DEC-AIC-0042-group-a-books-concepts-into-the-learners-own-layers.md |
+| ADR-AIC-0043 | DEC-AIC-0043 | source/initiatives/ai-coach/decisions/DEC-AIC-0043-read-a-chapter-page-by-page-and-write-down-what-resonates.md |
+| ADR-AIC-0044 | DEC-AIC-0044 | source/initiatives/ai-coach/decisions/DEC-AIC-0044-teach-a-student-that-knows-only-the-title-and-one-misconception.md |
+| ADR-AIC-0045 | DEC-AIC-0045 | source/initiatives/ai-coach/decisions/DEC-AIC-0045-unify-paper-and-terminal-reading-and-calibrate-the-climb-with-the-judge.md |
+| ADR-AIC-0046 | DEC-AIC-0046 | source/initiatives/ai-coach/decisions/DEC-AIC-0046-word-elaboration-in-the-notes-style-and-probe-its-assumptions.md |
+| ADR-AIC-0047 | DEC-AIC-0047 | source/initiatives/ai-coach/decisions/DEC-AIC-0047-pass-retrieve-and-open-teach-after-spaced-passes-in-two-styles.md |
+| ADR-AIC-0048 | DEC-AIC-0048 | source/initiatives/ai-coach/decisions/DEC-AIC-0048-keep-the-vault-server-in-this-repository-behind-the-same-mcp-boundary.md |
+| ADR-AIC-0049 | DEC-AIC-0049 | source/initiatives/ai-coach/decisions/DEC-AIC-0049-keep-the-decision-records-in-a-kb-kit-knowledge-base.md |
+| ADR-AIC-0050 | DEC-AIC-0050 | source/initiatives/ai-coach/decisions/DEC-AIC-0050-keep-the-planning-skills-in-agentsskills-for-every-agent.md |
+| ADR-AIC-0051 | DEC-AIC-0051 | source/initiatives/ai-coach/decisions/DEC-AIC-0051-organize-workspace-into-apps-and-libs-with-hexagonal-and-layered-boundaries.md |
+| ADR-AIC-0052 | DEC-AIC-0052 | source/initiatives/ai-coach/decisions/DEC-AIC-0052-split-the-vault-into-hexagonal-domain-application-and-adapter-libraries.md |
+| ADR-AIC-0053 | DEC-AIC-0053 | source/initiatives/ai-coach/decisions/DEC-AIC-0053-separate-workstreams-into-their-own-category-in-the-vault-graph.md |
+| ADR-AIC-0054 | DEC-AIC-0054 | source/initiatives/ai-coach/decisions/DEC-AIC-0054-separate-plans-into-their-own-category-in-the-vault-graph.md |
+| ADR-AIC-0055 | DEC-AIC-0055 | source/initiatives/ai-coach/decisions/DEC-AIC-0055-distinguish-missed-tasks-from-cancelled-tasks-with-missed-and-an-indented-reason-line.md |
+| ADR-AIC-0056 | DEC-AIC-0056 | source/initiatives/ai-coach/decisions/DEC-AIC-0056-expand-obsidian-tasks-query-blocks-when-the-vault-view-serves-a-note.md |
+| ADR-AIC-0057 | DEC-AIC-0057 | source/initiatives/ai-coach/decisions/DEC-AIC-0057-show-notes-in-a-project-folder-apart-from-the-project-in-the-vault-graph.md |
+| ADR-AIC-0058 | DEC-AIC-0058 | source/initiatives/ai-coach/decisions/DEC-AIC-0058-give-workstreams-their-own-five-state-lifecycle-and-distinct-visuals-in-the-vault-graph.md |
+| ADR-AIC-0059 | DEC-AIC-0059 | source/initiatives/ai-coach/decisions/DEC-AIC-0059-migrate-the-vault-view-to-an-angular-layered-application-with-frontend-owned-dtos.md |
+| ADR-AIC-0060 | DEC-AIC-0060 | source/initiatives/ai-coach/decisions/DEC-AIC-0060-standardize-documentation-roles-and-package-readmes-with-an-eight-section-blueprint-and-agent-skill.md |
+| ADR-AIC-0061 | DEC-AIC-0061 | source/initiatives/ai-coach/decisions/DEC-AIC-0061-split-vault-server-into-pure-vault-mcp-server-and-dedicated-vault-view-server.md |
+| ADR-AIC-0062 | DEC-AIC-0062 | source/initiatives/ai-coach/decisions/DEC-AIC-0062-establish-angular-frontend-architecture-standards-ui-component-types-and-nx-guardrails-for-vault-view.md |
+| ADR-AIC-0063 | DEC-AIC-0063 | source/initiatives/ai-coach/decisions/DEC-AIC-0063-adopt-typed-component-taxonomy-with-smart-components-ui-atoms-molecules-and-type-suffixes.md |
+| ADR-AIC-0064 | DEC-AIC-0064 | source/initiatives/ai-coach/decisions/DEC-AIC-0064-group-the-vault-domain-and-application-by-the-mcp-tool-groups-and-move-pure-reading-and-climb-rules-into-the-domain.md |
+| ADR-KI-0058 | DEC-KI-0058 | source/initiatives/vault/decisions/DEC-KI-0058-serve-a-personal-obsidian-vault-through-a-separate-vault-mode-with-fixed-para-folders-per-session-files-and-a-third-user-owned-mcp-server.md |
+| ADR-KI-0059 | DEC-KI-0059 | source/initiatives/vault/decisions/DEC-KI-0059-keep-raw-resources-whole-under-3resources0raw-sparrable-with-pdfs-converted-once-to-page-headed-markdown-notes.md |
+| ADR-KI-0060 | DEC-KI-0060 | source/initiatives/vault/decisions/DEC-KI-0060-spar-concept-notes-distilled-from-the-users-reading-notes-and-grounded-by-verified-quotes-raw-resources-become-reference-only.md |
+| ADR-KI-0061 | DEC-KI-0061 | source/initiatives/vault/decisions/DEC-KI-0061-track-each-book-from-reading-through-distilling-to-concepts-with-bold-highlight-and-summaries-in-the-chapter-notes.md |
+| ADR-KI-0062 | DEC-KI-0062 | source/initiatives/vault/decisions/DEC-KI-0062-plan-months-weeks-and-days-in-the-vault-against-projects-workstreams-and-areas-and-harvest-intermediate-packets-when-a-workstream-is-finalized.md |
+| ADR-KI-0063 | DEC-KI-0063 | source/initiatives/vault/decisions/DEC-KI-0063-show-plans-on-a-separate-read-only-plans-page-beside-the-vault-graph-with-a-goal-cascade-and-an-effort-timeline.md |
+| ADR-KI-0064 | DEC-KI-0064 | source/initiatives/vault/decisions/DEC-KI-0064-edit-planned-tasks-goals-and-project-notes-in-place-with-vault-tools-checked-against-the-preview-across-calls.md |
+| ADR-KI-0065 | DEC-KI-0065 | source/initiatives/vault/decisions/DEC-KI-0065-define-habits-apart-from-tasks-and-check-them-off-in-each-day-plan-so-a-missed-day-never-carries-over.md |
+| ADR-KI-0066 | DEC-KI-0066 | source/initiatives/vault/decisions/DEC-KI-0066-reach-done-and-cancelled-tasks-with-updatetask-keep-task-lines-out-of-editnote-and-number-preview-lines-as-the-task-addresses-do.md |
+| ADR-KI-0067 | DEC-KI-0067 | source/initiatives/vault/decisions/DEC-KI-0067-group-day-plans-into-a-folder-per-month.md |
+| ADR-KI-0068 | DEC-KI-0068 | source/initiatives/vault/decisions/DEC-KI-0068-record-a-seven-step-learning-climb-per-concept-note-from-evidence-and-keep-its-summary-in-the-notes-frontmatter.md |
+| ADR-KI-0069 | DEC-KI-0069 | source/initiatives/vault/decisions/DEC-KI-0069-show-the-climb-on-a-page-of-the-vault-view-and-draw-structures-from-memory-and-by-hand-there.md |
+| ADR-KI-0070 | DEC-KI-0070 | source/initiatives/vault/decisions/DEC-KI-0070-group-concepts-from-many-books-under-a-topic-with-its-own-structure-note.md |
+| ADR-KI-0071 | DEC-KI-0071 | source/initiatives/vault/decisions/DEC-KI-0071-extend-a-concept-note-with-another-books-passages-instead-of-a-duplicate.md |
+| ADR-KI-0072 | DEC-KI-0072 | source/initiatives/vault/decisions/DEC-KI-0072-group-the-tasks-in-a-plans-queries-by-project-then-by-workstream-or-area.md |
+| RFC-KI-0042 | Q-KI-0042 | source/initiatives/vault/questions/Q-KI-0042-should-the-engine-serve-a-personal-obsidian-vault-in-a-vault-mode-with-para-filing-sparring-sessions-and-a-judge-tier-privacy-guard.md |

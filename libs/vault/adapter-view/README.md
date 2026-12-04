@@ -27,7 +27,7 @@
 - **Modular route handlers:** `src/view.ts` handles loopback host checks, CSRF token validation, and top-level dispatch to focused route modules under `src/routes/` (`static-assets`, `graph-routes`, `plans-routes`, `climb-routes`, `distill-routes`) using shared request helpers in `src/http-helpers.ts`.
 - **Write protection:** Every `POST` write endpoint requires a matching `Origin`, `application/json` content type, and the per-server `x-vault-token` injected into `index.html`.
 - **Safe static serving:** Static asset names are checked against a strict filename pattern before reading from `apps/vault-view/dist/browser/`.
-- **No comments in source code:** Follow [ADR-AIC-0011](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0011-source-code-carries-no-comments.md).
+- **No comments in source code:** Follow [DEC-AIC-0011](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0011-source-code-carries-no-comments.md).
 
 ## Public surface
 
@@ -55,6 +55,6 @@ Unit tests run with Vitest to verify that served UI assets stay strictly local a
 
 ## Key ADRs
 
-- [ADR-AIC-0061](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0061-split-vault-server-into-pure-vault-mcp-server-and-dedicated-vault-view-server.md) — Establishes the dedicated local view server hosted by this adapter.
-- [ADR-AIC-0052](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0052-split-the-vault-into-hexagonal-domain-application-and-adapter-libraries.md) — Defines the adapter boundary around `@ai-coach/vault-application`.
-- [ADR-AIC-0060](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0060-standardize-documentation-roles-and-package-readmes-with-an-eight-section-blueprint-and-agent-skill.md) — Governs the eight-section package README structure.
+- [DEC-AIC-0061](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0061-split-vault-server-into-pure-vault-mcp-server-and-dedicated-vault-view-server.md) — Establishes the dedicated local view server hosted by this adapter.
+- [DEC-AIC-0052](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0052-split-the-vault-into-hexagonal-domain-application-and-adapter-libraries.md) — Defines the adapter boundary around `@ai-coach/vault-application`.
+- [DEC-AIC-0060](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0060-standardize-documentation-roles-and-package-readmes-with-an-eight-section-blueprint-and-agent-skill.md) — Governs the eight-section package README structure.

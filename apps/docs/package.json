@@ -29,8 +29,8 @@
           "{workspaceRoot}/libs/*/*/README.md",
           "{workspaceRoot}/.agents/skills/README.md",
           "{workspaceRoot}/.agents/skills/vault-planning/conventions.md",
-          "{workspaceRoot}/kb/README.md",
-          "{workspaceRoot}/kb/source/initiatives/ai-coach/decisions/*.md",
+          "{workspaceRoot}/reasonry/README.md",
+          "{workspaceRoot}/reasonry/source/initiatives/ai-coach/decisions/*.md",
           {
             "externalDependencies": [
               "@docusaurus/core",

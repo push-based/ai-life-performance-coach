@@ -31,7 +31,7 @@
 - **`McpVault` only composes.** It connects once, builds the four port adapters on the same client and delegates each port method to them.
 - **Every reply is validated.** A reply that doesn't match its schema throws `VaultContractError`, surfaced as `UnusableReplyError`; a server refusal comes through as `VaultRefusedError` with the server's own words.
 - **Tier 2 stays strict.** `McpSessionLog.tier2Payload` passes core assertions only when asked and re-checks the payload with the domain's `tier2Payload`, so nothing beyond questions and answers can reach the judge ([privacy](../../../docs/guide/privacy.md)).
-- **No comments in source code** ([ADR-AIC-0011](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0011-source-code-carries-no-comments.md)).
+- **No comments in source code** ([DEC-AIC-0011](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0011-source-code-carries-no-comments.md)).
 
 ## Public surface
 
@@ -63,8 +63,8 @@ The specs replace `VaultClient` with a fake that validates canned replies, so th
 
 ## Key ADRs
 
-- [ADR-AIC-0003](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0003-reach-the-vault-only-through-the-kb-template-mcp-server.md) — the coach reaches the vault only through the MCP server.
-- [ADR-AIC-0048](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0048-keep-the-vault-server-in-this-repository-behind-the-same-mcp-boundary.md) — the server lives in this repository but stays behind the same MCP boundary.
-- [ADR-AIC-0004](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0004-only-the-tier2-payload-leaves-the-machine.md) — only the Tier 2 payload leaves the machine.
-- [ADR-AIC-0009](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0009-a-terminal-cli-with-previews-before-every-write.md) — every write is previewed before it runs.
-- [ADR-AIC-0010](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0010-test-each-layer-and-drop-server-dependent-tests-for-now.md) — each layer is tested without depending on a running server.
+- [DEC-AIC-0003](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0003-reach-the-vault-only-through-the-kb-template-mcp-server.md) — the coach reaches the vault only through the MCP server.
+- [DEC-AIC-0048](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0048-keep-the-vault-server-in-this-repository-behind-the-same-mcp-boundary.md) — the server lives in this repository but stays behind the same MCP boundary.
+- [DEC-AIC-0004](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0004-only-the-tier2-payload-leaves-the-machine.md) — only the Tier 2 payload leaves the machine.
+- [DEC-AIC-0009](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0009-a-terminal-cli-with-previews-before-every-write.md) — every write is previewed before it runs.
+- [DEC-AIC-0010](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0010-test-each-layer-and-drop-server-dependent-tests-for-now.md) — each layer is tested without depending on a running server.

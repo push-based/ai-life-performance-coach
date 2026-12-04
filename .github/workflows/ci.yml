@@ -32,4 +32,5 @@ jobs:
         run: npx commitlint --from ${{ github.event.pull_request.base.sha }} --to ${{ github.event.pull_request.head.sha }} --verbose
 
       - run: npx nx format:check --base="remotes/origin/main"
+      - run: npm run kb:check
       - run: npx nx run-many -t lint test build typecheck

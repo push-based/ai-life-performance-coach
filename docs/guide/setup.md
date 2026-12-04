@@ -155,7 +155,7 @@ codex mcp add life-vault -- node /absolute/path/to/ai-coach/apps/vault-mcp-serve
 
 The [planning skills guide](../../.agents/skills/README.md#set-it-up) has the rest of the set-up.
 
-`.mcp.example.json` also has a second server, `ai-coach-kb`, which serves the project's [decision records](glossary.md#decision-record) to agents. It's for contributors and needs the docs-mcp engine (see [Contributing](../../CONTRIBUTING.md#decision-records)). If you only plan, delete that entry, or Claude Code reports a server that fails to start.
+`.mcp.example.json` also has a second server, `reasonry-keeper`, which serves the project's [decision records](glossary.md#decision-record) to agents using `@push-based/reasonry` (see [Contributing](../../CONTRIBUTING.md#decision-records)). If you only plan, you can remove that entry from your `.mcp.json`.
 
 ## 6. Check that everything is connected
 

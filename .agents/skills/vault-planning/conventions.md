@@ -1,4 +1,4 @@
-# The planning model (ADR-KI-0062)
+# The planning model (DEC-KI-0062)
 
 ## Structure
 
@@ -7,7 +7,7 @@
 | Project             | `1.Projects/<P>/<P>.md`                                                                                                                                | frontmatter `status`, `deadline` (YYYY-MM-DD), `done_when` (one sentence: what is true when it is finished)                                                                                                                                                                                                |
 | Workstream          | `1.Projects/<P>/Workstreams/<W>.md`, or a folder `Workstreams/<W>/` with main note `<W>/<W>.md`                                                        | frontmatter `status`. Every note inside a folder workstream counts as that workstream's. A workstream holds no workstreams                                                                                                                                                                                 |
 | Area                | `2.Areas/<A>.md` (or a folder, same rule)                                                                                                              | ongoing responsibility with no end date                                                                                                                                                                                                                                                                    |
-| Plan                | `Plans/Yearly/YYYY.md`, `Plans/Quarterly/YYYY-Qn.md`, `Plans/Monthly/YYYY-MM.md`, `Plans/Weekly/YYYY-Www.md`, `Plans/Daily/YYYY/M-Month/YYYY-MM-DD.md` | made from `Plans/Templates/`. A day sits in its year's folder and its month's folder, such as `2026/11-November/`; take a day plan's path from `plan_period`, `plan_days` or `planning_overview`, since a vault not yet moved by `init_vault` keeps old days at `Plans/Daily/YYYY-MM-DD.md` (ADR-AIC-0035) |
+| Plan                | `Plans/Yearly/YYYY.md`, `Plans/Quarterly/YYYY-Qn.md`, `Plans/Monthly/YYYY-MM.md`, `Plans/Weekly/YYYY-Www.md`, `Plans/Daily/YYYY/M-Month/YYYY-MM-DD.md` | made from `Plans/Templates/`. A day sits in its year's folder and its month's folder, such as `2026/11-November/`; take a day plan's path from `plan_period`, `plan_days` or `planning_overview`, since a vault not yet moved by `init_vault` keeps old days at `Plans/Daily/YYYY-MM-DD.md` (DEC-AIC-0035) |
 | Intermediate Packet | `1.Projects/<P>/Intermediate Packets/`                                                                                                                 | the reusable output harvested when a workstream is done. Always write "Intermediate Packet" in full, never "IP"                                                                                                                                                                                            |
 
 Status vocabulary:
@@ -101,7 +101,7 @@ Tasks never link goals. A task serves a goal through their shared owner: a week 
 | Week          | Goals, This week (query), Ad-hoc, Done (query), Review                                                         |
 | Day           | Habits, Projects (query), Areas (query), Ad-hoc (its own lines, then an Earlier days query), Done (query), Log |
 
-The queries are live only in Obsidian with the Tasks plugin. They select tasks by the folder they are written in and group them by folder, then note, so a workstream's tasks show under its project's folder (ADR-KI-0072). They use no JavaScript, which Tasks turns off by default. An ad-hoc task stays under Ad-hoc whatever it links. The day queries show overdue tasks too, so an unfinished task stays visible every day until it is moved or its week rolls over.
+The queries are live only in Obsidian with the Tasks plugin. They select tasks by the folder they are written in and group them by folder, then note, so a workstream's tasks show under its project's folder (DEC-KI-0072). They use no JavaScript, which Tasks turns off by default. An ad-hoc task stays under Ad-hoc whatever it links. The day queries show overdue tasks too, so an unfinished task stays visible every day until it is moved or its week rolls over.
 
 ## Closing a period
 

@@ -26,7 +26,7 @@
 
 - **Feature-grouped pure modules:** Helpers are grouped by concern under `src/lib/` (`theme`, `shortcuts`, `links`, `plans`, `climb`, `markdown`, `graph`, `graph-layout`, `distill`) with colocated `*.spec.ts` unit tests.
 - **Deterministic math and parsing:** Force layout, camera framing, page-ring geometry, and markdown/distillation block parsing are deterministic pure functions taking plain values and returning new data structures.
-- **Code hygiene:** Zero comments in source code (ADR-AIC-0011) and strict TypeScript typing (`tsc --noEmit`).
+- **Code hygiene:** Zero comments in source code (DEC-AIC-0011) and strict TypeScript typing (`tsc --noEmit`).
 
 ## Public surface
 
@@ -54,7 +54,7 @@ npm exec nx typecheck @ai-coach/vault-view-util
 
 ## Key ADRs
 
-- [ADR-AIC-0059](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0059-migrate-the-vault-view-to-an-angular-layered-application-with-frontend-owned-dtos.md) — Establishes the Angular layered frontend layout for the vault view.
-- [ADR-AIC-0062](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0062-establish-angular-frontend-architecture-standards-ui-component-types-and-nx-guardrails-for-vault-view.md) — Codifies `util` layer boundaries and Nx lint/typecheck/test guardrails.
-- [ADR-AIC-0051](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0051-organize-workspace-into-apps-and-libs-with-hexagonal-and-layered-boundaries.md) — Defines workspace tags and `@nx/enforce-module-boundaries` constraints.
-- [ADR-AIC-0060](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0060-standardize-documentation-roles-and-package-readmes-with-an-eight-section-blueprint-and-agent-skill.md) — Governs the eight-section package README structure and Docusaurus ingestion.
+- [DEC-AIC-0059](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0059-migrate-the-vault-view-to-an-angular-layered-application-with-frontend-owned-dtos.md) — Establishes the Angular layered frontend layout for the vault view.
+- [DEC-AIC-0062](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0062-establish-angular-frontend-architecture-standards-ui-component-types-and-nx-guardrails-for-vault-view.md) — Codifies `util` layer boundaries and Nx lint/typecheck/test guardrails.
+- [DEC-AIC-0051](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0051-organize-workspace-into-apps-and-libs-with-hexagonal-and-layered-boundaries.md) — Defines workspace tags and `@nx/enforce-module-boundaries` constraints.
+- [DEC-AIC-0060](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0060-standardize-documentation-roles-and-package-readmes-with-an-eight-section-blueprint-and-agent-skill.md) — Governs the eight-section package README structure and Docusaurus ingestion.

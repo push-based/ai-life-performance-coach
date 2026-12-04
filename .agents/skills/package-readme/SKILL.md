@@ -1,13 +1,13 @@
 ---
 name: package-readme
-description: Author, refactor, or review package READMEs (apps/*/README.md and libs/*/*/README.md) in the ai-performance-coach monorepo following the eight-section architectural blueprint (ADR-AIC-0060). Use when creating a new app or library, refactoring an existing package, updating a package README, or checking README quality and Docusaurus compatibility. Do NOT use for the root README.md, which is the user-facing product front door.
+description: Author, refactor, or review package READMEs (apps/*/README.md and libs/*/*/README.md) in the ai-performance-coach monorepo following the eight-section architectural blueprint (DEC-AIC-0060). Use when creating a new app or library, refactoring an existing package, updating a package README, or checking README quality and Docusaurus compatibility. Do NOT use for the root README.md, which is the user-facing product front door.
 ---
 
 # Package README Standard
 
 Write and review package READMEs (`apps/*/README.md` and `libs/*/*/README.md`) so every app and library tells a clear, consistent architectural story instead of a stale file listing.
 
-Governed by [ADR-AIC-0060](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0060-standardize-documentation-roles-and-package-readmes-with-an-eight-section-blueprint-and-agent-skill.md) (superseding ADR-AIC-0034).
+Governed by [DEC-AIC-0060](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0060-standardize-documentation-roles-and-package-readmes-with-an-eight-section-blueprint-and-agent-skill.md) (superseding DEC-AIC-0034).
 
 ## Root `README.md` vs. Package READMEs
 
@@ -28,7 +28,7 @@ Never guess tags, dependencies, exports, or Nx targets. Inspect the package firs
 1. **Read metadata and boundaries**: check `<pkg>/package.json` (or `project.json`) for the Nx project name and tags (`scope:*`, `architecture:*`, `type:*`, `adapter:*`/`app:*`), plus `eslint.config.mjs` for boundary rules.
 2. **Verify actual Nx targets**: run `npm exec nx show project <project-name>` and list only targets that actually exist on that project.
 3. **Inspect the public surface**: read `src/index.ts` (for libraries) or entry points / routes / MCP tool registrations / CLI commands (for apps).
-4. **Find governing ADRs**: check `kb/source/initiatives/ai-coach/decisions/` for the 2–5 ADRs that directly govern this package's architecture, boundaries, or behavior.
+4. **Find governing ADRs**: check `reasonry/source/initiatives/ai-coach/decisions/` for the 2–5 ADRs that directly govern this package's architecture, boundaries, or behavior.
 
 ## 2. The Eight-Section Blueprint
 
@@ -54,7 +54,7 @@ Every package README must include all eight sections in this exact order, ending
 ### 4. Internal architecture & rules
 
 - Explain how the package is structured internally (modules, layers, state model, error handling, invariants).
-- List the concrete rules contributors and AI agents must follow when changing it (for example: pure functions only, dates passed as `YYYY-MM-DD`, adapters translate external errors into domain errors, preview-before-write with version hashes, no comments in source code per ADR-AIC-0011).
+- List the concrete rules contributors and AI agents must follow when changing it (for example: pure functions only, dates passed as `YYYY-MM-DD`, adapters translate external errors into domain errors, preview-before-write with version hashes, no comments in source code per DEC-AIC-0011).
 
 ### 5. Public surface / Contract
 
@@ -82,7 +82,7 @@ Adapt this section by project type:
 
 - Always place this section **last**.
 - Short bulleted list of the **2–5 most important ADRs** governing this package.
-- Each bullet must include a valid relative link into `kb/source/initiatives/ai-coach/decisions/<file>.md` and a one-line explanation of why it applies here.
+- Each bullet must include a valid relative link into `reasonry/source/initiatives/ai-coach/decisions/<file>.md` and a one-line explanation of why it applies here.
 
 ## 3. Writing & Docusaurus Rules
 
@@ -92,12 +92,12 @@ Follow these rules:
 
 - **Plain words, newcomer-friendly**: use "you", short sentences, and active voice.
 - **Scannable length**: aim for **1–2 screens max** (~60–140 lines). Cut fluff and move exhaustive reference material to `docs/guide/`.
-- **Link, don't duplicate**: link domain terms to `docs/guide/glossary.md`, user workflows to `docs/guide/*.md`, and architectural rationale to `kb/source/initiatives/ai-coach/decisions/*.md`.
+- **Link, don't duplicate**: link domain terms to `docs/guide/glossary.md`, user workflows to `docs/guide/*.md`, and architectural rationale to `reasonry/source/initiatives/ai-coach/decisions/*.md`.
 - **Single H1 and clean H2s**: use one `# @ai-coach/<name>` heading at the top and standard `##` headings for the eight sections. Do not skip heading levels.
 - **Relative links from the README's own folder**:
-  - From `apps/<app>/README.md`, repo root is `../../` (e.g. `../../docs/guide/glossary.md`, `../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0051-...md`).
-  - From `libs/<scope>/<lib>/README.md`, repo root is `../../../` (e.g. `../../../docs/guide/glossary.md`, `../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0051-...md`).
-  - `apps/docs/src/remark/repo-links.mjs` rewrites relative links to non-site files (like `src/...`) into GitHub URLs automatically, and resolves site files (like `docs/guide/*.md`, `ARCHITECTURE.md`, `kb/source/initiatives/ai-coach/decisions/*.md`, other package READMEs) internally.
+  - From `apps/<app>/README.md`, repo root is `../../` (e.g. `../../docs/guide/glossary.md`, `../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0051-...md`).
+  - From `libs/<scope>/<lib>/README.md`, repo root is `../../../` (e.g. `../../../docs/guide/glossary.md`, `../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0051-...md`).
+  - `apps/docs/src/remark/repo-links.mjs` rewrites relative links to non-site files (like `src/...`) into GitHub URLs automatically, and resolves site files (like `docs/guide/*.md`, `ARCHITECTURE.md`, `reasonry/source/initiatives/ai-coach/decisions/*.md`, other package READMEs) internally.
 - **Verify with Docusaurus**: run `npx nx build docs` after writing or updating any package README and confirm zero broken links or anchors.
 
 ## 4. Template
@@ -171,8 +171,8 @@ npm exec nx build <project>
 
 ## Key ADRs
 
-- [ADR-AIC-XXXX](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-XXXX-....md) — <one-line reason this ADR governs this package.>
-- [ADR-AIC-YYYY](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-YYYY-....md) — <one-line reason this ADR governs this package.>
+- [DEC-AIC-XXXX](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-XXXX-....md) — <one-line reason this ADR governs this package.>
+- [DEC-AIC-YYYY](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-YYYY-....md) — <one-line reason this ADR governs this package.>
 ````
 
 ## 5. Review Checklist
@@ -186,6 +186,6 @@ Before finishing a package README, verify every box:
 - [ ] Public surface describes real exports/ports/routes/tools/capabilities rather than a line-by-line file list.
 - [ ] Extension recipe is 3–4 concrete steps for the most common change.
 - [ ] Running & testing matches the project type (Lib vs App) and every `npm exec nx ...` target was verified with `npm exec nx show project <name>`.
-- [ ] Key ADRs lists 2–5 governing ADRs with working relative links into `kb/` and one-line explanations.
+- [ ] Key ADRs lists 2–5 governing ADRs with working relative links into `reasonry/` and one-line explanations.
 - [ ] Scannable (1–2 screens max), written in plain words for a newcomer, linking terms to `docs/guide/glossary.md` instead of duplicating them.
 - [ ] `npx nx build docs` passes with zero broken links or anchors.

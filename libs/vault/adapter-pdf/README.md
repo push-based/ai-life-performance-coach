@@ -22,8 +22,8 @@
 ## Internal architecture & rules
 
 - **One function,** `readPdf` in `src/lib/pdf-reader.ts`, passed to `createVault` as `deps.readPdf` by each server's `compose.ts`.
-- **Pages keep their numbers.** Page texts and outline entries carry the PDF's page numbers, which later anchor quotes to pages ([ADR-KI-0059](../../../kb/source/initiatives/vault/decisions/ADR-KI-0059-keep-raw-resources-whole-under-3resources0raw-sparrable-with-pdfs-converted-once-to-page-headed-markdown-notes.md)).
-- **No comments in source code** ([ADR-AIC-0011](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0011-source-code-carries-no-comments.md)).
+- **Pages keep their numbers.** Page texts and outline entries carry the PDF's page numbers, which later anchor quotes to pages ([DEC-KI-0059](../../../reasonry/source/initiatives/vault/decisions/DEC-KI-0059-keep-raw-resources-whole-under-3resources0raw-sparrable-with-pdfs-converted-once-to-page-headed-markdown-notes.md)).
+- **No comments in source code** ([DEC-AIC-0011](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0011-source-code-carries-no-comments.md)).
 
 ## Public surface
 
@@ -49,5 +49,5 @@ It has no specs of its own: the conversion tests in `vault-mcp-server` run real 
 
 ## Key ADRs
 
-- [ADR-KI-0059](../../../kb/source/initiatives/vault/decisions/ADR-KI-0059-keep-raw-resources-whole-under-3resources0raw-sparrable-with-pdfs-converted-once-to-page-headed-markdown-notes.md) — a PDF is converted once into page-headed Markdown notes.
-- [ADR-AIC-0052](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0052-split-the-vault-into-hexagonal-domain-application-and-adapter-libraries.md) — puts PDF reading behind the `PdfReader` port in its own adapter.
+- [DEC-KI-0059](../../../reasonry/source/initiatives/vault/decisions/DEC-KI-0059-keep-raw-resources-whole-under-3resources0raw-sparrable-with-pdfs-converted-once-to-page-headed-markdown-notes.md) — a PDF is converted once into page-headed Markdown notes.
+- [DEC-AIC-0052](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0052-split-the-vault-into-hexagonal-domain-application-and-adapter-libraries.md) — puts PDF reading behind the `PdfReader` port in its own adapter.

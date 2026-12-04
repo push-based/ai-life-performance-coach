@@ -30,7 +30,7 @@
 - **Preview before write.** Use cases plan a change, show it, and execute only after confirmation, passing the vault's version hashes back.
 - **The judge sees only the Tier 2 payload.** Judging builds it from the vault and refuses to send it if it doesn't match what was recorded (`PayloadMismatchError`).
 - **Test fakes mirror the ports.** `src/testing/` holds in-memory fakes split like `ports/`: `vault.ts` (`InMemoryVault`), `library.ts` (`InMemoryLibrary`), `models.ts` (scripted partners, judge and classifier) and `state.ts` (`InMemoryPending`, `FixedClock`), re-exported through `index.ts`. They're for specs only and aren't part of the build.
-- **No comments in source code** ([ADR-AIC-0011](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0011-source-code-carries-no-comments.md)).
+- **No comments in source code** ([DEC-AIC-0011](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0011-source-code-carries-no-comments.md)).
 
 ## Public surface
 
@@ -70,7 +70,7 @@ Specs run with Vitest against the in-memory fakes in `src/testing/`, so they nee
 
 ## Key ADRs
 
-- [ADR-AIC-0008](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0008-hexagonal-architecture-enforced-by-nx-boundaries.md) — use cases and ports in a hexagonal layer enforced by Nx boundaries.
-- [ADR-AIC-0004](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0004-only-the-tier2-payload-leaves-the-machine.md) — only the Tier 2 payload leaves the machine.
-- [ADR-AIC-0009](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0009-a-terminal-cli-with-previews-before-every-write.md) — every write is previewed before it runs.
-- [ADR-AIC-0010](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0010-test-each-layer-and-drop-server-dependent-tests-for-now.md) — each layer is tested with fakes instead of real services.
+- [DEC-AIC-0008](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0008-hexagonal-architecture-enforced-by-nx-boundaries.md) — use cases and ports in a hexagonal layer enforced by Nx boundaries.
+- [DEC-AIC-0004](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0004-only-the-tier2-payload-leaves-the-machine.md) — only the Tier 2 payload leaves the machine.
+- [DEC-AIC-0009](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0009-a-terminal-cli-with-previews-before-every-write.md) — every write is previewed before it runs.
+- [DEC-AIC-0010](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0010-test-each-layer-and-drop-server-dependent-tests-for-now.md) — each layer is tested with fakes instead of real services.

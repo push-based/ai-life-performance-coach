@@ -187,4 +187,4 @@ Only the judge moves you up the long ladder: a spar pass alone never takes an id
 - [Commands](commands.md) lists every command and option.
 - [Configuration](configuration.md) changes the review ladder and the sparring rules.
 - [Glossary](glossary.md) explains each term.
-- [Decisions](../../kb/README.md) explain why the climb works this way, from ADR-AIC-0037 to ADR-AIC-0047.
+- [Decisions](../../reasonry/README.md) explain why the climb works this way, from DEC-AIC-0037 to DEC-AIC-0047.

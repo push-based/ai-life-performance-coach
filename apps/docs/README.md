@@ -1,6 +1,6 @@
 # @ai-coach/docs
 
-**The Docusaurus documentation site for `ai-coach`.** It ingests the repository's existing Markdown files—the root `README.md`, user guides in `docs/guide/`, `ARCHITECTURE.md`, `CONTRIBUTING.md`, package READMEs across `apps/*` and `libs/*/*`, planning skill docs, and `kb/` decision records—and publishes them as a single static site with local search and strict broken-link checks.
+**The Docusaurus documentation site for `ai-coach`.** It ingests the repository's existing Markdown files—the root `README.md`, user guides in `docs/guide/`, `ARCHITECTURE.md`, `CONTRIBUTING.md`, package READMEs across `apps/*` and `libs/*/*`, planning skill docs, and `reasonry/` decision records—and publishes them as a single static site with local search and strict broken-link checks.
 
 ## What it does not do
 
@@ -34,7 +34,7 @@
   - `repo-links.mjs` — resolves relative links to site pages internally and rewrites links to non-site repository files (such as `src/...`) into GitHub URLs.
   - `adr-status.mjs` — injects ADR status badges and superseding cross-links into decision pages.
 - **Explicit sidebar (`sidebars.mjs`):** Builds the navigation tree from `GUIDE`, `packages()`, planning skills, and `adrFiles()`.
-- **No comments in source code:** Configuration and remark plugin modules follow ADR-AIC-0011.
+- **No comments in source code:** Configuration and remark plugin modules follow DEC-AIC-0011.
 
 ## Public surface
 
@@ -42,11 +42,11 @@
 - `/guide/*` — User guides (`docs/guide/*.md`), including setup, commands, vault view, planning, privacy, troubleshooting, and [glossary](../../docs/guide/glossary.md).
 - `/architecture` and `/apps/*`, `/libs/*/*` — System map ([`ARCHITECTURE.md`](../../ARCHITECTURE.md)) and every package README in `PACKAGE_ORDER`.
 - `/planning` and `/planning/conventions` — Agent planning skills documentation.
-- `/decisions` and `/decisions/*` — Knowledge base ADRs from `kb/source/initiatives/ai-coach/decisions/`.
+- `/decisions` and `/decisions/*` — Knowledge base ADRs from `reasonry/source/initiatives/ai-coach/decisions/`.
 
 ## How to extend it
 
-1. Add or update the source Markdown file in its canonical home (`docs/guide/`, `apps/*/README.md`, `libs/*/*/README.md`, or `kb/`).
+1. Add or update the source Markdown file in its canonical home (`docs/guide/`, `apps/*/README.md`, `libs/*/*/README.md`, or `reasonry/`).
 2. If you added a new guide page or workspace package, register it in `GUIDE` or `PACKAGE_ORDER` in `src/sources.mjs`.
 3. Update `src/remark/` only when adding a new Markdown transformation shared across repository docs.
 4. Run `npm exec nx lint docs` and `npm exec nx build docs` to verify zero lint errors, broken links, or broken anchors.
@@ -72,6 +72,6 @@ See [CONTRIBUTING.md](../../CONTRIBUTING.md) for documentation authoring guideli
 
 ## Key ADRs
 
-- [ADR-AIC-0060](../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0060-standardize-documentation-roles-and-package-readmes-with-an-eight-section-blueprint-and-agent-skill.md) — Defines documentation roles and the eight-section package README blueprint ingested by this site.
-- [ADR-AIC-0051](../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0051-organize-workspace-into-apps-and-libs-with-hexagonal-and-layered-boundaries.md) — Establishes the `apps/` and `libs/` layout and `scope:docs` module-boundary tags.
-- [ADR-AIC-0049](../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0049-keep-the-decision-records-in-a-kb-kit-knowledge-base.md) — Explains the `kb/` knowledge base whose ADRs are published under `/decisions`.
+- [DEC-AIC-0060](../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0060-standardize-documentation-roles-and-package-readmes-with-an-eight-section-blueprint-and-agent-skill.md) — Defines documentation roles and the eight-section package README blueprint ingested by this site.
+- [DEC-AIC-0051](../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0051-organize-workspace-into-apps-and-libs-with-hexagonal-and-layered-boundaries.md) — Establishes the `apps/` and `libs/` layout and `scope:docs` module-boundary tags.
+- [DEC-AIC-0049](../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0049-keep-the-decision-records-in-a-kb-kit-knowledge-base.md) — Explains the `reasonry/` knowledge base whose ADRs are published under `/decisions`.

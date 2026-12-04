@@ -23,7 +23,7 @@
 
 - **One object, `posix`,** in `src/lib/posix.ts`, with `join`, `dirname`, `basename`, `extname`, `normalize`, `relative`, `resolve` and `isAbsolute`.
 - **Same results as `node:path`.** Every helper behaves exactly like `node:path`'s `posix` function of the same name, edge cases included. The specs pin that.
-- **No comments in source code** ([ADR-AIC-0011](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0011-source-code-carries-no-comments.md)).
+- **No comments in source code** ([DEC-AIC-0011](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0011-source-code-carries-no-comments.md)).
 
 ## Public surface
 
@@ -57,5 +57,5 @@ The specs run with Vitest and compare each helper with `node:path` itself.
 
 ## Key ADRs
 
-- [ADR-AIC-0052](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0052-split-the-vault-into-hexagonal-domain-application-and-adapter-libraries.md) — moves the posix helpers into this pure shared util so the vault domain and application need no Node.
-- [ADR-AIC-0051](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0051-organize-workspace-into-apps-and-libs-with-hexagonal-and-layered-boundaries.md) — defines the `scope:shared` and `type:util` tags and what may import them.
+- [DEC-AIC-0052](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0052-split-the-vault-into-hexagonal-domain-application-and-adapter-libraries.md) — moves the posix helpers into this pure shared util so the vault domain and application need no Node.
+- [DEC-AIC-0051](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0051-organize-workspace-into-apps-and-libs-with-hexagonal-and-layered-boundaries.md) — defines the `scope:shared` and `type:util` tags and what may import them.

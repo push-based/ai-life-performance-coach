@@ -37,7 +37,7 @@ export default function adrStatus() {
   return (tree, file) => {
     const frontMatter = file.data?.frontMatter ?? {};
     const id = String(frontMatter.id ?? '');
-    if (!/^ADR-AIC-\d+$/.test(id)) return;
+    if (!/^DEC-AIC-\d+$/.test(id)) return;
     const status = String(frontMatter.status ?? 'draft');
     const succeededBy = list(frontMatter.succeeded_by);
     const supersedes = adrsSucceededBy(id);

@@ -59,9 +59,21 @@ describe('process vault flags and workspace root detection', () => {
     });
   });
 
-  it('finds every docs-mcp workspace from cwd upward', () => {
+  it('finds every reasonry and docs-mcp workspace from cwd upward', () => {
     writeFileSync(join(dir, 'docs-mcp.config.json'), '{}');
     mkdirSync(join(dir, 'a', 'b'), { recursive: true });
     expect(workspaceRootsAbove(join(dir, 'a', 'b'))).toContain(dir);
+
+    const reasonryDir = join(dir, 'r');
+    mkdirSync(join(reasonryDir, 'nested'), { recursive: true });
+    writeFileSync(join(reasonryDir, 'reasonry.config.json'), '{}');
+    expect(workspaceRootsAbove(join(reasonryDir, 'nested'))).toContain(
+      reasonryDir,
+    );
+
+    const embeddedDir = join(dir, 'repo', 'reasonry');
+    mkdirSync(embeddedDir, { recursive: true });
+    writeFileSync(join(embeddedDir, 'reasonry.config.json'), '{}');
+    expect(workspaceRootsAbove(join(dir, 'repo'))).toContain(embeddedDir);
   });
 });

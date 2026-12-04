@@ -4,7 +4,7 @@
 
 ## What it does not do
 
-- **No MCP transport or AI agent tools.** Stdio MCP lives in [`vault-mcp-server`](../vault-mcp-server/README.md) ([ADR-AIC-0061](../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0061-split-vault-server-into-pure-vault-mcp-server-and-dedicated-vault-view-server.md)).
+- **No MCP transport or AI agent tools.** Stdio MCP lives in [`vault-mcp-server`](../vault-mcp-server/README.md) ([DEC-AIC-0061](../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0061-split-vault-server-into-pure-vault-mcp-server-and-dedicated-vault-view-server.md)).
 - **No frontend UI code or HTTP route logic.** Route handlers, CSP headers, and token checks live in [`vault-adapter-view`](../../libs/vault/adapter-view/README.md); browser UI components live in [`vault-view`](../vault-view/README.md).
 - **No coaching or LLM dependencies.** Nothing in `scope:coach` may be imported here, and nothing in the workspace may import this app.
 
@@ -25,7 +25,7 @@
 
 - **Composition root (`src/compose.ts`):** Wires `createVault` to the filesystem, markdown, PDF, and search adapters.
 - **CLI entrypoint (`src/main.ts`):** Parses `--vault`, `--vault-config`, and `--port` via `parseViewFlags` and `resolveVaultForProcess` from [`vault-adapter-fs`](../../libs/vault/adapter-fs/README.md), then starts `createVaultViewServer` on loopback only.
-- **No comments in source code:** Keep TypeScript source files comment-free ([ADR-AIC-0011](../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0011-source-code-carries-no-comments.md)).
+- **No comments in source code:** Keep TypeScript source files comment-free ([DEC-AIC-0011](../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0011-source-code-carries-no-comments.md)).
 
 ## Public surface
 
@@ -62,7 +62,7 @@ npm exec nx build @ai-coach/vault-view-server
 
 ## Key ADRs
 
-- [ADR-AIC-0061](../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0061-split-vault-server-into-pure-vault-mcp-server-and-dedicated-vault-view-server.md) — splits this HTTP view server out of the pure MCP server.
-- [ADR-AIC-0059](../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0059-migrate-the-vault-view-to-an-angular-layered-application-with-frontend-owned-dtos.md) — defines the Angular `vault-view` frontend served by this host.
-- [ADR-AIC-0052](../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0052-split-the-vault-into-hexagonal-domain-application-and-adapter-libraries.md) — defines the hexagonal vault libraries composed here.
-- [ADR-AIC-0060](../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0060-standardize-documentation-roles-and-package-readmes-with-an-eight-section-blueprint-and-agent-skill.md) — governs this README's eight-section structure.
+- [DEC-AIC-0061](../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0061-split-vault-server-into-pure-vault-mcp-server-and-dedicated-vault-view-server.md) — splits this HTTP view server out of the pure MCP server.
+- [DEC-AIC-0059](../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0059-migrate-the-vault-view-to-an-angular-layered-application-with-frontend-owned-dtos.md) — defines the Angular `vault-view` frontend served by this host.
+- [DEC-AIC-0052](../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0052-split-the-vault-into-hexagonal-domain-application-and-adapter-libraries.md) — defines the hexagonal vault libraries composed here.
+- [DEC-AIC-0060](../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0060-standardize-documentation-roles-and-package-readmes-with-an-eight-section-blueprint-and-agent-skill.md) — governs this README's eight-section structure.

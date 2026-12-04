@@ -32,7 +32,7 @@
 - **Focused, feature-scoped stores:** `ShellStore` is app-scoped (`providedIn: 'root'`), while feature stores (`PlansStore`, `ClimbStore`, and `provideGraphStores()` composing `GraphDataStore`, `GraphFilterStore`, `DistillStore`, `ToastStore`, and the thin `GraphStore` facade) are provided at their lazy page components so state and subscriptions tear down on route exit.
 - **Latest-request cancellation:** Every store `load()` runs through `createLatestRequestRunner(destroyRef)`, unsubscribing stale in-flight HTTP requests on rapid reloads and on destroy.
 - **Centralized error normalization & CSRF token:** `normalizeHttpError` and `extractHttpErrorPayload` standardize API error handling; `vaultTokenInterceptor` reads `meta[name="vault-token"]` via injected `DOCUMENT` and attaches `x-vault-token` on mutating requests.
-- **Code hygiene:** Explicit `public`/`private` member accessibility on every class member and zero comments in source code (ADR-AIC-0011).
+- **Code hygiene:** Explicit `public`/`private` member accessibility on every class member and zero comments in source code (DEC-AIC-0011).
 
 ## Public surface
 
@@ -61,7 +61,7 @@ npm exec nx typecheck @ai-coach/vault-view-data-access
 
 ## Key ADRs
 
-- [ADR-AIC-0059](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0059-migrate-the-vault-view-to-an-angular-layered-application-with-frontend-owned-dtos.md) — Establishes the Angular layered layout and frontend-owned DTOs for the vault view.
-- [ADR-AIC-0062](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0062-establish-angular-frontend-architecture-standards-ui-component-types-and-nx-guardrails-for-vault-view.md) — Codifies `data-access` layer boundaries, store/API separation, and Nx lint/typecheck/test guardrails.
-- [ADR-AIC-0051](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0051-organize-workspace-into-apps-and-libs-with-hexagonal-and-layered-boundaries.md) — Defines workspace tags and `@nx/enforce-module-boundaries` rules.
-- [ADR-AIC-0060](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0060-standardize-documentation-roles-and-package-readmes-with-an-eight-section-blueprint-and-agent-skill.md) — Governs the eight-section package README structure and Docusaurus ingestion.
+- [DEC-AIC-0059](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0059-migrate-the-vault-view-to-an-angular-layered-application-with-frontend-owned-dtos.md) — Establishes the Angular layered layout and frontend-owned DTOs for the vault view.
+- [DEC-AIC-0062](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0062-establish-angular-frontend-architecture-standards-ui-component-types-and-nx-guardrails-for-vault-view.md) — Codifies `data-access` layer boundaries, store/API separation, and Nx lint/typecheck/test guardrails.
+- [DEC-AIC-0051](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0051-organize-workspace-into-apps-and-libs-with-hexagonal-and-layered-boundaries.md) — Defines workspace tags and `@nx/enforce-module-boundaries` rules.
+- [DEC-AIC-0060](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0060-standardize-documentation-roles-and-package-readmes-with-an-eight-section-blueprint-and-agent-skill.md) — Governs the eight-section package README structure and Docusaurus ingestion.

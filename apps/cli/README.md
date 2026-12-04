@@ -30,7 +30,7 @@
 - **One module per command, grouped by domain:** Commands live under `src/lib/commands/<domain>/<command>.ts` across six domains (`progress`, `source`, `learn`, `exam`, `teach`, `vault`) with colocated `*.spec.ts` tests.
 - **Shared terminal helpers (`src/lib/terminal/`):** Pure terminal primitives with zero dependency on `Coach` — raw I/O and colors (`io.ts`), interactive prompts and `UsageError` (`prompts.ts`), and pure string formatters (`format.ts`).
 - **App wiring (`src/lib/`):** `config.ts` loads and validates configuration, and `composition.ts` wires adapters into use cases with `AdapterOverrides` so tests can inject fakes. Vault filing previews (`previewThenApply`, `showFilingPlan`) live with the vault commands in `src/lib/commands/vault/filing.ts`.
-- **Preview before write & exit codes:** Every vault or session write previews its plan and asks for confirmation. CLI argument errors exit `2`; known domain, application, usage, config, or offline errors print cleanly and exit `1`. Source code carries no comments (ADR-AIC-0011).
+- **Preview before write & exit codes:** Every vault or session write previews its plan and asks for confirmation. CLI argument errors exit `2`; known domain, application, usage, config, or offline errors print cleanly and exit `1`. Source code carries no comments (DEC-AIC-0011).
 
 ## Public surface
 
@@ -77,7 +77,7 @@ Tests drive commands with a scripted `Terminal` and stubbed use cases, so they n
 
 ## Key ADRs
 
-- [ADR-AIC-0008](../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0008-hexagonal-architecture-enforced-by-nx-boundaries.md) — Enforces hexagonal boundaries so the CLI acts as the sole composition root for `scope:coach`.
-- [ADR-AIC-0009](../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0009-a-terminal-cli-with-previews-before-every-write.md) — Establishes the terminal interface and the preview-before-write rule for all mutations.
-- [ADR-AIC-0051](../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0051-organize-workspace-into-apps-and-libs-with-hexagonal-and-layered-boundaries.md) — Places `@ai-coach/cli` in `apps/` with `scope:coach`, `architecture:hexagonal`, and `type:app` tags.
-- [ADR-AIC-0060](../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0060-standardize-documentation-roles-and-package-readmes-with-an-eight-section-blueprint-and-agent-skill.md) — Defines the eight-section architectural README format and Docusaurus link rules.
+- [DEC-AIC-0008](../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0008-hexagonal-architecture-enforced-by-nx-boundaries.md) — Enforces hexagonal boundaries so the CLI acts as the sole composition root for `scope:coach`.
+- [DEC-AIC-0009](../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0009-a-terminal-cli-with-previews-before-every-write.md) — Establishes the terminal interface and the preview-before-write rule for all mutations.
+- [DEC-AIC-0051](../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0051-organize-workspace-into-apps-and-libs-with-hexagonal-and-layered-boundaries.md) — Places `@ai-coach/cli` in `apps/` with `scope:coach`, `architecture:hexagonal`, and `type:app` tags.
+- [DEC-AIC-0060](../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0060-standardize-documentation-roles-and-package-readmes-with-an-eight-section-blueprint-and-agent-skill.md) — Defines the eight-section architectural README format and Docusaurus link rules.
