@@ -77,8 +77,8 @@ The root `README.md` must include all seven sections in this exact order:
 
 ### 7. Credits, status & license
 
-- Short credits acknowledging [Kirill](https://github.com/Karnaukhov-kh) and [Reasonry](https://github.com/push-based/reasonry) (with a link to `ARCHITECTURE.md#code-from-kb-template` for file-level provenance. Never list internal `libs/` or `apps/` source file paths in `README.md`).
-- One-sentence project status (personal project used daily and still evolving; treat small local model verdicts as a first opinion).
+- Short credits stating that this project would not be possible without [Reasonry](https://github.com/push-based/reasonry), made by [Kirill](https://github.com/Karnaukhov-kh) from the PushBased team (do not mention `kb-template` or list internal `libs/` or `apps/` source file paths in `README.md`).
+- One-sentence project status (used daily and actively evolving under the PushBased organization; do not call it a "personal project"; note that small local models make mistakes so a sparring verdict is a first opinion).
 - MIT License link (`LICENSE`).
 
 ## 3. Writing & Docusaurus Rules
@@ -153,9 +153,9 @@ See [Setup](docs/guide/setup.md) for Ollama model pulls, Gemini `.env` setup, Ob
 
 ## Credits, status & license
 
-<Kudos to Kirill / Reasonry + link to `ARCHITECTURE.md#code-from-kb-template`.>
+<State that this project would not be possible without Reasonry, made by Kirill from the PushBased team.>
 
-<One-sentence status.>
+<One-sentence status (actively evolving; do not describe it as a personal project).>
 
 [MIT](LICENSE) © 2026 push-based.
 ````

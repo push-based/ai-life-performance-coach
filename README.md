@@ -66,8 +66,8 @@ All of these pages are built from Markdown in this repository and published to t
 
 ## Credits, status & license
 
-Kudos to [Kirill](https://github.com/Karnaukhov-kh), who wrote `kb-template` (now publicly released as [Reasonry](https://github.com/push-based/reasonry)). The vault server grew out of `kb-template` (see [Code from kb-template](ARCHITECTURE.md#code-from-kb-template) for provenance), and Reasonry (`@push-based/reasonry`) powers this project's [decision records](reasonry/README.md).
+This project would not be possible without [Reasonry](https://github.com/push-based/reasonry), made by [Kirill](https://github.com/Karnaukhov-kh) from the PushBased team. Reasonry also powers this repository's [decision records](reasonry/README.md).
 
-`ai-coach` is a personal project, used daily and still evolving. Small local models make mistakes, so treat a sparring verdict as a first opinion. That is what the judge is for.
+`ai-coach` is used daily and actively evolving. Small local models make mistakes, so treat a sparring verdict as a first opinion. That is what the judge is for.
 
 [MIT](LICENSE) © 2026 push-based.
