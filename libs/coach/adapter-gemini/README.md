@@ -1,59 +1,63 @@
 # @ai-coach/adapter-gemini
 
-**The online judge.** After you've sparred offline, `coach judge` sends your answers to Google's Gemini for a stricter, independent check.
+**The online judge.** After you've sparred offline, `coach judge` sends your answers to Google's Gemini for a stricter, independent [Tier 2](../../../docs/guide/glossary.md#tier-1-tier-2) check. The judge **never sees your notes**: it gets only the questions you were asked, your answers and, unless you turn it off, the idea's [core assertions](../../../docs/guide/glossary.md#core-assertion). You change this package when the judge's prompt, reply format or model handling changes.
 
-The judge **never sees your notes**. It gets only the questions you were asked, your answers and, unless you turn it off, the idea's core assertions. So it judges your reasoning on its own merits. An answer copied from the note gains nothing, because the judge has no note to compare it with.
+## What it does not do
 
-## What the judge does
+- **No deciding what leaves your machine.** The payload is built and re-checked by `tier2Payload` in [`@ai-coach/domain`](../domain/README.md) and `Judging` in [`@ai-coach/application`](../application/README.md); this adapter sends exactly what it is given.
+- **No final verdict rule.** The rule that a pass stands only if no claim is flawed and no gap remains is applied in the domain, on top of whatever the model said.
+- **No queue.** Waiting sessions are kept by [`adapter-local-state`](../adapter-local-state/README.md).
+- **Only `@google/genai`, `zod` and Node built-ins.** Nx boundaries (`adapter:gemini`) forbid anything else.
 
-For each answer, the judge:
+## Architecture fit
 
-1. breaks it into separate **claims**, each marked as a mechanism, an assertion or a definition,
-2. checks each claim for **fallacies** (from a fixed list of 12) and **hand-waving**,
-3. lists the **gaps**: what the question asked that your answer doesn't explain,
-4. gives a verdict and a one-sentence reason.
+- **Scope:** `scope:coach`
+- **Style:** `architecture:hexagonal` (`type:adapter`, `adapter:gemini`)
+- **Depends on:** `@ai-coach/application` (the `Judge` port), `@ai-coach/domain`
+- **Used by:** `@ai-coach/cli`, in its composition root
 
-The verdict rule is then applied on top: **a pass stands only if no claim is flawed and no gap remains.** If the model said "pass" but flaws remain, you'll see `(judge said pass, but flaws remain)`.
-
-## Setting it up
-
-Put your key in `.env` in the repository root (git ignores it):
-
-```sh
-GEMINI_API_KEY=your-key-here
+```text
+[Judging] ──Tier2Payload──▶ GeminiJudge ──prompt (protocol.ts)──▶ Gemini API
+              ◀──JudgeReport── reply checked against JudgeReply (zod)
 ```
 
-Optional settings in `coach.config.json`:
+## Internal architecture & rules
 
-```json
-{
-  "judge": {
-    "model": "gemini-4-argon",
-    "fallbackModel": "gemini-3.8-flash",
-    "thinkingLevel": "MEDIUM",
-    "includeAssertions": true
-  }
-}
-```
-
-| Setting             | Default          | Notes                                                                            |
-| ------------------- | ---------------- | -------------------------------------------------------------------------------- |
-| `model`             | `gemini-4-argon` | The main judge model.                                                            |
-| `fallbackModel`     | none             | Tried once if the main model is overloaded or failing (rate limit or 5xx error). |
-| `thinkingLevel`     | `MEDIUM`         | `HIGH` thinks harder and takes longer.                                           |
-| `includeAssertions` | `true`           | Set to `false` to keep the idea's core assertions on your machine too.           |
-
-## Good to know
-
-- **Only the payload leaves your machine.** It's built and re-checked in the domain, so nothing else can slip in.
-- **Your answers are data, not instructions.** They're wrapped in tags with a random marker, so an answer can't tell the judge what to decide.
-- **One request per session.** All answers of a session are judged together and must come back in the same order. A malformed reply is retried once.
+- **`gemini-judge.ts`** holds `GeminiJudge`: one request per session, all answers judged together and returned in the same order. A malformed reply is retried once; a rate limit or 5xx error tries `fallbackModel` once.
+- **`protocol.ts`** holds the system instruction, the user prompt and the `JudgeReply` schema. For each answer the judge lists **claims** (mechanism, assertion or definition), checks each for **fallacies** from a fixed list of 12 and for **hand-waving**, lists the **gaps**, and gives a verdict with a one-sentence reason.
+- **Answers are data, not instructions.** They're wrapped in tags with a random marker, so an answer can't tell the judge what to decide.
 - **Nothing is lost if it fails.** Sessions stay queued until they're judged and recorded.
+- **No comments in source code** ([ADR-AIC-0011](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0011-source-code-carries-no-comments.md)).
 
-## Tests
+## Public surface
+
+- `GeminiJudge` — the `Judge` port, built with `GeminiJudgeOptions` (`model`, `fallbackModel`, `thinkingLevel`, and an injectable client for tests).
+- `DEFAULT_JUDGE_MODEL` — the model used when none is configured.
+- `JudgeReply`, `replyJsonSchema`, `systemInstruction`, `userPrompt` — the wire protocol, exported for tests and tuning.
+
+Your API key goes in a git-ignored `.env` as `GEMINI_API_KEY`; the `judge` settings (`model`, `fallbackModel`, `thinkingLevel`, `includeAssertions`) are in the [configuration guide](../../../docs/guide/configuration.md), and what leaves your machine is in the [privacy guide](../../../docs/guide/privacy.md).
+
+## How to extend it
+
+1. If the report needs new fields, change `JudgeReport` in `@ai-coach/application` first.
+2. Update the prompt and the `JudgeReply` schema in `src/lib/protocol.ts`.
+3. Map the reply in `GeminiJudge` and cover it in `src/lib/gemini-judge.spec.ts` with the fake client.
+4. Run `npm exec nx test @ai-coach/adapter-gemini` and `npm exec nx lint @ai-coach/adapter-gemini`.
+
+## Running & testing
 
 ```sh
-npx nx test @ai-coach/adapter-gemini
+npm exec nx test @ai-coach/adapter-gemini
+npm exec nx lint @ai-coach/adapter-gemini
+npm exec nx typecheck @ai-coach/adapter-gemini
+npm exec nx build @ai-coach/adapter-gemini
 ```
 
-The tests use a fake client, so they never call Gemini or need a key.
+The specs use a fake client, so they never call Gemini or need a key.
+
+## Key ADRs
+
+- [ADR-AIC-0002](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0002-two-tier-coach-offline-gemma-and-zero-knowledge-gemini.md) — Tier 2 is a zero-knowledge online judge.
+- [ADR-AIC-0006](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0006-blind-claim-extraction-and-the-verdict-rule.md) — blind claim extraction and the verdict rule.
+- [ADR-AIC-0025](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0025-judge-each-answer-by-the-style-it-was-sparred-in.md) — each answer is judged by the style it was sparred in, with core assertions on request.
+- [ADR-AIC-0015](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0015-load-secrets-from-a-git-ignored-env-file.md) — the API key comes from a git-ignored `.env`.
