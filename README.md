@@ -78,7 +78,7 @@ All of these pages are built from Markdown in this repository and published to t
 
 ## Credits, status & license
 
-This project would not be possible without [Reasonry](https://github.com/push-based/reasonry), made by [Kirill](https://github.com/Karnaukhov-kh) from the PushBased team. Reasonry also powers this repository's [decision records](reasonry/README.md).
+This project would not be possible without [Reasonry](https://github.com/push-based/reasonry), made by [Kirill](https://github.com/Karnaukhov-kh) from the PushBased team, which also powers this repository's [decision records](reasonry/README.md).
 
 `ai-coach` is used daily and actively evolving. Small local models make mistakes, so treat a sparring verdict as a first opinion. That is what the judge is for.
 
