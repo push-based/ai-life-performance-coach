@@ -38,11 +38,10 @@ One note becomes a habit or grows into a huge project that demands resources, bo
 
 `ai-coach` grew out of reading many books and articles, talking with intelligent people, and listening to talks on learning, knowledge management, and personal effectiveness. I built it at the beginning to help control my own flood of crazy ideas, ambitious goals, and huge appetite for learning new things, turning all of it into an organized sequence of tasks that I can grind through and brute-force myself into completing. Once it genuinely worked in daily practice, I decided to open-source it.
 
-It is built around three non-negotiable guarantees:
+It is built around two non-negotiable guarantees:
 
 - **One gatekeeper.** Only the [vault server](docs/guide/glossary.md#vault-server) reads or writes your vault. The CLI, the browser view, and your AI agent all go through it.
 - **Preview first.** Every change is shown before it is written, and nothing is saved until you confirm. A note you edited in Obsidian in the meantime is never silently overwritten.
-- **Your notes stay home.** Sparring runs offline on your machine. Only questions and your answers go to the online judge, never your notes. See [Privacy](docs/guide/privacy.md) for the exact boundaries.
 
 ## Quick start
 

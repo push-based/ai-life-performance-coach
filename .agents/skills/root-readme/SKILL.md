@@ -59,10 +59,9 @@ The root `README.md` must include all seven sections in this exact order:
 ### 4. How it all started
 
 - Tell the **authentic origin story** in 1–2 short paragraphs: `ai-coach` grew out of reading many books and articles, talking with intelligent people, and listening to talks. Built at the beginning to channel a flood of crazy ideas, goals, and a huge appetite for learning new things into an organized sequence of tasks to grind through and complete, and open-sourced once it genuinely worked in daily practice.
-- Pair it with the **core trust principles** (3 short bullets):
+- Pair it with the **core trust principles** (2 short bullets):
   - **One gatekeeper**: only the vault server reads or writes your vault.
   - **Preview first**: every change is shown before writing, and concurrent edits in Obsidian are never silently overwritten.
-  - **Your notes stay home**: sparring runs offline; only questions and answers go to the online judge (link to [Privacy](../../../docs/guide/privacy.md)).
 
 ### 5. Quick start
 
@@ -129,7 +128,6 @@ ai-coach works on your own [Obsidian](https://obsidian.md) vault in four ways:
 
 - **One gatekeeper.** <Only the vault server reads or writes your vault.>
 - **Preview first.** <Every write is previewed; concurrent Obsidian edits are never overwritten.>
-- **Your notes stay home.** <Offline sparring; only Q&A goes to the judge. Link to [Privacy](docs/guide/privacy.md).>
 
 ## Quick start
 
@@ -168,7 +166,7 @@ Before finishing any edit to the root `README.md`, verify every box:
 - [ ] Required sections are present in order: Hero → Problem & how → (optional: See it in action) → How it all started → Quick start → Where to go next → Credits, status & license.
 - [ ] Opens with the problem it solves and user outcomes, not internal architecture or file paths.
 - [ ] If "See it in action" is included, it links into the Docusaurus guides without bloating the README.
-- [ ] "How it all started" captures the authentic personal origin story and the three trust guarantees.
+- [ ] "How it all started" captures the authentic personal origin story and the two trust guarantees.
 - [ ] Quick start is a minimal copy-pasteable happy path with every command verified against `package.json`, delegating detailed setup/plugins to `docs/guide/setup.md`.
 - [ ] No prerequisite, Obsidian plugin, CLI flag, or internal file-inventory tables inside `README.md` (at most the single compact "Where to go next" link table).
 - [ ] No em dashes (`—`) anywhere in `README.md`.
