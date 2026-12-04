@@ -43,12 +43,12 @@ The root `README.md` must include all seven sections in this exact order:
 
 ### 2. What problem it solves & how
 
-- Start with the **real user pain points**: notes piling up without turning into understanding, passive reading that fades quickly, and disconnected goals, projects, tasks, and habits.
-- Explain **how `ai-coach` solves them** in plain language across its four user-facing pillars:
-  - **Organize**: PARA structure (`0.Inbox` through `4.Archive`) with linked projects, workstreams, areas, and Intermediate Packets.
+- Start with the **core thesis**: why we learn and take notes in the first place (to deliver real projects). Show how everything starts from one simple note (one crazy idea that can grow into a big project needing resources, books, and deep learning, like this repo), and name the pain points when ideas, reading, and daily tasks drift apart.
+- Lead with **Plan** and explain **how `ai-coach` solves it** across its four user-facing pillars:
+  - **Plan (from year to day)**: AI-agent planning skills that turn an idea into a project with workstreams, tasks, daily habits, reviews, and year → quarter → month → week → day goal cascades.
+  - **Organize**: PARA structure (`0.Inbox` through `4.Archive`) linking every task, goal, and resource to its owner, and harvesting Intermediate Packets from finished workstreams.
   - **Learn**: the 7-step climb from raw sources (books, courses, papers) to concept notes you can teach, backed by offline sparring and an online judge.
-  - **See**: the local browser vault view (note graph, chapter reader, goal/plan timelines, and the learning climb).
-  - **Plan**: AI-agent planning skills that connect year → quarter → month → week → day goals, tasks, and daily habits.
+  - **See**: the local browser vault view (plans and goal timelines, note graph, chapter reader, and the learning climb).
 - Focus on user outcomes, not internal package names or exhaustive command tables.
 
 ### 3. See it in action (optional — in Docusaurus)
@@ -114,10 +114,10 @@ Follow these rules:
 
 ai-coach works on your own [Obsidian](https://obsidian.md) vault in four ways:
 
+- **Plan.** <AI-agent planning skills turning an idea into a project with workstreams, tasks, habits, and year → day goals.>
 - **Organize.** <PARA + linked projects, workstreams, areas, Intermediate Packets.>
 - **Learn.** <Raw sources → concept notes → 7-step climb with offline sparring and an online judge.>
-- **See.** <Browser vault view: graph, reader, plans, climb.>
-- **Plan.** <AI-agent planning skills connecting year → day goals, tasks, and habits.>
+- **See.** <Browser vault view: plans, graph, reader, climb.>
 
 ## See it in action
 

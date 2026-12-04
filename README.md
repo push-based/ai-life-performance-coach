@@ -6,20 +6,20 @@
 [![Docs](https://img.shields.io/badge/docs-site-2f6f5e)](https://push-based.github.io/ai-life-performance-coach/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-**Organize your notes, learn what you read until you can teach it, and plan your days, all inside one Obsidian vault.**
+**Turn one note into a delivered project: plan your year down to your day, organize the resources it takes, and master what you read, all inside one Obsidian vault.**
 
 **📖 Full documentation & search: [push-based.github.io/ai-life-performance-coach](https://push-based.github.io/ai-life-performance-coach/)**
 
 ## The problem and how ai-coach solves it
 
-Most of us read books, save articles, take notes, and write to-do lists. Yet a month later we can barely explain what we read, our notes sit disconnected in folders, and our daily tasks drift away from our real goals.
+Why do we even take notes and learn? To deliver real projects. Everything starts from one simple note: one crazy idea you jot down can grow into a huge project that demands resources, books, and deep learning (just like this repository). Yet in practice, ideas get buried in folders, books fade a month after we read them, and daily to-do lists drift away from the projects that actually matter.
 
-`ai-coach` works directly on your own [Obsidian](https://obsidian.md) vault (plain Markdown files) to close that gap in four ways:
+`ai-coach` works directly on your own [Obsidian](https://obsidian.md) vault (plain Markdown files) to carry an idea from first note to shipped project:
 
-- **Organize.** Keeps your vault structured in [PARA](docs/guide/glossary.md#para) (`0.Inbox` through `4.Archive`) where every task, goal, and idea links back to the project, workstream, area, or source it belongs to. It also turns finished workstreams into reusable [Intermediate Packets](docs/guide/glossary.md#intermediate-packet).
-- **Learn.** Turns PDFs of books, courses, and papers into chapter notes, distills your marks into [concept notes](docs/guide/glossary.md#concept-note) in your own words, and walks each idea through a seven-step [climb](docs/guide/the-climb.md) from _Read_ to _Teach_. A demanding offline tutor spars with you without giving away the answer, and an online judge checks your explanations for gaps.
-- **See.** Opens your vault locally in the browser ([vault view](docs/guide/vault-view.md)) with an interactive note graph, chapter reader, goal/plan timelines, and your learning climb.
-- **Plan.** Connects to AI coding agents (Claude Code, Codex, Cursor, Gemini CLI, OpenCode) through [planning skills](.agents/skills/README.md) so your year, quarter, month, week, and day goals chain upward alongside tasks and daily habits.
+- **Plan (from year to day).** Connects to AI coding agents (Claude Code, Codex, Cursor, Gemini CLI, OpenCode) through [planning skills](.agents/skills/README.md) so you can turn an idea into a project, split it into workstreams and tasks, and cascade goals from your year, quarter, and month down to your week and day alongside daily habits and period reviews.
+- **Organize.** Keeps every note in [PARA](docs/guide/glossary.md#para) (`0.Inbox` through `4.Archive`) so one quick inbox note can grow into a full project where every task, goal, and resource links back to its owner. When a workstream finishes, its reusable checklists and notes become [Intermediate Packets](docs/guide/glossary.md#intermediate-packet) for your next project.
+- **Learn what your project needs.** Turns PDFs of books, courses, and papers into chapter notes, distills your marks into [concept notes](docs/guide/glossary.md#concept-note) in your own words, and walks each idea through a seven-step [climb](docs/guide/the-climb.md) from _Read_ to _Teach_. A demanding offline tutor spars with you without giving away the answer, and an online judge checks your explanations for gaps.
+- **See.** Opens your vault locally in the browser ([vault view](docs/guide/vault-view.md)) with your plans and goal timelines, an interactive note graph, a chapter reader, and your learning climb.
 
 ## Quick start
 
