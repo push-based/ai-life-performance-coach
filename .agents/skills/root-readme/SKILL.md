@@ -56,20 +56,20 @@ The root `README.md` must include all seven sections in this exact order:
 - Optional until dedicated Docusaurus visuals/demos are ready. When present, point readers to the Docusaurus walkthroughs and visual guides ([Your first session](../../../docs/guide/first-session.md), [The climb](../../../docs/guide/the-climb.md), [The vault view](../../../docs/guide/vault-view.md), [Planning and habits](../../../docs/guide/planning.md)) rather than bloating `README.md` with large tables or screenshots.
 - Optionally include **one** short, concrete terminal sparring snippet (4–6 lines) to convey the feel of the tutor immediately.
 
-### 4. Quick start
+### 4. How it all started
+
+- Tell the **authentic origin story** in 1–2 short paragraphs: `ai-coach` grew out of reading many books and articles, talking with intelligent people, and listening to talks. Built at the beginning to channel a flood of crazy ideas, goals, and a huge appetite for learning new things into an organized sequence of tasks to grind through and complete, and open-sourced once it genuinely worked in daily practice.
+- Pair it with the **core trust principles** (3 short bullets):
+  - **One gatekeeper**: only the vault server reads or writes your vault.
+  - **Preview first**: every change is shown before writing, and concurrent edits in Obsidian are never silently overwritten.
+  - **Your notes stay home**: sparring runs offline; only questions and answers go to the online judge (link to [Privacy](../../../docs/guide/privacy.md)).
+
+### 5. Quick start
 
 - Give the **minimal copy-pasteable happy path** to install, build, configure, and run `ai-coach` against a copy of a vault:
   - One short note naming the prerequisites at a glance (Node.js 24+, Obsidian, Ollama with a Gemma model; optional Gemini key & AI coding agent) with a link to [Setup](../../../docs/guide/setup.md) for installation, model pulls, `.env`, and Obsidian plugins (`Tasks`, `Periodic Notes`).
   - A compact 4–5 line shell block (`npm install && npx nx run-many -t build`, `cp coach.config.example.json coach.config.json`, `init`, `due`, `view`).
 - No multi-step prerequisite tables or plugin tables here. Those live in `docs/guide/setup.md`.
-
-### 5. Why it exists & safe by design
-
-- Tell the **authentic origin story** in 1–2 short paragraphs: `ai-coach` grew out of reading many books and articles, talking with intelligent people, and listening to talks. It was built originally to help the author learn deeply and stay organized, and open-sourced once it genuinely worked in daily practice.
-- Pair it with the **core trust principles** (3 short bullets):
-  - **One gatekeeper**: only the vault server reads or writes your vault.
-  - **Preview first**: every change is shown before writing, and concurrent edits in Obsidian are never silently overwritten.
-  - **Your notes stay home**: sparring runs offline; only questions and answers go to the online judge (link to [Privacy](../../../docs/guide/privacy.md)).
 
 ### 6. Where to go next
 
@@ -123,6 +123,14 @@ ai-coach works on your own [Obsidian](https://obsidian.md) vault in four ways:
 
 <1 short sparring snippet or concise pointer to the Docusaurus walkthroughs: [Your first session](docs/guide/first-session.md), [The climb](docs/guide/the-climb.md), [The vault view](docs/guide/vault-view.md), [Planning and habits](docs/guide/planning.md).>
 
+## How it all started
+
+<1–2 short paragraphs: born from reading many books and articles, talking with intelligent people, and listening to talks; built to turn crazy ideas, goals, and a huge appetite for learning into an organized sequence of tasks to grind through and complete, then open-sourced once it worked.>
+
+- **One gatekeeper.** <Only the vault server reads or writes your vault.>
+- **Preview first.** <Every write is previewed; concurrent Obsidian edits are never overwritten.>
+- **Your notes stay home.** <Offline sparring; only Q&A goes to the judge. Link to [Privacy](docs/guide/privacy.md).>
+
 ## Quick start
 
 You need [Node.js 24+](https://nodejs.org), an [Obsidian](https://obsidian.md) vault, and [Ollama](https://ollama.com) with a Gemma model (plus an optional Gemini API key and AI coding agent). Try it on a **copy** of your vault first:
@@ -136,14 +144,6 @@ npm run coach -- view                            # open your vault in the browse
 ```
 
 See [Setup](docs/guide/setup.md) for Ollama model pulls, Gemini `.env` setup, Obsidian plugins (`Tasks`, `Periodic Notes`), and connecting your AI agent.
-
-## Why it exists & safe by design
-
-<1–2 short paragraphs: born from reading many books and articles, talking with intelligent people, and listening to talks; built first to help yourself and open-sourced once it worked.>
-
-- **One gatekeeper.** <Only the vault server reads or writes your vault.>
-- **Preview first.** <Every write is previewed; concurrent Obsidian edits are never overwritten.>
-- **Your notes stay home.** <Offline sparring; only Q&A goes to the judge. Link to [Privacy](docs/guide/privacy.md).>
 
 ## Where to go next
 
@@ -165,11 +165,11 @@ See [Setup](docs/guide/setup.md) for Ollama model pulls, Gemini `.env` setup, Ob
 Before finishing any edit to the root `README.md`, verify every box:
 
 - [ ] Target is the root `README.md` (not a package README; use `package-readme` for `apps/*` and `libs/*/*`).
-- [ ] Required sections are present in order: Hero → Problem & how → (optional: See it in action) → Quick start → Why it exists & safe by design → Where to go next → Credits, status & license.
+- [ ] Required sections are present in order: Hero → Problem & how → (optional: See it in action) → How it all started → Quick start → Where to go next → Credits, status & license.
 - [ ] Opens with the problem it solves and user outcomes, not internal architecture or file paths.
 - [ ] If "See it in action" is included, it links into the Docusaurus guides without bloating the README.
+- [ ] "How it all started" captures the authentic personal origin story and the three trust guarantees.
 - [ ] Quick start is a minimal copy-pasteable happy path with every command verified against `package.json`, delegating detailed setup/plugins to `docs/guide/setup.md`.
-- [ ] "Why it exists & safe by design" captures the authentic personal origin story and the three trust guarantees.
 - [ ] No prerequisite, Obsidian plugin, CLI flag, or internal file-inventory tables inside `README.md` (at most the single compact "Where to go next" link table).
 - [ ] No em dashes (`—`) anywhere in `README.md`.
 - [ ] Length is scannable (~90–140 lines), written in plain words for a newcomer, linking terms to `docs/guide/glossary.md`.

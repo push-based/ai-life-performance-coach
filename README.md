@@ -34,6 +34,16 @@ One note becomes a habit or grows into a huge project that demands resources, bo
 - **Learn what your project needs.** Turns PDFs of books, courses, and papers into chapter notes, distills your marks into [concept notes](docs/guide/glossary.md#concept-note) in your own words, and walks each idea through a seven-step [climb](docs/guide/the-climb.md) from _Read_ to _Teach_. A demanding offline tutor spars with you without giving away the answer, and an online judge checks your explanations for gaps.
 - **See.** Opens your vault locally in the browser ([vault view](docs/guide/vault-view.md)) with your plans and goal timelines, an interactive note graph, a chapter reader, and your learning climb.
 
+## How it all started
+
+`ai-coach` grew out of reading many books and articles, talking with intelligent people, and listening to talks on learning, knowledge management, and personal effectiveness. I built it at the beginning to help control my own flood of crazy ideas, ambitious goals, and huge appetite for learning new things, turning all of it into an organized sequence of tasks that I can grind through and brute-force myself into completing. Once it genuinely worked in daily practice, I decided to open-source it.
+
+It is built around three non-negotiable guarantees:
+
+- **One gatekeeper.** Only the [vault server](docs/guide/glossary.md#vault-server) reads or writes your vault. The CLI, the browser view, and your AI agent all go through it.
+- **Preview first.** Every change is shown before it is written, and nothing is saved until you confirm. A note you edited in Obsidian in the meantime is never silently overwritten.
+- **Your notes stay home.** Sparring runs offline on your machine. Only questions and your answers go to the online judge, never your notes. See [Privacy](docs/guide/privacy.md) for the exact boundaries.
+
 ## Quick start
 
 You need [Node.js 24+](https://nodejs.org), an [Obsidian](https://obsidian.md) vault, and [Ollama](https://ollama.com) with a [Gemma](https://ai.google.dev/gemma) model (plus an optional [Gemini API key](https://aistudio.google.com/apikey) for the judge and an AI coding agent for planning). Try it on a **copy** of your vault first:
@@ -47,16 +57,6 @@ npm run coach -- view                            # open your vault in the browse
 ```
 
 See [Setup](docs/guide/setup.md) for Ollama model pulls, Gemini `.env` configuration, Obsidian plugins (`Tasks`, `Periodic Notes`), and connecting your AI agent.
-
-## Why it exists & safe by design
-
-`ai-coach` grew out of reading many books and articles, talking with intelligent people, and listening to talks on learning, knowledge management, and personal effectiveness. I built it originally to help myself turn what I read into lasting understanding and keep my work and life aligned. Once it genuinely worked in daily practice, I decided to open-source it.
-
-It is built around three non-negotiable guarantees:
-
-- **One gatekeeper.** Only the [vault server](docs/guide/glossary.md#vault-server) reads or writes your vault. The CLI, the browser view, and your AI agent all go through it.
-- **Preview first.** Every change is shown before it is written, and nothing is saved until you confirm. A note you edited in Obsidian in the meantime is never silently overwritten.
-- **Your notes stay home.** Sparring runs offline on your machine. Only questions and your answers go to the online judge, never your notes. See [Privacy](docs/guide/privacy.md) for the exact boundaries.
 
 ## Where to go next
 
