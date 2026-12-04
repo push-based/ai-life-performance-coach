@@ -51,9 +51,9 @@ The root `README.md` must include all seven sections in this exact order:
   - **Plan**: AI-agent planning skills that connect year → quarter → month → week → day goals, tasks, and daily habits.
 - Focus on user outcomes, not internal package names or exhaustive command tables.
 
-### 3. See it in action (in Docusaurus)
+### 3. See it in action (optional — in Docusaurus)
 
-- Point readers to the Docusaurus walkthroughs and visual guides ([Your first session](../../../docs/guide/first-session.md), [The climb](../../../docs/guide/the-climb.md), [The vault view](../../../docs/guide/vault-view.md), [Planning and habits](../../../docs/guide/planning.md)) rather than bloating `README.md` with large tables or screenshots.
+- Optional until dedicated Docusaurus visuals/demos are ready. When present, point readers to the Docusaurus walkthroughs and visual guides ([Your first session](../../../docs/guide/first-session.md), [The climb](../../../docs/guide/the-climb.md), [The vault view](../../../docs/guide/vault-view.md), [Planning and habits](../../../docs/guide/planning.md)) rather than bloating `README.md` with large tables or screenshots.
 - Optionally include **one** short, concrete terminal sparring snippet (4–6 lines) to convey the feel of the tutor immediately.
 
 ### 4. Quick start
@@ -165,9 +165,9 @@ See [Setup](docs/guide/setup.md) for Ollama model pulls, Gemini `.env` setup, Ob
 Before finishing any edit to the root `README.md`, verify every box:
 
 - [ ] Target is the root `README.md` (not a package README; use `package-readme` for `apps/*` and `libs/*/*`).
-- [ ] All 7 sections are present in order: Hero → Problem & how → See it in action → Quick start → Why it exists & safe by design → Where to go next → Credits, status & license.
+- [ ] Required sections are present in order: Hero → Problem & how → (optional: See it in action) → Quick start → Why it exists & safe by design → Where to go next → Credits, status & license.
 - [ ] Opens with the problem it solves and user outcomes, not internal architecture or file paths.
-- [ ] "See it in action" links into the Docusaurus guides without bloating the README.
+- [ ] If "See it in action" is included, it links into the Docusaurus guides without bloating the README.
 - [ ] Quick start is a minimal copy-pasteable happy path with every command verified against `package.json`, delegating detailed setup/plugins to `docs/guide/setup.md`.
 - [ ] "Why it exists & safe by design" captures the authentic personal origin story and the three trust guarantees.
 - [ ] No prerequisite, Obsidian plugin, CLI flag, or internal file-inventory tables inside `README.md` (at most the single compact "Where to go next" link table).

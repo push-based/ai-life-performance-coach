@@ -21,24 +21,6 @@ Most of us read books, save articles, take notes, and write to-do lists. Yet a m
 - **See.** Opens your vault locally in the browser ([vault view](docs/guide/vault-view.md)) with an interactive note graph, chapter reader, goal/plan timelines, and your learning climb.
 - **Plan.** Connects to AI coding agents (Claude Code, Codex, Cursor, Gemini CLI, OpenCode) through [planning skills](.agents/skills/README.md) so your year, quarter, month, week, and day goals chain upward alongside tasks and daily habits.
 
-## See it in action
-
-Here is what an offline sparring exchange feels like when `ai-coach` pushes back on a vague answer:
-
-```text
-coach> Explain, as if to a newcomer, why a note is distilled in layers rather than all at once.
-you> You bold what matters on the first pass, then highlight the best of the bold.
-coach> You said "the best of the bold". What makes one bolded sentence better than
-       another when you come back to the note months later?
-```
-
-Explore full walkthroughs and visuals on the [Docusaurus documentation site](https://push-based.github.io/ai-life-performance-coach/):
-
-- [Your first session](docs/guide/first-session.md): take one book through the full loop from PDF to judged concept note.
-- [The climb](docs/guide/the-climb.md): all seven steps from reading to teaching, with spaced reviews.
-- [The vault view](docs/guide/vault-view.md): the note graph, chapter reader, plans timeline, and climb board in your browser.
-- [Planning and habits](docs/guide/planning.md): goal cascades, workstreams, daily habits, and period reviews with an AI agent.
-
 ## Quick start
 
 You need [Node.js 24+](https://nodejs.org), an [Obsidian](https://obsidian.md) vault, and [Ollama](https://ollama.com) with a [Gemma](https://ai.google.dev/gemma) model (plus an optional [Gemini API key](https://aistudio.google.com/apikey) for the judge and an AI coding agent for planning). Try it on a **copy** of your vault first:
