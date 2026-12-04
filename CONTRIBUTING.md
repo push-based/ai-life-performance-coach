@@ -38,7 +38,7 @@ npx nx build docs                 # build it and check every link
 | Why it's built that way        | [`reasonry/`](reasonry/README.md)                              |
 | Planning with an AI agent      | [`.agents/skills/README.md`](.agents/skills/README.md)         |
 
-Write for someone new: say who a page is for and what they'll be able to do, use short sentences and "you", and link a term to the [glossary](docs/guide/glossary.md) instead of explaining it twice ([DEC-AIC-0060](reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0060-standardize-documentation-roles-and-package-readmes-with-an-eight-section-blueprint-and-agent-skill.md)). For package READMEs (`apps/*/README.md`, `libs/*/*/README.md`), follow the eight-section blueprint in the `package-readme` skill (`.agents/skills/package-readme/SKILL.md`).
+Write for someone new: say who a page is for and what they'll be able to do, use short sentences and "you", and link a term to the [glossary](docs/guide/glossary.md) instead of explaining it twice ([DEC-AIC-0060](reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0060-standardize-documentation-roles-and-package-readmes-with-an-eight-section-blueprint-and-agent-skill.md)). For the root `README.md`, follow the seven-section product front-door blueprint in the `root-readme` skill (`.agents/skills/root-readme/SKILL.md`, [DEC-AIC-0066](reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0066-standardize-the-root-readme-with-a-seven-section-product-front-door-blueprint-and-agent-skill.md)). For package READMEs (`apps/*/README.md`, `libs/*/*/README.md`), follow the eight-section blueprint in the `package-readme` skill (`.agents/skills/package-readme/SKILL.md`).
 
 ## Decision records
 
