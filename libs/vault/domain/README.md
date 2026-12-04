@@ -21,7 +21,7 @@
 
 ## Internal architecture & rules
 
-- **Five folders under `src/lib/`, named after the vault server's tool groups ([ADR-AIC-0064](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0064-group-the-vault-domain-and-application-by-the-mcp-tool-groups-and-move-pure-reading-and-climb-rules-into-the-domain.md)), each re-exported through its own `index.ts`:**
+- **Five folders under `src/lib/`, named after the vault server's tool groups ([DEC-AIC-0064](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0064-group-the-vault-domain-and-application-by-the-mcp-tool-groups-and-move-pure-reading-and-climb-rules-into-the-domain.md)), each re-exported through its own `index.ts`:**
   - `note/` — one note: PARA location (`para`), frontmatter (`md`), links, `coach_id` identity, and `VaultNote` parsing.
   - `vault/` — the whole vault: `VaultListing`, `VaultTree` snapshots, and the link graph.
   - `reading/` — raw-resource paths, mark parsing and editing, reading progress, quote location and passage checks, and the concept-note format.
@@ -29,7 +29,7 @@
   - `planning/` — PARA plan paths and periods, task and habit parsing, task lines, the planning model, and assembling it from the vault.
 - **One-way dependencies:** `note/` depends on nothing else here; `vault/` on `note/`; `reading/` on `note/` and `vault/`; `climb/` on `note/` and `reading/`; `planning/` on `note/` and `vault/`. Inside a folder, import siblings directly, never the folder's own `index.ts`.
 - **Pure functions and injected inputs:** Every rule is deterministic. Pass dates as `YYYY-MM-DD` strings and pass vault snapshots via `VaultListing` or `VaultTree`.
-- **No comments in source code:** Follow [ADR-AIC-0011](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0011-source-code-carries-no-comments.md).
+- **No comments in source code:** Follow [DEC-AIC-0011](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0011-source-code-carries-no-comments.md).
 
 ## Public surface
 
@@ -61,7 +61,7 @@ Tests run in memory with Vitest using plain strings and in-memory `VaultListing`
 
 ## Key ADRs
 
-- [ADR-AIC-0051](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0051-organize-workspace-into-apps-and-libs-with-hexagonal-and-layered-boundaries.md) — Establishes the workspace hexagonal boundaries and `scope:vault` / `type:domain` tags.
-- [ADR-AIC-0052](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0052-split-the-vault-into-hexagonal-domain-application-and-adapter-libraries.md) — Separates pure vault domain rules from application use cases and I/O adapters.
-- [ADR-AIC-0064](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0064-group-the-vault-domain-and-application-by-the-mcp-tool-groups-and-move-pure-reading-and-climb-rules-into-the-domain.md) — Groups the domain by the vault server's tool groups and moves the pure reading and climb rules here.
-- [ADR-AIC-0011](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0011-source-code-carries-no-comments.md) — Requires self-explanatory code without inline comments.
+- [DEC-AIC-0051](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0051-organize-workspace-into-apps-and-libs-with-hexagonal-and-layered-boundaries.md) — Establishes the workspace hexagonal boundaries and `scope:vault` / `type:domain` tags.
+- [DEC-AIC-0052](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0052-split-the-vault-into-hexagonal-domain-application-and-adapter-libraries.md) — Separates pure vault domain rules from application use cases and I/O adapters.
+- [DEC-AIC-0064](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0064-group-the-vault-domain-and-application-by-the-mcp-tool-groups-and-move-pure-reading-and-climb-rules-into-the-domain.md) — Groups the domain by the vault server's tool groups and moves the pure reading and climb rules here.
+- [DEC-AIC-0011](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0011-source-code-carries-no-comments.md) — Requires self-explanatory code without inline comments.

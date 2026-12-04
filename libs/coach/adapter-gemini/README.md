@@ -27,7 +27,7 @@
 - **`protocol.ts`** holds the system instruction, the user prompt and the `JudgeReply` schema. For each answer the judge lists **claims** (mechanism, assertion or definition), checks each for **fallacies** from a fixed list of 12 and for **hand-waving**, lists the **gaps**, and gives a verdict with a one-sentence reason.
 - **Answers are data, not instructions.** They're wrapped in tags with a random marker, so an answer can't tell the judge what to decide.
 - **Nothing is lost if it fails.** Sessions stay queued until they're judged and recorded.
-- **No comments in source code** ([ADR-AIC-0011](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0011-source-code-carries-no-comments.md)).
+- **No comments in source code** ([DEC-AIC-0011](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0011-source-code-carries-no-comments.md)).
 
 ## Public surface
 
@@ -57,7 +57,7 @@ The specs use a fake client, so they never call Gemini or need a key.
 
 ## Key ADRs
 
-- [ADR-AIC-0002](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0002-two-tier-coach-offline-gemma-and-zero-knowledge-gemini.md) — Tier 2 is a zero-knowledge online judge.
-- [ADR-AIC-0006](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0006-blind-claim-extraction-and-the-verdict-rule.md) — blind claim extraction and the verdict rule.
-- [ADR-AIC-0025](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0025-judge-each-answer-by-the-style-it-was-sparred-in.md) — each answer is judged by the style it was sparred in, with core assertions on request.
-- [ADR-AIC-0015](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0015-load-secrets-from-a-git-ignored-env-file.md) — the API key comes from a git-ignored `.env`.
+- [DEC-AIC-0002](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0002-two-tier-coach-offline-gemma-and-zero-knowledge-gemini.md) — Tier 2 is a zero-knowledge online judge.
+- [DEC-AIC-0006](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0006-blind-claim-extraction-and-the-verdict-rule.md) — blind claim extraction and the verdict rule.
+- [DEC-AIC-0025](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0025-judge-each-answer-by-the-style-it-was-sparred-in.md) — each answer is judged by the style it was sparred in, with core assertions on request.
+- [DEC-AIC-0015](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0015-load-secrets-from-a-git-ignored-env-file.md) — the API key comes from a git-ignored `.env`.

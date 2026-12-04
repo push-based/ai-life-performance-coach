@@ -6,7 +6,7 @@ export const REPOSITORY = 'push-based/ai-life-performance-coach';
 export const BRANCH = 'main';
 export const repoRoot = fileURLToPath(new URL('../../..', import.meta.url));
 
-export const ADR_DIR = 'kb/source/initiatives/ai-coach/decisions';
+export const ADR_DIR = 'reasonry/source/initiatives/ai-coach/decisions';
 
 export const INCLUDE = [
   'README.md',
@@ -17,7 +17,7 @@ export const INCLUDE = [
   'libs/*/*/README.md',
   '.agents/skills/README.md',
   '.agents/skills/vault-planning/conventions.md',
-  'kb/README.md',
+  'reasonry/README.md',
   `${ADR_DIR}/*.md`,
 ];
 
@@ -101,7 +101,7 @@ export function packages() {
 
 export function adrFiles() {
   return readdirSync(join(repoRoot, ADR_DIR))
-    .filter((name) => /^ADR-AIC-\d{4}-.+\.md$/.test(name))
+    .filter((name) => /^DEC-AIC-\d{4}-.+\.md$/.test(name))
     .sort();
 }
 
@@ -162,7 +162,7 @@ export function pageFor(path, frontMatter) {
       sidebar_label: 'The planning model',
     };
   }
-  if (path === 'kb/README.md') {
+  if (path === 'reasonry/README.md') {
     return {
       slug: '/decisions',
       title: 'Decisions',
@@ -170,7 +170,7 @@ export function pageFor(path, frontMatter) {
     };
   }
   const adr = path.startsWith(`${ADR_DIR}/`)
-    ? path.match(/\/ADR-AIC-((\d{4})-.+)\.md$/)
+    ? path.match(/\/DEC-AIC-((\d{4})-.+)\.md$/)
     : null;
   if (adr) {
     const status = String(frontMatter.status ?? 'draft');

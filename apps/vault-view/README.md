@@ -28,7 +28,7 @@ Browser ──HTTP──▶ [@ai-coach/vault-view-server] ──serves dist/brow
 
 - **Zoneless standalone bootstrap:** `appConfig` registers `provideZonelessChangeDetection()`, `provideRouter(appRoutes, withComponentInputBinding())`, and `provideHttpClient(withInterceptors([vaultTokenInterceptor]))`.
 - **Lazy-loaded feature routes:** Every top-level route (`/`, `/plans`, `/climb`) uses `loadComponent` so feature bundles (including `ng-diagram` for Climb) stay out of the initial shell chunk.
-- **Component standards:** Every component uses `ChangeDetectionStrategy.OnPush`, explicit `public`/`private` member accessibility, separate `.css` files (`styleUrl`), no inline styles, and no source comments (ADR-AIC-0011).
+- **Component standards:** Every component uses `ChangeDetectionStrategy.OnPush`, explicit `public`/`private` member accessibility, separate `.css` files (`styleUrl`), no inline styles, and no source comments (DEC-AIC-0011).
 - **Testable shell shortcuts:** Global keyboard shortcuts (`P` toggles presentation mode, `Escape` exits it) are delegated to a pure `handleShellShortcut` helper guarded by `isGlobalShortcut`.
 
 ## Public surface
@@ -73,8 +73,8 @@ npm exec nx build @ai-coach/vault-view
 
 ## Key ADRs
 
-- [ADR-AIC-0059](../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0059-migrate-the-vault-view-to-an-angular-layered-application-with-frontend-owned-dtos.md) — Migrates the vault view to an Angular layered application with frontend-owned DTOs.
-- [ADR-AIC-0061](../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0061-split-vault-server-into-pure-vault-mcp-server-and-dedicated-vault-view-server.md) — Splits the loopback HTTP view host into `apps/vault-view-server`.
-- [ADR-AIC-0062](../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0062-establish-angular-frontend-architecture-standards-ui-component-types-and-nx-guardrails-for-vault-view.md) — Establishes Angular layer responsibilities, component standards, lazy routes, and Nx guardrails for `vault-view`.
-- [ADR-AIC-0063](../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0063-adopt-typed-component-taxonomy-with-smart-components-ui-atoms-molecules-and-type-suffixes.md) — Adopts the six-role component taxonomy (feature, smart, composite, shell, UI atoms and molecules) with explicit type suffixes.
-- [ADR-AIC-0051](../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0051-organize-workspace-into-apps-and-libs-with-hexagonal-and-layered-boundaries.md) — Defines the workspace `apps/` + `libs/` layout and `@nx/enforce-module-boundaries` rules.
+- [DEC-AIC-0059](../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0059-migrate-the-vault-view-to-an-angular-layered-application-with-frontend-owned-dtos.md) — Migrates the vault view to an Angular layered application with frontend-owned DTOs.
+- [DEC-AIC-0061](../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0061-split-vault-server-into-pure-vault-mcp-server-and-dedicated-vault-view-server.md) — Splits the loopback HTTP view host into `apps/vault-view-server`.
+- [DEC-AIC-0062](../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0062-establish-angular-frontend-architecture-standards-ui-component-types-and-nx-guardrails-for-vault-view.md) — Establishes Angular layer responsibilities, component standards, lazy routes, and Nx guardrails for `vault-view`.
+- [DEC-AIC-0063](../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0063-adopt-typed-component-taxonomy-with-smart-components-ui-atoms-molecules-and-type-suffixes.md) — Adopts the six-role component taxonomy (feature, smart, composite, shell, UI atoms and molecules) with explicit type suffixes.
+- [DEC-AIC-0051](../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0051-organize-workspace-into-apps-and-libs-with-hexagonal-and-layered-boundaries.md) — Defines the workspace `apps/` + `libs/` layout and `@nx/enforce-module-boundaries` rules.

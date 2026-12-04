@@ -26,7 +26,7 @@
 - **One file, `src/lib/local-state.ts`,** with both classes.
 - **Where the file lives:** `stateDir` from your configuration, else `$XDG_STATE_HOME/ai-coach/`, else `~/.local/state/ai-coach/`. It's a small readable JSON file: `{ "sessions": [{ "sessionId", "date", "coachIds" }] }`.
 - **Writes are safe.** The file is replaced in one step, so an interrupted run can't leave it half-written, and a damaged file is reported instead of guessed at.
-- **No comments in source code** ([ADR-AIC-0011](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0011-source-code-carries-no-comments.md)).
+- **No comments in source code** ([DEC-AIC-0011](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0011-source-code-carries-no-comments.md)).
 
 ## Public surface
 
@@ -56,6 +56,6 @@ The specs use a temporary directory, never your real state folder.
 
 ## Key ADRs
 
-- [ADR-AIC-0002](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0002-two-tier-coach-offline-gemma-and-zero-knowledge-gemini.md) — sparring is offline and judging online, so sessions wait in this queue until judged.
-- [ADR-AIC-0007](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0007-schedule-reviews-on-a-fixed-ladder-from-vault-history.md) — progress lives in the vault's history, not in local state.
-- [ADR-AIC-0051](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0051-organize-workspace-into-apps-and-libs-with-hexagonal-and-layered-boundaries.md) — adapters implement application ports behind Nx boundaries.
+- [DEC-AIC-0002](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0002-two-tier-coach-offline-gemma-and-zero-knowledge-gemini.md) — sparring is offline and judging online, so sessions wait in this queue until judged.
+- [DEC-AIC-0007](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0007-schedule-reviews-on-a-fixed-ladder-from-vault-history.md) — progress lives in the vault's history, not in local state.
+- [DEC-AIC-0051](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0051-organize-workspace-into-apps-and-libs-with-hexagonal-and-layered-boundaries.md) — adapters implement application ports behind Nx boundaries.

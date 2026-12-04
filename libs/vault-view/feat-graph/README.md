@@ -27,10 +27,10 @@
 
 ## Internal architecture & rules
 
-- **Typed component folders & suffixes (ADR-AIC-0063):** The route entry lives directly at `src/lib/graph.component.ts` (`GraphFeatureComponent`, `vault-graph-feature`); stateful smart components live under `src/lib/smart/<name>/` (`*SmartComponent`, `vault-*-smart`: `graph-canvas/`, `graph-filters/`, `graph-detail-panel/`, `focus-reader/`, `passage-editor/`, `note-reader/`); pure `input()`/`output()` domain composites live under `src/lib/composite/<name>/` (`*CompositeComponent`: `graph-canvas-controls/`, `graph-page-detail/`, `graph-book-detail/`, `graph-chapter-detail/`, `graph-note-detail/`, `graph-overview-detail/`, `note-blocks/`, `summary-editor/`).
+- **Typed component folders & suffixes (DEC-AIC-0063):** The route entry lives directly at `src/lib/graph.component.ts` (`GraphFeatureComponent`, `vault-graph-feature`); stateful smart components live under `src/lib/smart/<name>/` (`*SmartComponent`, `vault-*-smart`: `graph-canvas/`, `graph-filters/`, `graph-detail-panel/`, `focus-reader/`, `passage-editor/`, `note-reader/`); pure `input()`/`output()` domain composites live under `src/lib/composite/<name>/` (`*CompositeComponent`: `graph-canvas-controls/`, `graph-page-detail/`, `graph-book-detail/`, `graph-chapter-detail/`, `graph-note-detail/`, `graph-overview-detail/`, `note-blocks/`, `summary-editor/`).
 - **Separated canvas concerns:** `graph-canvas/` splits pure SVG scene builders (`graph-canvas-scene.ts`), camera/pointer navigation (`graph-camera.controller.ts`), and floating controls (`graph-canvas-controls/`) from `GraphCanvasSmartComponent`.
 - **Focused detail views:** `GraphDetailPanelSmartComponent` delegates rendering to five pure `input()`/`output()` composite views (`Page`, `Book`, `Chapter`, `Note`, `Overview`) composed from `@ai-coach/vault-view-ui` atoms and molecules.
-- **Component standards (ADR-AIC-0062):** `ChangeDetectionStrategy.OnPush` everywhere, external `.html`/`.css` files for templates over ~40 lines, explicit `public`/`private` member accessibility, and zero comments in source code (ADR-AIC-0011).
+- **Component standards (DEC-AIC-0062):** `ChangeDetectionStrategy.OnPush` everywhere, external `.html`/`.css` files for templates over ~40 lines, explicit `public`/`private` member accessibility, and zero comments in source code (DEC-AIC-0011).
 
 ## Public surface
 
@@ -55,8 +55,8 @@ npm exec nx typecheck @ai-coach/vault-view-feat-graph
 
 ## Key ADRs
 
-- [ADR-AIC-0059](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0059-migrate-the-vault-view-to-an-angular-layered-application-with-frontend-owned-dtos.md) — Establishes the Angular layered frontend and feature library split for the vault view.
-- [ADR-AIC-0062](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0062-establish-angular-frontend-architecture-standards-ui-component-types-and-nx-guardrails-for-vault-view.md) — Codifies smart container responsibilities, `OnPush`, external templates/styles, and Nx guardrails.
-- [ADR-AIC-0063](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0063-adopt-typed-component-taxonomy-with-smart-components-ui-atoms-molecules-and-type-suffixes.md) — Adopts feature, smart, and composite component suffixes and directory rules.
-- [ADR-AIC-0051](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0051-organize-workspace-into-apps-and-libs-with-hexagonal-and-layered-boundaries.md) — Defines workspace tags and `@nx/enforce-module-boundaries` constraints.
-- [ADR-AIC-0060](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0060-standardize-documentation-roles-and-package-readmes-with-an-eight-section-blueprint-and-agent-skill.md) — Governs the eight-section package README structure and Docusaurus ingestion.
+- [DEC-AIC-0059](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0059-migrate-the-vault-view-to-an-angular-layered-application-with-frontend-owned-dtos.md) — Establishes the Angular layered frontend and feature library split for the vault view.
+- [DEC-AIC-0062](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0062-establish-angular-frontend-architecture-standards-ui-component-types-and-nx-guardrails-for-vault-view.md) — Codifies smart container responsibilities, `OnPush`, external templates/styles, and Nx guardrails.
+- [DEC-AIC-0063](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0063-adopt-typed-component-taxonomy-with-smart-components-ui-atoms-molecules-and-type-suffixes.md) — Adopts feature, smart, and composite component suffixes and directory rules.
+- [DEC-AIC-0051](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0051-organize-workspace-into-apps-and-libs-with-hexagonal-and-layered-boundaries.md) — Defines workspace tags and `@nx/enforce-module-boundaries` constraints.
+- [DEC-AIC-0060](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0060-standardize-documentation-roles-and-package-readmes-with-an-eight-section-blueprint-and-agent-skill.md) — Governs the eight-section package README structure and Docusaurus ingestion.

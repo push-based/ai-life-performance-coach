@@ -43,9 +43,9 @@ When a request spans periods, the skills run from the largest down: a year befor
 
 Alongside the planning skills, `.agents/skills/` also holds shared contributor skills for working in this repository:
 
-| Skill            | Say                                                          | It                                                                                                                                                                                                                                                                                                  |
-| ---------------- | ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `package-readme` | "write the README for this package", "update package README" | authors or reviews `apps/*/README.md` and `libs/*/*/README.md` using the eight-section architectural blueprint ([ADR-AIC-0060](../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0060-standardize-documentation-roles-and-package-readmes-with-an-eight-section-blueprint-and-agent-skill.md)) |
+| Skill            | Say                                                          | It                                                                                                                                                                                                                                                                                                        |
+| ---------------- | ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `package-readme` | "write the README for this package", "update package README" | authors or reviews `apps/*/README.md` and `libs/*/*/README.md` using the eight-section architectural blueprint ([DEC-AIC-0060](../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0060-standardize-documentation-roles-and-package-readmes-with-an-eight-section-blueprint-and-agent-skill.md)) |
 
 ---
 
@@ -72,7 +72,7 @@ To view your plans in a browser, run `npm run coach -- view` and open http://127
 
 ## The planning model
 
-The model was decided while the vault server lived in a branch of kb-template, in ADR-KI-0062, 0064 and 0065, kept in `kb/` (see ADR-AIC-0049). In short:
+The model was decided while the vault server lived in a branch of kb-template, in DEC-KI-0062, 0064 and 0065, kept in `reasonry/` (see DEC-AIC-0049). In short:
 
 | Thing          | Where in the vault                                                                                | Is                                                                         |
 | -------------- | ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
@@ -156,7 +156,7 @@ The `nx-*`, `monitor-ci` and `link-workspace-packages` skills beside them come f
 
 Each `SKILL.md` has a frontmatter `name` and `description` (when the agent should use it). Claude Code also reads `argument-hint` and `allowed-tools` (the read tools it may call without asking); other agents ignore them. Each one starts by reading `vault-planning`, then walks through numbered steps with explicit **Ask** points where it stops for you.
 
-The decisions behind them are [ADR-AIC-0029](../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0029-plan-the-vault-with-agent-skills-through-the-vault-tools-only.md) (skills, not CLI commands, and the vault only through the server), [ADR-AIC-0050](../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0050-keep-the-planning-skills-in-agentsskills-for-every-agent.md) (one copy for every agent), [ADR-AIC-0030](../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0030-plan-the-vault-with-the-full-set-of-vault-planning-tools.md) (the full tool set and passing versions back) and [ADR-AIC-0031](../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0031-plan-habits-as-definitions-checked-off-per-day-never-carried-over.md) (habits checked off per day).
+The decisions behind them are [DEC-AIC-0029](../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0029-plan-the-vault-with-agent-skills-through-the-vault-tools-only.md) (skills, not CLI commands, and the vault only through the server), [DEC-AIC-0050](../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0050-keep-the-planning-skills-in-agentsskills-for-every-agent.md) (one copy for every agent), [DEC-AIC-0030](../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0030-plan-the-vault-with-the-full-set-of-vault-planning-tools.md) (the full tool set and passing versions back) and [DEC-AIC-0031](../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0031-plan-habits-as-definitions-checked-off-per-day-never-carried-over.md) (habits checked off per day).
 
 To change a skill, edit its `SKILL.md`. If a change to the vault server changes a tool's arguments, update `vault-planning/tools.md` in the same commit: every skill relies on it.
 

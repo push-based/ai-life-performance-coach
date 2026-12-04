@@ -23,7 +23,7 @@
 
 - **One function,** `parseMatter` in `src/lib/markdown.ts`, wrapping `gray-matter`.
 - **A thin wrapper.** It returns `gray-matter`'s data and content unchanged; any interpretation of the values happens in the domain.
-- **No comments in source code** ([ADR-AIC-0011](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0011-source-code-carries-no-comments.md)).
+- **No comments in source code** ([DEC-AIC-0011](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0011-source-code-carries-no-comments.md)).
 
 ## Public surface
 
@@ -49,5 +49,5 @@ The specs parse note strings in memory with Vitest.
 
 ## Key ADRs
 
-- [ADR-AIC-0052](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0052-split-the-vault-into-hexagonal-domain-application-and-adapter-libraries.md) — puts frontmatter parsing behind a port and keeps `gray-matter` in this adapter.
-- [ADR-AIC-0051](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0051-organize-workspace-into-apps-and-libs-with-hexagonal-and-layered-boundaries.md) — one adapter per outside dependency, each with its own import whitelist.
+- [DEC-AIC-0052](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0052-split-the-vault-into-hexagonal-domain-application-and-adapter-libraries.md) — puts frontmatter parsing behind a port and keeps `gray-matter` in this adapter.
+- [DEC-AIC-0051](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0051-organize-workspace-into-apps-and-libs-with-hexagonal-and-layered-boundaries.md) — one adapter per outside dependency, each with its own import whitelist.

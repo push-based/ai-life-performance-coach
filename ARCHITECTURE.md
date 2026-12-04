@@ -2,7 +2,7 @@
 
 ai-coach is a ports-and-adapters (hexagonal) application. The core knows nothing about MCP, Ollama, Gemini, the file system or the terminal. Those sit behind ports the core defines, and one composition root wires them together.
 
-Why each part is the way it is lives in the ADRs in [`kb/`](kb/README.md), a knowledge base that kb-kit serves to agents. This page is the map; the ADRs are the reasons.
+Why each part is the way it is lives in the decisions in [`reasonry/`](reasonry/README.md), a knowledge base that [Reasonry](https://github.com/push-based/reasonry) (`@push-based/reasonry`) serves to agents. This page is the map; the decisions are the reasons.
 
 ## The system around it
 
@@ -20,10 +20,10 @@ Why each part is the way it is lives in the ADRs in [`kb/`](kb/README.md), a kno
                                   └──HTTPS, Tier 2 payload only──► Gemini (the judge)
 ```
 
-- **The vault servers** (`apps/vault-mcp-server`, run as `coach-vault-mcp`, and `apps/vault-view-server`, run as `coach-vault-view`) own the vault (ADR-AIC-0048, ADR-AIC-0061). They are the only programs that read or write vault files. The vault code was written for ai-coach in a branch of kb-template and moved here with its history; only three small files come from kb-template itself (see [Code from kb-template](README.md#code-from-kb-template)). The reasons for its behaviour are the ADR-KI-0058 to ADR-KI-0071 written there, which moved here too (ADR-AIC-0049). `vault-mcp-server` serves MCP over stdio (PARA layout, PDF conversion, quote checks, `Coach/sessions/`, `Plans/`, preview-before-write); `vault-view-server` serves the browser UI on port 4747.
+- **The vault servers** (`apps/vault-mcp-server`, run as `coach-vault-mcp`, and `apps/vault-view-server`, run as `coach-vault-view`) own the vault (DEC-AIC-0048, DEC-AIC-0061). They are the only programs that read or write vault files. The vault code was written for ai-coach in a branch of kb-template and moved here with its history; only three small files come from kb-template itself (see [Code from kb-template](README.md#code-from-kb-template)). The reasons for its behaviour are the DEC-KI-0058 to DEC-KI-0071 written there, which moved here too (DEC-AIC-0049). `vault-mcp-server` serves MCP over stdio (PARA layout, PDF conversion, quote checks, `Coach/sessions/`, `Plans/`, preview-before-write); `vault-view-server` serves the browser UI on port 4747.
 - **The `coach` CLI** holds the learning rules, the conversations with Gemma and Gemini, and the confirm-before-write terminal flow. It starts `node <docsMcpBin> serve --vault <vault>` as a child process for each command, talks to it over MCP on stdio, and stops it when the command ends.
 - **Ollama** runs Gemma locally. The CLI refuses any Ollama host that is not on loopback.
-- **The planning skills** in `.agents/skills/` are instructions for any AI coding agent that reads [Agent Skills](https://agentskills.io), not code; `.claude/skills/` links to them for Claude Code. They reach the same server through the agent's MCP registration (the agent starts its own copy), and never touch vault files directly (ADR-AIC-0029, ADR-AIC-0030, ADR-AIC-0050).
+- **The planning skills** in `.agents/skills/` are instructions for any AI coding agent that reads [Agent Skills](https://agentskills.io), not code; `.claude/skills/` links to them for Claude Code. They reach the same server through the agent's MCP registration (the agent starts its own copy), and never touch vault files directly (DEC-AIC-0029, DEC-AIC-0030, DEC-AIC-0050).
 
 ## Projects
 
@@ -53,7 +53,7 @@ Why each part is the way it is lives in the ADRs in [`kb/`](kb/README.md), a kno
 
 The ports are the interfaces in `libs/coach/application/src/lib/ports/`: the vault ports in `vault.ts` and `library.ts`, the model ports in `models.ts` and `library.ts`, and the local state in `state.ts`. Each group has one adapter. `McpVault` implements all four vault ports, each local model port has its own `Ollama…` class, `GeminiJudge` is the judge, and `FilePendingJudgements` and `SystemClock` keep the local state. Only `cli` knows the adapters: `composeCoach` plugs them into the use cases.
 
-All executable code lives in `apps/` and `libs/<domain>/<lib>` (ADR-AIC-0051). Non-code repository content stays at the root (`kb/`, `docs/`, `README.md`, `ARCHITECTURE.md`, `CONTRIBUTING.md`). Two architectural styles coexist under `@nx/enforce-module-boundaries`:
+All executable code lives in `apps/` and `libs/<domain>/<lib>` (DEC-AIC-0051). Non-code repository content stays at the root (`reasonry/`, `docs/`, `README.md`, `ARCHITECTURE.md`, `CONTRIBUTING.md`). Two architectural styles coexist under `@nx/enforce-module-boundaries`:
 
 - **`architecture:hexagonal`** for backend domains (`scope:coach`, `scope:vault`): `type:domain`, `type:application`, `type:adapter`, and `type:app`.
 - **`architecture:layered`** for frontend applications (`scope:vault-view`, `scope:docs`, and future UIs): `type:app`, `type:feat`, `type:ui`, `type:data-access`, `type:util`.
@@ -87,7 +87,7 @@ All executable code lives in `apps/` and `libs/<domain>/<lib>` (ADR-AIC-0051). N
 | `libs/vault-view/util`           | `scope:vault-view`, `architecture:layered`, `type:util`                           | Pure TypeScript helpers: graph layout and camera math, markdown and distillation helpers                                                                                                                                                                  |
 | `apps/docs`                      | `scope:docs`, `architecture:layered`, `type:app`, `app:docs`                      | The Docusaurus documentation site                                                                                                                                                                                                                         | `scope:docs` layered libs, `scope:shared` `type:util`; Docusaurus                        |
 
-Adapters never import each other, and nothing imports `apps/*`. Nothing in `scope:coach` imports `scope:vault`: the coach reaches the vault only over MCP, through `adapter-vault-mcp` (ADR-AIC-0048). Each project's README says what it does in plain words:
+Adapters never import each other, and nothing imports `apps/*`. Nothing in `scope:coach` imports `scope:vault`: the coach reaches the vault only over MCP, through `adapter-vault-mcp` (DEC-AIC-0048). Each project's README says what it does in plain words:
 
 | Project                                                                      | In one line                                                                     |
 | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
@@ -137,21 +137,21 @@ Adapters never import each other, and nothing imports `apps/*`. Nothing in `scop
 | `PdfReader`           | `vault/application/…/reading/convert-units.ts`           | `adapter-pdf` (`readPdf`)               |
 | `Digest`, `randomHex` | `vault/application/…/shared/writes.ts`, `vault/types.ts` | `adapter-fs` (`sha256Hex`, `randomHex`) |
 
-`createVault` takes these as `VaultDeps`, and `composeVault` in `apps/vault-mcp-server` and `apps/vault-view-server` supplies them (ADR-AIC-0052, ADR-AIC-0061). Planners never touch the disk: they read a `VaultTree` snapshot loaded through the `NoteStore`, and only the execute step writes.
+`createVault` takes these as `VaultDeps`, and `composeVault` in `apps/vault-mcp-server` and `apps/vault-view-server` supplies them (DEC-AIC-0052, DEC-AIC-0061). Planners never touch the disk: they read a `VaultTree` snapshot loaded through the `NoteStore`, and only the execute step writes.
 
 ## Rules
 
 - Dependencies point inward. Ports are shaped by what the use cases need, not by a tool's API.
-- Business rules live in the domain, in objects that guard their own invariants: a `SparringRound` will not accept a challenge that quotes the note, and `tier2Payload()` rejects any field other than `challenge`, `answer` and the coaching `style` (plus core assertions when allowed, ADR-AIC-0025).
+- Business rules live in the domain, in objects that guard their own invariants: a `SparringRound` will not accept a challenge that quotes the note, and `tier2Payload()` rejects any field other than `challenge`, `answer` and the coaching `style` (plus core assertions when allowed, DEC-AIC-0025).
 - Use cases orchestrate: they load through ports, let the domain decide, and save through ports.
-- Every write to the vault is a preview first and an execute only after the user confirms (ADR-AIC-0009).
+- Every write to the vault is a preview first and an execute only after the user confirms (DEC-AIC-0009).
 - Adapters translate technology failures into application errors (`UnavailableError`, `UnusableReplyError`, `VaultRefusedError`); the CLI turns those into messages and exit codes.
 - The only data that may leave the machine is a `Tier2Payload`. The Gemini adapter accepts nothing else and re-checks it.
-- Source code carries no comments (ADR-AIC-0011). Names and tests carry the meaning.
+- Source code carries no comments (DEC-AIC-0011). Names and tests carry the meaning.
 
 ### Frontend standards (`vault-view`)
 
-`apps/vault-view` and `libs/vault-view/*` follow the Angular layered standards in [ADR-AIC-0062](kb/source/initiatives/ai-coach/decisions/ADR-AIC-0062-establish-angular-frontend-architecture-standards-ui-component-types-and-nx-guardrails-for-vault-view.md) and the typed component taxonomy in [ADR-AIC-0063](kb/source/initiatives/ai-coach/decisions/ADR-AIC-0063-adopt-typed-component-taxonomy-with-smart-components-ui-atoms-molecules-and-type-suffixes.md):
+`apps/vault-view` and `libs/vault-view/*` follow the Angular layered standards in [DEC-AIC-0062](reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0062-establish-angular-frontend-architecture-standards-ui-component-types-and-nx-guardrails-for-vault-view.md) and the typed component taxonomy in [DEC-AIC-0063](reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0063-adopt-typed-component-taxonomy-with-smart-components-ui-atoms-molecules-and-type-suffixes.md):
 
 - **`data-access`**: pure HTTP API services and focused signal stores/facades (no raw `globalThis.location`/`document`, no god-stores).
 - **`ui`**: pure presentational components (`input()`/`output()` only, `ChangeDetectionStrategy.OnPush`, zero `data-access` imports or injection), organized into **atoms** (`atoms/`, `*AtomComponent`), **molecules** (`molecules/`, `*MoleculeComponent`), and **shell** frames (`shell/`, `*ShellComponent`), all using standard `*.component.{ts,html,css}` filenames.
@@ -161,7 +161,7 @@ Adapters never import each other, and nothing imports `apps/*`. Nothing in `scop
 
 ## Enforcement
 
-`npm exec nx run-many -- -t lint` runs `@nx/enforce-module-boundaries` with the tags above (ADR-AIC-0051) and `angular-eslint` across `apps/vault-view` and `libs/vault-view/*` (ADR-AIC-0062):
+`npm exec nx run-many -- -t lint` runs `@nx/enforce-module-boundaries` with the tags above (DEC-AIC-0051) and `angular-eslint` across `apps/vault-view` and `libs/vault-view/*` (DEC-AIC-0062):
 
 - `scope:*` isolates domains (`scope:coach`, `scope:vault`, `scope:vault-view`, `scope:docs`), allowing each to depend only on itself and `scope:shared`.
 - `architecture:hexagonal` and `architecture:layered` isolate architectural styles, allowing each to depend only on its own style and `scope:shared`.
@@ -179,4 +179,4 @@ Adapters never import each other, and nothing imports `apps/*`. Nothing in `scop
 | Adapters  | `adapter-ollama`, `adapter-gemini`, `adapter-local-state` | A loopback HTTP server for Ollama, the real Gemini SDK with a fake client, a temporary directory           |
 | CLI       | `cli`                                                     | A scripted terminal and stubbed use cases                                                                  |
 
-Tests that start the vault server (the MCP adapter and end-to-end CLI tests) are dropped for now (ADR-AIC-0010), so `adapter-vault-mcp` has no tests and passes with none. The vault's `domain` and `application` are tested in memory, with an in-memory `NoteStore` in `application/src/testing`. Each vault adapter has its own tests; the tests of the composed vault and MCP tools run in `vault-mcp-server` against temporary vaults, and the loopback HTTP view server tests run in `vault-view-server`.
+Tests that start the vault server (the MCP adapter and end-to-end CLI tests) are dropped for now (DEC-AIC-0010), so `adapter-vault-mcp` has no tests and passes with none. The vault's `domain` and `application` are tested in memory, with an in-memory `NoteStore` in `application/src/testing`. Each vault adapter has its own tests; the tests of the composed vault and MCP tools run in `vault-mcp-server` against temporary vaults, and the loopback HTTP view server tests run in `vault-view-server`.

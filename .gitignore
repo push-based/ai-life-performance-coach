@@ -58,8 +58,6 @@ vitest.config.*.timestamp*
 coach.config.json
 .mcp.json
 
-docs/kb-template-handoff/
-
 docs/handoff/
 
 ## Docs site
@@ -70,5 +68,5 @@ apps/docs/.docusaurus
 .angular/
 
 ## Knowledge base
-# Built on demand by docs-mcp
-kb/graph.json
+# Built on demand by Reasonry
+reasonry/graph.json

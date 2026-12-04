@@ -31,7 +31,7 @@
 - **Stages depend only on `shared/`,** never on each other. Inside a folder, import siblings directly, never the folder's own `index.ts`.
 - **Broken rules throw `DomainError`** with a message you can show the learner as is (a ladder with no steps, a concept note with seven assertions, an empty buzzword).
 - **The defaults are what users get.** `DEFAULT_SPARRING_RULES` and `DEFAULT_LADDER` apply unless the configuration says otherwise.
-- **No comments in source code** ([ADR-AIC-0011](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0011-source-code-carries-no-comments.md)).
+- **No comments in source code** ([DEC-AIC-0011](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0011-source-code-carries-no-comments.md)).
 
 ## Public surface
 
@@ -83,7 +83,7 @@ The specs are plain Vitest unit tests on strings and objects; nothing touches th
 
 ## Key ADRs
 
-- [ADR-AIC-0051](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0051-organize-workspace-into-apps-and-libs-with-hexagonal-and-layered-boundaries.md) — the domain is the pure centre of the coach's hexagon.
-- [ADR-AIC-0006](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0006-blind-claim-extraction-and-the-verdict-rule.md) — the verdict rule that overrules a model's pass.
-- [ADR-AIC-0007](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0007-schedule-reviews-on-a-fixed-ladder-from-vault-history.md) — the fixed review ladder.
-- [ADR-AIC-0037](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0037-track-the-climb-of-seven-learning-steps-per-concept.md) — the climb's seven learning steps.
+- [DEC-AIC-0051](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0051-organize-workspace-into-apps-and-libs-with-hexagonal-and-layered-boundaries.md) — the domain is the pure centre of the coach's hexagon.
+- [DEC-AIC-0006](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0006-blind-claim-extraction-and-the-verdict-rule.md) — the verdict rule that overrules a model's pass.
+- [DEC-AIC-0007](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0007-schedule-reviews-on-a-fixed-ladder-from-vault-history.md) — the fixed review ladder.
+- [DEC-AIC-0037](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0037-track-the-climb-of-seven-learning-steps-per-concept.md) — the climb's seven learning steps.

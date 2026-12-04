@@ -31,7 +31,7 @@
 - **The coach doesn't quote your note back.** A question that copies the note is sent back to be rewritten; if that keeps happening, the sparring use case skips the note with `ChallengeLeakError`.
 - **Every reply is checked.** Shape, a real question where one is expected, no filler. A bad reply is retried once, then surfaces as `UnusableReplyError` so the use case can fall back.
 - **Too long fails loudly.** A note that won't fit the context window throws `ContextTooSmallError` rather than being cut off.
-- **No comments in source code** ([ADR-AIC-0011](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0011-source-code-carries-no-comments.md)).
+- **No comments in source code** ([DEC-AIC-0011](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0011-source-code-carries-no-comments.md)).
 
 ## Public surface
 
@@ -65,8 +65,8 @@ The tests start a tiny local HTTP server in place of Ollama, so they need neithe
 
 ## Key ADRs
 
-- [ADR-AIC-0002](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0002-two-tier-coach-offline-gemma-and-zero-knowledge-gemini.md) — Tier 1 runs on an offline Gemma model; this package is that model's adapter.
-- [ADR-AIC-0014](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0014-anchor-tier1-on-a-focus-and-keep-the-note-out-of-the-dialogue.md) — anchors sparring on a focus and keeps the note out of the dialogue.
-- [ADR-AIC-0016](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0016-check-each-tier1-gap-against-the-transcript.md) — every Tier 1 gap is checked against the transcript.
-- [ADR-AIC-0013](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0013-set-gemma-context-window-explicitly.md) — the context window is set explicitly and overflow fails loudly.
-- [ADR-AIC-0008](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0008-hexagonal-architecture-enforced-by-nx-boundaries.md) — adapters implement application ports behind Nx boundaries.
+- [DEC-AIC-0002](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0002-two-tier-coach-offline-gemma-and-zero-knowledge-gemini.md) — Tier 1 runs on an offline Gemma model; this package is that model's adapter.
+- [DEC-AIC-0014](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0014-anchor-tier1-on-a-focus-and-keep-the-note-out-of-the-dialogue.md) — anchors sparring on a focus and keeps the note out of the dialogue.
+- [DEC-AIC-0016](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0016-check-each-tier1-gap-against-the-transcript.md) — every Tier 1 gap is checked against the transcript.
+- [DEC-AIC-0013](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0013-set-gemma-context-window-explicitly.md) — the context window is set explicitly and overflow fails loudly.
+- [DEC-AIC-0008](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0008-hexagonal-architecture-enforced-by-nx-boundaries.md) — adapters implement application ports behind Nx boundaries.

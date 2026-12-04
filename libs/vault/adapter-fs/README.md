@@ -24,9 +24,9 @@
 
 - **`fs-store.ts`** implements `NoteStore` on `node:fs`, async only.
 - **It never overwrites by accident.** A new note is created only if nothing is there, and a move links the file to its new place before removing the old one.
-- **`root.ts` and `process-root.ts`** resolve the vault: `--vault`, else `DOCS_MCP_VAULT`, else `vault.root` in `~/.config/docs-mcp/config.json`. A vault inside a folder with a `docs-mcp.config.json` (a knowledge-base workspace) is refused.
+- **`root.ts` and `process-root.ts`** resolve the vault: `--vault`, else `DOCS_MCP_VAULT`, else `vault.root` in `~/.config/docs-mcp/config.json`. A vault inside a folder with a `reasonry.config.json` or `docs-mcp.config.json` (a knowledge-base workspace) is refused.
 - **`node-crypto.ts`** gives `sha256Hex` for note versions and `randomHex` for new ids.
-- **No comments in source code** ([ADR-AIC-0011](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0011-source-code-carries-no-comments.md)).
+- **No comments in source code** ([DEC-AIC-0011](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0011-source-code-carries-no-comments.md)).
 
 ## Public surface
 
@@ -56,6 +56,6 @@ Each spec runs against its own temporary directory, never a real vault.
 
 ## Key ADRs
 
-- [ADR-AIC-0052](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0052-split-the-vault-into-hexagonal-domain-application-and-adapter-libraries.md) — defines the async `NoteStore` port and keeps `node:fs` in this adapter.
-- [ADR-AIC-0061](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0061-split-vault-server-into-pure-vault-mcp-server-and-dedicated-vault-view-server.md) — both vault servers compose this store and resolve the vault the same way.
-- [ADR-AIC-0051](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0051-organize-workspace-into-apps-and-libs-with-hexagonal-and-layered-boundaries.md) — one adapter per outside dependency, each with its own import whitelist.
+- [DEC-AIC-0052](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0052-split-the-vault-into-hexagonal-domain-application-and-adapter-libraries.md) — defines the async `NoteStore` port and keeps `node:fs` in this adapter.
+- [DEC-AIC-0061](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0061-split-vault-server-into-pure-vault-mcp-server-and-dedicated-vault-view-server.md) — both vault servers compose this store and resolve the vault the same way.
+- [DEC-AIC-0051](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0051-organize-workspace-into-apps-and-libs-with-hexagonal-and-layered-boundaries.md) — one adapter per outside dependency, each with its own import whitelist.

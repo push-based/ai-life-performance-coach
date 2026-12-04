@@ -26,7 +26,7 @@
 
 ## Internal architecture & rules
 
-- **One folder per vault server tool group** ([ADR-AIC-0064](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0064-group-the-vault-domain-and-application-by-the-mcp-tool-groups-and-move-pure-reading-and-climb-rules-into-the-domain.md)) under `src/lib/`, each re-exported through its own `index.ts`:
+- **One folder per vault server tool group** ([DEC-AIC-0064](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0064-group-the-vault-domain-and-application-by-the-mcp-tool-groups-and-move-pure-reading-and-climb-rules-into-the-domain.md)) under `src/lib/`, each re-exported through its own `index.ts`:
   - `notes/` — scanning and searching the vault, filing (init, capture, file, archive) and editing a note's body.
   - `reading/` — converting PDFs, marking and summarizing chapters, finding and marking passages, and writing concept notes.
   - `climb/` — recording sessions, reading notes, structures, guidelines, extending concepts and the climb view.
@@ -35,7 +35,7 @@
 - **Groups never import each other.** Each depends only on `shared/`, `ports/` and `@ai-coach/vault-domain`; pure rules belong in the domain.
 - **Composed `Vault` facade:** `createVault(deps, opts)` in `vault/` assembles one slice per group (`notes`, `reading`, `climb`, `planning`) over a shared runtime context.
 - **Preview before write:** Every mutating use case returns a plan first and writes only when `execute: true`. Planners read an immutable `VaultTree` snapshot and reject writes if a note's version hash changed since preview.
-- **No comments in source code:** Follow [ADR-AIC-0011](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0011-source-code-carries-no-comments.md).
+- **No comments in source code:** Follow [DEC-AIC-0011](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0011-source-code-carries-no-comments.md).
 
 ## Public surface
 
@@ -70,8 +70,8 @@ Unit tests run in memory with Vitest and `createMemoryNoteStore`. Integration te
 
 ## Key ADRs
 
-- [ADR-AIC-0052](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0052-split-the-vault-into-hexagonal-domain-application-and-adapter-libraries.md) — Defines the hexagonal split, `NoteStore` port, and `VaultTree` snapshot rule.
-- [ADR-AIC-0064](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0064-group-the-vault-domain-and-application-by-the-mcp-tool-groups-and-move-pure-reading-and-climb-rules-into-the-domain.md) — Groups the application by the vault server's tool groups and keeps each group independent.
-- [ADR-AIC-0048](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0048-keep-the-vault-server-in-this-repository-behind-the-same-mcp-boundary.md) — Keeps vault capabilities behind the MCP boundary.
-- [ADR-AIC-0061](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0061-split-vault-server-into-pure-vault-mcp-server-and-dedicated-vault-view-server.md) — Separates MCP tool hosting from the local HTTP view server.
-- [ADR-AIC-0011](../../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0011-source-code-carries-no-comments.md) — Requires self-explanatory code without inline comments.
+- [DEC-AIC-0052](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0052-split-the-vault-into-hexagonal-domain-application-and-adapter-libraries.md) — Defines the hexagonal split, `NoteStore` port, and `VaultTree` snapshot rule.
+- [DEC-AIC-0064](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0064-group-the-vault-domain-and-application-by-the-mcp-tool-groups-and-move-pure-reading-and-climb-rules-into-the-domain.md) — Groups the application by the vault server's tool groups and keeps each group independent.
+- [DEC-AIC-0048](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0048-keep-the-vault-server-in-this-repository-behind-the-same-mcp-boundary.md) — Keeps vault capabilities behind the MCP boundary.
+- [DEC-AIC-0061](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0061-split-vault-server-into-pure-vault-mcp-server-and-dedicated-vault-view-server.md) — Separates MCP tool hosting from the local HTTP view server.
+- [DEC-AIC-0011](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0011-source-code-carries-no-comments.md) — Requires self-explanatory code without inline comments.

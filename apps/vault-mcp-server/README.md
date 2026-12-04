@@ -5,7 +5,7 @@
 ## What it does not do
 
 - **No vault business rules or query projections.** Filtering, period math, planning projections, and write planning live in [`vault-domain`](../../libs/vault/domain/README.md) and [`vault-application`](../../libs/vault/application/README.md); handlers here stay thin transport wrappers.
-- **No HTTP or browser UI hosting.** The local web UI backend lives in [`vault-view-server`](../vault-view-server/README.md), keeping Angular and HTTP adapters out of this app's dependency graph ([ADR-AIC-0061](../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0061-split-vault-server-into-pure-vault-mcp-server-and-dedicated-vault-view-server.md)).
+- **No HTTP or browser UI hosting.** The local web UI backend lives in [`vault-view-server`](../vault-view-server/README.md), keeping Angular and HTTP adapters out of this app's dependency graph ([DEC-AIC-0061](../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0061-split-vault-server-into-pure-vault-mcp-server-and-dedicated-vault-view-server.md)).
 - **No coaching, LLM, or terminal UI logic.** Nothing in `scope:coach` may be imported here, and nothing in the workspace may import this app (enforced by Nx/ESLint boundary tags).
 - **No unpreviewed writes.** Every mutating MCP tool previews first and writes only when called again with `execute: true` and matching version hashes.
 
@@ -27,7 +27,7 @@
 - **Composition root:** `src/compose.ts` wires `createVault` to the filesystem, markdown, PDF, and search adapters.
 - **CLI entrypoint (`src/main.ts`, `src/cli/serve.ts`):** Resolves the vault root through `resolveVaultForProcess` from [`vault-adapter-fs`](../../libs/vault/adapter-fs/README.md) and connects `McpServer` to `StdioServerTransport`.
 - **MCP transport layer (`src/mcp/`):** `server.ts` registers every tool from `registry.ts` onto an `McpServer`. Tool modules are organized by domain (`notes/`, `reading/`, `climb/`, `planning/`); shared Zod primitives, annotation presets, and refusal helpers live in `src/mcp/shared/`, and tool modules do not cross-import one another.
-- **No comments in source code:** Keep TypeScript source files comment-free ([ADR-AIC-0011](../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0011-source-code-carries-no-comments.md)).
+- **No comments in source code:** Keep TypeScript source files comment-free ([DEC-AIC-0011](../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0011-source-code-carries-no-comments.md)).
 
 ## Public surface
 
@@ -64,8 +64,8 @@ Tests run with Vitest against isolated temporary directories and never touch you
 
 ## Key ADRs
 
-- [ADR-AIC-0061](../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0061-split-vault-server-into-pure-vault-mcp-server-and-dedicated-vault-view-server.md) — splits the pure MCP server from the local HTTP view server.
-- [ADR-AIC-0048](../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0048-keep-the-vault-server-in-this-repository-behind-the-same-mcp-boundary.md) — keeps the vault MCP server in this monorepo behind the MCP boundary.
-- [ADR-AIC-0052](../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0052-split-the-vault-into-hexagonal-domain-application-and-adapter-libraries.md) — defines the hexagonal split that `src/compose.ts` wires together.
-- [ADR-AIC-0029](../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0029-plan-the-vault-with-agent-skills-through-the-vault-tools-only.md) — requires agent planning skills to go exclusively through the vault MCP tools.
-- [ADR-AIC-0060](../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0060-standardize-documentation-roles-and-package-readmes-with-an-eight-section-blueprint-and-agent-skill.md) — governs this README's eight-section structure.
+- [DEC-AIC-0061](../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0061-split-vault-server-into-pure-vault-mcp-server-and-dedicated-vault-view-server.md) — splits the pure MCP server from the local HTTP view server.
+- [DEC-AIC-0048](../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0048-keep-the-vault-server-in-this-repository-behind-the-same-mcp-boundary.md) — keeps the vault MCP server in this monorepo behind the MCP boundary.
+- [DEC-AIC-0052](../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0052-split-the-vault-into-hexagonal-domain-application-and-adapter-libraries.md) — defines the hexagonal split that `src/compose.ts` wires together.
+- [DEC-AIC-0029](../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0029-plan-the-vault-with-agent-skills-through-the-vault-tools-only.md) — requires agent planning skills to go exclusively through the vault MCP tools.
+- [DEC-AIC-0060](../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0060-standardize-documentation-roles-and-package-readmes-with-an-eight-section-blueprint-and-agent-skill.md) — governs this README's eight-section structure.

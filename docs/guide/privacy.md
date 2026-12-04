@@ -23,4 +23,4 @@ What stays on your machine, what leaves it, and how that's enforced.
 
 ## Why it's built this way
 
-[ADR-AIC-0025](../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0025-judge-each-answer-by-the-style-it-was-sparred-in.md) records what the judge may see, and [ADR-AIC-0002](../../kb/source/initiatives/ai-coach/decisions/ADR-AIC-0002-two-tier-coach-offline-gemma-and-zero-knowledge-gemini.md) why the coach has two tiers at all.
+[DEC-AIC-0025](../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0025-judge-each-answer-by-the-style-it-was-sparred-in.md) records what the judge may see, and [DEC-AIC-0002](../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0002-two-tier-coach-offline-gemma-and-zero-knowledge-gemini.md) why the coach has two tiers at all.

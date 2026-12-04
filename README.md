@@ -163,14 +163,14 @@ npm run coach -- view                            # open your vault in the browse
 | Know what leaves my machine    | [Privacy](docs/guide/privacy.md)                                                  |
 | Fix an error                   | [Troubleshooting](docs/guide/troubleshooting.md)                                  |
 | Understand a term              | [Glossary](docs/guide/glossary.md)                                                |
-| See how it's built, and why    | [Architecture](ARCHITECTURE.md) · [Decisions](kb/README.md)                       |
+| See how it's built, and why    | [Architecture](ARCHITECTURE.md) · [Decisions](reasonry/README.md)                 |
 | Change the code                | [Contributing](CONTRIBUTING.md)                                                   |
 
 All of these pages are built from the Markdown in this repository and published to the [documentation site](https://push-based.github.io/ai-life-performance-coach/).
 
 ## Code from kb-template
 
-The vault server (`libs/vault/*`, `apps/vault-mcp-server`, `apps/vault-view-server` and `apps/climb-board`) was first written in [kb-template](docs/guide/glossary.md#kb-template), a separate, private project, and moved here with its history ([ADR-AIC-0048](kb/source/initiatives/ai-coach/decisions/ADR-AIC-0048-keep-the-vault-server-in-this-repository-behind-the-same-mcp-boundary.md)). It was written for ai-coach. Only these three files hold code that was already in kb-template before that work began:
+The vault server (`libs/vault/*`, `apps/vault-mcp-server`, `apps/vault-view-server` and `apps/climb-board`) was first written in [kb-template](docs/guide/glossary.md#kb-template), a separate, private project, and moved here with its history ([DEC-AIC-0048](reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0048-keep-the-vault-server-in-this-repository-behind-the-same-mcp-boundary.md)). It was written for ai-coach. Only these three files hold code that was already in kb-template before that work began:
 
 | File                                                                                                                                                                                    | Comes from kb-template's                       | What it is                                                                                                      |
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
@@ -180,7 +180,7 @@ The vault server (`libs/vault/*`, `apps/vault-mcp-server`, `apps/vault-view-serv
 
 Everything else in this repository was written for ai-coach.
 
-Kudos to [Kirill](https://github.com/Karnaukhov-kh), who wrote kb-template. The vault server grew out of kb-template, and all of this was possible thanks to Kirill. Kirill also made kb-kit and the docs-mcp engine, which keep this project's [decision records](kb/README.md).
+Kudos to [Kirill](https://github.com/Karnaukhov-kh), who wrote kb-template (now publicly released as [Reasonry](https://github.com/push-based/reasonry)). The vault server grew out of kb-template, and all of this was possible thanks to Kirill. Reasonry (`@push-based/reasonry`) also keeps this project's [decision records](reasonry/README.md).
 
 ## Status
 
