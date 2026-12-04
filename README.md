@@ -36,7 +36,7 @@ One note becomes a habit or grows into a huge project that demands resources, bo
 
 ## How it all started
 
-`ai-coach` grew out of reading many books and articles, talking with intelligent people, and listening to talks on learning, knowledge management, and personal effectiveness. I built it at the beginning to help control my own flood of crazy ideas, ambitious goals, and huge appetite for learning new things, turning all of it into an organized sequence of tasks that I can grind through and brute-force myself into completing. The idea for offline sparring came to me while traveling by train: when the internet is gone, you can still have fun with the project and keep climbing through what you are learning. Once it genuinely worked in daily practice, I decided to open-source it.
+`ai-coach` grew out of reading many books and articles, talking with intelligent people, and listening to talks on learning, knowledge management, and personal effectiveness. I built it at the beginning to help control my own flood of crazy ideas, ambitious goals, and huge appetite for learning new things, turning all of it into an organized sequence of tasks that I can grind through and brute-force myself into completing. The idea for offline sparring came to me while traveling by train with zero internet for 7 hours: one crazy idea popped into my head that I needed a workflow to master books with minimal to zero internet access. I wrote a note about it, and now it is a feature in this repo. Once it genuinely worked in daily practice, I decided to open-source it.
 
 It is built around two non-negotiable guarantees:
 
