@@ -18,8 +18,19 @@ One note becomes a habit or grows into a huge project that demands resources, bo
 
 `ai-coach` works directly on your own [Obsidian](https://obsidian.md) vault (plain Markdown files) to carry an idea from first note to shipped project:
 
-- **Plan (from year to day).** Connects to AI coding agents (Claude Code, Codex, Cursor, Gemini CLI, OpenCode) through [planning skills](.agents/skills/README.md) so you can turn an idea into a project, split it into workstreams and tasks, and cascade goals from your year, quarter, and month down to your week and day alongside daily habits and period reviews.
-- **Organize.** Keeps every note in [PARA](docs/guide/glossary.md#para) (`0.Inbox` through `4.Archive`) so one quick inbox note can grow into a full project where every task, goal, and resource links back to its owner. When a workstream finishes, its reusable checklists and notes become [Intermediate Packets](docs/guide/glossary.md#intermediate-packet) for your next project.
+- **Plan (from year to day).** Connects to your AI coding agent through [planning skills](.agents/skills/README.md) so you can turn an idea into a project, split it into workstreams and tasks, and cascade goals from your year, quarter, and month down to your week and day alongside daily habits and period reviews.
+- **Organize.** Keeps every note in [PARA](docs/guide/glossary.md#para) plus the folders managed by the vault server, so one quick inbox note can grow into a full project where every task, goal, and resource links back to its owner. When a workstream finishes, its reusable checklists and notes become [Intermediate Packets](docs/guide/glossary.md#intermediate-packet) for your next project:
+
+  ```text
+  0.Inbox/        quick notes waiting to be filed
+  1.Projects/     work with a deadline, each split into workstreams
+  2.Areas/        ongoing responsibilities with no end date
+  3.Resources/    what you know and learn (0.Raw/ for sources, Concepts/ for distilled ideas)
+  4.Archive/      finished projects
+  Plans/          year, quarter, month, week, and day plans
+  Coach/          sparring sessions and graph data, managed by the vault server
+  ```
+
 - **Learn what your project needs.** Turns PDFs of books, courses, and papers into chapter notes, distills your marks into [concept notes](docs/guide/glossary.md#concept-note) in your own words, and walks each idea through a seven-step [climb](docs/guide/the-climb.md) from _Read_ to _Teach_. A demanding offline tutor spars with you without giving away the answer, and an online judge checks your explanations for gaps.
 - **See.** Opens your vault locally in the browser ([vault view](docs/guide/vault-view.md)) with your plans and goal timelines, an interactive note graph, a chapter reader, and your learning climb.
 
