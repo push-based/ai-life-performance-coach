@@ -22,6 +22,10 @@
 
 <!-- nx configuration end-->
 
+# Issues
+
+All work starts from a GitHub issue shaped against `.github/ISSUE_TEMPLATE/*.yml` (`bug_report.yml`, `enhancement.yml`, `new_feature.yml`) using Conventional Commits titles and aligned labels (`bug`, `enhancement`, `feature`) (DEC-AIC-0067). Use the `create-issue` skill (`.agents/skills/create-issue/SKILL.md`) to facilitate Bug, Enhancement, or New Feature reports, capture browser screenshots to `/tmp/issue-screenshots/` without committing images to git, preview the full issue, and publish via `gh issue create` only after explicit confirmation.
+
 # Architecture decisions
 
 Every important or major change ships with a decision record in the knowledge base in `reasonry/`, in the same commit; DEC-AIC-0001 lists what counts and DEC-AIC-0065 (superseding DEC-AIC-0049) says how the knowledge base works. `reasonry/` is a [Reasonry](https://github.com/push-based/reasonry) workspace (`@push-based/reasonry`): read `reasonry/AGENTS.md` before working in it. Find and read decisions with the `reasonry-keeper` MCP server (`search`, `read_document`) or in `reasonry/source/initiatives/ai-coach/decisions/`. Write a new decision with that server's `upsert_document` tool or `npx reasonry upsert`, never by copying a file, and never rewrite an accepted decision: supersede it with a new one. Run `npx reasonry check` after changing it. Source code carries no comments (DEC-AIC-0011).

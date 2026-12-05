@@ -16,6 +16,8 @@ Blank issues are disabled (`.github/ISSUE_TEMPLATE/config.yml`). Pick the form t
 
 Issues can also carry secondary labels such as `documentation`, `refactor`, `architecture`, or `good first issue`. Reference the issue number in your pull request (for example, `Closes #123`).
 
+When working from an AI coding agent, use the `create-issue` skill (`.agents/skills/create-issue/SKILL.md`, [DEC-AIC-0067](reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0067-adopt-an-issue-first-planning-workflow-with-the-create-issue-multi-agent-skill-and-zero-bloat-screenshot-attachment.md)). It routes between Bug, Enhancement, and New Feature, captures browser screenshots to `/tmp/issue-screenshots/` (never committed to git), previews the full issue, and publishes via `gh issue create` only after you confirm.
+
 ## Build and test
 
 The workspace is an [Nx](https://nx.dev) monorepo. After `npm install`:
