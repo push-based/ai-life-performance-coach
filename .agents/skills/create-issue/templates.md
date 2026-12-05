@@ -97,33 +97,49 @@ Mirrors `.github/ISSUE_TEMPLATE/enhancement.yml`. Auto-label: `enhancement`.
 
 ## 3. New Feature
 
-Mirrors `.github/ISSUE_TEMPLATE/new_feature.yml`. Auto-label: `feature`.
+Mirrors `.github/ISSUE_TEMPLATE/new_feature.yml` and [references/feature-prd-schema.md](references/feature-prd-schema.md). Auto-label: `feature`.
 
 ```markdown
 ### Problem & motivation
 
-<Who has the pain, what is missing today, why now>
+<Current system state, who has the pain, what is missing today, why now>
 
 ### Proposed capability / user flow
+
+- **Affected surfaces / packages**: <cli | vault-view | vault-mcp-server | vault-view-server | agent-skills | docs | libs/*>
+- **Business logic delta**: <One-sentence domain rule delta, or "Infrastructure / UX / workflow only — no domain rule change">
 
 1. <User action>
 2. <System response>
 
 ### Scope & preserved behavior
 
-- **In scope**: <What is new or modified>
-- **Preserved behavior**: <What existing behavior must not break>
+- **FR-001** (`Change: new`): <Observable new capability>
+- **FR-002** (`Change: modified`): <Current behavior> → <Updated behavior>
+- **FR-003** (`Change: preserved`): <Existing behavior that must not break>
+- **Constraints & NFRs**: <Backward-compatibility, vault/MCP contracts, offline/privacy or observable NFRs>
 
 ### Non-goals
 
-- <Explicitly excluded item>
+- <Explicitly excluded functional or non-functional item>
 
 ### Acceptance criteria / success criteria
 
-- [ ] <Verifiable criterion 1>
-- [ ] <Verifiable criterion 2>
+- **Primary**: <Core user outcome>
+- **Secondary**: <Supporting usability or quality signal>
+- **Guardrail**: <Regression check proving preserved behavior stays intact>
+
+- [ ] **US-01** (`FR-001`): **Given** <precondition>, **When** <action>, **Then** <observable outcome>
+- [ ] **US-02** (`FR-002`): **Given** <precondition>, **When** <action>, **Then** <observable outcome>
 
 ### Mockups / references
 
-<Optional screenshots, sketches, related issues, or ADRs>
+- PRD: `reasonry/output/documents/prd/<slug>.md`
+- <Optional screenshots, sketches, related issues, or ADRs>
+
+## Open Questions
+
+<!-- Omit this section if zero open questions remain -->
+
+- [ ] <Verbatim unresolved question> — _Needed before: <implementation | PR merge | v2>_
 ```
