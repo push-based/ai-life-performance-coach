@@ -16,7 +16,16 @@ Blank issues are disabled (`.github/ISSUE_TEMPLATE/config.yml`). Pick the form t
 
 Issues can also carry secondary labels such as `documentation`, `refactor`, `architecture`, or `good first issue`. Reference the issue number in your pull request (for example, `Closes #123`).
 
-When working from an AI coding agent, use the `create-issue` skill (`.agents/skills/create-issue/SKILL.md`, [DEC-AIC-0067](reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0067-adopt-an-issue-first-planning-workflow-with-the-create-issue-multi-agent-skill-and-zero-bloat-screenshot-attachment.md)). It routes between Bug, Enhancement, and New Feature, captures browser screenshots to `/tmp/issue-screenshots/` (never committed to git), previews the full issue, and publishes via `gh issue create` only after you confirm.
+When working from an AI coding agent, use the `create-issue` skill (`.agents/skills/create-issue/SKILL.md`, [DEC-AIC-0067](reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0067-adopt-an-issue-first-planning-workflow-with-the-create-issue-multi-agent-skill-and-zero-bloat-screenshot-attachment.md), [DEC-AIC-0068](reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0068-extend-create-issue-with-a-two-stage-brownfield-new-feature-shaping-and-schema-driven-prd-workflow.md)). It routes between Bug, Enhancement, and New Feature, captures browser screenshots to `/tmp/issue-screenshots/` (never committed to git), previews everything, and publishes via `gh issue create` only after you confirm.
+
+### Feature shaping, PRDs and Reasonry
+
+Bugs and enhancements are quick to scope directly in a GitHub issue. New features go through a two-stage brownfield workflow before code is written:
+
+1. **Shape the feature**: `create-issue` inspects the existing packages, `ARCHITECTURE.md`, and `reasonry/` decisions, then walks you through motivation, surface boundaries, `FR-NNN` requirements (`new` / `modified` / `preserved`), Given/When/Then acceptance criteria, a Socratic challenge on each requirement, domain rule deltas, and non-goals. Multi-session drafts stay in `/tmp/issue-shaping/<slug>.md` (never committed).
+2. **Write the PRD in Reasonry's `output/` layer**: both focused (Tier 1) and large multi-package (Tier 2) features save their PRD to `reasonry/output/documents/prd/<slug>.md` and link it to the GitHub issue created with `gh issue create --label feature`. Every non-obvious architectural constraint cites its source in `reasonry/source/` as `_Source: <ID> §<Section>_` (see `reasonry/AGENTS.md`).
+3. **Keep gaps visible**: unresolved questions stay verbatim in `## Open Questions` rather than being guessed. Major cross-cutting architectural unknowns can be promoted into `reasonry/source/initiatives/ai-coach/questions/` (`Q-AIC-*`).
+4. **Record durable decisions when you build**: the PRD captures what to build; once you implement the feature, the lasting architectural choices ship as an accepted `DEC-AIC-*` record in `reasonry/source/initiatives/ai-coach/decisions/` (see [Decision records](#decision-records)).
 
 ## Build and test
 

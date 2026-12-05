@@ -24,7 +24,7 @@
 
 # Issues
 
-All work starts from a GitHub issue shaped against `.github/ISSUE_TEMPLATE/*.yml` (`bug_report.yml`, `enhancement.yml`, `new_feature.yml`) using Conventional Commits titles and aligned labels (`bug`, `enhancement`, `feature`) (DEC-AIC-0067). Use the `create-issue` skill (`.agents/skills/create-issue/SKILL.md`) to facilitate Bug, Enhancement, or New Feature reports, capture browser screenshots to `/tmp/issue-screenshots/` without committing images to git, preview the full issue, and publish via `gh issue create` only after explicit confirmation.
+All work starts from a GitHub issue shaped against `.github/ISSUE_TEMPLATE/*.yml` (`bug_report.yml`, `enhancement.yml`, `new_feature.yml`) using Conventional Commits titles and aligned labels (`bug`, `enhancement`, `feature`) (DEC-AIC-0067, DEC-AIC-0068). Use the `create-issue` skill (`.agents/skills/create-issue/SKILL.md`) to facilitate Bug, Enhancement, or two-stage brownfield New Feature reports, capture browser screenshots to `/tmp/issue-screenshots/` without committing images to git, write New Feature PRDs to `reasonry/output/documents/prd/<slug>.md` (citing `reasonry/source/` via `_Source: <ID> §<Section>_`), preview the full output, and publish via `gh issue create` only after explicit confirmation.
 
 # Architecture decisions
 

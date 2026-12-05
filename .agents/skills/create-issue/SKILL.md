@@ -1,13 +1,13 @@
 ---
 name: create-issue
-description: Guide contributors and maintainers through an issue-first GitHub workflow for ai-coach — routing between Bug Reports, Enhancements, and New Features, capturing screenshots when relevant, previewing the full issue, and publishing via gh issue create (DEC-AIC-0067). Use when the user says "create an issue", "file a bug", "report a bug", "something is broken", "open an enhancement", "improve this UI/feature", "propose a new feature", or wants to turn a problem or idea into a GitHub issue before implementing it.
+description: Guide contributors and maintainers through an issue-first GitHub workflow for ai-coach — routing between Bug Reports, Enhancements, and facilitated brownfield New Feature shaping & PRD generation, capturing screenshots when relevant, previewing the full issue, and publishing via gh issue create (DEC-AIC-0067, DEC-AIC-0068). Use when the user says "create an issue", "file a bug", "report a bug", "something is broken", "open an enhancement", "improve this UI/feature", "propose a new feature", "shape a feature", "write a feature PRD", or wants to turn a problem or idea into a GitHub issue before implementing it.
 ---
 
 # Create Issue
 
 Turn a bug report, enhancement idea, or feature proposal into a scoped, verifiable GitHub issue before writing code.
 
-Governed by [DEC-AIC-0067](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0067-adopt-an-issue-first-planning-workflow-with-the-create-issue-multi-agent-skill-and-zero-bloat-screenshot-attachment.md). Aligned with `.github/ISSUE_TEMPLATE/*.yml`, [templates.md](templates.md), and [screenshots.md](screenshots.md).
+Governed by [DEC-AIC-0067](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0067-adopt-an-issue-first-planning-workflow-with-the-create-issue-multi-agent-skill-and-zero-bloat-screenshot-attachment.md) and [DEC-AIC-0068](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0068-extend-create-issue-with-a-two-stage-brownfield-new-feature-shaping-and-schema-driven-prd-workflow.md). Aligned with `.github/ISSUE_TEMPLATE/*.yml`, [templates.md](templates.md), [screenshots.md](screenshots.md), [new-feature.md](new-feature.md), and [references/feature-prd-schema.md](references/feature-prd-schema.md).
 
 ## Core Rules
 
@@ -66,18 +66,25 @@ Mirror `.github/ISSUE_TEMPLATE/enhancement.yml` (full template in [templates.md]
 
 ---
 
-## Route C: New Feature (Routing Hook)
+## Route C: New Feature (`feature`)
 
-> **Extension hook**: When a dedicated New Feature shaping & PRD skill (for example, `shape-feature`) is installed in `.agents/skills/`, hand off to it here so discovery, scope shaping, and PRD drafting run in that specialized flow before publishing with `feature`.
+Read [new-feature.md](new-feature.md) and [references/feature-prd-schema.md](references/feature-prd-schema.md) and run the two-stage brownfield feature planning workflow:
 
-Until a dedicated feature-shaping skill is installed, facilitate the New Feature flow directly against `.github/ISSUE_TEMPLATE/new_feature.yml` (full template in [templates.md](templates.md#3-new-feature)):
-
-1. **Problem & motivation**: Who has the pain, what is missing today, why now.
-2. **Proposed capability / user flow**: What the user can do once this ships.
-3. **Scope & preserved behavior**: What is new/modified and what existing behavior must not break.
-4. **Non-goals**: What this feature explicitly excludes.
-5. **Acceptance criteria / success criteria**: Concrete verifiable checklist.
-6. **Mockups / references** (optional): Screenshots, sketches, or related issues/ADRs.
+1. **Stage 1 — Facilitated Feature Discovery (8 phases)** grounded in `ARCHITECTURE.md`, affected Nx packages, and `reasonry/` ADRs:
+   - Current system & motivation (including what must NOT break)
+   - Persona & surface boundaries
+   - Smallest valuable slice & Primary / Secondary / Guardrail success criteria
+   - Functional requirements (`FR-NNN` tagged `Change: new | modified | preserved`) & Given/When/Then `US-NN` user stories
+   - Socratic challenge round (one targeted counter-argument per `FR-NNN`)
+   - Business logic delta (one sentence or explicit infra-only note), backward-compatibility constraints & outside-observable NFRs
+   - Explicit non-goals (functional & non-functional)
+   - Soft-gate quality cross-check (flagging weak/missing items by name and routing accepted gaps to `## Open Questions`)
+   - Optional resumable checkpoints in `/tmp/issue-shaping/<slug>.md` for multi-session features
+2. **Stage 2 — Schema-Driven Output**:
+   - Run the thin-input heuristic check, implementation-leak lint, and never-invent guardrail (`## Open Questions`).
+   - Validate against [references/feature-prd-schema.md](references/feature-prd-schema.md).
+   - Write the PRD to `reasonry/output/documents/prd/<slug>.md` (following `reasonry/AGENTS.md` `_Source: <ID> §<Section>_` citations) for both **Tier 1** (compact PRD + matching GitHub Feature issue) and **Tier 2** (full 10-section brownfield PRD + linked GitHub Feature issue).
+   - Continue to **Step 2** (if mockups/screenshots apply), **Step 3 (Preview and Confirm)**, and **Step 4 (Publish)**.
 
 ---
 
