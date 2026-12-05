@@ -1,13 +1,16 @@
 ---
 doc_type: decision
 id: DEC-AIC-0027
-title: 'Decide a concept round by checking each core assertion on a larger local model'
+title: "Decide a concept round by checking each core assertion on a larger local model"
+summary: "Adds an optional local ollama.checkModel setting to evaluate concept-round core assertions on a stronger local model."
 status: accepted
-initiative: ai-coach
+initiative: "ai-coach"
+owners: ["PushBased"]
+reviewers: ["Maintainers"]
 date: 2026-10-26
-aliases: ['ADR-0027']
-tags: []
-links: ['DEC-AIC-0002', 'DEC-AIC-0005', 'DEC-AIC-0006', 'DEC-AIC-0014', 'DEC-AIC-0018', 'DEC-AIC-0024']
+aliases: ["ADR-0027"]
+tags: ["kind/decision", "topic/coach-sparring"]
+links: ["DEC-AIC-0002", "DEC-AIC-0005", "DEC-AIC-0006", "DEC-AIC-0014", "DEC-AIC-0018", "DEC-AIC-0024"]
 ---
 
 # DEC-AIC-0027: Decide a concept round by checking each core assertion on a larger local model

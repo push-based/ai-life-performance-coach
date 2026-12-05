@@ -1,13 +1,16 @@
 ---
 doc_type: decision
 id: DEC-AIC-0020
-title: 'Asking for help in study never costs an attempt, and a bad model reply never ends a session'
+title: "Asking for help in study never costs an attempt, and a bad model reply never ends a session"
+summary: "Recognizes learner help requests in study mode without counting them as failed attempts and guards sessions against malformed model replies."
 status: accepted
-initiative: ai-coach
+initiative: "ai-coach"
+owners: ["PushBased"]
+reviewers: ["Maintainers"]
 date: 2026-10-24
-aliases: ['ADR-0020']
-tags: []
-links: ['DEC-AIC-0017', 'DEC-AIC-0019']
+aliases: ["ADR-0020"]
+tags: ["kind/decision", "topic/coach-sparring"]
+links: ["DEC-AIC-0017", "DEC-AIC-0019"]
 ---
 
 # DEC-AIC-0020: Asking for help in study never costs an attempt, and a bad model reply never ends a session

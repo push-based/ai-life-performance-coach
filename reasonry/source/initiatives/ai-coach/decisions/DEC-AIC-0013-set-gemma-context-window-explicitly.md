@@ -2,12 +2,15 @@
 doc_type: decision
 id: DEC-AIC-0013
 title: "Set Gemma's context window explicitly and refuse prompts that would not fit"
+summary: "Configures Ollama num_ctx explicitly (16,384 tokens default) and refuses prompts that would exceed the context window."
 status: accepted
-initiative: ai-coach
+initiative: "ai-coach"
+owners: ["PushBased"]
+reviewers: ["Maintainers"]
 date: 2026-10-24
-aliases: ['ADR-0013']
-tags: []
-links: ['DEC-AIC-0002', 'DEC-AIC-0012']
+aliases: ["ADR-0013"]
+tags: ["kind/decision", "topic/coach-sparring"]
+links: ["DEC-AIC-0002", "DEC-AIC-0018"]
 ---
 
 # DEC-AIC-0013: Set Gemma's context window explicitly and refuse prompts that would not fit

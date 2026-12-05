@@ -5,11 +5,11 @@ title: "Keep the planning skills in .agents/skills for every agent"
 summary: "The planning skills move from .claude/skills/ to .agents/skills/, the folder most coding agents share, with a symlink per skill in .claude/skills/ for Claude Code, and the skills and docs stop assuming Claude Code."
 status: draft
 initiative: "ai-coach"
-owners: []
-reviewers: []
+owners: ["PushBased"]
+reviewers: ["Maintainers"]
 date: 2026-11-17
-links: ["DEC-AIC-0001","DEC-AIC-0030","DEC-AIC-0034"]
-tags: []
+tags: ["kind/decision", "topic/planning-skills", "topic/governance"]
+links: ["DEC-AIC-0001", "DEC-AIC-0030", "DEC-AIC-0060"]
 ---
 
 # DEC-AIC-0050: Keep the planning skills in .agents/skills for every agent

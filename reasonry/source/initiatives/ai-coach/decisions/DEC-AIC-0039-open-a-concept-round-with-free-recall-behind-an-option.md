@@ -1,13 +1,16 @@
 ---
 doc_type: decision
 id: DEC-AIC-0039
-title: 'Open a concept round with free recall, behind an option'
+title: "Open a concept round with free recall, behind an option"
+summary: "Adds a --free-recall flag to coach spar that opens a concept round with an unprompted recall question."
 status: accepted
-initiative: ai-coach
+initiative: "ai-coach"
+owners: ["PushBased"]
+reviewers: ["Maintainers"]
 date: 2026-11-09
-aliases: ['ADR-0039']
-tags: []
-links: ['DEC-AIC-0005', 'DEC-AIC-0014', 'DEC-AIC-0017', 'DEC-AIC-0027', 'DEC-AIC-0037']
+aliases: ["ADR-0039"]
+tags: ["kind/decision", "topic/coach-sparring", "topic/cli"]
+links: ["DEC-AIC-0005", "DEC-AIC-0014", "DEC-AIC-0017", "DEC-AIC-0027", "DEC-AIC-0037"]
 ---
 
 # DEC-AIC-0039: Open a concept round with free recall, behind an option

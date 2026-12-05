@@ -5,10 +5,11 @@ title: "Adopt an issue-first planning workflow with the create-issue multi-agent
 summary: "Establishes GitHub issues as the planning entry point for all work, ships the create-issue skill for Bug and Enhancement reporting (with a New Feature routing hook), and standardizes screenshot capture and attachment via GitHub's native user-attachments CDN without committing images to git."
 status: accepted
 initiative: "ai-coach"
-owners: ["ai-coach"]
-reviewers: ["ai-coach"]
+owners: ["PushBased"]
+reviewers: ["Maintainers"]
 date: 2026-12-05
-links: ["DEC-AIC-0001","DEC-AIC-0033","DEC-AIC-0050","DEC-AIC-0060","DEC-AIC-0065","DEC-AIC-0066"]
+tags: ["kind/decision", "topic/governance", "topic/planning-skills"]
+links: ["DEC-AIC-0001", "DEC-AIC-0033", "DEC-AIC-0050", "DEC-AIC-0060", "DEC-AIC-0065", "DEC-AIC-0066"]
 ---
 
 # DEC-AIC-0067: Adopt an issue-first planning workflow with the create-issue multi-agent skill and zero-bloat screenshot attachment

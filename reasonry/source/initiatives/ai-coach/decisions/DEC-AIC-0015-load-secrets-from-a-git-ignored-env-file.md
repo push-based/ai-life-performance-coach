@@ -1,13 +1,16 @@
 ---
 doc_type: decision
 id: DEC-AIC-0015
-title: 'Load secrets from a git-ignored .env file'
+title: "Load secrets from a git-ignored .env file"
+summary: "Loads runtime secrets from a git-ignored .env file via Node --env-file-if-exists without overriding existing environment variables."
 status: accepted
-initiative: ai-coach
+initiative: "ai-coach"
+owners: ["PushBased"]
+reviewers: ["Maintainers"]
 date: 2026-10-24
-aliases: ['ADR-0015']
-tags: []
-links: ['DEC-AIC-0002', 'DEC-AIC-0009']
+aliases: ["ADR-0015"]
+tags: ["kind/decision", "topic/cli", "topic/governance"]
+links: ["DEC-AIC-0002", "DEC-AIC-0009"]
 ---
 
 # DEC-AIC-0015: Load secrets from a git-ignored .env file

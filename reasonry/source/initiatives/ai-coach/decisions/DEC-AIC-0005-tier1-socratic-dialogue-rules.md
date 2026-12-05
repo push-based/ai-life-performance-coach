@@ -1,13 +1,16 @@
 ---
 doc_type: decision
 id: DEC-AIC-0005
-title: 'Run Tier 1 as a Socratic dialogue with banned buzzwords and bounded follow-ups'
+title: "Run Tier 1 as a Socratic dialogue with banned buzzwords and bounded follow-ups"
+summary: "Runs Tier 1 sparring as a bounded Socratic dialogue that probes central mechanisms and forbids hollow buzzwords."
 status: accepted
-initiative: ai-coach
+initiative: "ai-coach"
+owners: ["PushBased"]
+reviewers: ["Maintainers"]
 date: 2026-10-24
-aliases: ['ADR-0005']
-tags: []
-links: ['DEC-AIC-0002', 'DEC-AIC-0004']
+aliases: ["ADR-0005"]
+tags: ["kind/decision", "topic/coach-sparring"]
+links: ["DEC-AIC-0002", "DEC-AIC-0025"]
 ---
 
 # DEC-AIC-0005: Run Tier 1 as a Socratic dialogue with banned buzzwords and bounded follow-ups

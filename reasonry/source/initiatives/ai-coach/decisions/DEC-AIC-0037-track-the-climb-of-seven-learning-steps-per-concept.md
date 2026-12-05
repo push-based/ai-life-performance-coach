@@ -1,13 +1,16 @@
 ---
 doc_type: decision
 id: DEC-AIC-0037
-title: 'Track the climb of seven learning steps on each concept note'
+title: "Track the climb of seven learning steps on each concept note"
+summary: "Tracks a seven-step learning climb (read, group, generate, retrieve, elaborate, space, teach) per concept note in the domain."
 status: accepted
-initiative: ai-coach
+initiative: "ai-coach"
+owners: ["PushBased"]
+reviewers: ["Maintainers"]
 date: 2026-11-09
-aliases: ['ADR-0037']
-tags: []
-links: ['DEC-AIC-0003', 'DEC-AIC-0007', 'DEC-AIC-0023', 'DEC-AIC-0028']
+aliases: ["ADR-0037"]
+tags: ["kind/decision", "topic/coach-sparring", "topic/architecture"]
+links: ["DEC-AIC-0048", "DEC-AIC-0007", "DEC-AIC-0023", "DEC-AIC-0028"]
 ---
 
 # DEC-AIC-0037: Track the climb of seven learning steps on each concept note

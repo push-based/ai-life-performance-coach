@@ -2,12 +2,15 @@
 doc_type: decision
 id: DEC-AIC-0017
 title: "Study the gaps of a failed round with hints and the author's own words"
+summary: "Adds coach study to drill the recorded gaps of a failed round using targeted hints and quoted author passages."
 status: accepted
-initiative: ai-coach
+initiative: "ai-coach"
+owners: ["PushBased"]
+reviewers: ["Maintainers"]
 date: 2026-10-24
-aliases: ['ADR-0017']
-tags: []
-links: ['DEC-AIC-0004', 'DEC-AIC-0005', 'DEC-AIC-0009', 'DEC-AIC-0012', 'DEC-AIC-0016']
+aliases: ["ADR-0017"]
+tags: ["kind/decision", "topic/coach-sparring", "topic/cli"]
+links: ["DEC-AIC-0025", "DEC-AIC-0005", "DEC-AIC-0009", "DEC-AIC-0018", "DEC-AIC-0024"]
 ---
 
 # DEC-AIC-0017: Study the gaps of a failed round with hints and the author's own words

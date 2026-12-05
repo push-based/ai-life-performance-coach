@@ -5,10 +5,11 @@ title: "Migrate the knowledge base to the Reasonry npm package"
 summary: "The decision-record knowledge base moves from kb/ (docs-mcp 3 / kb-kit) to reasonry/ using the public @push-based/reasonry v2 npm package, with reasonry check enforced in CI."
 status: accepted
 initiative: "ai-coach"
-owners: ["ai-coach"]
-reviewers: ["ai-coach"]
+owners: ["PushBased"]
+reviewers: ["Maintainers"]
 date: 2026-12-04
-links: ["DEC-AIC-0001","DEC-AIC-0048","DEC-AIC-0049"]
+tags: ["kind/decision", "topic/governance", "topic/architecture"]
+links: ["DEC-AIC-0001", "DEC-AIC-0048"]
 ---
 
 # DEC-AIC-0065: Migrate the knowledge base to the Reasonry npm package

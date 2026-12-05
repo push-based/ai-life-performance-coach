@@ -1,13 +1,16 @@
 ---
 doc_type: decision
 id: DEC-AIC-0022
-title: 'Ask which knowledge notes to keep before archiving a project'
+title: "Ask which knowledge notes to keep before archiving a project"
+summary: "Prompts the learner to choose which knowledge notes to preserve in Resources before archiving a finished project."
 status: accepted
-initiative: ai-coach
+initiative: "ai-coach"
+owners: ["PushBased"]
+reviewers: ["Maintainers"]
 date: 2026-10-25
-aliases: ['ADR-0022']
-tags: []
-links: ['DEC-AIC-0003', 'DEC-AIC-0009', 'DEC-AIC-0018']
+aliases: ["ADR-0022"]
+tags: ["kind/decision", "topic/cli", "topic/vault-mcp"]
+links: ["DEC-AIC-0048", "DEC-AIC-0009", "DEC-AIC-0018"]
 ---
 
 # DEC-AIC-0022: Ask which knowledge notes to keep before archiving a project

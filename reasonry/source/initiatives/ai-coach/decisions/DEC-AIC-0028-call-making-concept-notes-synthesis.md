@@ -1,13 +1,16 @@
 ---
 doc_type: decision
 id: DEC-AIC-0028
-title: 'Call making concept notes synthesis, and keep distillation for marking'
+title: "Call making concept notes synthesis, and keep distillation for marking"
+summary: "Standardizes terminology so distill refers to marking chapters in Obsidian and synthesize refers to turning marks into concept notes."
 status: accepted
-initiative: ai-coach
+initiative: "ai-coach"
+owners: ["PushBased"]
+reviewers: ["Maintainers"]
 date: 2026-10-27
-aliases: ['ADR-0028']
-tags: []
-links: ['DEC-AIC-0023']
+aliases: ["ADR-0028"]
+tags: ["kind/decision", "topic/coach-sparring", "topic/cli"]
+links: ["DEC-AIC-0023"]
 ---
 
 # DEC-AIC-0028: Call making concept notes synthesis, and keep distillation for marking

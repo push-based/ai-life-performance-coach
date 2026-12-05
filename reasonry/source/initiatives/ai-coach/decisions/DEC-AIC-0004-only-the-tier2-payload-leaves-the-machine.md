@@ -1,14 +1,17 @@
 ---
 doc_type: decision
 id: DEC-AIC-0004
-title: 'Only the Tier 2 payload leaves the machine'
+title: "Only the Tier 2 payload leaves the machine"
+summary: "Restricts outbound data sent to the online judge strictly to the anonymized Tier2Payload of challenges and learner answers."
 status: superseded
-initiative: ai-coach
+initiative: "ai-coach"
+owners: ["PushBased"]
+reviewers: ["Maintainers"]
 date: 2026-10-24
-succeeded_by: ['DEC-AIC-0021']
-aliases: ['ADR-0004']
-tags: []
-links: ['DEC-AIC-0002', 'DEC-AIC-0005', 'DEC-AIC-0006', 'DEC-AIC-0010']
+aliases: ["ADR-0004"]
+tags: ["kind/decision", "topic/coach-sparring", "topic/architecture"]
+links: ["DEC-AIC-0002", "DEC-AIC-0005", "DEC-AIC-0006", "DEC-AIC-0010"]
+succeeded_by: ["DEC-AIC-0021"]
 ---
 
 # DEC-AIC-0004: Only the Tier 2 payload leaves the machine

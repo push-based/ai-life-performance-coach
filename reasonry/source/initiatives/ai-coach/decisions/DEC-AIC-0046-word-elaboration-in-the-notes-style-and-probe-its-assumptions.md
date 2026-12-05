@@ -2,12 +2,15 @@
 doc_type: decision
 id: DEC-AIC-0046
 title: "Word Elaborate in the note's coaching style, and probe the reasons and assumptions behind each answer"
+summary: "Amends DEC-AIC-0041 so coach elaborate matches the note coaching style and probes reasons and assumptions behind each answer."
 status: accepted
-initiative: ai-coach
+initiative: "ai-coach"
+owners: ["PushBased"]
+reviewers: ["Maintainers"]
 date: 2026-11-10
-aliases: ['ADR-0046']
-tags: []
-links: ['DEC-AIC-0005', 'DEC-AIC-0019', 'DEC-AIC-0025', 'DEC-AIC-0037', 'DEC-AIC-0041']
+aliases: ["ADR-0046"]
+tags: ["kind/decision", "topic/coach-sparring"]
+links: ["DEC-AIC-0005", "DEC-AIC-0019", "DEC-AIC-0025", "DEC-AIC-0037", "DEC-AIC-0041"]
 ---
 
 # DEC-AIC-0046: Word Elaborate in the note's coaching style, and probe the reasons and assumptions behind each answer

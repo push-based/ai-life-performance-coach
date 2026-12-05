@@ -1,14 +1,17 @@
 ---
 doc_type: decision
 id: DEC-AIC-0029
-title: 'Plan the vault with agent skills that use only the vault tools'
+title: "Plan the vault with agent skills that use only the vault tools"
+summary: "Implements year-to-day vault planning as agent skills communicating solely through vault MCP tools rather than CLI commands."
 status: superseded
-initiative: ai-coach
+initiative: "ai-coach"
+owners: ["PushBased"]
+reviewers: ["Maintainers"]
 date: 2026-11-01
-succeeded_by: ['DEC-AIC-0030']
-aliases: ['ADR-0029']
-tags: []
-links: ['DEC-AIC-0003', 'DEC-AIC-0009', 'DEC-AIC-0001']
+aliases: ["ADR-0029"]
+tags: ["kind/decision", "topic/planning-skills", "topic/vault-mcp"]
+links: ["DEC-AIC-0003", "DEC-AIC-0009", "DEC-AIC-0001"]
+succeeded_by: ["DEC-AIC-0030"]
 ---
 
 # DEC-AIC-0029: Plan the vault with agent skills that use only the vault tools

@@ -1,13 +1,16 @@
 ---
 doc_type: decision
 id: DEC-AIC-0009
-title: 'Drive the coach from a terminal CLI that previews every write'
+title: "Drive the coach from a terminal CLI that previews every write"
+summary: "Drives ai-coach from a terminal CLI that previews every mutating vault action before writing."
 status: accepted
-initiative: ai-coach
+initiative: "ai-coach"
+owners: ["PushBased"]
+reviewers: ["Maintainers"]
 date: 2026-10-24
-aliases: ['ADR-0009']
-tags: []
-links: ['DEC-AIC-0003', 'DEC-AIC-0008']
+aliases: ["ADR-0009"]
+tags: ["kind/decision", "topic/cli"]
+links: ["DEC-AIC-0048", "DEC-AIC-0051"]
 ---
 
 # DEC-AIC-0009: Drive the coach from a terminal CLI that previews every write

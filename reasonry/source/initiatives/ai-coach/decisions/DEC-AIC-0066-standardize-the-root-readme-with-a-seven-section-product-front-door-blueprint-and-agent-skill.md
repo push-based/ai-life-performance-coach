@@ -5,10 +5,11 @@ title: "Standardize the root README with a seven-section product front-door blue
 summary: "Extends DEC-AIC-0060 by defining a repo-specific seven-section product front-door blueprint for the root README.md, shipping it as the multi-agent root-readme skill, and relocating internal file-level provenance (Code from kb-template) to ARCHITECTURE.md."
 status: accepted
 initiative: "ai-coach"
-owners: ["ai-coach"]
-reviewers: ["ai-coach"]
+owners: ["PushBased"]
+reviewers: ["Maintainers"]
 date: 2026-12-04
-links: ["DEC-AIC-0001","DEC-AIC-0050","DEC-AIC-0060","DEC-AIC-0065"]
+tags: ["kind/decision", "topic/docs", "topic/governance"]
+links: ["DEC-AIC-0001", "DEC-AIC-0050", "DEC-AIC-0060", "DEC-AIC-0065"]
 ---
 
 # DEC-AIC-0066: Standardize the root README with a seven-section product front-door blueprint and agent skill

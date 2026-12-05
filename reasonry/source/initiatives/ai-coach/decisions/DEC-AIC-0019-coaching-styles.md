@@ -1,13 +1,16 @@
 ---
 doc_type: decision
 id: DEC-AIC-0019
-title: 'Coach in one of four styles, chosen per note'
+title: "Coach in one of four styles, chosen per note"
+summary: "Defines four domain-owned coaching styles (feynman, socratic, applied, formal) selectable per note with distinct probing rules."
 status: accepted
-initiative: ai-coach
+initiative: "ai-coach"
+owners: ["PushBased"]
+reviewers: ["Maintainers"]
 date: 2026-10-24
-aliases: ['ADR-0019']
-tags: []
-links: ['DEC-AIC-0005', 'DEC-AIC-0014', 'DEC-AIC-0017', 'DEC-AIC-0018']
+aliases: ["ADR-0019"]
+tags: ["kind/decision", "topic/coach-sparring"]
+links: ["DEC-AIC-0005", "DEC-AIC-0014", "DEC-AIC-0017", "DEC-AIC-0018"]
 ---
 
 # DEC-AIC-0019: Coach in one of four styles, chosen per note

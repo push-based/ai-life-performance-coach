@@ -5,11 +5,11 @@ title: "Establish Angular frontend architecture standards, UI component types, a
 summary: "Codifies layer responsibilities, UI component types (primitives, composite/wrapper UI components, and layout shells — all free of data-access), component standards (OnPush, separate CSS files with zero inline styles, external HTML templates over ~40 lines, ~250 LOC soft cap, lazy routes), and automated Angular ESLint, typecheck, and Vitest guardrails across apps/vault-view and libs/vault-view/*."
 status: draft
 initiative: "ai-coach"
-owners: ["<team/org>"]
-reviewers: []
+owners: ["PushBased"]
+reviewers: ["Maintainers"]
 date: 2026-11-30
-links: ["DEC-AIC-0011","DEC-AIC-0051","DEC-AIC-0059","DEC-AIC-0060","DEC-AIC-0061"]
-tags: ["architecture","angular","vault-view","linting","testing"]
+tags: ["kind/decision", "topic/vault-view", "topic/architecture"]
+links: ["DEC-AIC-0011", "DEC-AIC-0051", "DEC-AIC-0059", "DEC-AIC-0060", "DEC-AIC-0061"]
 ---
 
 # DEC-AIC-0062: Establish Angular frontend architecture standards, UI component types, and Nx guardrails for vault-view

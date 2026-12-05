@@ -1,13 +1,16 @@
 ---
 doc_type: decision
 id: DEC-AIC-0048
-title: 'Keep the vault server in this repository, behind the same MCP boundary'
+title: "Keep the vault server in this repository, behind the same MCP boundary"
+summary: "Brings the vault engine and MCP server inside this monorepo while preserving the strict MCP boundary with ai-coach."
 status: accepted
-initiative: ai-coach
+initiative: "ai-coach"
+owners: ["PushBased"]
+reviewers: ["Maintainers"]
 date: 2026-11-15
-aliases: ['ADR-0048']
-tags: []
-links: ['DEC-AIC-0007', 'DEC-AIC-0008', 'DEC-AIC-0009', 'DEC-AIC-0010', 'DEC-AIC-0011', 'DEC-AIC-0033']
+aliases: ["ADR-0048"]
+tags: ["kind/decision", "topic/vault-mcp", "topic/architecture"]
+links: ["DEC-AIC-0007", "DEC-AIC-0051", "DEC-AIC-0009", "DEC-AIC-0010", "DEC-AIC-0011", "DEC-AIC-0033"]
 ---
 
 # DEC-AIC-0048: Keep the vault server in this repository, behind the same MCP boundary

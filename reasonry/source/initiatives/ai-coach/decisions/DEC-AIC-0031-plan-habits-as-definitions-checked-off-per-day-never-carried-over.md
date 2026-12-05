@@ -1,13 +1,16 @@
 ---
 doc_type: decision
 id: DEC-AIC-0031
-title: 'Plan habits as definitions checked off per day, never carried over'
+title: "Plan habits as definitions checked off per day, never carried over"
+summary: "Models habits as recurring definitions checked off per day plan and never rolled over when missed."
 status: accepted
-initiative: ai-coach
+initiative: "ai-coach"
+owners: ["PushBased"]
+reviewers: ["Maintainers"]
 date: 2026-11-02
-aliases: ['ADR-0031']
-tags: []
-links: ['DEC-AIC-0030', 'DEC-AIC-0029', 'DEC-AIC-0003']
+aliases: ["ADR-0031"]
+tags: ["kind/decision", "topic/planning-skills"]
+links: ["DEC-AIC-0030", "DEC-AIC-0048"]
 ---
 
 # DEC-AIC-0031: Plan habits as definitions checked off per day, never carried over

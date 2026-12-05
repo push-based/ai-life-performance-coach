@@ -5,11 +5,11 @@ title: "Migrate the vault view to an Angular layered application with frontend-o
 summary: "The vault view UI grew to over 7,400 lines of untyped vanilla HTML and JavaScript inside libs/vault/adapter-view/assets alongside a separate Angular climb-board app. We introduce a single Angular 21 layered application (scope:vault-view, architecture:layered) with strict frontend-owned HTTP DTOs, built as an Nx task dependency of vault-adapter-view and migrated incrementally across six pull requests while keeping scope:vault strictly hexagonal."
 status: draft
 initiative: "ai-coach"
-owners: ["<team/org>"]
-reviewers: []
+owners: ["PushBased"]
+reviewers: ["Maintainers"]
 date: 2026-11-25
-links: ["DEC-AIC-0051","DEC-AIC-0052"]
-tags: ["view","architecture","angular"]
+tags: ["kind/decision", "topic/vault-view", "topic/architecture"]
+links: ["DEC-AIC-0051", "DEC-AIC-0052"]
 ---
 
 # DEC-AIC-0059: Migrate the vault view to an Angular layered application with frontend-owned DTOs

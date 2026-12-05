@@ -1,13 +1,16 @@
 ---
 doc_type: decision
 id: DEC-AIC-0044
-title: 'Teach a student that knows only the title and one misconception'
+title: "Teach a student that knows only the title and one misconception"
+summary: "Adds coach teach to simulate explaining a concept to a student who knows only its title and holds one misconception."
 status: accepted
-initiative: ai-coach
+initiative: "ai-coach"
+owners: ["PushBased"]
+reviewers: ["Maintainers"]
 date: 2026-11-09
-aliases: ['ADR-0044']
-tags: []
-links: ['DEC-AIC-0019', 'DEC-AIC-0027', 'DEC-AIC-0037', 'DEC-AIC-0038']
+aliases: ["ADR-0044"]
+tags: ["kind/decision", "topic/coach-sparring", "topic/cli"]
+links: ["DEC-AIC-0019", "DEC-AIC-0027", "DEC-AIC-0037", "DEC-AIC-0038"]
 ---
 
 # DEC-AIC-0044: Teach a student that knows only the title and one misconception

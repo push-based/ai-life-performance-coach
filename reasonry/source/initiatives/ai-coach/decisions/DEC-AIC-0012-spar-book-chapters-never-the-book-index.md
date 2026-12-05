@@ -1,14 +1,17 @@
 ---
 doc_type: decision
 id: DEC-AIC-0012
-title: 'Spar book chapters, never the book index'
+title: "Spar book chapters, never the book index"
+summary: "Treats individual book chapter notes—never the book index—as the unit of sparring and review scheduling."
 status: superseded
-initiative: ai-coach
+initiative: "ai-coach"
+owners: ["PushBased"]
+reviewers: ["Maintainers"]
 date: 2026-10-24
-succeeded_by: ['DEC-AIC-0018']
-aliases: ['ADR-0012']
-tags: []
-links: ['DEC-AIC-0003', 'DEC-AIC-0005', 'DEC-AIC-0013']
+aliases: ["ADR-0012"]
+tags: ["kind/decision", "topic/coach-sparring"]
+links: ["DEC-AIC-0003", "DEC-AIC-0005", "DEC-AIC-0013"]
+succeeded_by: ["DEC-AIC-0018"]
 ---
 
 # DEC-AIC-0012: Spar book chapters, never the book index

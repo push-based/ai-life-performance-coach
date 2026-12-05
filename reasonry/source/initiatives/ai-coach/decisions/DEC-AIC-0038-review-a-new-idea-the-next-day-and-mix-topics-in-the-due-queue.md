@@ -1,13 +1,16 @@
 ---
 doc_type: decision
 id: DEC-AIC-0038
-title: 'Review a new idea the next day, and mix topics in the due queue'
+title: "Review a new idea the next day, and mix topics in the due queue"
+summary: "Schedules a concept first review for the next day (firstReviewDays: 1) and interleaves topics in the due queue."
 status: accepted
-initiative: ai-coach
+initiative: "ai-coach"
+owners: ["PushBased"]
+reviewers: ["Maintainers"]
 date: 2026-11-09
-aliases: ['ADR-0038']
-tags: []
-links: ['DEC-AIC-0007', 'DEC-AIC-0037']
+aliases: ["ADR-0038"]
+tags: ["kind/decision", "topic/coach-sparring"]
+links: ["DEC-AIC-0007", "DEC-AIC-0037"]
 ---
 
 # DEC-AIC-0038: Review a new idea the next day, and mix topics in the due queue

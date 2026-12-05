@@ -5,11 +5,11 @@ title: "Show notes in a project folder apart from the project in the vault graph
 summary: "The vault graph put every note in a project folder that was not a workstream or a plan into the Projects category, so a working note such as a talk outline looked and behaved like the project itself. Only a project's own note, named after its folder, now counts as the project; other notes in a project folder get their own Project notes category with its own colour and no project focus behaviour."
 status: accepted
 initiative: "ai-coach"
-owners: []
-reviewers: []
+owners: ["PushBased"]
+reviewers: ["Maintainers"]
 date: 2026-11-23
-links: ["DEC-KI-0062","DEC-AIC-0053","DEC-AIC-0054"]
-tags: ["view","planning"]
+tags: ["kind/decision", "topic/vault-view"]
+links: ["DEC-KI-0062", "DEC-AIC-0053", "DEC-AIC-0054"]
 ---
 
 # DEC-AIC-0057: Show notes in a project folder apart from the project in the vault graph

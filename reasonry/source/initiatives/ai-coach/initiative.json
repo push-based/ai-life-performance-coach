@@ -2,6 +2,18 @@
   "name": "ai-coach",
   "prefix": "AIC",
   "domain": "Building and changing ai-coach, the study partner that makes you explain what you have read",
-  "tags": [],
-  "recommends": []
+  "tags": [
+    "kind/decision",
+    "topic/architecture",
+    "topic/coach-sparring",
+    "topic/cli",
+    "topic/vault-mcp",
+    "topic/planning-skills",
+    "topic/vault-view",
+    "topic/docs",
+    "topic/governance"
+  ],
+  "recommends": [
+    "summary"
+  ]
 }

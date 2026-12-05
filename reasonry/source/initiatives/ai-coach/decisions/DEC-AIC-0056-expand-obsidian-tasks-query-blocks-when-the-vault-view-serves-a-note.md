@@ -5,11 +5,11 @@ title: "Expand Obsidian Tasks query blocks when the vault view serves a note"
 summary: "Day and week plans list their tasks through Obsidian Tasks query blocks, which the vault view showed as raw code. The view now expands a supported subset of the Tasks query language (state, scheduled and done dates and periods, path filters, grouping by folder and filename) into the matching task lines when it serves a note, and leaves any block with an unsupported directive untouched."
 status: accepted
 initiative: "ai-coach"
-owners: []
-reviewers: []
+owners: ["PushBased"]
+reviewers: ["Maintainers"]
 date: 2026-11-23
-links: ["DEC-KI-0062","DEC-KI-0063","DEC-AIC-0052","DEC-AIC-0054","DEC-AIC-0055"]
-tags: ["planning","tasks","view"]
+tags: ["kind/decision", "topic/vault-view", "topic/vault-mcp"]
+links: ["DEC-KI-0062", "DEC-KI-0063", "DEC-AIC-0052", "DEC-AIC-0054", "DEC-AIC-0055"]
 ---
 
 # DEC-AIC-0056: Expand Obsidian Tasks query blocks when the vault view serves a note

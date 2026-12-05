@@ -5,11 +5,11 @@ title: "Organize workspace into apps and libs with hexagonal and layered module 
 summary: "All executable code and libraries move out of packages/ into apps/ and domain-grouped libs/, while non-code content stays at root (kb/, docs/). Two architectural styles coexist under @nx/enforce-module-boundaries: architecture:hexagonal for backend domains (coach and vault) and architecture:layered (feat, ui, data-access, util) for frontend apps, isolated by scope:* with an optional pure scope:shared utility layer."
 status: accepted
 initiative: "ai-coach"
-owners: []
-reviewers: []
+owners: ["PushBased"]
+reviewers: ["Maintainers"]
 date: 2026-11-20
-links: ["DEC-AIC-0001","DEC-AIC-0008","DEC-AIC-0032","DEC-AIC-0048","DEC-AIC-0049"]
-tags: []
+tags: ["kind/decision", "topic/architecture"]
+links: ["DEC-AIC-0001", "DEC-AIC-0032", "DEC-AIC-0048", "DEC-AIC-0065"]
 ---
 
 # DEC-AIC-0051: Organize workspace into apps and libs with hexagonal and layered module boundaries

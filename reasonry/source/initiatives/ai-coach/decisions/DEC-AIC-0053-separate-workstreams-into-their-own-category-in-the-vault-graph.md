@@ -5,11 +5,11 @@ title: "Separate workstreams into their own category in the vault graph"
 summary: "Notes under 1.Projects/<Project>/Workstreams/ were previously rendered in the vault graph as Projects because graph categorization read only the top-level PARA bucket. VaultViewGraph nodes now carry a workstream boolean computed by isWorkstreamPath in libs/vault/domain, and the vault graph view displays active workstreams in their own Workstreams category with its own colour, filter chip, layout anchor and overview count while keeping ParaBucket unchanged and archived workstreams under Archive."
 status: accepted
 initiative: "ai-coach"
-owners: []
-reviewers: []
+owners: ["PushBased"]
+reviewers: ["Maintainers"]
 date: 2026-11-21
-links: ["DEC-AIC-0048","DEC-AIC-0052","DEC-KI-0062"]
-tags: []
+tags: ["kind/decision", "topic/vault-view"]
+links: ["DEC-AIC-0048", "DEC-AIC-0052", "DEC-KI-0062"]
 ---
 
 # DEC-AIC-0053: Separate workstreams into their own category in the vault graph
