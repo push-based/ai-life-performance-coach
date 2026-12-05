@@ -2,6 +2,20 @@
 
 How to build, test and change ai-coach. For how it's put together, read [ARCHITECTURE.md](ARCHITECTURE.md) first; for why, the [decision records](reasonry/README.md).
 
+## Issues
+
+Start every change from a [GitHub issue](https://github.com/push-based/ai-life-performance-coach/issues/new/choose). Issues are the planning entry point for both contributors and maintainers, so work stays scoped and verifiable before code is written.
+
+Blank issues are disabled (`.github/ISSUE_TEMPLATE/config.yml`). Pick the form that matches what you want to change:
+
+| Issue form      | Template file                            | Auto-label    | When to use it                                                                                                                                                        |
+| --------------- | ---------------------------------------- | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Bug Report**  | `.github/ISSUE_TEMPLATE/bug_report.yml`  | `bug`         | Something is broken, crashes, or regressed. Include reproduction steps, expected behavior, and screenshots or terminal output when helpful.                           |
+| **Enhancement** | `.github/ISSUE_TEMPLATE/enhancement.yml` | `enhancement` | Something already works, but can be improved functionally, visually, or in DX/workflow. Include current behavior, visuals of the current state, and desired behavior. |
+| **New Feature** | `.github/ISSUE_TEMPLATE/new_feature.yml` | `feature`     | You are proposing a new capability or user flow. Spell out the problem, proposed flow, scope and preserved behavior, non-goals, and acceptance criteria.              |
+
+Issues can also carry secondary labels such as `documentation`, `refactor`, `architecture`, or `good first issue`. Reference the issue number in your pull request (for example, `Closes #123`).
+
 ## Build and test
 
 The workspace is an [Nx](https://nx.dev) monorepo. After `npm install`:

@@ -1,0 +1,68 @@
+name: New Feature
+description: Propose a new capability or user workflow for ai-coach
+labels: ['feature']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form to propose a brand-new capability. Clearly defining scope, preserved behavior, and non-goals helps keep planning and implementation focused.
+
+  - type: textarea
+    id: problem-motivation
+    attributes:
+      label: Problem & motivation
+      description: Who has this pain, what is missing today, and why does it matter now?
+      placeholder: Describe the user problem and why solving it matters...
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposed-capability
+    attributes:
+      label: Proposed capability / user flow
+      description: What will the user be able to do once this ships? Walk through the expected flow.
+      placeholder: |
+        1. The user runs / opens ...
+        2. ai-coach responds by ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: scope-preserved-behavior
+    attributes:
+      label: Scope & preserved behavior
+      description: What is new or modified, and what existing behavior must not break?
+      placeholder: |
+        - In scope: ...
+        - Must keep working: ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: non-goals
+    attributes:
+      label: Non-goals
+      description: What does this feature explicitly exclude so the scope stays tight?
+      placeholder: Out of scope for this issue...
+    validations:
+      required: false
+
+  - type: textarea
+    id: acceptance-criteria
+    attributes:
+      label: Acceptance criteria / success criteria
+      description: How will we verify this feature is complete?
+      placeholder: |
+        - [ ] ...
+        - [ ] ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: mockups-references
+    attributes:
+      label: Mockups / references
+      description: Optional screenshots, sketches, links to related issues, or decision records.
+      placeholder: Paste links or drag and drop visuals here...
+    validations:
+      required: false
