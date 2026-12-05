@@ -28,7 +28,7 @@ All work starts from a GitHub issue shaped against `.github/ISSUE_TEMPLATE/*.yml
 
 # Architecture decisions
 
-Every important or major change ships with a decision record in the knowledge base in `reasonry/`, in the same commit; DEC-AIC-0001 lists what counts and DEC-AIC-0065 (superseding DEC-AIC-0049) says how the knowledge base works. `reasonry/` is a [Reasonry](https://github.com/push-based/reasonry) workspace (`@push-based/reasonry`): read `reasonry/AGENTS.md` before working in it. Find and read decisions with the `reasonry-keeper` MCP server (`search`, `read_document`) or in `reasonry/source/initiatives/ai-coach/decisions/`. Write a new decision with that server's `upsert_document` tool or `npx reasonry upsert`, never by copying a file, and never rewrite an accepted decision: supersede it with a new one. Run `npx reasonry check` after changing it. Source code carries no comments (DEC-AIC-0011).
+Every important or major change ships with a decision record in the knowledge base in `reasonry/`, in the same commit; DEC-AIC-0001 lists what counts and DEC-AIC-0065 (superseding DEC-AIC-0049) says how the knowledge base works. `reasonry/` is a [Reasonry](https://github.com/push-based/reasonry) workspace (`@push-based/reasonry`): read `reasonry/AGENTS.md` before working in it. Find and read decisions with the `reasonry-keeper` MCP server (`search`, `read_document`) or in `reasonry/source/initiatives/ai-coach/decisions/`. Write a new decision with that server's `upsert_document` tool or `npx reasonry upsert`, never by copying a file, and never rewrite an accepted decision: supersede it with a new one. Run `npm run kb:check` (`npx reasonry check --strict`) after changing it. Source code carries no comments (DEC-AIC-0011).
 
 # Commits
 

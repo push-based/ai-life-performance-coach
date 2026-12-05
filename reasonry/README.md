@@ -52,6 +52,5 @@ and save the stanza it returns in the repository's `AGENTS.md` file.
 
 ## Checks
 
-To check the workspace, run `npx reasonry check` (or `npm run kb:check`). To keep a failing document out of a commit, run
-`npx reasonry check --strict` from a pre-commit hook: `--strict` fails on warnings too. To upgrade a
+To check the workspace, run `npm run kb:check` (which executes `reasonry check --strict` and fails on warnings as well as errors). CI enforces `npm run kb:check` on every push and pull request. To upgrade a
 workspace written for an older version of the engine, run `npx reasonry migrate`.

@@ -4,7 +4,7 @@
   "license": "MIT",
   "scripts": {
     "coach": "node --env-file-if-exists=.env apps/cli/dist/main.js",
-    "kb:check": "reasonry check"
+    "kb:check": "reasonry check --strict"
   },
   "private": true,
   "devDependencies": {
