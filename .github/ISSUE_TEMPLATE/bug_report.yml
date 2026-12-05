@@ -1,0 +1,77 @@
+name: Bug Report
+description: Report broken behavior, crashes, or regressions in ai-coach
+labels: ['bug']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug! Please share enough detail so someone can reproduce and verify the fix.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area / package
+      description: Which part of ai-coach is affected?
+      options:
+        - cli
+        - vault-view
+        - vault-mcp-server
+        - vault-view-server
+        - docs
+        - agent-skills
+        - other
+    validations:
+      required: true
+
+  - type: textarea
+    id: what-is-not-working
+    attributes:
+      label: What is not working
+      description: A clear, concise description of the broken behavior.
+      placeholder: Describe what happened instead of what you expected...
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps-to-reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Exact steps, commands, or interactions to trigger the issue.
+      placeholder: |
+        1. Run `...`
+        2. Navigate to `...`
+        3. Observe `...`
+    validations:
+      required: true
+
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Screenshots / terminal output
+      description: Drag and drop screenshots or paste relevant terminal output, stack traces, or logs. For UI issues, a screenshot of the broken state helps a lot.
+      placeholder: Paste terminal output or drag and drop screenshots here...
+    validations:
+      required: false
+
+  - type: textarea
+    id: expected-behavior
+    attributes:
+      label: How it should work
+      description: Describe the expected behavior and acceptance criteria for the fix.
+      placeholder: |
+        - Expected behavior: ...
+        - Acceptance criteria: ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Include OS, Node.js version, and browser or AI agent harness if relevant.
+      placeholder: |
+        - OS: (e.g. macOS 15, Ubuntu 24.04)
+        - Node.js: (e.g. v22.x)
+        - Browser / agent harness: (e.g. Chrome 130, Claude Code, Cursor)
+    validations:
+      required: false

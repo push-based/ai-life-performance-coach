@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation
+    url: https://push-based.github.io/ai-life-performance-coach/
+    about: Read the user guides, architecture overview, and decision records before opening an issue.
+  - name: Contributing Guide
+    url: https://github.com/push-based/ai-life-performance-coach/blob/main/CONTRIBUTING.md
+    about: Learn how the issue-first workflow, builds, tests, and pull requests work in this repository.

@@ -1,0 +1,67 @@
+name: Enhancement
+description: Improve something that already works — functionally, visually, or in developer experience
+labels: ['enhancement']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form when an existing feature works today, but could be clearer, faster, nicer to look at, or easier to use.
+
+  - type: dropdown
+    id: enhancement-type
+    attributes:
+      label: Enhancement type
+      description: What kind of improvement is this?
+      options:
+        - Functional
+        - Visual / UI
+        - Both (Functional & Visual)
+        - DX / Workflow
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area / package
+      description: Which part of ai-coach does this improve?
+      options:
+        - cli
+        - vault-view
+        - vault-mcp-server
+        - vault-view-server
+        - docs
+        - agent-skills
+        - other
+    validations:
+      required: true
+
+  - type: textarea
+    id: current-behavior
+    attributes:
+      label: Current behavior
+      description: Describe what works today and where it falls short.
+      placeholder: Today it does X, which makes Y harder because...
+    validations:
+      required: true
+
+  - type: textarea
+    id: visuals
+    attributes:
+      label: Screenshots / visuals
+      description: Attach a screenshot of the current state and, if helpful, a reference image or mockup of the improvement.
+      placeholder: Drag and drop screenshots or mockups here...
+    validations:
+      required: false
+
+  - type: textarea
+    id: desired-behavior
+    attributes:
+      label: Desired behavior
+      description: Describe how it should work or look better, along with concrete acceptance criteria.
+      placeholder: |
+        - Desired behavior: ...
+        - Acceptance criteria:
+          - [ ] ...
+    validations:
+      required: true
