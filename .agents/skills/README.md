@@ -43,10 +43,11 @@ When a request spans periods, the skills run from the largest down: a year befor
 
 Alongside the planning skills, `.agents/skills/` also holds shared contributor skills for working in this repository:
 
-| Skill            | Say                                                          | It                                                                                                                                                                                                                                                                                                        |
-| ---------------- | ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `package-readme` | "write the README for this package", "update package README" | authors or reviews `apps/*/README.md` and `libs/*/*/README.md` using the eight-section architectural blueprint ([DEC-AIC-0060](../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0060-standardize-documentation-roles-and-package-readmes-with-an-eight-section-blueprint-and-agent-skill.md)) |
-| `root-readme`    | "update the main README", "review root README"               | authors or reviews the root `README.md` using the seven-section product front-door blueprint ([DEC-AIC-0066](../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0066-standardize-the-root-readme-with-a-seven-section-product-front-door-blueprint-and-agent-skill.md))                         |
+| Skill            | Say                                                          | It                                                                                                                                                                                                                                                                                                                                        |
+| ---------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `package-readme` | "write the README for this package", "update package README" | authors or reviews `apps/*/README.md` and `libs/*/*/README.md` using the eight-section architectural blueprint ([DEC-AIC-0060](../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0060-standardize-documentation-roles-and-package-readmes-with-an-eight-section-blueprint-and-agent-skill.md))                                 |
+| `root-readme`    | "update the main README", "review root README"               | authors or reviews the root `README.md` using the seven-section product front-door blueprint ([DEC-AIC-0066](../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0066-standardize-the-root-readme-with-a-seven-section-product-front-door-blueprint-and-agent-skill.md))                                                         |
+| `create-issue`   | "create an issue", "file a bug", "open an enhancement"       | guides Bug, Enhancement, and New Feature issue creation with screenshot capture, preview-before-publish, and `gh issue create` ([DEC-AIC-0067](../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0067-adopt-an-issue-first-planning-workflow-with-the-create-issue-multi-agent-skill-and-zero-bloat-screenshot-attachment.md)) |
 
 ---
 
@@ -142,9 +143,11 @@ To keep your own rules out of a public fork, add `.agents/skills/vault-planning/
 ├── plan-day/  plan-week/  plan-month/  plan-quarter/  plan-year/
 ├── add-task/  set-goal/  organize-projects/
 ├── review-period/
-└── package-readme/      eight-section blueprint for apps/*/README.md and libs/*/*/README.md
+├── package-readme/      eight-section blueprint for apps/*/README.md and libs/*/*/README.md
+├── root-readme/         seven-section product front-door blueprint for root README.md
+└── create-issue/        issue-first workflow for Bug, Enhancement, and New Feature reports
 
-.claude/skills/<skill>  →  ../../.agents/skills/<skill>   links for Claude Code (and .cursor/, .opencode/, .gemini/, .codex/ for package-readme)
+.claude/skills/<skill>  →  ../../.agents/skills/<skill>   links for Claude Code (and .cursor/, .opencode/, .gemini/, .codex/ for repo skills)
 ```
 
 The skills follow the open [Agent Skills](https://agentskills.io) format, so one copy serves every agent. `.agents/skills/` is the shared folder most agents read. Claude Code reads only `.claude/skills/`, so each skill has a relative link there. Add a new skill to `.agents/skills/` and link it the same way:
