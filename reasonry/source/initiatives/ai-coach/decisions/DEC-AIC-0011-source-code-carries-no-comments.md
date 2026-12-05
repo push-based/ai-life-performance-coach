@@ -1,13 +1,16 @@
 ---
 doc_type: decision
 id: DEC-AIC-0011
-title: 'Source code carries no comments'
+title: "Source code carries no comments"
+summary: "Forbids explanatory comments in source code, relying on clear naming, types, and tests to carry intent."
 status: accepted
-initiative: ai-coach
+initiative: "ai-coach"
+owners: ["PushBased"]
+reviewers: ["Maintainers"]
 date: 2026-10-24
-aliases: ['ADR-0011']
-tags: []
-links: ['DEC-AIC-0001']
+aliases: ["ADR-0011"]
+tags: ["kind/decision", "topic/governance"]
+links: ["DEC-AIC-0001"]
 ---
 
 # DEC-AIC-0011: Source code carries no comments

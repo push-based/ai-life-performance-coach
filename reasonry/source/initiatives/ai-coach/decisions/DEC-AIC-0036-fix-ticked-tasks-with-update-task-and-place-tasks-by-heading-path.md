@@ -1,13 +1,16 @@
 ---
 doc_type: decision
 id: DEC-AIC-0036
-title: 'Fix ticked tasks with update_task, and place tasks by heading path'
+title: "Fix ticked tasks with update_task, and place tasks by heading path"
+summary: "Uses update_task with include_closed to fix closed tasks and heading paths to place new tasks under nested sections."
 status: accepted
-initiative: ai-coach
+initiative: "ai-coach"
+owners: ["PushBased"]
+reviewers: ["Maintainers"]
 date: 2026-11-09
-aliases: ['ADR-0036']
-tags: []
-links: ['DEC-AIC-0030']
+aliases: ["ADR-0036"]
+tags: ["kind/decision", "topic/planning-skills", "topic/vault-mcp"]
+links: ["DEC-AIC-0030"]
 ---
 
 # DEC-AIC-0036: Fix ticked tasks with update_task, and place tasks by heading path

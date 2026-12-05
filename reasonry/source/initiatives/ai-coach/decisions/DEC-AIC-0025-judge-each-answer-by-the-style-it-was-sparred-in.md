@@ -1,13 +1,16 @@
 ---
 doc_type: decision
 id: DEC-AIC-0025
-title: 'Judge each answer by the bar of the style it was sparred in'
+title: "Judge each answer by the bar of the style it was sparred in"
+summary: "Includes the sparring coaching style in Tier2Payload so the online judge evaluates each answer against the bar of the style used."
 status: accepted
-initiative: ai-coach
+initiative: "ai-coach"
+owners: ["PushBased"]
+reviewers: ["Maintainers"]
 date: 2026-10-25
-aliases: ['ADR-0025']
-tags: []
-links: ['DEC-AIC-0002', 'DEC-AIC-0006', 'DEC-AIC-0007', 'DEC-AIC-0019', 'DEC-AIC-0021']
+aliases: ["ADR-0025"]
+tags: ["kind/decision", "topic/coach-sparring", "topic/architecture"]
+links: ["DEC-AIC-0002", "DEC-AIC-0006", "DEC-AIC-0007", "DEC-AIC-0019"]
 ---
 
 # DEC-AIC-0025: Judge each answer by the bar of the style it was sparred in

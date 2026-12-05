@@ -1,13 +1,16 @@
 ---
 doc_type: decision
 id: DEC-AIC-0041
-title: 'Elaborate a concept with a why, a connection and a use, checked in code'
+title: "Elaborate a concept with a why, a connection and a use, checked in code"
+summary: "Adds coach elaborate asking three structured questions (why, connection, and practical use) validated in domain code."
 status: accepted
-initiative: ai-coach
+initiative: "ai-coach"
+owners: ["PushBased"]
+reviewers: ["Maintainers"]
 date: 2026-11-09
-aliases: ['ADR-0041']
-tags: []
-links: ['DEC-AIC-0005', 'DEC-AIC-0026', 'DEC-AIC-0037']
+aliases: ["ADR-0041"]
+tags: ["kind/decision", "topic/coach-sparring", "topic/cli"]
+links: ["DEC-AIC-0005", "DEC-AIC-0026", "DEC-AIC-0037"]
 ---
 
 # DEC-AIC-0041: Elaborate a concept with a why, a connection and a use, checked in code

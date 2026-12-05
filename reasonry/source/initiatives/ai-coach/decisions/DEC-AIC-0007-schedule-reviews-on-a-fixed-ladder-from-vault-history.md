@@ -2,12 +2,15 @@
 doc_type: decision
 id: DEC-AIC-0007
 title: "Schedule reviews on a fixed ladder read from the vault's session history"
+summary: "Schedules spaced repetition reviews on a fixed day ladder derived purely from session history stored in the vault."
 status: accepted
-initiative: ai-coach
+initiative: "ai-coach"
+owners: ["PushBased"]
+reviewers: ["Maintainers"]
 date: 2026-10-24
-aliases: ['ADR-0007']
-tags: []
-links: ['DEC-AIC-0003', 'DEC-AIC-0006']
+aliases: ["ADR-0007"]
+tags: ["kind/decision", "topic/coach-sparring"]
+links: ["DEC-AIC-0048", "DEC-AIC-0006"]
 ---
 
 # DEC-AIC-0007: Schedule reviews on a fixed ladder read from the vault's session history

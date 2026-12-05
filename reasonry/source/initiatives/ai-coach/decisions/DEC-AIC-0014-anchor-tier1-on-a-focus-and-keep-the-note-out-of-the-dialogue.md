@@ -1,13 +1,16 @@
 ---
 doc_type: decision
 id: DEC-AIC-0014
-title: 'Anchor Tier 1 on a focus, and keep the note out of the challenge and the dialogue'
+title: "Anchor Tier 1 on a focus, and keep the note out of the challenge and the dialogue"
+summary: "Anchors each Tier 1 round on a single extracted focus sentence and keeps the raw note body out of the sparring dialogue."
 status: accepted
-initiative: ai-coach
+initiative: "ai-coach"
+owners: ["PushBased"]
+reviewers: ["Maintainers"]
 date: 2026-10-24
-aliases: ['ADR-0014']
-tags: []
-links: ['DEC-AIC-0004', 'DEC-AIC-0005', 'DEC-AIC-0012', 'DEC-AIC-0013']
+aliases: ["ADR-0014"]
+tags: ["kind/decision", "topic/coach-sparring"]
+links: ["DEC-AIC-0025", "DEC-AIC-0005", "DEC-AIC-0018", "DEC-AIC-0013"]
 ---
 
 # DEC-AIC-0014: Anchor Tier 1 on a focus, and keep the note out of the challenge and the dialogue

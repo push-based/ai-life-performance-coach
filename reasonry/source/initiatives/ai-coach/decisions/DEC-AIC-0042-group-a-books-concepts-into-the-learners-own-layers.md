@@ -2,12 +2,15 @@
 doc_type: decision
 id: DEC-AIC-0042
 title: "Group a book's concepts into the learner's own layers, with embedded questions"
+summary: "Adds coach group to let learners organize a book concept notes into their own conceptual layers with embedded questions."
 status: accepted
-initiative: ai-coach
+initiative: "ai-coach"
+owners: ["PushBased"]
+reviewers: ["Maintainers"]
 date: 2026-11-09
-aliases: ['ADR-0042']
-tags: []
-links: ['DEC-AIC-0023', 'DEC-AIC-0028', 'DEC-AIC-0037']
+aliases: ["ADR-0042"]
+tags: ["kind/decision", "topic/coach-sparring", "topic/cli"]
+links: ["DEC-AIC-0023", "DEC-AIC-0028", "DEC-AIC-0037"]
 ---
 
 # DEC-AIC-0042: Group a book's concepts into the learner's own layers, with embedded questions

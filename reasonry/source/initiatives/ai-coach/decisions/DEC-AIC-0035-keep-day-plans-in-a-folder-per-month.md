@@ -1,13 +1,16 @@
 ---
 doc_type: decision
 id: DEC-AIC-0035
-title: 'Keep day plans in a folder per month'
+title: "Keep day plans in a folder per month"
+summary: "Organizes daily plan notes into monthly subfolders under Plans/Daily/<year>/<MM>-<Month>/YYYY-MM-DD.md."
 status: accepted
-initiative: ai-coach
+initiative: "ai-coach"
+owners: ["PushBased"]
+reviewers: ["Maintainers"]
 date: 2026-11-09
-aliases: ['ADR-0035']
-tags: []
-links: ['DEC-AIC-0030', 'DEC-AIC-0031']
+aliases: ["ADR-0035"]
+tags: ["kind/decision", "topic/planning-skills"]
+links: ["DEC-AIC-0030", "DEC-AIC-0031"]
 ---
 
 # DEC-AIC-0035: Keep day plans in a folder per month

@@ -1,13 +1,16 @@
 ---
 doc_type: decision
 id: DEC-AIC-0006
-title: 'Judge Tier 2 by blind claim extraction, and pass only flawless answers'
+title: "Judge Tier 2 by blind claim extraction, and pass only flawless answers"
+summary: "Grades Tier 2 answers via blind atomic claim extraction, passing only answers with zero unsupported, flawed, or missing claims."
 status: accepted
-initiative: ai-coach
+initiative: "ai-coach"
+owners: ["PushBased"]
+reviewers: ["Maintainers"]
 date: 2026-10-24
-aliases: ['ADR-0006']
-tags: []
-links: ['DEC-AIC-0002', 'DEC-AIC-0004', 'DEC-AIC-0007']
+aliases: ["ADR-0006"]
+tags: ["kind/decision", "topic/coach-sparring"]
+links: ["DEC-AIC-0002", "DEC-AIC-0025", "DEC-AIC-0007"]
 ---
 
 # DEC-AIC-0006: Judge Tier 2 by blind claim extraction, and pass only flawless answers

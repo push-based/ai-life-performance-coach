@@ -1,13 +1,16 @@
 ---
 doc_type: decision
 id: DEC-AIC-0030
-title: 'Plan the vault with the full set of vault planning tools, and pass every preview back on execute'
+title: "Plan the vault with the full set of vault planning tools, and pass every preview back on execute"
+summary: "Expands planning skills to use the full vault planning toolset and requires passing preview version hashes back on every execute."
 status: accepted
-initiative: ai-coach
+initiative: "ai-coach"
+owners: ["PushBased"]
+reviewers: ["Maintainers"]
 date: 2026-11-02
-aliases: ['ADR-0030']
-tags: []
-links: ['DEC-AIC-0003', 'DEC-AIC-0009', 'DEC-AIC-0001']
+aliases: ["ADR-0030"]
+tags: ["kind/decision", "topic/planning-skills", "topic/vault-mcp"]
+links: ["DEC-AIC-0048", "DEC-AIC-0009", "DEC-AIC-0001"]
 ---
 
 # DEC-AIC-0030: Plan the vault with the full set of vault planning tools, and pass every preview back on execute

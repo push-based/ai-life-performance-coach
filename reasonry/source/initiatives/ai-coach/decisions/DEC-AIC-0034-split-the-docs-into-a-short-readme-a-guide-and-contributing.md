@@ -1,14 +1,17 @@
 ---
 doc_type: decision
 id: DEC-AIC-0034
-title: 'Split the docs into a short README, a user guide and a contributing guide'
+title: "Split the docs into a short README, a user guide and a contributing guide"
+summary: "Splits documentation into a concise root README, user guides under docs/guide/, and contributor rules in CONTRIBUTING.md."
 status: superseded
-initiative: ai-coach
+initiative: "ai-coach"
+owners: ["PushBased"]
+reviewers: ["Maintainers"]
 date: 2026-11-04
-succeeded_by: ['DEC-AIC-0060']
-aliases: ['ADR-0034']
-tags: []
-links: ['DEC-AIC-0001', 'DEC-AIC-0032']
+aliases: ["ADR-0034"]
+tags: ["kind/decision", "topic/docs"]
+links: ["DEC-AIC-0001", "DEC-AIC-0032"]
+succeeded_by: ["DEC-AIC-0060"]
 ---
 
 # DEC-AIC-0034: Split the docs into a short README, a user guide and a contributing guide

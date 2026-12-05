@@ -5,10 +5,11 @@ title: "Extend create-issue with a two-stage brownfield New Feature shaping and 
 summary: "Extends DEC-AIC-0067 by replacing the New Feature routing hook in create-issue with an eight-phase brownfield discovery workflow, Socratic FR challenge round, thin-input and implementation-leak checks, canonical PRD schema validation, and two output tiers (shaped GitHub issue or issue plus full brownfield PRD)."
 status: accepted
 initiative: "ai-coach"
-owners: ["ai-coach"]
-reviewers: ["ai-coach"]
+owners: ["PushBased"]
+reviewers: ["Maintainers"]
 date: 2026-12-05
-links: ["DEC-AIC-0001","DEC-AIC-0050","DEC-AIC-0065","DEC-AIC-0067"]
+tags: ["kind/decision", "topic/governance", "topic/planning-skills"]
+links: ["DEC-AIC-0001", "DEC-AIC-0050", "DEC-AIC-0065", "DEC-AIC-0067"]
 ---
 
 # DEC-AIC-0068: Extend create-issue with a two-stage brownfield New Feature shaping and schema-driven PRD workflow

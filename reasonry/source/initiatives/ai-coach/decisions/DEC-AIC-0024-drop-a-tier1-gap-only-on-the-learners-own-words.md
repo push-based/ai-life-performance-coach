@@ -2,12 +2,15 @@
 doc_type: decision
 id: DEC-AIC-0024
 title: "Drop a Tier 1 gap only when the learner's own words cover it"
+summary: "Drops a Tier 1 gap during transcript verification only when the learner own words—not the coach hints—explicitly cover it."
 status: accepted
-initiative: ai-coach
+initiative: "ai-coach"
+owners: ["PushBased"]
+reviewers: ["Maintainers"]
 date: 2026-10-25
-aliases: ['ADR-0024']
-tags: []
-links: ['DEC-AIC-0005', 'DEC-AIC-0006', 'DEC-AIC-0014', 'DEC-AIC-0017', 'DEC-AIC-0019', 'DEC-AIC-0016']
+aliases: ["ADR-0024"]
+tags: ["kind/decision", "topic/coach-sparring"]
+links: ["DEC-AIC-0005", "DEC-AIC-0006", "DEC-AIC-0014", "DEC-AIC-0017", "DEC-AIC-0019"]
 ---
 
 # DEC-AIC-0024: Drop a Tier 1 gap only when the learner's own words cover it

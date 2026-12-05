@@ -5,11 +5,11 @@ title: "Split vault-server into pure vault-mcp-server and dedicated vault-view-s
 summary: "Renames apps/vault-server to apps/vault-mcp-server as a pure stdio MCP server and extracts the local loopback HTTP view host into apps/vault-view-server, removing the Angular build dependency from the MCP server and moving shared process-level vault-root resolution into @ai-coach/vault-adapter-fs."
 status: draft
 initiative: "ai-coach"
-owners: ["<team/org>"]
-reviewers: []
+owners: ["PushBased"]
+reviewers: ["Maintainers"]
 date: 2026-11-30
-links: ["DEC-AIC-0048","DEC-AIC-0052","DEC-AIC-0059","DEC-AIC-0060"]
-tags: ["architecture","vault","mcp","vault-view"]
+tags: ["kind/decision", "topic/vault-mcp", "topic/vault-view", "topic/architecture"]
+links: ["DEC-AIC-0048", "DEC-AIC-0052", "DEC-AIC-0059", "DEC-AIC-0060"]
 ---
 
 # DEC-AIC-0061: Split vault-server into pure vault-mcp-server and dedicated vault-view-server

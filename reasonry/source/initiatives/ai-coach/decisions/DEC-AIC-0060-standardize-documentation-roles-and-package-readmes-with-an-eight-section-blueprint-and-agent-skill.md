@@ -5,11 +5,11 @@ title: "Standardize documentation roles and package READMEs with an eight-sectio
 summary: "Supersedes DEC-AIC-0034 by preserving the single-home split across root README.md, docs/guide/, CONTRIBUTING.md, ARCHITECTURE.md, and kb/, while defining an eight-section architectural blueprint for every package README (apps/*/README.md and libs/*/*/README.md) and shipping a reusable package-readme Agent Skill across all supported agent directories."
 status: accepted
 initiative: "ai-coach"
-owners: ["<team/org>"]
-reviewers: []
+owners: ["PushBased"]
+reviewers: ["Maintainers"]
 date: 2026-11-28
-links: ["DEC-AIC-0001","DEC-AIC-0032","DEC-AIC-0034","DEC-AIC-0049","DEC-AIC-0050","DEC-AIC-0051"]
-tags: ["documentation","architecture","skills"]
+tags: ["kind/decision", "topic/docs", "topic/governance"]
+links: ["DEC-AIC-0001", "DEC-AIC-0032", "DEC-AIC-0065", "DEC-AIC-0050", "DEC-AIC-0051"]
 ---
 
 # DEC-AIC-0060: Standardize documentation roles and package READMEs with an eight-section blueprint and agent skill

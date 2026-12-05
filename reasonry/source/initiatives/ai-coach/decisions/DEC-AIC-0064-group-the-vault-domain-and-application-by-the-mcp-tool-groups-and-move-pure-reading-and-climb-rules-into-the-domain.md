@@ -5,11 +5,11 @@ title: "Group the vault domain and application by the MCP tool groups and move p
 summary: "Amends DEC-AIC-0052: libs/vault/domain and libs/vault/application are grouped by the vault server's four tool groups (notes, reading, climb, planning). Pure reading, climb and period rules move from the application into new domain folders reading/ and climb/ (sessions/ becomes climb/) and planning/, and each application group depends only on the application's shared/ and ports/ and on the domain."
 status: accepted
 initiative: "ai-coach"
-owners: ["ai-coach"]
-reviewers: []
+owners: ["PushBased"]
+reviewers: ["Maintainers"]
 date: 2026-12-03
-links: ["DEC-AIC-0001","DEC-AIC-0011","DEC-AIC-0051","DEC-AIC-0052","DEC-AIC-0061"]
-tags: ["architecture","vault","hexagonal"]
+tags: ["kind/decision", "topic/vault-mcp", "topic/architecture"]
+links: ["DEC-AIC-0001", "DEC-AIC-0011", "DEC-AIC-0051", "DEC-AIC-0052", "DEC-AIC-0061"]
 ---
 
 # DEC-AIC-0064: Group the vault domain and application by the MCP tool groups and move pure reading and climb rules into the domain

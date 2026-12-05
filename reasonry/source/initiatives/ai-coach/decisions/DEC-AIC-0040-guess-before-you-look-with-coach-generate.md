@@ -1,13 +1,16 @@
 ---
 doc_type: decision
 id: DEC-AIC-0040
-title: 'Guess before you look with coach generate, and correct every wrong guess'
+title: "Guess before you look with coach generate, and correct every wrong guess"
+summary: "Adds coach generate to test learner predictions before reading a concept or chapter and explicitly correct wrong guesses."
 status: accepted
-initiative: ai-coach
+initiative: "ai-coach"
+owners: ["PushBased"]
+reviewers: ["Maintainers"]
 date: 2026-11-09
-aliases: ['ADR-0040']
-tags: []
-links: ['DEC-AIC-0014', 'DEC-AIC-0027', 'DEC-AIC-0037', 'DEC-AIC-0038']
+aliases: ["ADR-0040"]
+tags: ["kind/decision", "topic/coach-sparring", "topic/cli"]
+links: ["DEC-AIC-0014", "DEC-AIC-0027", "DEC-AIC-0037", "DEC-AIC-0038"]
 ---
 
 # DEC-AIC-0040: Guess before you look with coach generate, and correct every wrong guess

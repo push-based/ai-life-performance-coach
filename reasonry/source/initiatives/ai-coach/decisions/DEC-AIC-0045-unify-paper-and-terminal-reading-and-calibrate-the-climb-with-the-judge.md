@@ -1,13 +1,16 @@
 ---
 doc_type: decision
 id: DEC-AIC-0045
-title: 'Unify paper and terminal reading in synthesis, and guard the climb with the judge'
+title: "Unify paper and terminal reading in synthesis, and guard the climb with the judge"
+summary: "Unifies paper and terminal reading notes inside coach synthesize and guards climb progression with judge verification."
 status: accepted
-initiative: ai-coach
+initiative: "ai-coach"
+owners: ["PushBased"]
+reviewers: ["Maintainers"]
 date: 2026-11-09
-aliases: ['ADR-0045']
-tags: []
-links: ['DEC-AIC-0002', 'DEC-AIC-0006', 'DEC-AIC-0023', 'DEC-AIC-0028', 'DEC-AIC-0037', 'DEC-AIC-0043', 'DEC-AIC-0044']
+aliases: ["ADR-0045"]
+tags: ["kind/decision", "topic/coach-sparring", "topic/cli"]
+links: ["DEC-AIC-0002", "DEC-AIC-0006", "DEC-AIC-0023", "DEC-AIC-0028", "DEC-AIC-0037", "DEC-AIC-0043", "DEC-AIC-0044"]
 ---
 
 # DEC-AIC-0045: Unify paper and terminal reading in synthesis, and guard the climb with the judge

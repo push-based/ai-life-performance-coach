@@ -1,13 +1,16 @@
 ---
 doc_type: decision
 id: DEC-AIC-0002
-title: 'Coach in two tiers: an offline sparring partner on local Gemma and a zero-knowledge judge on Gemini Argon'
+title: "Coach in two tiers: an offline sparring partner on local Gemma and a zero-knowledge judge on Gemini Argon"
+summary: "Splits coaching into two tiers: an offline Socratic sparring partner on local Gemma via Ollama, and an online zero-knowledge judge on Gemini."
 status: accepted
-initiative: ai-coach
+initiative: "ai-coach"
+owners: ["PushBased"]
+reviewers: ["Maintainers"]
 date: 2026-10-24
-aliases: ['ADR-0002']
-tags: []
-links: ['DEC-AIC-0004', 'DEC-AIC-0005', 'DEC-AIC-0006']
+aliases: ["ADR-0002"]
+tags: ["kind/decision", "topic/coach-sparring", "topic/architecture"]
+links: ["DEC-AIC-0025", "DEC-AIC-0005", "DEC-AIC-0006"]
 ---
 
 # DEC-AIC-0002: Coach in two tiers: an offline sparring partner on local Gemma and a zero-knowledge judge on Gemini Argon

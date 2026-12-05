@@ -5,10 +5,11 @@ title: "Split the vault into hexagonal domain, application and adapter libraries
 summary: "Stage 2 of DEC-AIC-0051: libs/vault/core is split into libs/vault/domain, libs/vault/application and one adapter library per outside dependency (file system, frontmatter, full-text search, PDF, view server), with apps/vault-server as the composition root. Planners read a VaultTree snapshot loaded through an async-only NoteStore port, frontmatter parsing sits behind a port, and posix path helpers move to a pure libs/shared/util-path."
 status: accepted
 initiative: "ai-coach"
-owners: []
-reviewers: []
+owners: ["PushBased"]
+reviewers: ["Maintainers"]
 date: 2026-11-20
-links: ["DEC-AIC-0051","DEC-AIC-0008","DEC-AIC-0048","DEC-AIC-0011"]
+tags: ["kind/decision", "topic/vault-mcp", "topic/architecture"]
+links: ["DEC-AIC-0051", "DEC-AIC-0048", "DEC-AIC-0011"]
 ---
 
 # DEC-AIC-0052: Split the vault into hexagonal domain, application and adapter libraries

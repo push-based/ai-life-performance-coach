@@ -1,13 +1,16 @@
 ---
 doc_type: decision
 id: DEC-AIC-0033
-title: 'Write commit messages as Conventional Commits, checked in pull requests'
+title: "Write commit messages as Conventional Commits, checked in pull requests"
+summary: "Enforces Conventional Commits across all pull requests using commitlint in CI."
 status: accepted
-initiative: ai-coach
+initiative: "ai-coach"
+owners: ["PushBased"]
+reviewers: ["Maintainers"]
 date: 2026-11-04
-aliases: ['ADR-0033']
-tags: []
-links: ['DEC-AIC-0001', 'DEC-AIC-0032']
+aliases: ["ADR-0033"]
+tags: ["kind/decision", "topic/governance"]
+links: ["DEC-AIC-0001", "DEC-AIC-0032"]
 ---
 
 # DEC-AIC-0033: Write commit messages as Conventional Commits, checked in pull requests

@@ -1,13 +1,16 @@
 ---
 doc_type: decision
 id: DEC-AIC-0010
-title: 'Test each layer on its own, and drop tests that need the kb-template server for now'
+title: "Test each layer on its own, and drop tests that need the kb-template server for now"
+summary: "Tests domain and application layers in isolation using in-memory fakes, dropping server-dependent integration tests for now."
 status: accepted
-initiative: ai-coach
+initiative: "ai-coach"
+owners: ["PushBased"]
+reviewers: ["Maintainers"]
 date: 2026-10-24
-aliases: ['ADR-0010']
-tags: []
-links: ['DEC-AIC-0004', 'DEC-AIC-0008']
+aliases: ["ADR-0010"]
+tags: ["kind/decision", "topic/governance", "topic/architecture"]
+links: ["DEC-AIC-0025", "DEC-AIC-0051"]
 ---
 
 # DEC-AIC-0010: Test each layer on its own, and drop tests that need the kb-template server for now

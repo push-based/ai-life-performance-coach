@@ -1,13 +1,16 @@
 ---
 doc_type: decision
 id: DEC-AIC-0047
-title: 'Count Retrieve only on a pass, and open Teach after spaced passes in two coaching styles'
+title: "Count Retrieve only on a pass, and open Teach after spaced passes in two coaching styles"
+summary: "Counts the Retrieve climb step only on a passed Tier 1 spar and unlocks Teach after spaced passes in two coaching styles."
 status: accepted
-initiative: ai-coach
+initiative: "ai-coach"
+owners: ["PushBased"]
+reviewers: ["Maintainers"]
 date: 2026-11-11
-aliases: ['ADR-0047']
-tags: []
-links: ['DEC-AIC-0003', 'DEC-AIC-0019', 'DEC-AIC-0025', 'DEC-AIC-0037', 'DEC-AIC-0044', 'DEC-AIC-0045']
+aliases: ["ADR-0047"]
+tags: ["kind/decision", "topic/coach-sparring"]
+links: ["DEC-AIC-0048", "DEC-AIC-0019", "DEC-AIC-0025", "DEC-AIC-0037", "DEC-AIC-0044", "DEC-AIC-0045"]
 ---
 
 # DEC-AIC-0047: Count Retrieve only on a pass, and open Teach after spaced passes in two coaching styles

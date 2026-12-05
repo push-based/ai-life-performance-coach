@@ -1,14 +1,17 @@
 ---
 doc_type: decision
 id: DEC-AIC-0021
-title: 'Only the Tier 2 payload leaves the machine, and it may carry core assertions'
+title: "Only the Tier 2 payload leaves the machine, and it may carry core assertions"
+summary: "Allows the outbound Tier2Payload sent to the judge to include a concept note core assertions when enabled, while keeping note bodies local."
 status: superseded
-initiative: ai-coach
+initiative: "ai-coach"
+owners: ["PushBased"]
+reviewers: ["Maintainers"]
 date: 2026-10-24
-succeeded_by: ['DEC-AIC-0025']
-aliases: ['ADR-0021']
-tags: []
-links: ['DEC-AIC-0002', 'DEC-AIC-0005', 'DEC-AIC-0006', 'DEC-AIC-0010', 'DEC-AIC-0018']
+aliases: ["ADR-0021"]
+tags: ["kind/decision", "topic/coach-sparring", "topic/architecture"]
+links: ["DEC-AIC-0002", "DEC-AIC-0005", "DEC-AIC-0006", "DEC-AIC-0010", "DEC-AIC-0018"]
+succeeded_by: ["DEC-AIC-0025"]
 ---
 
 # DEC-AIC-0021: Only the Tier 2 payload leaves the machine, and it may carry core assertions

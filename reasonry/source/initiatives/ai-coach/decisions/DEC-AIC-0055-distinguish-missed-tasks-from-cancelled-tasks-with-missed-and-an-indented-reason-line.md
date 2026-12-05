@@ -5,11 +5,11 @@ title: "Distinguish missed tasks from cancelled tasks with #missed and an indent
 summary: "Tasks that were not completed in time and can no longer be done are distinct from tasks deliberately cancelled. A fourth task state, missed, is stored in Markdown as [-] with #missed and ❌ YYYY-MM-DD so Obsidian Tasks treats it as closed with zero plugin configuration, and an optional indented '- missed: <reason>' bullet records why it was missed so review_period can surface missed tasks and their causes for analysis. A custom Obsidian checkbox status (such as [!] or [m]) is noted as a future option."
 status: accepted
 initiative: "ai-coach"
-owners: []
-reviewers: []
+owners: ["PushBased"]
+reviewers: ["Maintainers"]
 date: 2026-11-22
-links: ["DEC-KI-0062","DEC-KI-0064","DEC-KI-0066","DEC-AIC-0052"]
-tags: ["planning","tasks"]
+tags: ["kind/decision", "topic/planning-skills", "topic/vault-mcp"]
+links: ["DEC-KI-0062", "DEC-KI-0064", "DEC-KI-0066", "DEC-AIC-0052"]
 ---
 
 # DEC-AIC-0055: Distinguish missed tasks from cancelled tasks with #missed and an indented reason line

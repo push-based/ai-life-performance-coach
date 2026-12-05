@@ -1,13 +1,16 @@
 ---
 doc_type: decision
 id: DEC-AIC-0018
-title: 'Spar concept notes against their core assertions; raw material is reference only'
+title: "Spar concept notes against their core assertions; raw material is reference only"
+summary: "Restricts sparring to concept notes evaluated against their core assertions, treating raw chapters and book indexes as reference only."
 status: accepted
-initiative: ai-coach
+initiative: "ai-coach"
+owners: ["PushBased"]
+reviewers: ["Maintainers"]
 date: 2026-10-24
-aliases: ['ADR-0018']
-tags: []
-links: ['DEC-AIC-0014', 'DEC-AIC-0016', 'DEC-AIC-0017', 'DEC-AIC-0019', 'DEC-AIC-0021']
+aliases: ["ADR-0018"]
+tags: ["kind/decision", "topic/coach-sparring"]
+links: ["DEC-AIC-0014", "DEC-AIC-0024", "DEC-AIC-0017", "DEC-AIC-0019", "DEC-AIC-0025"]
 ---
 
 # DEC-AIC-0018: Spar concept notes against their core assertions; raw material is reference only

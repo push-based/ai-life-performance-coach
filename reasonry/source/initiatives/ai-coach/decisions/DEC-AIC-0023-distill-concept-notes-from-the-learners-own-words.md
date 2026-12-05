@@ -2,12 +2,15 @@
 doc_type: decision
 id: DEC-AIC-0023
 title: "Distill concept notes from the learner's own words, with the local model as helper"
+summary: "Introduces interactive concept note creation from marked book passages using the learner own words assisted by the local model."
 status: accepted
-initiative: ai-coach
+initiative: "ai-coach"
+owners: ["PushBased"]
+reviewers: ["Maintainers"]
 date: 2026-10-25
-aliases: ['ADR-0023']
-tags: []
-links: ['DEC-AIC-0003', 'DEC-AIC-0009', 'DEC-AIC-0014', 'DEC-AIC-0018', 'DEC-AIC-0021']
+aliases: ["ADR-0023"]
+tags: ["kind/decision", "topic/coach-sparring", "topic/cli"]
+links: ["DEC-AIC-0048", "DEC-AIC-0009", "DEC-AIC-0014", "DEC-AIC-0018", "DEC-AIC-0025"]
 ---
 
 # DEC-AIC-0023: Distill concept notes from the learner's own words, with the local model as helper

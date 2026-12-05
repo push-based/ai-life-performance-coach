@@ -5,11 +5,11 @@ title: "Give workstreams their own five-state lifecycle and distinct visuals in 
 summary: "Workstreams previously shared the four-value status vocabulary (todo, in-progress, blocked, done) with projects and areas and rendered identically in the vault graph regardless of state. Workstreams now use a dedicated five-state lifecycle (draft, ready, in-progress, finished, migrated) with legacy todo/done mapping, harvest_workstream automatically transitions finished workstreams to migrated on execution, and the vault graph renders each state with its own colour, ring or mark style, filter chip, and detail badge."
 status: draft
 initiative: "ai-coach"
-owners: ["<team/org>"]
-reviewers: []
+owners: ["PushBased"]
+reviewers: ["Maintainers"]
 date: 2026-11-25
-links: ["DEC-AIC-0053","DEC-AIC-0057","DEC-KI-0062"]
-tags: ["view","planning"]
+tags: ["kind/decision", "topic/vault-view", "topic/planning-skills"]
+links: ["DEC-AIC-0053", "DEC-AIC-0057", "DEC-KI-0062"]
 ---
 
 # DEC-AIC-0058: Give workstreams their own five-state lifecycle and distinct visuals in the vault graph

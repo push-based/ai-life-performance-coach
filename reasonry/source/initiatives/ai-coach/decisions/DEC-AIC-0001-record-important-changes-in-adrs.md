@@ -1,12 +1,15 @@
 ---
 doc_type: decision
 id: DEC-AIC-0001
-title: 'Record every important change in an architecture decision record'
+title: "Record every important change in an architecture decision record"
+summary: "Requires every important architectural or workflow change to ship with a numbered decision record in the same commit; accepted records are never rewritten, only superseded."
 status: accepted
-initiative: ai-coach
+initiative: "ai-coach"
+owners: ["PushBased"]
+reviewers: ["Maintainers"]
 date: 2026-10-24
-aliases: ['ADR-0001']
-tags: []
+aliases: ["ADR-0001"]
+tags: ["kind/decision", "topic/governance", "topic/architecture"]
 links: []
 ---
 

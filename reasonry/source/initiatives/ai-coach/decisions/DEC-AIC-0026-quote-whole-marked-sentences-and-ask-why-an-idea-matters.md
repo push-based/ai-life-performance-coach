@@ -1,13 +1,16 @@
 ---
 doc_type: decision
 id: DEC-AIC-0026
-title: 'Quote whole marked sentences, ask why an idea matters, and never repeat a study quote'
+title: "Quote whole marked sentences, ask why an idea matters, and never repeat a study quote"
+summary: "Rejoins line-split highlights during synthesis, prompts for why each idea matters, and prevents repeating the same study quote."
 status: accepted
-initiative: ai-coach
+initiative: "ai-coach"
+owners: ["PushBased"]
+reviewers: ["Maintainers"]
 date: 2026-10-25
-aliases: ['ADR-0026']
-tags: []
-links: ['DEC-AIC-0017', 'DEC-AIC-0018', 'DEC-AIC-0023']
+aliases: ["ADR-0026"]
+tags: ["kind/decision", "topic/coach-sparring"]
+links: ["DEC-AIC-0017", "DEC-AIC-0018", "DEC-AIC-0023"]
 ---
 
 # DEC-AIC-0026: Quote whole marked sentences, ask why an idea matters, and never repeat a study quote

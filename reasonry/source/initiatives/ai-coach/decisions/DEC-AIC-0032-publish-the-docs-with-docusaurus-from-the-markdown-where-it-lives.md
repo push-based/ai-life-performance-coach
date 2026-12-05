@@ -1,13 +1,16 @@
 ---
 doc_type: decision
 id: DEC-AIC-0032
-title: 'Publish the docs with Docusaurus, built from the Markdown where it lives'
+title: "Publish the docs with Docusaurus, built from the Markdown where it lives"
+summary: "Publishes repository documentation as a Docusaurus site in apps/docs built directly from in-place Markdown files."
 status: accepted
-initiative: ai-coach
+initiative: "ai-coach"
+owners: ["PushBased"]
+reviewers: ["Maintainers"]
 date: 2026-11-04
-aliases: ['ADR-0032']
-tags: []
-links: ['DEC-AIC-0001', 'DEC-AIC-0008', 'DEC-AIC-0011']
+aliases: ["ADR-0032"]
+tags: ["kind/decision", "topic/docs", "topic/architecture"]
+links: ["DEC-AIC-0001", "DEC-AIC-0051", "DEC-AIC-0011"]
 ---
 
 # DEC-AIC-0032: Publish the docs with Docusaurus, built from the Markdown where it lives

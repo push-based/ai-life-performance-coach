@@ -5,11 +5,11 @@ title: "Adopt typed component taxonomy (feature, smart, composite, shell, UI ato
 summary: "Extends DEC-AIC-0062 by introducing smart components as a distinct tier alongside feature, composite, shell, and UI (atoms and molecules) components, organizing files by role directory with standard *.component.{ts,html,css} filenames and typed class/selector suffixes, and promoting OnPush enforcement to an ESLint error."
 status: draft
 initiative: "ai-coach"
-owners: ["<team/org>"]
-reviewers: []
+owners: ["PushBased"]
+reviewers: ["Maintainers"]
 date: 2026-12-02
-links: ["DEC-AIC-0011","DEC-AIC-0051","DEC-AIC-0059","DEC-AIC-0060","DEC-AIC-0062"]
-tags: ["architecture","angular","vault-view","taxonomy","linting"]
+tags: ["kind/decision", "topic/vault-view", "topic/architecture"]
+links: ["DEC-AIC-0011", "DEC-AIC-0051", "DEC-AIC-0059", "DEC-AIC-0060", "DEC-AIC-0062"]
 ---
 
 # DEC-AIC-0063: Adopt typed component taxonomy (feature, smart, composite, shell, UI atoms and molecules) with explicit type suffixes for vault-view

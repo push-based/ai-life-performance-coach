@@ -4,13 +4,13 @@ id: DEC-AIC-0049
 title: "Keep the decision records in a kb-kit knowledge base"
 summary: "The decision records move from docs/adr/ into kb/, a kb-kit workspace that the docs-mcp engine checks and serves to agents over MCP, together with the vault decisions that were left in kb-template."
 status: superseded
-succeeded_by: ["DEC-AIC-0065"]
 initiative: "ai-coach"
-owners: []
-reviewers: []
+owners: ["PushBased"]
+reviewers: ["Maintainers"]
 date: 2026-11-15
-links: ["DEC-AIC-0001","DEC-AIC-0032","DEC-AIC-0034","DEC-AIC-0048"]
-tags: []
+tags: ["kind/decision", "topic/governance", "topic/docs"]
+links: ["DEC-AIC-0001", "DEC-AIC-0032", "DEC-AIC-0034", "DEC-AIC-0048"]
+succeeded_by: ["DEC-AIC-0065"]
 ---
 
 # DEC-AIC-0049: Keep the decision records in a kb-kit knowledge base

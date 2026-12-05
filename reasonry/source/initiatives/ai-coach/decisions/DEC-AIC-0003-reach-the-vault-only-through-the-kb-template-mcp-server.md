@@ -2,13 +2,16 @@
 doc_type: decision
 id: DEC-AIC-0003
 title: "Reach the vault only through kb-template's MCP vault server"
+summary: "Routes all Obsidian vault reads and writes through the external kb-template MCP server over stdio rather than touching vault files directly."
 status: superseded
-initiative: ai-coach
+initiative: "ai-coach"
+owners: ["PushBased"]
+reviewers: ["Maintainers"]
 date: 2026-10-24
-succeeded_by: ['DEC-AIC-0048']
-aliases: ['ADR-0003']
-tags: []
-links: ['DEC-AIC-0007', 'DEC-AIC-0008']
+aliases: ["ADR-0003"]
+tags: ["kind/decision", "topic/vault-mcp", "topic/architecture"]
+links: ["DEC-AIC-0007", "DEC-AIC-0008"]
+succeeded_by: ["DEC-AIC-0048"]
 ---
 
 # DEC-AIC-0003: Reach the vault only through kb-template's MCP vault server

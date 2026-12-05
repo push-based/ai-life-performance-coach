@@ -1,14 +1,17 @@
 ---
 doc_type: decision
 id: DEC-AIC-0016
-title: 'Check each Tier 1 gap against the transcript before it stands'
+title: "Check each Tier 1 gap against the transcript before it stands"
+summary: "Verifies every Tier 1 gap reported by Gemma against the session transcript at temperature 0 before recording it."
 status: superseded
-initiative: ai-coach
+initiative: "ai-coach"
+owners: ["PushBased"]
+reviewers: ["Maintainers"]
 date: 2026-10-24
-succeeded_by: ['DEC-AIC-0024']
-aliases: ['ADR-0016']
-tags: []
-links: ['DEC-AIC-0005', 'DEC-AIC-0014', 'DEC-AIC-0017']
+aliases: ["ADR-0016"]
+tags: ["kind/decision", "topic/coach-sparring"]
+links: ["DEC-AIC-0005", "DEC-AIC-0014", "DEC-AIC-0017"]
+succeeded_by: ["DEC-AIC-0024"]
 ---
 
 # DEC-AIC-0016: Check each Tier 1 gap against the transcript before it stands
