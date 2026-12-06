@@ -1,5 +1,6 @@
 import { posix } from '@ai-coach/util-path';
 import {
+  checkNoteWrite,
   COACH_ROOT,
   type EditResult,
   histories,
@@ -51,17 +52,35 @@ export function notePathOf(path: string, separator = '/'): string | null {
   return rel;
 }
 
+export const PREVIEW_NOTICE =
+  'PREVIEW ONLY: nothing was written. Show the user this preview, then call again with execute: true and these versions to apply it.';
+
+export function writeProblems(
+  plan: Pick<NoteWrites, 'originals' | 'writes'>,
+  parse: VaultDeps['frontmatter'],
+): string[] {
+  return Object.entries(plan.writes).flatMap(([path, after]) =>
+    checkNoteWrite(path, plan.originals[path] ?? null, after, parse),
+  );
+}
+
 export async function applyNoteWrites<
   T extends NoteWrites & { warnings: string[] },
 >(
-  { store, digest }: Pick<VaultDeps, 'store' | 'digest'>,
+  {
+    store,
+    digest,
+    frontmatter,
+  }: Pick<VaultDeps, 'store' | 'digest' | 'frontmatter'>,
   plan: T,
   execute: boolean,
   versions?: Versions,
 ): Promise<WriteOutcome<T>> {
   const { originals: _o, writes: _w, created: _c, ...rest } = plan;
+  const problems = plan.errors.length ? [] : writeProblems(plan, frontmatter);
   const shown = {
     ...rest,
+    errors: [...plan.errors, ...problems],
     versions: versionsOf(
       Object.fromEntries(
         Object.keys(plan.writes)
@@ -71,7 +90,11 @@ export async function applyNoteWrites<
       digest,
     ),
   };
-  if (!execute || plan.errors.length) return { ...shown, executed: false };
+  if (shown.errors.length) return { ...shown, executed: false };
+  if (!execute)
+    return Object.keys(plan.writes).length
+      ? { ...shown, executed: false, notice: PREVIEW_NOTICE }
+      : { ...shown, executed: false };
   if (versions) {
     const stale = staleNotes(plan, versions, digest);
     if (stale.length) return { ...shown, errors: stale, executed: false };
