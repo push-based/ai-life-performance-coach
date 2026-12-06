@@ -9,7 +9,8 @@ export interface CliIo {
 export const USAGE = [
   'usage: coach-vault-mcp <command> [options]',
   '',
-  '  serve --vault [<path>] [--vault-config=<path>] [--local-agent]   serve the vault over MCP on stdio',
+  '  serve --vault [<path>] [--vault-config=<path>] [--local-agent] [--profile planning|filing|reading]',
+  "        serve the vault over MCP on stdio; a profile exposes only that kind of session's tools",
   "  privacy [standard|private] --vault [<path>]                    show or set the vault's privacy mode",
   '',
   "  A private vault is served only with --local-agent, which only a local agent's config should pass.",
