@@ -9,7 +9,10 @@ export interface CliIo {
 export const USAGE = [
   'usage: coach-vault-mcp <command> [options]',
   '',
-  '  serve --vault [<path>] [--vault-config=<path>]   serve the vault over MCP on stdio',
+  '  serve --vault [<path>] [--vault-config=<path>] [--local-agent]   serve the vault over MCP on stdio',
+  "  privacy [standard|private] --vault [<path>]                    show or set the vault's privacy mode",
+  '',
+  "  A private vault is served only with --local-agent, which only a local agent's config should pass.",
 ].join('\n');
 
 export async function main(
@@ -20,8 +23,11 @@ export async function main(
   switch (command) {
     case 'serve': {
       const { serveVault } = await import('./cli/serve.js');
-      await serveVault({ cwd: io.cwd, argv: rest, env: process.env });
-      return 0;
+      return serveVault({ cwd: io.cwd, argv: rest, env: process.env });
+    }
+    case 'privacy': {
+      const { privacyCommand } = await import('./cli/privacy.js');
+      return privacyCommand({ cwd: io.cwd, argv: rest, env: process.env });
     }
     default:
       console.error(USAGE);

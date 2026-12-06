@@ -1,5 +1,6 @@
 import {
   createVault,
+  type NoteStore,
   type Vault,
   type VaultOptions,
 } from '@ai-coach/vault-application';
@@ -12,10 +13,13 @@ import { parseMatter } from '@ai-coach/vault-adapter-markdown';
 import { readPdf } from '@ai-coach/vault-adapter-pdf';
 import { rankWithFlexSearch } from '@ai-coach/vault-adapter-search';
 
+export const composeStore = (root: string): NoteStore =>
+  createFsNoteStore(root);
+
 export const composeVault = (root: string, opts: VaultOptions = {}): Vault =>
   createVault(
     {
-      store: createFsNoteStore(root),
+      store: composeStore(root),
       frontmatter: parseMatter,
       readPdf,
       rank: rankWithFlexSearch,
