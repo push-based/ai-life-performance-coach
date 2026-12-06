@@ -24,6 +24,7 @@
     ]
   },
   "dependencies": {
+    "@ai-coach/adapter-basal": "*",
     "@ai-coach/adapter-gemini": "*",
     "@ai-coach/adapter-local-state": "*",
     "@ai-coach/adapter-ollama": "*",

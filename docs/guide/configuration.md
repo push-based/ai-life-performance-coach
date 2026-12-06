@@ -33,6 +33,12 @@ Relative paths in the file are resolved from the file's folder, and `~` means yo
     "includeAssertions": true
   },
 
+  "decision": {
+    "provider": "basal",
+    "model": "basal-3.0",
+    "host": "http://127.0.0.1:8080"
+  },
+
   "sparring": {
     "style": "auto",
     "maxFollowUps": 3,
@@ -68,6 +74,10 @@ Relative paths in the file are resolved from the file's folder, and `~` means yo
 | `judge.fallbackModel`           | none                                                       | Tried once when the main judge model is rate-limited or failing.                                                                                                                                                                        |
 | `judge.thinkingLevel`           | `MEDIUM`                                                   | `MEDIUM` or `HIGH`: how hard the judge thinks.                                                                                                                                                                                          |
 | `judge.includeAssertions`       | `true`                                                     | Whether the judge may see the idea's core assertions. See [Privacy](privacy.md).                                                                                                                                                        |
+| `decision.provider`             | `basal`                                                    | Decision-ranking model provider (`basal` in v1).                                                                                                                                                                                        |
+| `decision.model`                | `basal-3.0`                                                | Decision model name sent to the OpenAI-compatible server.                                                                                                                                                                               |
+| `decision.host`                 | `http://127.0.0.1:8080`                                    | Decision-model endpoint. Loopback endpoints include live vault context by default; remote endpoints strictly omit it.                                                                                                                   |
+| `decision.apiKey`               | none                                                       | Optional Bearer token for authenticated decision endpoints (prefer `DECISION_API_KEY` or `BASAL_API_KEY` in `.env`).                                                                                                                    |
 | `sparring.style`                | `auto`                                                     | `auto`, `feynman`, `socratic`, `cornell` or `devil`. See [Coaching styles](coaching-styles.md).                                                                                                                                         |
 | `sparring.maxFollowUps`         | `3`                                                        | How many follow-up questions before the verdict.                                                                                                                                                                                        |
 | `sparring.maxRephrases`         | `2`                                                        | How many times you can be asked to rephrase.                                                                                                                                                                                            |
@@ -84,17 +94,21 @@ The judge's default model names follow what was available when they were set. If
 
 Environment variables override the file. Put them in `.env` in the repository root, or in your shell.
 
-| Variable                      | Overrides                           |
-| ----------------------------- | ----------------------------------- |
-| `GEMINI_API_KEY`              | (the judge's key)                   |
-| `DOCS_MCP_VAULT`              | `vault`                             |
-| `DOCS_MCP_BIN`                | `docsMcpBin`                        |
-| `OLLAMA_MODEL`                | `ollama.model`                      |
-| `OLLAMA_CHECK_MODEL`          | `ollama.checkModel`                 |
-| `OLLAMA_HOST`                 | `ollama.host`                       |
-| `OLLAMA_NUM_CTX`              | `ollama.contextWindow`              |
-| `GEMINI_JUDGE_MODEL`          | `judge.model`                       |
-| `GEMINI_JUDGE_FALLBACK_MODEL` | `judge.fallbackModel`               |
-| `GEMINI_JUDGE_THINKING_LEVEL` | `judge.thinkingLevel`               |
-| `XDG_CONFIG_HOME`             | where the config file is looked for |
-| `XDG_STATE_HOME`              | the default `stateDir`              |
+| Variable                             | Overrides                           |
+| ------------------------------------ | ----------------------------------- |
+| `GEMINI_API_KEY`                     | (the judge's key)                   |
+| `DOCS_MCP_VAULT`                     | `vault`                             |
+| `DOCS_MCP_BIN`                       | `docsMcpBin`                        |
+| `OLLAMA_MODEL`                       | `ollama.model`                      |
+| `OLLAMA_CHECK_MODEL`                 | `ollama.checkModel`                 |
+| `OLLAMA_HOST`                        | `ollama.host`                       |
+| `OLLAMA_NUM_CTX`                     | `ollama.contextWindow`              |
+| `GEMINI_JUDGE_MODEL`                 | `judge.model`                       |
+| `GEMINI_JUDGE_FALLBACK_MODEL`        | `judge.fallbackModel`               |
+| `GEMINI_JUDGE_THINKING_LEVEL`        | `judge.thinkingLevel`               |
+| `DECISION_PROVIDER`                  | `decision.provider`                 |
+| `DECISION_MODEL` / `BASAL_MODEL`     | `decision.model`                    |
+| `DECISION_HOST` / `BASAL_HOST`       | `decision.host`                     |
+| `DECISION_API_KEY` / `BASAL_API_KEY` | `decision.apiKey`                   |
+| `XDG_CONFIG_HOME`                    | where the config file is looked for |
+| `XDG_STATE_HOME`                     | the default `stateDir`              |

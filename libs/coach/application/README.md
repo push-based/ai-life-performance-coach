@@ -18,12 +18,12 @@
 ```text
 [cli command] ──▶ [use case] ──▶ domain rules
                       │
-                      └──▶ ports ◀── adapter-vault-mcp · adapter-ollama · adapter-gemini · adapter-local-state
+                      └──▶ ports ◀── adapter-vault-mcp · adapter-ollama · adapter-gemini · adapter-basal · adapter-local-state
 ```
 
 ## Internal architecture & rules
 
-- **One folder per CLI command group** under `src/lib/`, the same split as the [`cli`](../../../apps/cli/README.md) and [`@ai-coach/domain`](../domain/README.md): `source/` (`Reading`, `Synthesizing`, `Grouping`), `learn/` (`Generating`, `Elaborating`, `Studying`), `exam/` (`Review`, `Sparring` and its conversation, `Judging`), `teach/` (`Teaching`), `progress/` (`Climbing`) and `vault/` (`Filing`). Each use case takes its ports in its constructor, and each folder is re-exported through its own `index.ts`.
+- **One folder per CLI command group** under `src/lib/`, the same split as the [`cli`](../../../apps/cli/README.md) and [`@ai-coach/domain`](../domain/README.md): `source/` (`Reading`, `Synthesizing`, `Grouping`), `learn/` (`Generating`, `Elaborating`, `Studying`), `exam/` (`Review`, `Sparring` and its conversation, `Judging`), `teach/` (`Teaching`), `decide/` (`Deciding`), `progress/` (`Climbing`) and `vault/` (`Filing`). Each use case takes its ports in its constructor, and each folder is re-exported through its own `index.ts`.
 - **`shared/`** holds the errors, the note-history helpers and `findBook`. Every folder depends only on `shared/` and `ports/`, never on another command group.
 - **Ports live in `src/lib/ports/`**, grouped by who provides them: `vault.ts`, `library.ts`, `models.ts`, `state.ts`.
 - **Errors are user-ready.** All errors extend `ApplicationError` with a message you can show as is; most use cases fall back sensibly on `UnusableReplyError` instead of ending your session.
@@ -34,8 +34,8 @@
 
 ## Public surface
 
-- **Use cases** — `Review` (`coach due`, `list`), `Sparring`, `Judging`, `Studying`, `Synthesizing`, `Climbing`, `Generating`, `Elaborating`, `Grouping`, `Reading`, `Teaching`, and `Filing` (`coach file`, `capture`, `archive`, `init`). The [commands guide](../../../docs/guide/commands.md) describes what each command does.
-- **Ports** — `NotesRepository`, `SessionLog`, `VaultFiling`, `Library` (provided by `adapter-vault-mcp`); `SparringPartner`, `StudyPartner`, `StyleClassifier`, `SynthesisPartner`, `ElaborationPartner`, `StructurePartner`, `TeachPartner` (`adapter-ollama`); `Judge` (`adapter-gemini`); `PendingJudgements`, `Clock` (`adapter-local-state`).
+- **Use cases** — `Review` (`coach due`, `list`), `Sparring`, `Judging`, `Studying`, `Synthesizing`, `Climbing`, `Generating`, `Elaborating`, `Grouping`, `Reading`, `Teaching`, `Deciding` (`coach decide rank`), and `Filing` (`coach file`, `capture`, `archive`, `init`). The [commands guide](../../../docs/guide/commands.md) describes what each command does.
+- **Ports** — `NotesRepository`, `SessionLog`, `VaultFiling`, `Library` (provided by `adapter-vault-mcp`); `SparringPartner`, `StudyPartner`, `StyleClassifier`, `SynthesisPartner`, `ElaborationPartner`, `StructurePartner`, `TeachPartner` (`adapter-ollama`); `Judge` (`adapter-gemini`); `DecisionModel` (`adapter-basal`); `PendingJudgements`, `Clock` (`adapter-local-state`).
 - **Errors** — `UnavailableError`, `UnusableReplyError`, `VaultRefusedError`, `NotFoundError`, `NotSparrableError`, `ChallengeLeakError`, `PayloadMismatchError`, `ContextTooSmallError`.
 
 ```ts

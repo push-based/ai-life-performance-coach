@@ -1,3 +1,4 @@
+import { BasalDecisionModel } from '@ai-coach/adapter-basal';
 import { GeminiJudge } from '@ai-coach/adapter-gemini';
 import {
   FilePendingJudgements,
@@ -15,6 +16,7 @@ import {
 import { McpVault } from '@ai-coach/adapter-vault-mcp';
 import {
   Climbing,
+  Deciding,
   Elaborating,
   Filing,
   Generating,
@@ -27,6 +29,7 @@ import {
   Synthesizing,
   Teaching,
   type Clock,
+  type DecisionModel,
   type ElaborationPartner,
   type Judge,
   type SparringPartner,
@@ -36,7 +39,7 @@ import {
   type SynthesisPartner,
   type TeachPartner,
 } from '@ai-coach/application';
-import { ollamaOptions, type CoachConfig } from './config.js';
+import { basalOptions, ollamaOptions, type CoachConfig } from './config.js';
 
 export interface Coach {
   clock: Clock;
@@ -52,6 +55,7 @@ export interface Coach {
   grouping(): Grouping;
   reading(): Reading;
   teaching(): Teaching;
+  deciding(): Deciding;
   close(): Promise<void>;
 }
 
@@ -64,6 +68,7 @@ export interface AdapterOverrides {
   elaborationPartner?: (config: CoachConfig) => ElaborationPartner;
   structurePartner?: (config: CoachConfig) => StructurePartner;
   teachPartner?: (config: CoachConfig) => TeachPartner;
+  decisionModel?: (config: CoachConfig) => DecisionModel;
 }
 
 export async function composeCoach(
@@ -77,7 +82,7 @@ export async function composeCoach(
   });
   const pending = new FilePendingJudgements(config.stateDir);
   const clock = new SystemClock(today);
-  const ollama = ollamaOptions(config);
+  const ollama = () => ollamaOptions(config);
 
   const adapter = <T>(
     override: ((c: CoachConfig) => T) | undefined,
@@ -85,12 +90,12 @@ export async function composeCoach(
   ): T => (override ? override(config) : fallback());
 
   const classifier = () =>
-    adapter(overrides.classifier, () => new OllamaStyleClassifier(ollama));
+    adapter(overrides.classifier, () => new OllamaStyleClassifier(ollama()));
 
   const partner = () =>
     adapter(
       overrides.partner,
-      () => new OllamaSparringPartner(ollama, config.ollama.checkModel),
+      () => new OllamaSparringPartner(ollama(), config.ollama.checkModel),
     );
 
   return {
@@ -112,7 +117,7 @@ export async function composeCoach(
         notes: vault,
         partner: adapter(
           overrides.studyPartner,
-          () => new OllamaStudyPartner(ollama),
+          () => new OllamaStudyPartner(ollama()),
         ),
         classifier: classifier(),
         rules: config.sparring,
@@ -123,7 +128,7 @@ export async function composeCoach(
         library: vault,
         partner: adapter(
           overrides.synthesisPartner,
-          () => new OllamaSynthesisPartner(ollama),
+          () => new OllamaSynthesisPartner(ollama()),
         ),
         rules: config.sparring,
       }),
@@ -152,7 +157,7 @@ export async function composeCoach(
         library: vault,
         teacher: adapter(
           overrides.teachPartner,
-          () => new OllamaTeachPartner(ollama),
+          () => new OllamaTeachPartner(ollama()),
         ),
         checker: partner(),
         rules: config.sparring,
@@ -167,7 +172,7 @@ export async function composeCoach(
         library: vault,
         partner: adapter(
           overrides.structurePartner,
-          () => new OllamaStructurePartner(ollama),
+          () => new OllamaStructurePartner(ollama()),
         ),
         rules: config.sparring,
       }),
@@ -177,7 +182,7 @@ export async function composeCoach(
         sessions: vault,
         partner: adapter(
           overrides.elaborationPartner,
-          () => new OllamaElaborationPartner(ollama),
+          () => new OllamaElaborationPartner(ollama()),
         ),
         classifier: classifier(),
         rules: config.sparring,
@@ -191,6 +196,17 @@ export async function composeCoach(
         rules: config.sparring,
         ladder: config.ladder,
         clock,
+      }),
+    deciding: () =>
+      new Deciding({
+        model: adapter(
+          overrides.decisionModel,
+          () => new BasalDecisionModel(basalOptions(config)),
+        ),
+        notes: vault,
+        library: vault,
+        clock,
+        language: config.sparring.language,
       }),
     close: () => vault.close(),
   };

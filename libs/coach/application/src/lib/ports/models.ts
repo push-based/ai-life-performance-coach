@@ -1,5 +1,6 @@
 import type {
   CoachingStyle,
+  DecisionCandidate,
   ElaborationKind,
   ElaborationQuestions,
   FollowUp,
@@ -7,6 +8,7 @@ import type {
   Exchange,
   ItemJudgement,
   Note,
+  RawRankedItem,
   SparringRules,
   Tier2Payload,
   Verdict,
@@ -120,4 +122,22 @@ export interface MisconceptionRequest {
 
 export interface TeachPartner {
   misconception(request: MisconceptionRequest): Promise<Misconception>;
+}
+
+export interface DecisionRankRequest {
+  candidates: readonly DecisionCandidate[];
+  criteria?: string;
+  language?: string;
+  vaultContext?: string;
+}
+
+export interface DecisionRankReply {
+  model: string;
+  ranked: RawRankedItem[];
+}
+
+export interface DecisionModel {
+  readonly provider: string;
+  readonly endpoint: string;
+  rank(request: DecisionRankRequest): Promise<DecisionRankReply>;
 }

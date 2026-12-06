@@ -79,5 +79,15 @@ describe('cli', () => {
     const badFlag = new ScriptedTerminal();
     expect(await run(['--not-a-flag'], { term: badFlag })).toBe(2);
     expect(badFlag.text()).toContain(USAGE);
+
+    const conflictingContext = new ScriptedTerminal();
+    expect(
+      await run(['decide', 'rank', 'A', 'B', '--context', '--no-context'], {
+        term: conflictingContext,
+      }),
+    ).toBe(2);
+    expect(conflictingContext.text()).toContain(
+      'Cannot combine --context and --no-context',
+    );
   });
 });

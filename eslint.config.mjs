@@ -129,6 +129,10 @@ export default [
               allowedExternalImports: ['zod', ...NODE],
             },
             {
+              sourceTag: 'adapter:basal',
+              allowedExternalImports: ['zod', ...NODE],
+            },
+            {
               sourceTag: 'adapter:gemini',
               allowedExternalImports: ['@google/genai', 'zod', ...NODE],
             },

@@ -12,6 +12,7 @@ export {
   ScriptedElaborationPartner,
   ScriptedStructurePartner,
   ScriptedTeachPartner,
+  ScriptedDecisionModel,
 } from './models.js';
 
 export { InMemoryPending, FixedClock } from './state.js';

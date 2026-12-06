@@ -53,6 +53,9 @@
     },
     {
       "path": "./apps/vault-view-server"
+    },
+    {
+      "path": "./libs/coach/adapter-basal"
     }
   ],
   "compilerOptions": {}

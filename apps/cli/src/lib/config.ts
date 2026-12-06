@@ -4,6 +4,11 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 import {
+  DEFAULT_BASAL_HOST,
+  DEFAULT_BASAL_MODEL,
+  type BasalOptions,
+} from '@ai-coach/adapter-basal';
+import {
   DEFAULT_CONTEXT_WINDOW,
   DEFAULT_OLLAMA_HOST,
   type OllamaOptions,
@@ -50,6 +55,14 @@ const ConfigFile = z.strictObject({
       includeAssertions: z.boolean().optional(),
     })
     .optional(),
+  decision: z
+    .strictObject({
+      provider: z.enum(['basal']).optional(),
+      model: z.string().min(1).optional(),
+      host: z.string().min(1).optional(),
+      apiKey: z.string().min(1).optional(),
+    })
+    .optional(),
   sparring: z
     .strictObject({
       style: z.enum(['auto', ...COACHING_STYLES]).optional(),
@@ -90,6 +103,12 @@ export interface CoachConfig {
     fallbackModel: string | undefined;
     thinkingLevel: 'MEDIUM' | 'HIGH' | undefined;
     includeAssertions: boolean;
+  };
+  decision: {
+    provider: 'basal';
+    model: string;
+    host: string;
+    apiKey: string | undefined;
   };
   sparring: SparringRules;
   ladder: Ladder;
@@ -212,6 +231,26 @@ export function loadConfig(options: LoadConfigOptions = {}): CoachConfig {
         file.judge?.thinkingLevel,
       includeAssertions: file.judge?.includeAssertions ?? true,
     },
+    decision: {
+      provider:
+        decisionProvider(fromEnv('DECISION_PROVIDER')) ??
+        file.decision?.provider ??
+        'basal',
+      model:
+        fromEnv('DECISION_MODEL') ??
+        fromEnv('BASAL_MODEL') ??
+        file.decision?.model ??
+        DEFAULT_BASAL_MODEL,
+      host:
+        fromEnv('DECISION_HOST') ??
+        fromEnv('BASAL_HOST') ??
+        file.decision?.host ??
+        DEFAULT_BASAL_HOST,
+      apiKey:
+        fromEnv('DECISION_API_KEY') ??
+        fromEnv('BASAL_API_KEY') ??
+        file.decision?.apiKey,
+    },
     sparring,
     ladder,
   };
@@ -252,4 +291,21 @@ function contextWindow(value: string | undefined): number | undefined {
     );
   }
   return tokens;
+}
+
+function decisionProvider(value: string | undefined): 'basal' | undefined {
+  if (!value) return undefined;
+  const lower = value.toLowerCase();
+  if (lower !== 'basal') {
+    throw new ConfigError(`DECISION_PROVIDER must be basal, got ${value}`);
+  }
+  return lower;
+}
+
+export function basalOptions(config: CoachConfig): BasalOptions {
+  return {
+    model: config.decision.model,
+    host: config.decision.host,
+    apiKey: config.decision.apiKey,
+  };
 }

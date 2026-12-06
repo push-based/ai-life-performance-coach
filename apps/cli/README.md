@@ -5,14 +5,14 @@
 ## What it does not do
 
 - **No coaching rules or scheduling logic.** Review intervals, mastery rules, and session state live in [`@ai-coach/domain`](../../libs/coach/domain/README.md) and [`@ai-coach/application`](../../libs/coach/application/README.md).
-- **No direct vault file I/O or LLM calls.** The CLI reaches your [vault](../../docs/guide/glossary.md) only through `@ai-coach/adapter-vault-mcp`, local models through `@ai-coach/adapter-ollama`, and the online judge through `@ai-coach/adapter-gemini`.
+- **No direct vault file I/O or LLM calls.** The CLI reaches your [vault](../../docs/guide/glossary.md) only through `@ai-coach/adapter-vault-mcp`, local models through `@ai-coach/adapter-ollama`, the online judge through `@ai-coach/adapter-gemini`, and decision models through `@ai-coach/adapter-basal`.
 - **No cross-scope or unapproved external imports.** Enforced by Nx/ESLint: `scope:coach` cannot import `scope:vault` or `scope:vault-view`, and `app:cli` only allows `zod` and `node:*` external imports.
 
 ## Architecture fit
 
 - **Scope:** `scope:coach`
 - **Style:** `architecture:hexagonal` (`type:app`, `app:cli`)
-- **Depends on:** `@ai-coach/domain`, `@ai-coach/application`, `@ai-coach/adapter-ollama`, `@ai-coach/adapter-gemini`, `@ai-coach/adapter-vault-mcp`, `@ai-coach/adapter-local-state`
+- **Depends on:** `@ai-coach/domain`, `@ai-coach/application`, `@ai-coach/adapter-ollama`, `@ai-coach/adapter-gemini`, `@ai-coach/adapter-basal`, `@ai-coach/adapter-vault-mcp`, `@ai-coach/adapter-local-state`
 - **Used by:** Terminal users invoking the `coach` binary
 
 ```text
@@ -21,13 +21,14 @@
                           ├──▶ [@ai-coach/adapter-vault-mcp]
                           ├──▶ [@ai-coach/adapter-ollama]
                           ├──▶ [@ai-coach/adapter-gemini]
+                          ├──▶ [@ai-coach/adapter-basal]
                           └──▶ [@ai-coach/adapter-local-state]
 ```
 
 ## Internal architecture & rules
 
 - **Domain-grouped registry:** `DOMAINS` in `src/lib/cli.ts` is the single source of truth for command dispatch, domain-scoped help (`coach help <domain>`), and full `--help` output. Flat short aliases (such as `coach spar`, `coach read`, `coach climb`) resolve through the same registry. Commands declare whether they require a composed `Coach` instance (`needsCoach: false` for `vault view`).
-- **One module per command, grouped by domain:** Commands live under `src/lib/commands/<domain>/<command>.ts` across six domains (`progress`, `source`, `learn`, `exam`, `teach`, `vault`) with colocated `*.spec.ts` tests.
+- **One module per command, grouped by domain:** Commands live under `src/lib/commands/<domain>/<command>.ts` across seven domains (`progress`, `source`, `learn`, `exam`, `teach`, `decide`, `vault`) with colocated `*.spec.ts` tests.
 - **Shared terminal helpers (`src/lib/terminal/`):** Pure terminal primitives with zero dependency on `Coach` — raw I/O and colors (`io.ts`), interactive prompts and `UsageError` (`prompts.ts`), and pure string formatters (`format.ts`).
 - **App wiring (`src/lib/`):** `config.ts` loads and validates configuration, and `composition.ts` wires adapters into use cases with `AdapterOverrides` so tests can inject fakes. Vault filing previews (`previewThenApply`, `showFilingPlan`) live with the vault commands in `src/lib/commands/vault/filing.ts`.
 - **Preview before write & exit codes:** Every vault or session write previews its plan and asks for confirmation. CLI argument errors exit `2`; known domain, application, usage, config, or offline errors print cleanly and exit `1`. Source code carries no comments (DEC-AIC-0011).
@@ -39,6 +40,7 @@
 - **Learn (`coach learn`):** `generate`, `elaborate`, `study` — actively encode concepts and close failed gaps.
 - **Exam (`coach exam`):** `due`, `list`, `spar`, `judge` — inspect due notes, run offline [Tier 1](../../docs/guide/glossary.md) sparring, and run online [Tier 2](../../docs/guide/glossary.md) judging.
 - **Teach (`coach teach`):** `teach <note>` — prove mastery by teaching a naive student and optionally saving a guideline.
+- **Decide (`coach decide`):** `rank <option> <option> [...]` — rank generic candidate options using the configured decision model (Basal by default), grounded in live vault context on loopback endpoints.
 - **Vault (`coach vault`):** `capture`, `file`, `archive`, `init`, `view` — organize PARA folders and open the browser graph view.
 - **Programmatic entry points:** `run`, `DOMAINS`, `COMMANDS`, `USAGE`, `formatDomainUsage`, `composeCoach`, `loadConfig`, `Terminal`, `ProcessTerminal`, `UsageError`.
 
