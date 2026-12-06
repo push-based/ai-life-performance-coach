@@ -67,7 +67,7 @@
 - **FR-003** (`Change: new`): In private mode, planning and filing skills run end to end in OpenCode on a local model that fits an 8 GB GPU, through Ollama on localhost; reading and concept skills may use a larger local model. No vault content leaves the machine.
   - _Challenge outcome: narrowed from "every vault skill on 12b"; the model is chosen from the benchmark._
 - **FR-004** (`Change: new`): The setup guide documents private mode for any local agent that launches `life-vault` with the local marker, with OpenCode and Ollama as a tested example; the repository ships no harness config, and personal vault paths stay out of git.
-  - _Implementation outcome (2026-12-06): narrowed from shipping an OpenCode setup, because OpenCode is a stopgap until the built-in local agent (#88) and makes outbound calls _Source: DEC-AIC-0074 §Decision_ (decision, draft)._
+  - _Implementation outcome (2026-12-06): narrowed from shipping an OpenCode setup, because OpenCode is a stopgap until the built-in local agent (#88) and makes outbound calls _Source: DEC-AIC-0074 §Decision_._
 - **FR-005** (`Change: new`): In private mode, every cloud agent set up in the repository is denied file access to the vault folder.
   - _Challenge outcome: kept for every agent; per-agent mechanism is an open question._
   - _Implementation outcome (2026-12-06): the vault path is personal, so deny rules live in each user's agent settings; the setup guide shows Claude Code's and leaves the rest open._
@@ -197,4 +197,4 @@ gemma4 e4b's one failure (plan day) was an empty reply: 212 tokens generated, bu
 - [x] How should private mode stop a model from reporting a write as done when only a preview ran (seen with gemma4 e4b)? — _Resolved 2026-12-06: every preview that would write carries a `PREVIEW ONLY` notice, and the tool guide says to claim a write only once a result says executed; the full benchmark measures whether it is enough._
 - [ ] Can OpenCode's calls to opencode.ai and registry.npmjs.org be switched off, so private mode meets zero outbound traffic? — _Needed before: the built-in agent (#88) decides whether it still matters; the setup guide documents the calls meanwhile._
 - [x] Which writes does validation cover exactly: task lines, goal lines and links, frontmatter fields, or all of them? — _Resolved 2026-12-06: all three, on new or changed lines of every versioned write; capture and filing keep the user's text as given._
-- [x] Where in the vault does the privacy setting live, and what form does the local marker take? — _Resolved 2026-12-06: `.ai-coach.json` at the vault root, and the `--local-agent` flag on `serve` _Source: DEC-AIC-0074 §Decision_ (decision, draft)._
+- [x] Where in the vault does the privacy setting live, and what form does the local marker take? — _Resolved 2026-12-06: `.ai-coach.json` at the vault root, and the `--local-agent` flag on `serve` _Source: DEC-AIC-0074 §Decision_._

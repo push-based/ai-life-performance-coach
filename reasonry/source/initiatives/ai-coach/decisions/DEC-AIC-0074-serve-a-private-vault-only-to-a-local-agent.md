@@ -3,7 +3,7 @@ doc_type: decision
 id: DEC-AIC-0074
 title: "Serve a private vault only to a local agent"
 summary: "Each vault is standard (any agent, the default) or private (only a local agent launched with --local-agent); the vault server enforces it, serves tool profiles per kind of session, checks every write, and the planning skills drop agent-specific frontmatter."
-status: draft
+status: accepted
 initiative: "ai-coach"
 owners: ["PushBased"]
 reviewers: ["Maintainers"]
