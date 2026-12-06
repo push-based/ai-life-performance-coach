@@ -74,9 +74,17 @@ A separate, private documentation project by [Kirill](https://github.com/Karnauk
 
 The `reasonry/` folder, where the [decision records](#decision-record) live. It's a [Reasonry](https://github.com/push-based/reasonry) workspace (`@push-based/reasonry`), evolved from [kb-template](#kb-template). The engine checks the records and serves them to agents over MCP as the `reasonry-keeper` server. See [`reasonry/README.md`](../../reasonry/README.md).
 
+## Local agent
+
+An AI agent whose model runs on your own machine, such as OpenCode talking to Ollama, or the `coach` CLI. It launches the [vault server](#vault-server) with `--local-agent`, the only way to open a vault in private [privacy mode](#privacy-mode). See [Setup](setup.md#choose-a-privacy-mode).
+
 ## PARA
 
 The folder layout of your vault: Projects, Areas, Resources, Archive, plus an Inbox. ai-coach numbers them `0.Inbox` to `4.Archive`. See [how your vault is laid out](setup.md#how-your-vault-is-laid-out).
+
+## Privacy mode
+
+Which agents may open your vault. **Standard**, the default, lets any agent in, so the notes it reads go to its model. **Private** lets in only a [local agent](#local-agent). It is set in `.ai-coach.json` at the vault root. See [Privacy](privacy.md#two-privacy-modes).
 
 ## Project
 
@@ -133,6 +141,10 @@ The finding that you learn something better when you teach it, because explainin
 ## Tier 1, Tier 2
 
 The two models. **Tier 1** is the local sparring partner (Gemma on Ollama), which sees your notes and runs offline. **Tier 2** is the online judge (Gemini), which never sees your notes.
+
+## Tool profile
+
+A named subset of the vault server's tools for one kind of session: `planning`, `filing` or `reading`. Start the server with `--profile planning` and an agent sees only those tools, which keeps a small local model's prompt short. Without a profile, the server offers every tool.
 
 ## Topic
 

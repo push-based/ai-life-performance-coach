@@ -150,7 +150,7 @@ Say "this workstream is done". The agent lists what in it could be reused: notes
 
 - **Preview first.** Every change is previewed, and written only after your yes.
 - **Your edits win.** If you change a note in Obsidian after the preview, the write is refused and the agent previews again.
-- **The agent sees what it reads.** Planning runs on the model your agent uses, so the notes it reads go to that model. The coach's offline promise covers sparring, not planning. See [Privacy](privacy.md).
+- **The agent sees what it reads.** Planning runs on the model your agent uses, so the notes it reads go to that model. To keep planning on your machine, set your vault to private mode and plan from a [local agent](glossary.md#local-agent). See [Privacy](privacy.md#two-privacy-modes).
 
 ## Where to go next
 

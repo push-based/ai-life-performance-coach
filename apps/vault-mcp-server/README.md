@@ -49,6 +49,13 @@ The build outputs `dist/main.js` (the `coach-vault-mcp` binary). The vault path 
 node apps/vault-mcp-server/dist/main.js serve --vault ~/Documents/my-vault
 ```
 
+`serve` takes two more flags. `--local-agent` marks a launch by an agent whose model runs on this machine; a vault in private mode (`.ai-coach.json` at its root) refuses any launch without it, with exit code 3. `--profile planning|filing|reading` serves only that kind of session's tools. The `privacy` command shows or sets the vault's mode:
+
+```sh
+node apps/vault-mcp-server/dist/main.js privacy private --vault ~/Documents/my-vault
+node apps/vault-mcp-server/dist/main.js serve --vault ~/Documents/my-vault --local-agent --profile planning
+```
+
 See [Setup](../../docs/guide/setup.md) and the [planning skills](../../.agents/skills/README.md#set-it-up) for full usage.
 
 ```sh
@@ -68,4 +75,5 @@ Tests run with Vitest against isolated temporary directories and never touch you
 - [DEC-AIC-0048](../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0048-keep-the-vault-server-in-this-repository-behind-the-same-mcp-boundary.md) — keeps the vault MCP server in this monorepo behind the MCP boundary.
 - [DEC-AIC-0052](../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0052-split-the-vault-into-hexagonal-domain-application-and-adapter-libraries.md) — defines the hexagonal split that `src/compose.ts` wires together.
 - [DEC-AIC-0029](../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0029-plan-the-vault-with-agent-skills-through-the-vault-tools-only.md) — requires agent planning skills to go exclusively through the vault MCP tools.
+- [DEC-AIC-0074](../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0074-serve-a-private-vault-only-to-a-local-agent.md) — serves a private vault only to a local agent, with tool profiles and write checks.
 - [DEC-AIC-0060](../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0060-standardize-documentation-roles-and-package-readmes-with-an-eight-section-blueprint-and-agent-skill.md) — governs this README's eight-section structure.

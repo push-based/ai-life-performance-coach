@@ -77,14 +77,14 @@ For the planning skills only. You plan by talking to an AI coding agent. The ski
 
 The agent reaches your vault through the same vault server, registered as an MCP server named `life-vault`. Every agent needs the same two absolute paths (`~` is not expanded): the vault server, `apps/vault-mcp-server/dist/main.js` in this checkout, and your vault. Keep the server name `life-vault`. Register it in a git-ignored file or in your user settings, so your paths stay out of git.
 
-| Agent                     | Register `life-vault` in                                   |
-| ------------------------- | ---------------------------------------------------------- |
-| Claude Code               | `.mcp.json` (git-ignored), copied from `.mcp.example.json` |
-| Cursor                    | `~/.cursor/mcp.json`, in the same `mcpServers` shape       |
-| Gemini CLI                | `~/.gemini/settings.json`, in the same `mcpServers` shape  |
-| GitHub Copilot in VS Code | `.vscode/mcp.json` (git-ignored)                           |
-| Codex                     | your user settings, with `codex mcp add`                   |
-| OpenCode                  | `~/.config/opencode/opencode.json`                         |
+| Agent                     | Register `life-vault` in                                                |
+| ------------------------- | ----------------------------------------------------------------------- |
+| Claude Code               | `.mcp.json` (git-ignored), copied from `.mcp.example.json`              |
+| Cursor                    | `~/.cursor/mcp.json`, in the same `mcpServers` shape                    |
+| Gemini CLI                | `~/.gemini/settings.json`, in the same `mcpServers` shape               |
+| GitHub Copilot in VS Code | `.vscode/mcp.json` (git-ignored)                                        |
+| Codex                     | your user settings, with `codex mcp add`                                |
+| OpenCode                  | `~/.config/opencode/opencode.json` (see the private-mode example below) |
 
 **Claude Code, Cursor and Gemini CLI** share one shape. For Claude Code, copy the example and replace the two placeholders:
 
@@ -158,6 +158,94 @@ The [planning skills guide](../../.agents/skills/README.md#set-it-up) has the re
 To let your AI agent rank candidate options with Basal via the `decide-rank` skill, also register `coach-mcp` (`apps/coach-mcp-server/dist/main.js serve --vault /absolute/path/to/your-vault`) as shown in `.mcp.example.json`.
 
 `.mcp.example.json` also has a third server, `reasonry-keeper`, which serves the project's [decision records](glossary.md#decision-record) to agents using `@push-based/reasonry` (see [Contributing](../../CONTRIBUTING.md#decision-records)). If you only plan, you can remove that entry from your `.mcp.json`.
+
+### Choose a privacy mode
+
+Your vault is in **standard** mode unless you change it: any agent you register can open it, and the notes it reads go to that agent's model. If that's fine with you, skip to step 6. [Privacy](privacy.md#two-privacy-modes) compares the two modes.
+
+For **private** mode, only a [local agent](glossary.md#local-agent) can open the vault. Set it once:
+
+```sh
+node apps/vault-mcp-server/dist/main.js privacy private --vault /absolute/path/to/your-vault
+```
+
+This writes `.ai-coach.json` at the root of your vault. Run `privacy` without a mode to see the current one, and `privacy standard` to go back.
+
+From now on, the server refuses any agent that doesn't launch it with `--local-agent`. Add that flag only in a local agent's config. For a small local model, also add `--profile planning`, so it sees only the planning tools:
+
+```text
+… dist/main.js serve --vault /absolute/path/to/your-vault --local-agent --profile planning
+```
+
+The `coach` CLI already counts as a local agent, so its commands keep working.
+
+#### Example: OpenCode with Ollama
+
+Any local agent works. A built-in one is planned; until then, [OpenCode](https://opencode.ai) is the one we've tested. Pull a model that calls tools, give Ollama room for the skills, and point OpenCode at it in `~/.config/opencode/opencode.json`:
+
+```sh
+ollama pull gemma4:e4b
+OLLAMA_CONTEXT_LENGTH=32768 ollama serve
+```
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "autoupdate": false,
+  "share": "disabled",
+  "model": "ollama/gemma4:e4b",
+  "provider": {
+    "ollama": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Ollama",
+      "options": { "baseURL": "http://127.0.0.1:11434/v1" },
+      "models": { "gemma4:e4b": { "name": "gemma4:e4b", "tools": true } }
+    }
+  },
+  "mcp": {
+    "life-vault": {
+      "type": "local",
+      "command": [
+        "node",
+        "/absolute/path/to/ai-coach/apps/vault-mcp-server/dist/main.js",
+        "serve",
+        "--vault",
+        "/absolute/path/to/your-vault",
+        "--local-agent",
+        "--profile",
+        "planning"
+      ],
+      "enabled": true
+    }
+  }
+}
+```
+
+Start `opencode` in this checkout so it finds the skills.
+
+> [!WARNING]
+> Your notes stay with the local model, but OpenCode itself isn't silent. It downloads its provider package from npm on first run and contacts `opencode.ai` on every run, even with `autoupdate` and `share` off (observed with OpenCode 1.19.6). Those calls don't carry your notes.
+
+Small local models are slower and make more mistakes than cloud models. The server refuses malformed writes and every write still needs your yes, but check each preview.
+
+### Keep cloud agents out of a private vault
+
+Private mode stops cloud agents from opening the vault through the server. It doesn't stop their own file tools. Deny each cloud agent you use access to the vault folder, in your user settings so the path stays out of git.
+
+**Claude Code**: add deny rules to `~/.claude/settings.json` (the `//` marks an absolute path):
+
+```json
+{
+  "permissions": {
+    "deny": [
+      "Read(//absolute/path/to/your-vault/**)",
+      "Edit(//absolute/path/to/your-vault/**)"
+    ]
+  }
+}
+```
+
+**Other agents**: use their own file-access or ignore settings. We haven't verified each one yet. Keep your vault outside the folders you start coding agents in, and remove `life-vault` from their config.
 
 ## 6. Check that everything is connected
 

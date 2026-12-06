@@ -129,7 +129,7 @@ To keep your own rules out of a public fork, add `.agents/skills/vault-planning/
 - **Your edits in Obsidian are never overwritten.** Each preview returns a version hash of every note it would change. The skills pass them back on execute, and the server refuses the write if a note changed in between. The agent then previews again and shows you what's different.
 - **Vault files are never touched directly.** The skills reach the vault only through the `life-vault` tools, never through files or the shell. The skills name tools by their bare names, so no agent's tool prefix is baked into them. In Claude Code, every vault tool asks for its permission unless you allow it in your settings; allow only the read tools (`planning_overview`, `review_period`, `read_note`, `list_notes`, `search`) so every write still asks.
 - **What no tool can do becomes a hand edit.** For example, ticking a repeating `🔁` task so that Obsidian Tasks writes its next occurrence. The agent gives you the exact note, place and line, and you make the change in Obsidian.
-- **What the agent reads, its model sees.** Planning runs on whatever model your agent uses, so the notes the skills read are sent to it. The coach's offline guarantee covers the `coach` CLI, not these skills.
+- **What the agent reads, its model sees.** Planning runs on whatever model your agent uses, so the notes the skills read are sent to it. In private mode only a local agent can open the vault, and the skills tell any other agent to stop rather than read files. See [Privacy](../../docs/guide/privacy.md#two-privacy-modes).
 
 ---
 
