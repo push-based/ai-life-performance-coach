@@ -1,6 +1,7 @@
 import {
   DEFAULT_VAULT_CONTEXT_MAX_CHARS,
   DomainError,
+  formatDecisionNote,
   formatVaultContextBrief,
   resolveVaultContextPolicy,
   validateCandidates,
@@ -13,13 +14,18 @@ import {
 import type { Library } from '../ports/library.js';
 import type { DecisionModel } from '../ports/models.js';
 import type { Clock } from '../ports/state.js';
-import type { NotesRepository } from '../ports/vault.js';
-import { UnusableReplyError } from '../shared/errors.js';
+import type {
+  FilingPlan,
+  NotesRepository,
+  VaultFiling,
+} from '../ports/vault.js';
+import { UnavailableError, UnusableReplyError } from '../shared/errors.js';
 
 export interface DecidingDeps {
   model: DecisionModel;
   notes?: NotesRepository;
   library?: Library;
+  filing?: VaultFiling;
   clock?: Clock;
   language?: string;
   maxContextChars?: number;
@@ -39,6 +45,20 @@ export interface DecisionRanking {
   usedVaultContext: boolean;
   criteria?: string;
   ranked: RankedCandidate[];
+}
+
+export interface SaveDecisionInput {
+  title: string;
+  folder?: string;
+  ranking: DecisionRanking;
+}
+
+export interface SavedDecision {
+  title: string;
+  folder: string;
+  path: string | null;
+  markdown: string;
+  plan: FilingPlan;
 }
 
 export class Deciding {
@@ -80,6 +100,49 @@ export class Deciding {
       usedVaultContext: vaultContext !== undefined,
       criteria,
       ranked,
+    };
+  }
+
+  async save(
+    input: SaveDecisionInput,
+    execute: boolean,
+  ): Promise<SavedDecision> {
+    if (!this.deps.filing) {
+      throw new UnavailableError(
+        'vault',
+        'Vault filing is not configured for saving decision notes.',
+      );
+    }
+    const title = input.title.trim();
+    const folder = input.folder?.trim() || undefined;
+    const today = this.deps.clock?.today() ?? 'unknown';
+    const markdown = formatDecisionNote({
+      title,
+      date: today,
+      provider: input.ranking.provider,
+      model: input.ranking.model,
+      locality: input.ranking.locality,
+      usedVaultContext: input.ranking.usedVaultContext,
+      criteria: input.ranking.criteria,
+      ranked: input.ranking.ranked,
+    });
+    const plan = await this.deps.filing.plan(
+      {
+        kind: 'capture',
+        title,
+        body: markdown,
+        ...(folder ? { folder } : {}),
+      },
+      execute,
+    );
+    const writeAction = plan.actions.find((a) => a.op === 'write');
+    const path = writeAction && 'to' in writeAction ? writeAction.to : null;
+    return {
+      title,
+      folder: folder ?? '0.Inbox',
+      path,
+      markdown,
+      plan,
     };
   }
 

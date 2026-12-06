@@ -36,7 +36,12 @@ export class McpVaultFiling implements VaultFiling {
       case 'capture':
         return planOf(
           await this.tools
-            .capture({ title: request.title, body: request.body, execute })
+            .capture({
+              title: request.title,
+              body: request.body,
+              ...(request.folder ? { folder: request.folder } : {}),
+              execute,
+            })
             .catch(translate),
         );
       case 'archive':

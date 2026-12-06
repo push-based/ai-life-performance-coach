@@ -4,7 +4,10 @@ import {
   type DecisionModel,
   type DecisionRankReply,
   type DecisionRankRequest,
+  type FilingPlan,
+  type FilingRequest,
   type NotesRepository,
+  type VaultFiling,
 } from '@ai-coach/application';
 import { DecisionPrivacyError } from '@ai-coach/domain';
 import type { Coach } from '../../composition.js';
@@ -13,11 +16,19 @@ import { rank } from './rank.js';
 
 class ScriptedTerminal implements Terminal {
   readonly output: string[] = [];
+  readonly prompts: string[] = [];
+  private readonly answers: (string | null)[];
+
+  constructor(answers: (string | null)[] = []) {
+    this.answers = [...answers];
+  }
+
   print(text = ''): void {
     this.output.push(text);
   }
-  async ask(): Promise<string | null> {
-    return null;
+  async ask(prompt: string): Promise<string | null> {
+    this.prompts.push(prompt);
+    return this.answers.length > 0 ? (this.answers.shift() ?? null) : null;
   }
   text(): string {
     return stripVTControlCharacters(this.output.join('\n'));
@@ -34,6 +45,32 @@ class StubDecisionModel implements DecisionModel {
   async rank(request: DecisionRankRequest): Promise<DecisionRankReply> {
     this.requests.push(structuredClone(request));
     return this.reply;
+  }
+}
+
+class StubFiling implements VaultFiling {
+  readonly calls: { request: FilingRequest; execute: boolean }[] = [];
+  readonly written = new Map<string, string>();
+
+  async plan(request: FilingRequest, execute: boolean): Promise<FilingPlan> {
+    this.calls.push({ request: structuredClone(request), execute });
+    if (request.kind !== 'capture') {
+      return { actions: [], collisions: [], warnings: [], executed: false };
+    }
+    const folder = request.folder?.trim() || '0.Inbox';
+    const to = `${folder}/${request.title}.md`;
+    if (this.written.has(to)) {
+      return { actions: [], collisions: [to], warnings: [], executed: false };
+    }
+    if (execute) {
+      this.written.set(to, request.body);
+    }
+    return {
+      actions: [{ op: 'write', to }],
+      collisions: [],
+      warnings: [],
+      executed: execute,
+    };
   }
 }
 
@@ -71,12 +108,17 @@ function stubNotes(projects: string[]): NotesRepository {
 
 function stubCoach(deciding: Deciding): Coach {
   return {
+    clock: {
+      today: () => '2026-12-06',
+      now: () => '2026-12-06T12:00:00.000Z',
+    },
     deciding: () => deciding,
   } as unknown as Coach;
 }
 
 describe('coach decide rank', () => {
-  it('prints a numbered ranked list with scores and rationales', async () => {
+  it('prints a numbered ranked list and stays read-only when save is declined', async () => {
+    const filing = new StubFiling();
     const model = new StubDecisionModel('http://127.0.0.1:8080', {
       model: 'basal-3.0',
       ranked: [
@@ -87,12 +129,13 @@ describe('coach decide rank', () => {
     const deciding = new Deciding({
       model,
       notes: stubNotes(['Alpha']),
+      filing,
       clock: {
         today: () => '2026-12-06',
         now: () => '2026-12-06T12:00:00.000Z',
       },
     });
-    const term = new ScriptedTerminal();
+    const term = new ScriptedTerminal(['n']);
 
     await rank(
       stubCoach(deciding),
@@ -110,9 +153,91 @@ describe('coach decide rank', () => {
     expect(out).toContain('Directly supports Alpha.');
     expect(out).toContain('2. Read a biography [0.54]');
     expect(model.requests[0]?.vaultContext).toContain('Alpha');
+    expect(filing.calls).toHaveLength(0);
+    expect(filing.written.size).toBe(0);
   });
 
-  it('outputs structured JSON when --json is set and respects --no-context', async () => {
+  it('previews and writes a decision note into the chosen project folder after confirmation', async () => {
+    const filing = new StubFiling();
+    const model = new StubDecisionModel('http://127.0.0.1:8080', {
+      model: 'basal-3.0',
+      ranked: [
+        { id: 'c2', score: 0.91, rationale: 'Directly supports Alpha.' },
+        { id: 'c1', score: 0.54, rationale: 'Can wait.' },
+      ],
+    });
+    const deciding = new Deciding({
+      model,
+      notes: stubNotes(['Alpha']),
+      filing,
+      clock: {
+        today: () => '2026-12-06',
+        now: () => '2026-12-06T12:00:00.000Z',
+      },
+    });
+    const term = new ScriptedTerminal([
+      'y',
+      'Alpha priority decision',
+      '1.Projects/Alpha',
+      'y',
+    ]);
+
+    await rank(
+      stubCoach(deciding),
+      term,
+      ['Read a biography', 'Ship Alpha release'],
+      { criteria: 'Highest impact this week' },
+    );
+
+    const out = term.text();
+    expect(out).toContain(
+      'Preview: 1.Projects/Alpha/Alpha priority decision.md',
+    );
+    expect(out).toContain('# Alpha priority decision');
+    expect(out).toContain('Saved 1.Projects/Alpha/Alpha priority decision.md.');
+    expect(filing.calls).toHaveLength(2);
+    expect(filing.calls[0]?.execute).toBe(false);
+    expect(filing.calls[1]?.execute).toBe(true);
+    expect(
+      filing.written.get('1.Projects/Alpha/Alpha priority decision.md'),
+    ).toContain('type: decision');
+  });
+
+  it('leaves the vault untouched when the user cancels after viewing the preview', async () => {
+    const filing = new StubFiling();
+    const model = new StubDecisionModel('http://127.0.0.1:8080', {
+      model: 'basal-3.0',
+      ranked: [
+        { id: 'c1', score: 0.85, rationale: 'Best fit.' },
+        { id: 'c2', score: 0.45, rationale: 'Weaker fit.' },
+      ],
+    });
+    const deciding = new Deciding({
+      model,
+      filing,
+      clock: {
+        today: () => '2026-12-06',
+        now: () => '2026-12-06T12:00:00.000Z',
+      },
+    });
+    const term = new ScriptedTerminal(['y', '', '2.Areas/Engineering', 'n']);
+
+    await rank(stubCoach(deciding), term, ['Option A', 'Option B'], {
+      includeVaultContext: false,
+    });
+
+    const out = term.text();
+    expect(out).toContain(
+      'Preview: 2.Areas/Engineering/Decision 2026-12-06.md',
+    );
+    expect(out).toContain('Nothing was saved.');
+    expect(filing.calls).toHaveLength(1);
+    expect(filing.calls[0]?.execute).toBe(false);
+    expect(filing.written.size).toBe(0);
+  });
+
+  it('outputs structured JSON when --json is set and skips interactive save prompts', async () => {
+    const filing = new StubFiling();
     const model = new StubDecisionModel('http://127.0.0.1:8080', {
       model: 'basal-3.0',
       ranked: [
@@ -120,7 +245,11 @@ describe('coach decide rank', () => {
         { id: 'c2', score: 0.42, rationale: 'Lower ROI.' },
       ],
     });
-    const deciding = new Deciding({ model, notes: stubNotes(['Secret']) });
+    const deciding = new Deciding({
+      model,
+      notes: stubNotes(['Secret']),
+      filing,
+    });
     const term = new ScriptedTerminal();
 
     await rank(stubCoach(deciding), term, ['Option A', 'Option B'], {
@@ -136,6 +265,8 @@ describe('coach decide rank', () => {
       score: 0.88,
     });
     expect(model.requests[0]?.vaultContext).toBeUndefined();
+    expect(term.prompts).toHaveLength(0);
+    expect(filing.calls).toHaveLength(0);
   });
 
   it('refuses --context on a remote endpoint with DecisionPrivacyError', async () => {

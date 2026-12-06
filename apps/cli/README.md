@@ -40,7 +40,7 @@
 - **Learn (`coach learn`):** `generate`, `elaborate`, `study` — actively encode concepts and close failed gaps.
 - **Exam (`coach exam`):** `due`, `list`, `spar`, `judge` — inspect due notes, run offline [Tier 1](../../docs/guide/glossary.md) sparring, and run online [Tier 2](../../docs/guide/glossary.md) judging.
 - **Teach (`coach teach`):** `teach <note>` — prove mastery by teaching a naive student and optionally saving a guideline.
-- **Decide (`coach decide`):** `rank <option> <option> [...]` — rank generic candidate options using the configured decision model (Basal by default), grounded in live vault context on loopback endpoints.
+- **Decide (`coach decide`):** `rank <option> <option> [...]` — rank generic candidate options using the configured decision model (Basal by default), grounded in live vault context on loopback endpoints, with optional preview-then-confirm saving into any PARA folder.
 - **Vault (`coach vault`):** `capture`, `file`, `archive`, `init`, `view` — organize PARA folders and open the browser graph view.
 - **Programmatic entry points:** `run`, `DOMAINS`, `COMMANDS`, `USAGE`, `formatDomainUsage`, `composeCoach`, `loadConfig`, `Terminal`, `ProcessTerminal`, `UsageError`.
 

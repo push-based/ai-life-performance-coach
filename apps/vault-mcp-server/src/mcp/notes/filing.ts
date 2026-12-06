@@ -38,15 +38,29 @@ export function captureTool(vault: Vault): ToolDef {
   return defineTool({
     name: 'capture',
     description:
-      "Capture a new note into 0.Inbox, named from its title (characters Obsidian forbids in file names become '-'). Refuses to replace an existing note. Previews by default.",
+      "Capture a new note into 0.Inbox (or a chosen PARA folder such as 1.Projects/MyProject or 2.Areas/Work), named from its title (characters Obsidian forbids in file names become '-'). Refuses to replace an existing note. Previews by default.",
     annotations: WRITES,
     schema: {
       title: z.string().min(1).describe('Note title; becomes the file name'),
       body: z.string().describe('Note content, markdown'),
+      folder: z
+        .string()
+        .min(1)
+        .optional()
+        .describe(
+          'Optional destination folder under a PARA root outside 0.Raw (default: 0.Inbox)',
+        ),
       execute: EXECUTE,
     },
     handler: async (args) =>
-      result(await vault.capture(args.title, args.body, args.execute === true)),
+      result(
+        await vault.capture(
+          args.title,
+          args.body,
+          args.execute === true,
+          args.folder,
+        ),
+      ),
   });
 }
 

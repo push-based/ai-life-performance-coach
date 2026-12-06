@@ -229,3 +229,69 @@ export function formatVaultContextBrief(
   if (full.length <= maxChars) return full;
   return `${full.slice(0, maxChars - 1).trimEnd()}…`;
 }
+
+export interface DecisionNoteInput {
+  title: string;
+  date: string;
+  provider: string;
+  model: string;
+  locality: DecisionEndpointLocality;
+  usedVaultContext: boolean;
+  criteria?: string;
+  ranked: readonly RankedCandidate[];
+}
+
+function yamlScalar(value: string): string {
+  return JSON.stringify(value);
+}
+
+export function defaultDecisionTitle(
+  criteria: string | undefined,
+  date: string,
+): string {
+  const clean = criteria?.trim().replace(/\s+/g, ' ');
+  if (!clean) return `Decision ${date}`;
+  const snippet = clean.length > 50 ? clean.slice(0, 50).trimEnd() : clean;
+  return `Decision - ${snippet}`;
+}
+
+export function formatDecisionNote(input: DecisionNoteInput): string {
+  const title = input.title.trim();
+  if (!title) {
+    throw new DecisionError('Decision note title must be non-empty.');
+  }
+  if (input.ranked.length === 0) {
+    throw new DecisionError(
+      'Decision note requires at least one ranked candidate.',
+    );
+  }
+
+  const lines: string[] = [
+    '---',
+    'type: decision',
+    `date: ${yamlScalar(input.date)}`,
+    `provider: ${yamlScalar(input.provider)}`,
+    `model: ${yamlScalar(input.model)}`,
+    `locality: ${yamlScalar(input.locality)}`,
+    `vault_context: ${input.usedVaultContext ? 'true' : 'false'}`,
+    '---',
+    '',
+    `# ${title}`,
+    '',
+  ];
+
+  const criteria = input.criteria?.trim();
+  if (criteria) {
+    lines.push(`**Criteria:** ${criteria}`, '');
+  }
+
+  lines.push('## Ranked options', '');
+  for (const item of input.ranked) {
+    lines.push(
+      `${item.rank}. **${item.label}** (\`${item.score.toFixed(2)}\`) — ${item.rationale}`,
+    );
+  }
+  lines.push('');
+
+  return lines.join('\n');
+}

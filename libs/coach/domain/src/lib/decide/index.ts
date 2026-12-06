@@ -7,10 +7,13 @@ export {
   validateCandidates,
   validateRankedCandidates,
   formatVaultContextBrief,
+  defaultDecisionTitle,
+  formatDecisionNote,
   type DecisionCandidate,
   type RankedCandidate,
   type RawRankedItem,
   type DecisionVaultContext,
   type DecisionEndpointLocality,
   type VaultContextPolicy,
+  type DecisionNoteInput,
 } from './decision-ranking.js';

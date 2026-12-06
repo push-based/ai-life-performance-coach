@@ -1,5 +1,6 @@
 import { createMemoryNoteStore } from '../../testing/memory-store.js';
 import { executeWrites } from '../shared/writes.js';
+import { planCapture } from './filing-notes.js';
 import { loadTree, snapshot } from './scan.js';
 import { loadSessions } from './sessions.js';
 
@@ -79,5 +80,39 @@ describe('executeWrites', () => {
         created: ['c.md'],
       }),
     ).rejects.toThrow(/c.md appeared since the preview/);
+  });
+});
+
+describe('planCapture', () => {
+  it('defaults to 0.Inbox and supports targeting a project, area, or resource folder', async () => {
+    const store = createMemoryNoteStore({
+      '1.Projects/Expo/Expo.md': '# Expo\n',
+    });
+    const tree = await loadTree(store, parse, false);
+
+    const inbox = planCapture(tree, 'Quick thought', 'Body');
+    expect(inbox.errors).toEqual([]);
+    expect(inbox.actions).toEqual([
+      { op: 'create', to: '0.Inbox' },
+      { op: 'write', to: '0.Inbox/Quick thought.md' },
+    ]);
+
+    const project = planCapture(
+      tree,
+      'Book choice',
+      '# Book choice',
+      '1.Projects/Expo/Workstreams',
+    );
+    expect(project.errors).toEqual([]);
+    expect(project.actions).toEqual([
+      { op: 'create', to: '1.Projects/Expo/Workstreams' },
+      { op: 'write', to: '1.Projects/Expo/Workstreams/Book choice.md' },
+    ]);
+
+    const outside = planCapture(tree, 'Bad', 'Body', 'RandomFolder');
+    expect(outside.errors.length).toBeGreaterThan(0);
+
+    const raw = planCapture(tree, 'Bad', 'Body', '3.Resources/0.Raw/Books');
+    expect(raw.errors.length).toBeGreaterThan(0);
   });
 });

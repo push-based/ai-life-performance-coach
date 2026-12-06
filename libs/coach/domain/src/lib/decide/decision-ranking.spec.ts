@@ -2,6 +2,8 @@ import { DecisionError, DecisionPrivacyError } from '../shared/errors.js';
 import {
   candidatesFromLabels,
   classifyDecisionEndpoint,
+  defaultDecisionTitle,
+  formatDecisionNote,
   formatVaultContextBrief,
   isLoopbackEndpoint,
   resolveVaultContextPolicy,
@@ -219,6 +221,89 @@ describe('decision-ranking domain rules', () => {
       );
       expect(brief.length).toBeLessThanOrEqual(120);
       expect(brief.endsWith('…')).toBe(true);
+    });
+  });
+
+  describe('defaultDecisionTitle & formatDecisionNote', () => {
+    it('derives a default title from criteria or falls back to date', () => {
+      expect(defaultDecisionTitle(undefined, '2026-12-06')).toBe(
+        'Decision 2026-12-06',
+      );
+      expect(defaultDecisionTitle('What to read next?', '2026-12-06')).toBe(
+        'Decision - What to read next?',
+      );
+    });
+
+    it('formats frontmatter, criteria, and ranked candidates as Markdown', () => {
+      const md = formatDecisionNote({
+        title: 'Next book to read',
+        date: '2026-12-06',
+        provider: 'basal',
+        model: 'basal-3.0',
+        locality: 'loopback',
+        usedVaultContext: true,
+        criteria: 'Best fit for distributed systems project',
+        ranked: [
+          {
+            id: 'c1',
+            label: 'DDIA',
+            rank: 1,
+            score: 0.92,
+            rationale: 'Covers replication and consensus directly.',
+          },
+          {
+            id: 'c2',
+            label: 'Clean Code',
+            rank: 2,
+            score: 0.55,
+            rationale: 'More general than current project needs.',
+          },
+        ],
+      });
+
+      expect(md).toContain('type: decision');
+      expect(md).toContain('date: "2026-12-06"');
+      expect(md).toContain('provider: "basal"');
+      expect(md).toContain('model: "basal-3.0"');
+      expect(md).toContain('locality: "loopback"');
+      expect(md).toContain('vault_context: true');
+      expect(md).toContain('# Next book to read');
+      expect(md).toContain(
+        '**Criteria:** Best fit for distributed systems project',
+      );
+      expect(md).toContain(
+        '1. **DDIA** (`0.92`) — Covers replication and consensus directly.',
+      );
+      expect(md).toContain(
+        '2. **Clean Code** (`0.55`) — More general than current project needs.',
+      );
+    });
+
+    it('rejects empty title or empty ranked list', () => {
+      expect(() =>
+        formatDecisionNote({
+          title: '   ',
+          date: '2026-12-06',
+          provider: 'basal',
+          model: 'basal-3.0',
+          locality: 'loopback',
+          usedVaultContext: false,
+          ranked: [
+            { id: 'c1', label: 'A', rank: 1, score: 0.9, rationale: 'Good' },
+          ],
+        }),
+      ).toThrow(DecisionError);
+      expect(() =>
+        formatDecisionNote({
+          title: 'Valid',
+          date: '2026-12-06',
+          provider: 'basal',
+          model: 'basal-3.0',
+          locality: 'loopback',
+          usedVaultContext: false,
+          ranked: [],
+        }),
+      ).toThrow(DecisionError);
     });
   });
 });
