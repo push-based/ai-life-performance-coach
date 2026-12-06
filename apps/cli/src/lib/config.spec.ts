@@ -146,10 +146,7 @@ describe('loadConfig', () => {
     expect(() =>
       loadConfig({ ...base(), env: { DECISION_PROVIDER: 'unknown' } }),
     ).toThrow(/DECISION_PROVIDER/);
-    await writeFile(
-      file,
-      JSON.stringify({ decision: { unknownField: true } }),
-    );
+    await writeFile(file, JSON.stringify({ decision: { unknownField: true } }));
     expect(() => loadConfig({ ...base(), file })).toThrow(ConfigError);
   });
 });

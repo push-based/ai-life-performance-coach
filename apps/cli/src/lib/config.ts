@@ -297,9 +297,7 @@ function decisionProvider(value: string | undefined): 'basal' | undefined {
   if (!value) return undefined;
   const lower = value.toLowerCase();
   if (lower !== 'basal') {
-    throw new ConfigError(
-      `DECISION_PROVIDER must be basal, got ${value}`,
-    );
+    throw new ConfigError(`DECISION_PROVIDER must be basal, got ${value}`);
   }
   return lower;
 }

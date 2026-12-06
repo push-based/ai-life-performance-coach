@@ -49,7 +49,9 @@ export function buildBasalMessages(
     )
     .join('\n');
 
-  parts.push(`Candidates to rank:\n${fence('candidates', nonce, candidateLines)}`);
+  parts.push(
+    `Candidates to rank:\n${fence('candidates', nonce, candidateLines)}`,
+  );
 
   return [
     { role: 'system', content: system },

@@ -94,21 +94,21 @@ The judge's default model names follow what was available when they were set. If
 
 Environment variables override the file. Put them in `.env` in the repository root, or in your shell.
 
-| Variable                      | Overrides                           |
-| ----------------------------- | ----------------------------------- |
-| `GEMINI_API_KEY`              | (the judge's key)                   |
-| `DOCS_MCP_VAULT`              | `vault`                             |
-| `DOCS_MCP_BIN`                | `docsMcpBin`                        |
-| `OLLAMA_MODEL`                | `ollama.model`                      |
-| `OLLAMA_CHECK_MODEL`          | `ollama.checkModel`                 |
-| `OLLAMA_HOST`                 | `ollama.host`                       |
-| `OLLAMA_NUM_CTX`              | `ollama.contextWindow`              |
-| `GEMINI_JUDGE_MODEL`          | `judge.model`                       |
-| `GEMINI_JUDGE_FALLBACK_MODEL` | `judge.fallbackModel`               |
-| `GEMINI_JUDGE_THINKING_LEVEL` | `judge.thinkingLevel`               |
-| `DECISION_PROVIDER`           | `decision.provider`                 |
-| `DECISION_MODEL` / `BASAL_MODEL` | `decision.model`                 |
-| `DECISION_HOST` / `BASAL_HOST` | `decision.host`                    |
-| `DECISION_API_KEY` / `BASAL_API_KEY` | `decision.apiKey`            |
-| `XDG_CONFIG_HOME`             | where the config file is looked for |
-| `XDG_STATE_HOME`              | the default `stateDir`              |
+| Variable                             | Overrides                           |
+| ------------------------------------ | ----------------------------------- |
+| `GEMINI_API_KEY`                     | (the judge's key)                   |
+| `DOCS_MCP_VAULT`                     | `vault`                             |
+| `DOCS_MCP_BIN`                       | `docsMcpBin`                        |
+| `OLLAMA_MODEL`                       | `ollama.model`                      |
+| `OLLAMA_CHECK_MODEL`                 | `ollama.checkModel`                 |
+| `OLLAMA_HOST`                        | `ollama.host`                       |
+| `OLLAMA_NUM_CTX`                     | `ollama.contextWindow`              |
+| `GEMINI_JUDGE_MODEL`                 | `judge.model`                       |
+| `GEMINI_JUDGE_FALLBACK_MODEL`        | `judge.fallbackModel`               |
+| `GEMINI_JUDGE_THINKING_LEVEL`        | `judge.thinkingLevel`               |
+| `DECISION_PROVIDER`                  | `decision.provider`                 |
+| `DECISION_MODEL` / `BASAL_MODEL`     | `decision.model`                    |
+| `DECISION_HOST` / `BASAL_HOST`       | `decision.host`                     |
+| `DECISION_API_KEY` / `BASAL_API_KEY` | `decision.apiKey`                   |
+| `XDG_CONFIG_HOME`                    | where the config file is looked for |
+| `XDG_STATE_HOME`                     | the default `stateDir`              |

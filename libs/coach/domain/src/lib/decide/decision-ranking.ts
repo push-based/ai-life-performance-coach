@@ -132,16 +132,24 @@ export function validateRankedCandidates(
 ): RankedCandidate[] {
   const byId = new Map(candidates.map((c) => [c.id, c]));
   const seen = new Set<string>();
-  const items: { candidate: DecisionCandidate; score: number; rationale: string }[] = [];
+  const items: {
+    candidate: DecisionCandidate;
+    score: number;
+    rationale: string;
+  }[] = [];
 
   for (const entry of rawRanked) {
     const id = entry.id.trim();
     const candidate = byId.get(id);
     if (!candidate) {
-      throw new DecisionError(`Ranked result contains unknown candidate id: ${id}`);
+      throw new DecisionError(
+        `Ranked result contains unknown candidate id: ${id}`,
+      );
     }
     if (seen.has(id)) {
-      throw new DecisionError(`Ranked result contains duplicate candidate id: ${id}`);
+      throw new DecisionError(
+        `Ranked result contains duplicate candidate id: ${id}`,
+      );
     }
     if (!Number.isFinite(entry.score)) {
       throw new DecisionError(`Candidate ${id} has a non-finite score.`);
@@ -156,7 +164,9 @@ export function validateRankedCandidates(
 
   for (const candidate of candidates) {
     if (!seen.has(candidate.id)) {
-      throw new DecisionError(`Ranked result is missing candidate id: ${candidate.id}`);
+      throw new DecisionError(
+        `Ranked result is missing candidate id: ${candidate.id}`,
+      );
     }
   }
 
@@ -195,7 +205,9 @@ export function formatVaultContextBrief(
   if (context.dueForReview.length > 0) {
     sections.push(
       `Due for review:\n${context.dueForReview
-        .map((d) => `- ${d.title} (mastery: ${d.mastery}, due: ${d.nextReview})`)
+        .map(
+          (d) => `- ${d.title} (mastery: ${d.mastery}, due: ${d.nextReview})`,
+        )
         .join('\n')}`,
     );
   }

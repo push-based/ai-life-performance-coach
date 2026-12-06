@@ -12,20 +12,30 @@ import {
 describe('decision-ranking domain rules', () => {
   describe('classifyDecisionEndpoint & isLoopbackEndpoint', () => {
     it('classifies localhost, 127.0.0.1, and ::1 as loopback', () => {
-      expect(classifyDecisionEndpoint('http://127.0.0.1:8080')).toBe('loopback');
-      expect(classifyDecisionEndpoint('http://localhost:8080/v1')).toBe('loopback');
+      expect(classifyDecisionEndpoint('http://127.0.0.1:8080')).toBe(
+        'loopback',
+      );
+      expect(classifyDecisionEndpoint('http://localhost:8080/v1')).toBe(
+        'loopback',
+      );
       expect(classifyDecisionEndpoint('https://[::1]:8443')).toBe('loopback');
       expect(isLoopbackEndpoint('http://127.0.0.1:8080')).toBe(true);
     });
 
     it('classifies non-loopback hosts as remote', () => {
-      expect(classifyDecisionEndpoint('https://api.basal.example/v1')).toBe('remote');
-      expect(classifyDecisionEndpoint('http://192.168.1.50:8080')).toBe('remote');
+      expect(classifyDecisionEndpoint('https://api.basal.example/v1')).toBe(
+        'remote',
+      );
+      expect(classifyDecisionEndpoint('http://192.168.1.50:8080')).toBe(
+        'remote',
+      );
       expect(isLoopbackEndpoint('https://api.basal.example/v1')).toBe(false);
     });
 
     it('rejects malformed URLs and non-http protocols', () => {
-      expect(() => classifyDecisionEndpoint('not-a-url')).toThrow(DecisionError);
+      expect(() => classifyDecisionEndpoint('not-a-url')).toThrow(
+        DecisionError,
+      );
       expect(() => classifyDecisionEndpoint('ftp://127.0.0.1:21')).toThrow(
         DecisionError,
       );
@@ -42,10 +52,12 @@ describe('decision-ranking domain rules', () => {
         locality: 'loopback',
         includeVaultContext: true,
       });
-      expect(resolveVaultContextPolicy('http://127.0.0.1:8080', false)).toEqual({
-        locality: 'loopback',
-        includeVaultContext: false,
-      });
+      expect(resolveVaultContextPolicy('http://127.0.0.1:8080', false)).toEqual(
+        {
+          locality: 'loopback',
+          includeVaultContext: false,
+        },
+      );
     });
 
     it('omits vault context on remote endpoints and refuses explicit opt-in', () => {
@@ -68,7 +80,10 @@ describe('decision-ranking domain rules', () => {
   describe('validateCandidates', () => {
     it('normalizes trimmed candidates and builds ids from labels', () => {
       const candidates = validateCandidates(
-        candidatesFromLabels(['  Designing Data-Intensive Applications ', 'DDIA notes']),
+        candidatesFromLabels([
+          '  Designing Data-Intensive Applications ',
+          'DDIA notes',
+        ]),
       );
       expect(candidates).toEqual([
         { id: 'c1', label: 'Designing Data-Intensive Applications' },
@@ -104,8 +119,16 @@ describe('decision-ranking domain rules', () => {
 
     it('sorts by score descending and assigns sequential 1-based ranks', () => {
       const ranked = validateRankedCandidates(candidates, [
-        { id: 'c1', score: 0.72, rationale: 'Supports long-term architecture skill' },
-        { id: 'c2', score: 0.91, rationale: 'Unblocks active projects this week' },
+        {
+          id: 'c1',
+          score: 0.72,
+          rationale: 'Supports long-term architecture skill',
+        },
+        {
+          id: 'c2',
+          score: 0.91,
+          rationale: 'Unblocks active projects this week',
+        },
       ]);
       expect(ranked).toEqual([
         {
@@ -159,7 +182,11 @@ describe('decision-ranking domain rules', () => {
         activeProjects: ['Launch v2', 'Polish conference talk'],
         areas: ['Health', 'Engineering'],
         dueForReview: [
-          { title: 'Consensus algorithms', mastery: 'learning', nextReview: '2026-12-05' },
+          {
+            title: 'Consensus algorithms',
+            mastery: 'learning',
+            nextReview: '2026-12-05',
+          },
         ],
         readingProgress: [
           {
@@ -180,7 +207,10 @@ describe('decision-ranking domain rules', () => {
       const brief = formatVaultContextBrief(
         {
           today: '2026-12-06',
-          activeProjects: Array.from({ length: 30 }, (_, i) => `Project number ${i + 1}`),
+          activeProjects: Array.from(
+            { length: 30 },
+            (_, i) => `Project number ${i + 1}`,
+          ),
           areas: [],
           dueForReview: [],
           readingProgress: [],

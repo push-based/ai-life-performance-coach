@@ -63,8 +63,16 @@ describe('Deciding use case', () => {
     model.replies.push({
       model: 'basal-3.0',
       ranked: [
-        { id: 'c2', score: 0.92, rationale: 'Directly aligns with active Launch v2 project.' },
-        { id: 'c1', score: 0.65, rationale: 'Useful background, lower immediate urgency.' },
+        {
+          id: 'c2',
+          score: 0.92,
+          rationale: 'Directly aligns with active Launch v2 project.',
+        },
+        {
+          id: 'c1',
+          score: 0.65,
+          rationale: 'Useful background, lower immediate urgency.',
+        },
       ],
     });
 
@@ -90,7 +98,9 @@ describe('Deciding use case', () => {
     expect(sent.vaultContext).toContain('Launch v2');
     expect(sent.vaultContext).toContain('Engineering');
     expect(sent.vaultContext).toContain('consensus');
-    expect(sent.vaultContext).toContain('Designing Data-Intensive Applications');
+    expect(sent.vaultContext).toContain(
+      'Designing Data-Intensive Applications',
+    );
     expect(sent.vaultContext).toContain('Replication');
   });
 
@@ -118,7 +128,10 @@ describe('Deciding use case', () => {
 
   it('strictly omits vault context on a remote endpoint so private notes never leave the machine', async () => {
     const { vault, library, clock } = seedVault();
-    const model = new ScriptedDecisionModel('https://api.basal.example/v1', 'basal');
+    const model = new ScriptedDecisionModel(
+      'https://api.basal.example/v1',
+      'basal',
+    );
     model.replies.push({
       model: 'basal-3.0',
       ranked: [
@@ -147,7 +160,10 @@ describe('Deciding use case', () => {
 
   it('refuses explicit vault-context opt-in on a remote endpoint without calling the model', async () => {
     const { vault, library, clock } = seedVault();
-    const model = new ScriptedDecisionModel('https://api.basal.example/v1', 'basal');
+    const model = new ScriptedDecisionModel(
+      'https://api.basal.example/v1',
+      'basal',
+    );
     const deciding = new Deciding({ model, notes: vault, library, clock });
 
     await expect(
