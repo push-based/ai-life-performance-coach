@@ -2,7 +2,6 @@
 name: review-period
 description: Look back at a day, week, month, quarter or year in the life vault - where the effort went per project, workstream and area, which goals were met, missed or dropped down the chain, what slipped and what keeps slipping. Use when the user asks "how did my week go", "review October", "where did my time go", "what keeps slipping", or "am I on track for the conference". Changes nothing, except writing the review into the plan when the user asks.
 argument-hint: '[YYYY | YYYY-Qn | YYYY-MM | YYYY-Www | YYYY-MM-DD]'
-allowed-tools: mcp__life-vault__planning_overview, mcp__life-vault__review_period, mcp__life-vault__read_note, mcp__life-vault__list_notes, mcp__life-vault__search
 ---
 
 # Review a period

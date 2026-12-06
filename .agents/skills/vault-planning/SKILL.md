@@ -1,7 +1,6 @@
 ---
 name: vault-planning
 description: Shared rules for planning in the user's Obsidian life vault through the life-vault MCP server. Covers the planning model (projects, workstreams, areas, goals, tasks, Plans/), every planning tool and its traps, the preview-and-versions rule, and the user's scheduling rules. Use for any general planning question ("what should I work on", "how is my week looking", "help me plan"), and read it before running plan-day, plan-week, plan-month, plan-quarter, plan-year, add-task, set-goal, organize-projects or review-period.
-allowed-tools: mcp__life-vault__planning_overview, mcp__life-vault__review_period, mcp__life-vault__read_note, mcp__life-vault__list_notes, mcp__life-vault__search
 ---
 
 # Planning in the life vault

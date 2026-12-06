@@ -2,7 +2,6 @@
 name: organize-projects
 description: Shape the structure planning hangs on in the life vault - create a project (with deadline and definition of done), a workstream, or an area; check the structure for gaps; finish a workstream and harvest its Intermediate Packets. Use when the user says "new project", "start a workstream for X", "add an area", "set up Meetups 2027", "this workstream is done", or when a task or goal has no owner to link.
 argument-hint: '<project | workstream | area | harvest> <name>'
-allowed-tools: mcp__life-vault__planning_overview, mcp__life-vault__read_note, mcp__life-vault__list_notes, mcp__life-vault__search
 ---
 
 # Organize projects, workstreams and areas

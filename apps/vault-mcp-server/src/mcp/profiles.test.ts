@@ -116,6 +116,13 @@ describe('tool profiles', () => {
     }
     expect(missing).toEqual([]);
   });
+
+  it('let planning skills name tools only by their bare names', () => {
+    const prefixed = PLANNING_SKILLS.filter((skill) =>
+      /mcp__|allowed-tools/.test(skillText(skill)),
+    );
+    expect(prefixed).toEqual([]);
+  });
 });
 
 describe('profileFlag', () => {

@@ -1,41 +1,38 @@
 # The life-vault tools for planning
 
-The server is registered in the agent as the MCP server `life-vault` (see `.agents/skills/README.md`). This file names its tools by their bare names; your agent may show them with a prefix, such as `mcp__life-vault__<tool>` in Claude Code. If they are missing, tell the user to register the server as that README shows. If `add_tasks`, `update_task`, `plan_days`, `set_frontmatter`, `edit_note` or `create_workstream` are missing, the server isn't running or runs an old build: tell the user to rebuild the workspace (`npx nx run-many -t build`) and to reconnect the `life-vault` server or restart their agent. Don't fall back to editing files.
+The tools come from the MCP server `life-vault` (see `.agents/skills/README.md`). This file names them by their bare names; your agent may show them with a prefix. Each tool's own description lists its arguments; this file holds what the descriptions don't: the order of calls, the traps and the fallback.
+
+**When the tools are missing or refused, stop.** Never read or edit vault files directly, not even to help.
+
+- The server refused to start because the vault is private: tell the user this vault opens only from their local agent, and to plan there.
+- The tools are not registered: tell the user to register the server as that README shows.
+- Some write tools (`add_tasks`, `update_task`, `plan_days`, `set_frontmatter`, `edit_note`, `create_workstream`) are missing: the server runs an old build or a profile without them. Tell the user to rebuild (`npx nx run-many -t build`) and restart the server.
 
 ## Every write: preview, versions, execute
 
-Every write tool previews unless given `execute: true` (DEC-KI-0064):
+1. Call the tool without `execute`. The result says `PREVIEW ONLY: nothing was written`. It lists each changed line (before and after, with `under`, the heading above it, and `above`, the line above it), the notes it creates, warnings, and `versions`.
+2. Show the user the preview, with `under` and `above` so they see where a line lands, and wait for their yes.
+3. Call again with the **same arguments**, `execute: true` and the preview's `versions` unchanged. **Always pass `versions`.** Only a result with `executed: true` changed the vault: never tell the user something is done before that.
+4. If the execute is refused because a note changed since the preview (edited in Obsidian), preview again and ask again.
+5. If a write is refused for a malformed line (a date that is not a real day, two priorities, a goal with no owner), fix the arguments and preview again.
 
-1. Call it without `execute`. The preview lists each changed line as a before and after, the notes it creates, warnings, and `versions`: a hash of each existing note it would change. Each changed line carries `line` (0-based in the body, the same numbering `planning_overview` reports and `line` addresses accept; absent for a frontmatter change and for a note being created), `fileLine` (1-based in the file, for showing the user only, never passed back), and `under` (the heading above it) and `above` (the line above it) when there is one. Show the user `under` and `above` so they can see where a line lands.
-2. Show the user the preview and wait for their yes.
-3. Call it again with the **same arguments**, `execute: true`, and the preview's `versions` passed back unchanged. **Always pass `versions`.** Without them the write still runs, unchecked, with a warning; `update_task` with a task addressed by `line` refuses to run at all.
-4. If the execute is refused because a note changed since its preview (the user edited it in Obsidian meanwhile), preview again, show the new before and after, and ask again.
+A batch of previews shown together may be confirmed once; each call still gets its own `versions`. When two calls change the same note, merge them into one call, or execute the first before previewing the second, or the second's `versions` go stale.
 
-A batch of previews shown together may be confirmed once; each call still gets its own `versions`. When several calls touch the same note (two `update_task` calls on one workstream), merge them into one call, or execute them one after the other and preview the second only after the first is written, or the second's `versions` are already stale. Run `update_task` calls that address tasks by `line` before any call that adds lines to the same note (`add_tasks`, `edit_note`), since added lines shift the line numbers; after such a write, re-read `planning_overview` for fresh lines.
+**Line numbers.** A task's `line` is 0-based in the note's body, frontmatter excluded, as `planning_overview` and previews report it. Pass it back exactly; never count lines yourself. `fileLine` is for showing the user only. Run `update_task` calls that address tasks by `line` before any call that adds lines to the same note, and re-read `planning_overview` after such a write.
 
-**Signifier order is assumed, not tested.** New task lines get, after their text, links and tags: `🆔`, `⛔`, priority, `🔁`, then the dates. That is the Tasks plugin's default order as the vault server understands it, not checked against the plugin version in the vault. The first time in a session a skill writes a line with `🆔`, `⛔`, a priority or `🔁`, ask the user to check that the task shows correctly in a Tasks query in Obsidian (its priority, its repeat, its dependency).
+**Signifier order is assumed, not tested.** New lines get, after text, links and tags: `🆔`, `⛔`, priority, `🔁`, then the dates. The first time in a session a line gets `🆔`, `⛔`, a priority or `🔁`, ask the user to check it shows correctly in a Tasks query in Obsidian.
 
 ## Read
 
-| Tool                                | Use it for                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `planning_overview`                 | With `period` and `scope: "period"`: only that period's `goals`, the tasks `scheduled` in it, the open tasks `overdue` before it, and the `parentGoals` one level up. Without `scope`: also every project (status, deadline, `done_when`, workstreams), area, existing plan, and every open task in the vault. `project` or `area` narrow all task lists                                                                          |
-| `review_period`                     | Effort per project, workstream and area (size-weighted done tasks), each goal as met, open, missed or dropped with its child goals, what slipped out, what slipped twice or more, tasks marked `missed` with their elaboration reasons, done tasks without a size, and `habits`: each habit's `due`, `done` and `missed` days and its `streak` (habit checks are not effort). `today` sets the date open goals are judged against |
-| `read_note`, `list_notes`, `search` | Read a project, workstream, area or plan note in full, for context such as a description, nested subtasks, a table or "needs:" notes                                                                                                                                                                                                                                                                                              |
-
-Reading `planning_overview`:
-
-- **Use `scope: "period"` for a day or a week.** The full result holds every open task in the vault (about 81,000 characters for one day). Ask for the full result only when you need the projects, areas, plans or unscheduled work: planning a month or more, or finding a task's owner.
-- **Use `scope: "tasks"` with `project`, `area`, or `workstream`** when listing or querying tasks for a specific owner. It omits unrelated projects, areas, plans, and null/empty task fields so the response stays compact and fits inline.
-- `project`, `workstream`, and `area` narrow `openTasks`, `scheduled`, and `overdue` alike. To see a day across all owners, leave them out.
-- Each task carries `note` and `line`, its address; `blockId` (`^id`, goals and some tasks); `id` (`🆔`) and `blockedBy` (`⛔`); `recurrence` (the `🔁` rule of repeating work); `owner` `{project, workstream, area}`; `size`, `scheduled`, `priority`, `slipped`, `state`.
-- `line` is 0-based in the note's body, frontmatter excluded. Pass it to `update_task` exactly as returned; never count lines yourself.
-- `text` keeps links but drops dates, priority, size, slip tags, `🔁`, `🆔` and `⛔`.
-- **Habits.** The full result lists `habits` (each definition's `text`, `rule`, `note`, `line`, `owner`). For a day, the period part adds `habitsDue` (habits whose rule falls on that day) and `habitChecks` (the day plan's checks, with their `state`). Habit checks are never in `openTasks`, `scheduled` or `overdue`.
+- `planning_overview`: for a day or a week, use `scope: "period"` with `period` (that period's goals, scheduled and overdue tasks, and `parentGoals`). The full result holds every open task in the vault, about 81,000 characters: ask for it only to plan a month or more or to find a task's owner. For one owner's tasks use `scope: "tasks"` with `project`, `workstream` or `area`.
+- Each task carries its address (`note`, `line`), `blockId`, `id` (`🆔`), `blockedBy` (`⛔`), `recurrence`, `owner`, `size`, `scheduled`, `priority`, `slipped` and `state`. `text` drops dates, priority, size, slip tags and signifiers.
+- Habits: the full result lists `habits`; for a day, `habitsDue` and `habitChecks`. Habit checks are never in the task lists.
+- `review_period`: effort per owner, each goal as met, open, missed or dropped, what slipped (and slipped twice), missed tasks with their reasons, habit streaks.
+- `read_note`, `list_notes`, `search`: a note in full, for a description, nested subtasks, a table or "needs:" notes.
 
 ## Write
 
-### `plan_period`: plans, goals, ad-hoc tasks, scheduling
+**`plan_period`**: a plan's goals, ad-hoc tasks and scheduling. Creates the plan from its template when missing.
 
 ```json
 {
@@ -46,21 +43,6 @@ Reading `planning_overview`:
       "link": "Talks",
       "size": "L",
       "parent": "2026-11#^conference-delivered"
-    },
-    {
-      "text": "Gym 4 times",
-      "links": ["Gym and walks", "Sport"],
-      "size": "M",
-      "parent": "2026-11#^move-every-day"
-    }
-  ],
-  "ad_hoc": [
-    {
-      "text": "Call the venue about parking",
-      "link": "Conference2026",
-      "size": "S",
-      "date": "2026-11-03",
-      "priority": "high"
     }
   ],
   "schedule": [
@@ -73,165 +55,41 @@ Reading `planning_overview`:
 }
 ```
 
-- Creates the plan from its template if it doesn't exist. A plan that exists and gets no goals or ad-hoc tasks is left untouched, so `schedule` alone only edits task lines.
-- `goals` are not allowed in a day plan. `parent` must be a goal exactly one level up, as `<period>#^<id>`. Take ids from `parentGoals[].blockId`.
-- **Owner and more links.** Give `link` (the owner), or `links` (the first is the owner), or both (`link` first, then `links`). The owner must be a project, workstream or area (a name such as `Talks`, or a note path); further links may be any note. A habit goal is `{"text": "Gym 4 times", "links": ["Gym and walks", "Sport"]}`. Never put a link in `text`.
-- Ad-hoc tasks also take `priority` (`highest | high | medium | low | lowest`), `recurrence` (a Tasks rule such as `every week on Monday`), `id` and `blockedBy`. `text` is the description only.
-- Every `date` (ad-hoc and schedule) must lie inside `period`.
-- `schedule.task` is a part of the task text that must match **exactly one** open task in that note. Use a distinctive part ("Graphic for Jane Doe", not "Graphic"). Scheduling replaces an existing `⏳`. For identical lines (`Gym #M` ×4) use `update_task` by `line` or `blockId`.
-- The result's `goalIds` gives the block id of each new goal. Use them for child goals.
+- No goals in a day plan. `parent` is a goal exactly one level up, as `<period>#^<id>`, from `parentGoals[].blockId`. Use the result's `goalIds` for child goals.
+- Every goal and ad-hoc task names its owner (a project, workstream or area) in `link`, or first in `links`. Never put a link, size, date or signifier in `text`.
+- Every `date` lies inside `period`. `schedule.task` must match **exactly one** open task in that note: use a distinctive part. For identical lines (`Gym #M` ×4) use `update_task` by `line` or `blockId`.
 
-### `plan_days`: several days in one preview
+**`plan_days`**: several days in one preview, `{ "days": { "2026-11-03": { "schedule": [...], "ad_hoc": [...] }, "2026-11-04": {} } }`. Each day works like `plan_period` for a day; `{}` just creates the day plan. Give an ad-hoc task a `date` or it lands unscheduled. One error refuses every day.
 
-```json
-{
-  "days": {
-    "2026-11-03": {
-      "schedule": [
-        {
-          "note": "1.Projects/Conference2026/Workstreams/Talks.md",
-          "task": "Graphic for Jane Doe"
-        }
-      ],
-      "ad_hoc": [
-        {
-          "text": "Call the venue about parking",
-          "link": "Conference2026",
-          "size": "S",
-          "date": "2026-11-03"
-        }
-      ]
-    },
-    "2026-11-04": {}
-  }
-}
-```
+**`add_tasks`**: tasks into an existing project, workstream, area or plan note (not an Intermediate Packet, not an archived project).
 
-Each day is planned as `plan_period` plans a day, and missing day plans are created. A `schedule` item's `date` defaults to its day; an ad-hoc task without `date` lands in that day's plan unscheduled, so give it `date` when it should show in the day's query. `{}` just creates the day plan. One error refuses every day. Use it for a week's layout, spreading slipped tasks, and moving several tasks across days.
+- `heading` puts them after that section's own lines, above its subheadings; `parent` indents them under an existing task. Not both; neither means the end of the note.
+- A heading several sections share is refused with their paths: give it as a path, such as `"Keynotes/AI keynote: Jane Doe"`. A missing heading is created.
+- Repeating work takes `recurrence` and only the next `scheduled` date. A habit is `add_habits`.
+- Ids are short kebab-case words; `blockedBy` must name an existing `🆔`.
 
-### `add_tasks`: tasks into their owner's note
+**`update_task`**: change tasks and goals where they stand.
 
-```json
-{
-  "note": "1.Projects/Conference2026/Workstreams/Talks.md",
-  "heading": "Speakers",
-  "tasks": [
-    {
-      "text": "Alex Kim announced on social media 16:00",
-      "size": "S",
-      "scheduled": "2026-11-07",
-      "id": "kim-post",
-      "blockedBy": ["kim-abstract"]
-    }
-  ]
-}
-```
+- Address each by `note` and one of `blockId` (best), `line` (needs `versions` on execute) or `task` (a part of the text matching exactly one open task; add `include_closed: true` to fix a ticked task's text).
+- `set` changes only the fields given; `null` removes one. `state`: `done`, `cancelled` (dropped), `missed` (no longer possible in time, with an optional `reason`), `open`.
+- **Never tick or cancel a `🔁` task**: Tasks writes the next occurrence only when it is ticked in Obsidian. Tell the user to tick it there.
+- Habit checks in a day plan are plain tasks: tick one by its `task` text.
+- A goal rolled over before 2026-11-02 may have `⏫` before its `↑` parent link, where Tasks doesn't read it: setting `priority: "high"` rewrites it in the right place.
 
-- `note` is an existing project, workstream, area or plan note. Not an Intermediate Packet, not an archived project.
-- Where: `heading` puts the tasks after that section's own lines and before its first subheading, so under a `###` with `####` children they land above the children. `parent` (`{line}`, `{blockId}` or `{task}`, as in `update_task`) indents them under an existing task as subtasks. Neither puts them at the end of the note. `heading` and `parent` together are refused.
-- **Heading paths.** A heading that several sections share is refused, with their paths. Give it as a path from the top heading down, such as `"Robotics: Machinekind/Marketing"`. A missing heading, or the missing last part of a path, is created at the end of the section above it (its subsections included), or at the end of the note. `level` (2–6) sets the created heading's level; without it, it is one level below its parent, or 2. For example `"heading": "Keynotes/AI keynote: Jane Doe"` adds a `###` under `## Keynotes`. Sections whose shared name contains `/` cannot be reached by a path: rename one with `edit_note` first.
-- Each task: `text` (the description only; no `#S`, `⏳`, `⏫` or other signifiers in it), `size`, `scheduled`, `links`, `priority`, `recurrence`, `id`, `blockedBy`. In a plan, the first of `links` is the owner.
-- Repeating work: `{"text": "Clean the bathroom", "size": "M", "recurrence": "every week on Saturday", "scheduled": "2026-11-07"}`, only the next date on the line. A habit is `add_habits`, not this.
-- Refuses an `id` already used by a planned task and a `blockedBy` that names no existing `🆔`. Ids are short kebab-case words.
+**`add_habits`**: `- <text> 🔁 <rule>` under `## Habits` of a project, workstream or area note. Rules: `every day`, `every weekday`, `every weekend`, `every week on <days>`. `plan_period` for a day and `plan_days` add the day's checks. Change or end a habit with `edit_note` on its definition line.
 
-### `update_task`: change existing tasks and goals
+**`roll_over`**: `{ "period": "2026-W45" }` at the start of the next period. Show the user what slips; after executing, spread the slipped tasks with `plan_days` (they all land on the new period's first day).
 
-```json
-{
-  "updates": [
-    {
-      "note": "Plans/Weekly/2026-W45.md",
-      "blockId": "gym-4-times",
-      "set": { "parent": "2026-11#^move-every-day" }
-    },
-    {
-      "note": "1.Projects/Healthy Year/Workstreams/Gym and walks.md",
-      "line": 12,
-      "set": { "scheduled": "2026-11-06" }
-    },
-    {
-      "note": "1.Projects/Conference2026/Workstreams/Talks.md",
-      "task": "Order stickers",
-      "set": { "state": "done" }
-    }
-  ]
-}
-```
+**`set_frontmatter`**: `status` (`todo | in-progress | blocked | done` for projects and areas; `draft | ready | in-progress | finished | migrated` for workstreams), `deadline` (`YYYY-MM-DD`), `done_when`.
 
-- **Address** each task by `note` and exactly one of: `blockId` (`^id` or `🆔`; best when there is one), `line` (from `planning_overview` or a preview's `line`; needs `versions` on execute), or `task` (a part of the text matching exactly one open task).
-- **Done and cancelled tasks.** Add `include_closed: true` beside `task` to match done and cancelled tasks too, still exactly one. Use it to fix a ticked task's text, such as a misspelled name: `{note, task: "Graphic for Jane", include_closed: true, set: {text: "Graphic for Jane Doe"}}`. The `[x]`, the `✅` date and every other signifier stay.
-- **`set`** takes `text`, `size`, `priority`, `scheduled`, `state` (`open | done | cancelled | missed`), `reason` (for `missed` tasks only: writes an indented `- missed: <reason>` line under the task; `null` removes it), `parent` (goals only, a goal one level up), `id`, `blockedBy`, `recurrence`. `null` removes a field. Only the fields given change: slip tags, the parent link and the rest of the line stay as they are. `text` replaces the description with its links; size, slip tags, `#missed` and parent link are kept.
-- `done` writes `✅ <today>`; `cancelled` writes `[-]` and `❌ <today>` (a dropped goal counts as dropped, not missed); `missed` writes `[-]`, `#missed` and `❌ <today>` (distinct from `cancelled`: not completed in time and can no longer be done, with an optional indented `- missed: <reason>` bullet); `open` clears them and removes `#missed` and any `- missed:` line.
-- **Repeating tasks:** never tick or cancel a `🔁` task with this tool. Tasks writes the next occurrence only when it is ticked in Obsidian, so the tool refuses unless the same update sets `recurrence: null`, which ends it for good. Tell the user to tick it in Obsidian.
-- **Habit checks** in a day plan are plain tasks: tick one with `{note: "Plans/Daily/<year>/<month>/<day>.md", task: "<habit text>", set: {state: "done"}}`.
-- Several updates go in one call, one preview.
-- Goals rolled over before 2026-11-02 may have `⏫` before their `↑` parent link, where Tasks doesn't read it. `update_task` with `priority: "high"` on such a goal rewrites it in the right place.
+**`edit_note`**: prose and tables only, by exact `old`/`new` text or one section by `heading`. It refuses any change to a task line (use `add_tasks` or `update_task`) and to frontmatter (use `set_frontmatter`).
 
-### `add_habits`: define habits
+**`create_workstream`**: a new workstream in an active project, listed in its project note. Add its tasks after with `add_tasks`.
 
-```json
-{
-  "note": "1.Projects/Healthy Year/Workstreams/Morning routine.md",
-  "habits": [
-    { "text": "Up at 6:00", "rule": "every day" },
-    { "text": "Glass of water before coffee", "rule": "every weekday" }
-  ]
-}
-```
+**`capture` + `file_note`**: a new project (`file_note` to `1.Projects/<P>`), area (`2.Areas`) or task note (to the project or folder workstream). `capture` writes into `0.Inbox` exactly the body given; its preview doesn't show the body, so show the user the body and where it goes. Preview and execute `capture`, then `file_note`; one yes covers both when `file_note` has no collision or warning. These two return no `versions`. Most tasks go into their owner's note with `add_tasks`, not a task note.
 
-- Writes `- <text> 🔁 <rule>` under `## Habits` in a project, workstream or area note (section created when missing). Refuses a plan note, a rule other than `every day`, `every weekday`, `every weekend`, `every week on <days>`, a habit the note already has, and text with links, size or signifiers.
-- The day plans get the checks: `plan_period` for a day and `plan_days` add a `- [ ] <text> [[<owner note>]]` to `## Habits` for every due habit the plan lacks (in `habits` of the result). Running them again adds nothing twice. A day plan Obsidian creates from the template has an empty `## Habits` until one of them runs for that day.
-- Change a habit's text or rule, or end it, with `edit_note` on its definition line (`old` / `new`). Checks already written in day plans stay.
-- A habit of a workstream or area whose status is `done`, or of an archived project, is not checked any more.
+**`harvest_workstream`**: for a `finished` workstream, call without `packets` to list candidates, agree with the user which to keep, then preview with `packets` and execute. It marks the workstream `migrated`.
 
-### `roll_over`: close a week, month or quarter
+## What no tool can do: the hand edit
 
-`{ "period": "2026-W45" }`, run at the start of the next period. Preview first and show the user the list of what slips. After executing, spread the slipped tasks over the new period with `plan_days` (they all land on its first day).
-
-### `set_frontmatter`: status, deadline, definition of done
-
-`{ "note": "1.Projects/Podcast/Podcast.md", "set": { "status": "in-progress", "done_when": "20 episodes published" } }`
-
-Changes only the named keys' lines. `status` is `todo | in-progress | blocked | done` for projects and areas, and `draft | ready | in-progress | finished | migrated` for workstreams; `deadline` is `YYYY-MM-DD`, `null` removes a key. Refuses `coach_id`, `converted_from`, `raw_role` and `pages`.
-
-### `edit_note`: prose and tables in a note's body
-
-- Exact text: `{ "note", "edits": [{ "old": "<exact text, once in the body>", "new": "<replacement>" }] }`, applied in order.
-- One section: `{ "note", "heading": "Review", "content": "<text>", "mode": "replace" | "append" }`. A missing section is added at the end of the note (with a warning); two sections with the same heading are refused.
-
-For a description, a table column, a project note's text, a plan's `## Review`, a day's `## Log`, a habit's definition line. It refuses any edit that adds, removes or changes a task line (a checkbox): use `add_tasks`, or `update_task` (with `include_closed: true` for a ticked or cancelled task). Frontmatter goes through `set_frontmatter`. Also refuses `Coach/` and raw text under `3.Resources/0.Raw/`.
-
-### `create_workstream`
-
-`{ "project": "Conference2026", "name": "Talks", "folder": false, "status": "draft", "description": "<one paragraph>", "area": "Public Speaking" }`
-
-Writes `1.Projects/<P>/Workstreams/<W>.md` (or `<W>/<W>.md` with `folder: true`) with its status, description and area in frontmatter, and lists it under the project note's `## Workstreams`. The project must be active. Add its first tasks after with `add_tasks`.
-
-### `capture` + `file_note`: new projects, areas and task notes
-
-`capture` writes a new note into `0.Inbox` with exactly the body given, frontmatter included. `file_note` moves one note into any folder under the PARA folders, and creates the folder. Together they create:
-
-| New thing                          | `capture` title     | `file_note` `to`                 |
-| ---------------------------------- | ------------------- | -------------------------------- |
-| Project                            | `<P>`               | `1.Projects/<P>`                 |
-| Area                               | `<A>`               | `2.Areas`                        |
-| Task note in a folder workstream   | a descriptive title | `1.Projects/<P>/Workstreams/<W>` |
-| Task note for a project as a whole | a descriptive title | `1.Projects/<P>`                 |
-
-A workstream is made with `create_workstream`, not these. A task note is for a large batch of related tasks that reads well as its own note (a checklist with its own purpose); most tasks go into their owner's note with `add_tasks`. `capture`'s preview lists only the file it will write, not the body, so show the user the body you are sending and where it will be filed. Preview `capture`, execute, then preview and execute `file_note`. One yes from the user covers both steps when `file_note`'s preview has no collision or warning. Titles must be unique and must not contain `\ / : * ? " < > | # ^ [ ]`. These two filing tools return no `versions`.
-
-### `harvest_workstream`
-
-For a workstream whose `status` is `finished` (legacy `done` also accepted): call without `packets` to list candidates, agree with the user which are worth reusing and how to describe them, then preview with `packets` and execute. Executing also sets the workstream's status to `migrated`.
-
-## What no tool can do
-
-| Change                                                              | Instead                                                   |
-| ------------------------------------------------------------------- | --------------------------------------------------------- |
-| Tick a repeating task (`🔁`) so its next occurrence is written      | the user ticks it in Obsidian                             |
-| Delete a stray note (for example `2026-10-31.md` at the vault root) | the user deletes it in Obsidian                           |
-| Move a task line from one note to another                           | `add_tasks` in the new note, `update_task` cancel the old |
-
-## The hand edit
-
-When a change has no tool, never edit the file yourself. Give the user one block per note they can apply in Obsidian, naming the note, the place, and what to do. Group hand edits at the end of the session's output, and after the user says they're done, re-read with `planning_overview` before planning on top of them.
+No tool ticks a repeating task, deletes a stray note, or moves a task line between notes (use `add_tasks` in the new note and cancel the old one with `update_task`). When a change has no tool, never edit the file yourself. Give the user one block per note to apply in Obsidian, naming the note, the place and what to do, grouped at the end. After they say they're done, re-read `planning_overview` before planning on top of it.

@@ -2,7 +2,6 @@
 name: plan-month
 description: Monthly review and plan in the life vault. Closes last month (review, roll over), sets 3-6 month goals under the quarter's goals, places project deadlines and milestones, and sketches which week carries what. Use when the user says "plan the month", "monthly review", "plan November", "roll over the month", or names a month such as 2026-12.
 argument-hint: '[YYYY-MM | this | next]'
-allowed-tools: mcp__life-vault__planning_overview, mcp__life-vault__review_period, mcp__life-vault__read_note, mcp__life-vault__list_notes, mcp__life-vault__search
 ---
 
 # Plan a month

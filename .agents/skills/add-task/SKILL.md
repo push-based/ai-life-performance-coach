@@ -2,7 +2,6 @@
 name: add-task
 description: Add tasks to the life vault, from one quick task to a whole checklist, and connect them - to their project, workstream or area, to the goals they serve, to a day, and to each other (subtasks and dependencies). Writes each task into its owner's note, with habits, subtasks and dependencies. Use when the user says "add a task", "remind me to", "I need to", "add these to the conference", "X depends on Y", "make this a habit", or dumps a list of things to do.
 argument-hint: '<what needs doing>'
-allowed-tools: mcp__life-vault__planning_overview, mcp__life-vault__read_note, mcp__life-vault__list_notes, mcp__life-vault__search
 ---
 
 # Add tasks
