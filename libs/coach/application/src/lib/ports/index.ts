@@ -35,6 +35,9 @@ export type {
   ElaborationPartner,
   MisconceptionRequest,
   TeachPartner,
+  DecisionRankRequest,
+  DecisionRankReply,
+  DecisionModel,
 } from './models.js';
 
 export type { PendingSession, PendingJudgements, Clock } from './state.js';

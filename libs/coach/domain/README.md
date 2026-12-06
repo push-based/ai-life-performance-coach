@@ -13,7 +13,7 @@
 - **Scope:** `scope:coach`
 - **Style:** `architecture:hexagonal` (`type:domain`)
 - **Depends on:** nothing
-- **Used by:** `@ai-coach/application`, `@ai-coach/cli`, `@ai-coach/adapter-ollama`, `@ai-coach/adapter-gemini`, `@ai-coach/adapter-local-state`, `@ai-coach/adapter-vault-mcp`
+- **Used by:** `@ai-coach/application`, `@ai-coach/cli`, `@ai-coach/adapter-ollama`, `@ai-coach/adapter-gemini`, `@ai-coach/adapter-basal`, `@ai-coach/adapter-local-state`, `@ai-coach/adapter-vault-mcp`
 
 ```text
 [cli] ──▶ [application use cases] ──▶ [@ai-coach/domain]
@@ -27,6 +27,7 @@
   - `learn/` — a generate attempt and its marks (`generate`), the why, connect and apply answers and their follow-ups (`elaborate`), and working through a failed round's gaps (`study-round`).
   - `exam/` — the tunable sparring rules, one Tier 1 round, free recall, the judge's verdict rule, what the judge may see (`tier2-payload`) and the review ladder.
   - `teach/` — the scripted student, its misconception and the teach verdict.
+  - `decide/` — candidate validation, ranking normalization, endpoint locality classification (`loopback` vs `remote`), the loopback-only vault-context privacy policy, and bounded vault-context formatting.
   - `shared/` — errors, text checks (buzzwords, copying), shared vocabulary, the coaching styles and the climb's seven steps.
 - **Stages depend only on `shared/`,** never on each other. Inside a folder, import siblings directly, never the folder's own `index.ts`.
 - **Broken rules throw `DomainError`** with a message you can show the learner as is (a ladder with no steps, a concept note with seven assertions, an empty buzzword).
@@ -39,6 +40,7 @@
 - **Learn** — `attempt`, `checkMarks`, `nextFollowUp`, `elaborationProblem`, `StudyRound`.
 - **Source** — `readingNote`, `summaryProblem`, `extractMarks`, `conceptDraft`, `structureProblems`.
 - **Teach** — `TeachingLesson`, `misconceptionProblem`.
+- **Decide** — `classifyDecisionEndpoint`, `isLoopbackEndpoint`, `resolveVaultContextPolicy`, `candidatesFromLabels`, `validateCandidates`, `validateRankedCandidates`, `formatVaultContextBrief`, `DecisionError`, `DecisionPrivacyError`.
 - **Shared** — `findBuzzwords`, `quotesSource`, `COACHING_STYLES`, `STYLE_GUIDES`, `CLIMB_STEPS`, `DomainError`.
 
 ```ts

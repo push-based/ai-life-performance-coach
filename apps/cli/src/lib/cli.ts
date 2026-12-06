@@ -19,6 +19,7 @@ import {
   init,
   judge,
   list,
+  rank,
   read,
   spar,
   study,
@@ -38,6 +39,9 @@ export interface CommandOptions {
   style?: CoachingStyle;
   freeRecall?: boolean;
   rebuild?: boolean;
+  criteria?: string;
+  includeVaultContext?: boolean;
+  json?: boolean;
 }
 
 export interface CliDeps extends AdapterOverrides {
@@ -47,7 +51,7 @@ export interface CliDeps extends AdapterOverrides {
 }
 
 export type DomainName =
-  'progress' | 'source' | 'learn' | 'exam' | 'teach' | 'vault';
+  'progress' | 'source' | 'learn' | 'exam' | 'teach' | 'decide' | 'vault';
 
 type CommandBase = {
   name: string;
@@ -220,6 +224,23 @@ export const DOMAINS: readonly DomainSpec[] = [
     ],
   },
   {
+    name: 'decide',
+    title: 'Decide',
+    summary: 'rank candidate options with a decision model',
+    commands: [
+      {
+        name: 'rank',
+        domain: 'decide',
+        usage: 'coach decide rank <option> <option> [...]',
+        summary:
+          'rank generic candidate options (books, tasks, plans, topics) with optional criteria',
+        extra:
+          '(--criteria <text>, --no-context to skip vault context, --json for machine output)',
+        run: rank,
+      },
+    ],
+  },
+  {
     name: 'vault',
     title: 'Vault',
     summary: 'organize PARA folders and open the vault graph',
@@ -315,7 +336,7 @@ function formatUsage(domains: readonly DomainSpec[]): string {
     'Short aliases work without the domain prefix (e.g. coach spar, coach read, coach climb, coach view).',
     'Run coach help <domain> for a single domain. Bare coach runs coach exam due.',
     '',
-    'Options: --style feynman|socratic|cornell|devil, --free-recall, --rebuild, --config <file>, --today YYYY-MM-DD, --help',
+    'Options: --style feynman|socratic|cornell|devil, --free-recall, --rebuild, --criteria <text>, --no-context, --context, --json, --config <file>, --today YYYY-MM-DD, --help',
     '',
     '--free-recall opens spar on a concept note by asking you to write down everything you remember, then asks only about what you missed.',
     '',
@@ -358,6 +379,10 @@ export async function run(argv: string[], deps: CliDeps): Promise<number> {
         style: { type: 'string' },
         'free-recall': { type: 'boolean' },
         rebuild: { type: 'boolean' },
+        criteria: { type: 'string' },
+        context: { type: 'boolean' },
+        'no-context': { type: 'boolean' },
+        json: { type: 'boolean' },
         help: { type: 'boolean', short: 'h' },
       },
     });
@@ -417,6 +442,15 @@ export async function run(argv: string[], deps: CliDeps): Promise<number> {
     term.print('--today must be YYYY-MM-DD');
     return 2;
   }
+  if (parsed.values.context && parsed.values['no-context']) {
+    term.print('Cannot combine --context and --no-context');
+    return 2;
+  }
+  const includeVaultContext = parsed.values['no-context']
+    ? false
+    : parsed.values.context
+      ? true
+      : undefined;
 
   let coach: Coach | undefined;
   try {
@@ -434,6 +468,9 @@ export async function run(argv: string[], deps: CliDeps): Promise<number> {
       style,
       freeRecall: parsed.values['free-recall'],
       rebuild: parsed.values.rebuild,
+      criteria: parsed.values.criteria,
+      includeVaultContext,
+      json: parsed.values.json,
     });
     return 0;
   } catch (err) {

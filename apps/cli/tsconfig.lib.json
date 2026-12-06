@@ -27,6 +27,9 @@
     },
     {
       "path": "../../libs/coach/adapter-gemini/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/coach/adapter-basal/tsconfig.lib.json"
     }
   ],
   "exclude": [

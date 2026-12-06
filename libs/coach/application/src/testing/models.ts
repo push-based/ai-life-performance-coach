@@ -28,6 +28,9 @@ import type {
   StudyRequest,
   StyleClassifier,
   SparringPartner,
+  DecisionModel,
+  DecisionRankRequest,
+  DecisionRankReply,
 } from '../lib/ports/models.js';
 import type {
   SynthesisPartner,
@@ -224,6 +227,25 @@ export class ScriptedTeachPartner implements TeachPartner {
     const next = this.replies.shift();
     if (next === undefined)
       throw new UnusableReplyError('teach partner', 'no reply');
+    if (next instanceof Error) throw next;
+    return next;
+  }
+}
+
+export class ScriptedDecisionModel implements DecisionModel {
+  readonly requests: DecisionRankRequest[] = [];
+  readonly replies: (DecisionRankReply | Error)[] = [];
+
+  constructor(
+    readonly endpoint = 'http://127.0.0.1:8080',
+    readonly provider = 'basal',
+  ) {}
+
+  async rank(request: DecisionRankRequest): Promise<DecisionRankReply> {
+    this.requests.push(structuredClone(request));
+    const next = this.replies.shift();
+    if (next === undefined)
+      throw new UnusableReplyError(this.provider, 'no reply');
     if (next instanceof Error) throw next;
     return next;
   }

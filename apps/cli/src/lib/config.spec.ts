@@ -2,7 +2,12 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ConfigError, loadConfig, ollamaOptions } from './config.js';
+import {
+  basalOptions,
+  ConfigError,
+  loadConfig,
+  ollamaOptions,
+} from './config.js';
 
 describe('loadConfig', () => {
   let dir: string;
@@ -43,6 +48,12 @@ describe('loadConfig', () => {
         fallbackModel: undefined,
         thinkingLevel: undefined,
       },
+      decision: {
+        provider: 'basal',
+        model: 'basal-3.0',
+        host: 'http://127.0.0.1:8080',
+        apiKey: undefined,
+      },
       ladder: { failDays: 1, tier1PassDays: 3 },
     });
     expect(config.sparring.maxFollowUps).toBe(3);
@@ -61,6 +72,12 @@ describe('loadConfig', () => {
           contextWindow: 8192,
         },
         judge: { thinkingLevel: 'HIGH' },
+        decision: {
+          provider: 'basal',
+          model: 'basal-3.0',
+          host: 'http://127.0.0.1:8081',
+          apiKey: 'file-key',
+        },
         sparring: { buzzwords: ['synergy'], maxFollowUps: 1 },
         ladder: { tier2PassDays: [5, 10] },
       }),
@@ -72,6 +89,8 @@ describe('loadConfig', () => {
         OLLAMA_MODEL: 'gemma-from-env',
         OLLAMA_NUM_CTX: '32768',
         GEMINI_JUDGE_FALLBACK_MODEL: 'gemini-3.8-flash',
+        DECISION_HOST: 'http://127.0.0.1:9000',
+        BASAL_API_KEY: 'env-key',
       },
     });
     expect(config).toMatchObject({
@@ -84,7 +103,18 @@ describe('loadConfig', () => {
         contextWindow: 32_768,
       },
       judge: { thinkingLevel: 'HIGH', fallbackModel: 'gemini-3.8-flash' },
+      decision: {
+        provider: 'basal',
+        model: 'basal-3.0',
+        host: 'http://127.0.0.1:9000',
+        apiKey: 'env-key',
+      },
       ladder: { tier2PassDays: [5, 10], failDays: 1 },
+    });
+    expect(basalOptions(config)).toEqual({
+      model: 'basal-3.0',
+      host: 'http://127.0.0.1:9000',
+      apiKey: 'env-key',
     });
     expect(config.sparring).toMatchObject({
       buzzwords: ['synergy'],
@@ -113,5 +143,13 @@ describe('loadConfig', () => {
     expect(() =>
       loadConfig({ ...base(), env: { OLLAMA_NUM_CTX: 'lots' } }),
     ).toThrow(/OLLAMA_NUM_CTX/);
+    expect(() =>
+      loadConfig({ ...base(), env: { DECISION_PROVIDER: 'unknown' } }),
+    ).toThrow(/DECISION_PROVIDER/);
+    await writeFile(
+      file,
+      JSON.stringify({ decision: { unknownField: true } }),
+    );
+    expect(() => loadConfig({ ...base(), file })).toThrow(ConfigError);
   });
 });

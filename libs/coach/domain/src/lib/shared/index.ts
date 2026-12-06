@@ -3,6 +3,8 @@ export {
   SparringRoundError,
   ChallengeQuotesNoteError,
   InvalidTier2PayloadError,
+  DecisionError,
+  DecisionPrivacyError,
 } from './errors.js';
 
 export {

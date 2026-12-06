@@ -42,6 +42,7 @@ const PACKAGE_ORDER = [
   'libs/coach/application',
   'libs/coach/adapter-ollama',
   'libs/coach/adapter-gemini',
+  'libs/coach/adapter-basal',
   'libs/coach/adapter-vault-mcp',
   'libs/coach/adapter-local-state',
   'apps/cli',

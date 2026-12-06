@@ -13,3 +13,11 @@ export class ChallengeQuotesNoteError extends DomainError {
 export class InvalidTier2PayloadError extends DomainError {
   override readonly name = 'InvalidTier2PayloadError';
 }
+
+export class DecisionError extends DomainError {
+  override readonly name = 'DecisionError';
+}
+
+export class DecisionPrivacyError extends DomainError {
+  override readonly name = 'DecisionPrivacyError';
+}
