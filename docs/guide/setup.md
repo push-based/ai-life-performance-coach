@@ -155,7 +155,9 @@ codex mcp add life-vault -- node /absolute/path/to/ai-coach/apps/vault-mcp-serve
 
 The [planning skills guide](../../.agents/skills/README.md#set-it-up) has the rest of the set-up.
 
-`.mcp.example.json` also has a second server, `reasonry-keeper`, which serves the project's [decision records](glossary.md#decision-record) to agents using `@push-based/reasonry` (see [Contributing](../../CONTRIBUTING.md#decision-records)). If you only plan, you can remove that entry from your `.mcp.json`.
+To let your AI agent rank candidate options with Basal via the `decide-rank` skill, also register `coach-mcp` (`apps/coach-mcp-server/dist/main.js serve --vault /absolute/path/to/your-vault`) as shown in `.mcp.example.json`.
+
+`.mcp.example.json` also has a third server, `reasonry-keeper`, which serves the project's [decision records](glossary.md#decision-record) to agents using `@push-based/reasonry` (see [Contributing](../../CONTRIBUTING.md#decision-records)). If you only plan, you can remove that entry from your `.mcp.json`.
 
 ## 6. Check that everything is connected
 

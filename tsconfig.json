@@ -28,6 +28,9 @@
       "path": "./apps/cli"
     },
     {
+      "path": "./apps/coach-mcp-server"
+    },
+    {
       "path": "./libs/vault/domain"
     },
     {

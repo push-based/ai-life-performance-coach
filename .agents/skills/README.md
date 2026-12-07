@@ -34,6 +34,7 @@ They are instructions, not code. All the bookkeeping (plans, goal links, roll-ov
 | `organize-projects` | "new project", "start a workstream", "this workstream is done" | creates projects, workstreams and areas, checks the structure for gaps, harvests a finished workstream          |
 | `review-period`     | "how did my week go", "where did my time go"                   | reads any period back: goals met or missed, effort per project and area, what keeps slipping, habit streaks     |
 | `vault-planning`    | "help me plan", "what should I work on"                        | the shared model, tool reference and your rules; every other skill reads it first                               |
+| `decide-rank`       | "help me decide", "rank these options", "which book next?"     | brainstorms or takes candidate options and ranks them with Basal via `coach-mcp` (`rank_decisions`)             |
 
 Just ask in plain words. Agents that run skills as commands also take them by name, such as `/plan-week` or `/plan-day tomorrow` in Claude Code.
 
@@ -58,6 +59,7 @@ Alongside the planning skills, `.agents/skills/` also holds shared contributor s
 **2. Register the server in your agent.** Your agent reaches the vault through the vault server, registered as an MCP server named **`life-vault`**. [Connect your AI agent](../../docs/guide/setup.md#5-connect-your-ai-agent-optional) shows how for Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI and OpenCode.
 
 - Keep the name **`life-vault`**. The skills name its tools by their bare names (`planning_overview`), and each agent prefixes them its own way.
+- For **`decide-rank`**, also register **`coach-mcp`** (`apps/coach-mcp-server/dist/main.js serve --vault <vault>`, shown in `.mcp.example.json`). It exposes `rank_decisions` over MCP and obeys the same loopback-only vault-context privacy policy as `coach decide rank`.
 - Use **absolute paths**. `~` is not expanded.
 - Use the same vault as `vault` in your `coach.config.json`.
 - Keep `--vault` explicit. Without it the server falls back to `DOCS_MCP_VAULT` or `~/.config/docs-mcp/config.json`, which may name another vault.

@@ -197,6 +197,14 @@ export default [
               allowedExternalImports: ['zod', ...NODE],
             },
             {
+              sourceTag: 'app:coach-mcp-server',
+              allowedExternalImports: [
+                '@modelcontextprotocol/sdk/*',
+                'zod',
+                ...NODE,
+              ],
+            },
+            {
               sourceTag: 'app:vault-mcp-server',
               allowedExternalImports: [
                 '@modelcontextprotocol/sdk/*',

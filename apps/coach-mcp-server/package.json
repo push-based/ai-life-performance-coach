@@ -1,0 +1,39 @@
+{
+  "name": "@ai-coach/coach-mcp-server",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "main": "./dist/main.js",
+  "module": "./dist/main.js",
+  "types": "./dist/main.d.ts",
+  "exports": {
+    "./package.json": "./package.json",
+    ".": {
+      "@org/source": "./src/main.ts",
+      "types": "./dist/main.d.ts",
+      "import": "./dist/main.js",
+      "default": "./dist/main.js"
+    }
+  },
+  "nx": {
+    "tags": [
+      "scope:coach",
+      "architecture:hexagonal",
+      "type:app",
+      "app:coach-mcp-server"
+    ]
+  },
+  "dependencies": {
+    "@ai-coach/adapter-basal": "*",
+    "@ai-coach/adapter-local-state": "*",
+    "@ai-coach/adapter-vault-mcp": "*",
+    "@ai-coach/application": "*",
+    "@ai-coach/domain": "*",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "tslib": "^2.3.0",
+    "zod": "^4.6.7"
+  },
+  "bin": {
+    "coach-mcp": "./dist/main.js"
+  }
+}
