@@ -205,6 +205,7 @@ export async function composeCoach(
         ),
         notes: vault,
         library: vault,
+        filing: vault,
         clock,
         language: config.sparring.language,
       }),

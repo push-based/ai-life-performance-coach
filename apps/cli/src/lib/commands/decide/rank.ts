@@ -1,7 +1,12 @@
-import { candidatesFromLabels } from '@ai-coach/domain';
+import { candidatesFromLabels, defaultDecisionTitle } from '@ai-coach/domain';
 import type { CommandOptions } from '../../cli.js';
 import type { Coach } from '../../composition.js';
-import { paint, UsageError, type Terminal } from '../../terminal/index.js';
+import {
+  confirm,
+  paint,
+  UsageError,
+  type Terminal,
+} from '../../terminal/index.js';
 
 export async function rank(
   coach: Coach,
@@ -15,7 +20,8 @@ export async function rank(
     );
   }
 
-  const result = await coach.deciding().rank({
+  const deciding = coach.deciding();
+  const result = await deciding.rank({
     candidates: candidatesFromLabels(args),
     criteria: options.criteria,
     includeVaultContext: options.includeVaultContext,
@@ -47,4 +53,64 @@ export async function rank(
     );
     term.print(`     ${item.rationale}`);
   }
+
+  term.print();
+  if (!(await confirm(term, 'Save this decision to the vault?'))) {
+    return;
+  }
+
+  const suggestedTitle = defaultDecisionTitle(
+    result.criteria,
+    coach.clock?.today() ?? 'today',
+  );
+  const titleAnswer = await term.ask(`Title [${suggestedTitle}]: `);
+  if (titleAnswer === null) {
+    term.print('Nothing was saved.');
+    return;
+  }
+  const title = titleAnswer.trim() || suggestedTitle;
+
+  const folderAnswer = await term.ask(
+    'Folder (e.g. 1.Projects/MyProject, 2.Areas/Work) [0.Inbox]: ',
+  );
+  if (folderAnswer === null) {
+    term.print('Nothing was saved.');
+    return;
+  }
+  const folder = folderAnswer.trim() || undefined;
+
+  const preview = await deciding.save(
+    { title, folder, ranking: result },
+    false,
+  );
+  term.print();
+  term.print(paint('bold', `Preview: ${preview.path ?? preview.folder}`));
+  for (const warning of preview.plan.warnings) {
+    term.print(paint('yellow', `  ! ${warning}`));
+  }
+  for (const collision of preview.plan.collisions) {
+    term.print(paint('red', `  collision: ${collision}`));
+  }
+  if (preview.plan.collisions.length > 0) {
+    term.print(
+      paint('red', 'A note already exists at that path; nothing was saved.'),
+    );
+    return;
+  }
+
+  term.print(paint('dim', '---'));
+  term.print(preview.markdown.trimEnd());
+  term.print(paint('dim', '---'));
+
+  if (!(await confirm(term, 'Write this decision note?'))) {
+    term.print('Nothing was saved.');
+    return;
+  }
+
+  const saved = await deciding.save({ title, folder, ranking: result }, true);
+  term.print(
+    saved.plan.executed
+      ? paint('green', `Saved ${saved.path ?? preview.path}.`)
+      : paint('red', 'Nothing was saved.'),
+  );
 }

@@ -338,6 +338,28 @@ export class InMemoryVault implements NotesRepository, SessionLog, VaultFiling {
   }
 
   async plan(request: FilingRequest, execute: boolean): Promise<FilingPlan> {
+    if (request.kind === 'capture') {
+      const folder =
+        request.folder?.trim().replace(/^\/+|\/+$/g, '') || '0.Inbox';
+      const to = `${folder}/${request.title.trim()}.md`;
+      if (this.notes.has(to)) {
+        return {
+          actions: [],
+          collisions: [to],
+          warnings: [],
+          executed: false,
+        };
+      }
+      if (execute) {
+        this.put(to, request.body);
+      }
+      return {
+        actions: [{ op: 'write', to }],
+        collisions: [],
+        warnings: [],
+        executed: execute,
+      };
+    }
     if (request.kind !== 'file')
       throw new NotFoundError(`InMemoryVault does not support ${request.kind}`);
     const to = `${request.to}/${request.path.split('/').pop()}`;

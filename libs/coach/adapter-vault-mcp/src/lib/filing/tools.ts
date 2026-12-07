@@ -11,6 +11,7 @@ export class FilingTools {
   capture(args: {
     title: string;
     body: string;
+    folder?: string;
     execute?: boolean;
   }): Promise<FilingResult> {
     return this.client.call('capture', args, FilingResult);

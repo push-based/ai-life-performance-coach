@@ -200,4 +200,56 @@ describe('Deciding use case', () => {
     ).rejects.toThrow(DecisionError);
     expect(model.requests).toHaveLength(0);
   });
+
+  it('previews and saves a decision note into a project folder only after execute is true', async () => {
+    const { vault, library, clock } = seedVault();
+    const model = new ScriptedDecisionModel('http://127.0.0.1:8080', 'basal');
+    model.replies.push({
+      model: 'basal-3.0',
+      ranked: [
+        { id: 'c2', score: 0.91, rationale: 'Matches active project.' },
+        { id: 'c1', score: 0.52, rationale: 'Lower priority.' },
+      ],
+    });
+    const deciding = new Deciding({
+      model,
+      notes: vault,
+      library,
+      filing: vault,
+      clock,
+    });
+    const ranking = await deciding.rank({
+      candidates: candidatesFromLabels(['Option A', 'Option B']),
+      criteria: 'Highest impact',
+    });
+
+    const preview = await deciding.save(
+      {
+        title: 'Launch v2 priority',
+        folder: '1.Projects/Launch v2',
+        ranking,
+      },
+      false,
+    );
+    expect(preview.path).toBe('1.Projects/Launch v2/Launch v2 priority.md');
+    expect(preview.plan.executed).toBe(false);
+    expect(preview.markdown).toContain('type: decision');
+    expect(preview.markdown).toContain('# Launch v2 priority');
+    expect(vault.notes.has('1.Projects/Launch v2/Launch v2 priority.md')).toBe(
+      false,
+    );
+
+    const saved = await deciding.save(
+      {
+        title: 'Launch v2 priority',
+        folder: '1.Projects/Launch v2',
+        ranking,
+      },
+      true,
+    );
+    expect(saved.plan.executed).toBe(true);
+    expect(
+      vault.notes.get('1.Projects/Launch v2/Launch v2 priority.md')?.body,
+    ).toBe(preview.markdown);
+  });
 });

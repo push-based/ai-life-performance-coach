@@ -166,7 +166,12 @@ export interface Vault {
     opts?: { includeAssertions?: boolean },
   ): Promise<Tier2Payload | null>;
   initVault(execute: boolean, opts?: InitOptions): Promise<FilingResult>;
-  capture(title: string, body: string, execute: boolean): Promise<FilingResult>;
+  capture(
+    title: string,
+    body: string,
+    execute: boolean,
+    folder?: string,
+  ): Promise<FilingResult>;
   fileNote(
     path: string,
     toFolder: string,

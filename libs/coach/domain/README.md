@@ -40,7 +40,7 @@
 - **Learn** — `attempt`, `checkMarks`, `nextFollowUp`, `elaborationProblem`, `StudyRound`.
 - **Source** — `readingNote`, `summaryProblem`, `extractMarks`, `conceptDraft`, `structureProblems`.
 - **Teach** — `TeachingLesson`, `misconceptionProblem`.
-- **Decide** — `classifyDecisionEndpoint`, `isLoopbackEndpoint`, `resolveVaultContextPolicy`, `candidatesFromLabels`, `validateCandidates`, `validateRankedCandidates`, `formatVaultContextBrief`, `DecisionError`, `DecisionPrivacyError`.
+- **Decide** — `classifyDecisionEndpoint`, `isLoopbackEndpoint`, `resolveVaultContextPolicy`, `candidatesFromLabels`, `validateCandidates`, `validateRankedCandidates`, `formatVaultContextBrief`, `defaultDecisionTitle`, `formatDecisionNote`, `DecisionError`, `DecisionPrivacyError`.
 - **Shared** — `findBuzzwords`, `quotesSource`, `COACHING_STYLES`, `STYLE_GUIDES`, `CLIMB_STEPS`, `DomainError`.
 
 ```ts

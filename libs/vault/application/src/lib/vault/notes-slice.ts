@@ -26,10 +26,10 @@ export function createNotesSlice(
   return {
     initVault: async (execute, opts) =>
       applyFiling(store, planInit(await loadTree(store, parse), opts), execute),
-    capture: async (title, body, execute) =>
+    capture: async (title, body, execute, folder) =>
       applyFiling(
         store,
-        planCapture(await loadTree(store, parse), title, body),
+        planCapture(await loadTree(store, parse), title, body, folder),
         execute,
       ),
     async fileNote(path, toFolder, execute) {

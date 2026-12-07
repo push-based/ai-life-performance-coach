@@ -24,6 +24,7 @@ export function planCapture(
   tree: VaultTree,
   title: string,
   body: string,
+  folder?: string,
 ): FilingPlan {
   const plan = emptyFilingPlan();
   const name = safeName(title);
@@ -33,9 +34,28 @@ export function planCapture(
     );
     return plan;
   }
-  const to = posix.join(PARA_FOLDERS.inbox, `${name}.md`);
-  if (!tree.exists(PARA_FOLDERS.inbox))
-    plan.actions.push({ op: 'create', to: PARA_FOLDERS.inbox });
+  let targetFolder: string = PARA_FOLDERS.inbox;
+  if (folder?.trim()) {
+    const normalized = posix
+      .normalize(folder.trim().replace(/\\/g, '/'))
+      .replace(/^\/+|\/+$/g, '');
+    const parts = normalized.split('/');
+    const at = classify(`${normalized}/x.md`);
+    if (
+      !CANONICAL.has(parts[0]) ||
+      parts.some((p) => p === '..' || isHidden(p)) ||
+      at.raw
+    ) {
+      plan.errors.push(
+        `${folder} is not a folder under ${Object.values(PARA_FOLDERS).join(', ')} outside 0.Raw`,
+      );
+      return plan;
+    }
+    targetFolder = normalized;
+  }
+  const to = posix.join(targetFolder, `${name}.md`);
+  if (!tree.exists(targetFolder))
+    plan.actions.push({ op: 'create', to: targetFolder });
   if (tree.exists(to)) plan.collisions.push(to);
   else plan.actions.push({ op: 'write', to });
   plan.contents = { [to]: body.endsWith('\n') ? body : `${body}\n` };

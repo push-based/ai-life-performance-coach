@@ -245,7 +245,7 @@ export interface FilingPlan {
 
 export type FilingRequest =
   | { kind: 'file'; path: string; to: string }
-  | { kind: 'capture'; title: string; body: string }
+  | { kind: 'capture'; title: string; body: string; folder?: string }
   | {
       kind: 'archive';
       project: string;
