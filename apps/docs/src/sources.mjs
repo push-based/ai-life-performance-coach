@@ -46,6 +46,7 @@ const PACKAGE_ORDER = [
   'libs/coach/adapter-vault-mcp',
   'libs/coach/adapter-local-state',
   'apps/cli',
+  'apps/coach-mcp-server',
   'libs/shared/util-path',
   'libs/vault/domain',
   'libs/vault/application',
