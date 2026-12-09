@@ -280,9 +280,14 @@ describe('coach decide rank', () => {
     const deciding = new Deciding({ model });
     const term = new ScriptedTerminal(['n']);
 
-    await rank(stubCoach(deciding), term, ['Esencjalista', 'Ego to Twój wróg'], {
-      includeVaultContext: false,
-    });
+    await rank(
+      stubCoach(deciding),
+      term,
+      ['Esencjalista', 'Ego to Twój wróg'],
+      {
+        includeVaultContext: false,
+      },
+    );
 
     const out = term.text();
     expect(out).toContain('1. Esencjalista [0.70]');
