@@ -40,7 +40,7 @@ export function createRankDecisionsTool(deciding: Deciding): ToolDef {
   return defineTool({
     name: 'rank_decisions',
     description:
-      'Rank a generic list of candidate options (books, tasks, plans, learning topics, or any decision options) using the configured decision model (Basal). Returns a structured JSON ranking with rank, score, and concise rationale per candidate. On loopback endpoints, live vault context is included by default unless include_vault_context is false; on remote endpoints, vault context is strictly omitted and requesting it is refused.',
+      'Rank a generic list of candidate options (books, tasks, plans, learning topics, or any decision options) using the configured decision model (Basal). Returns a structured JSON ranking with rank, calibrated probability/score, and optional rationale per candidate. On loopback endpoints, live vault context is included by default unless include_vault_context is false; on remote endpoints, vault context is strictly omitted and requesting it is refused.',
     annotations: {
       title: 'Rank decision candidates',
       readOnlyHint: true,
@@ -71,7 +71,7 @@ export function createRankDecisionsTool(deciding: Deciding): ToolDef {
         .min(1)
         .optional()
         .describe(
-          'Optional language for rationales (e.g. English, Polish). Defaults to coach config language.',
+          'Optional prompt language (e.g. English, Polish, en, pl). Defaults to coach config language.',
         ),
     },
     handler: async (args) => {

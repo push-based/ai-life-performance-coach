@@ -269,6 +269,32 @@ describe('coach decide rank', () => {
     expect(filing.calls).toHaveLength(0);
   });
 
+  it('renders cleanly when Basal returns calibrated probabilities without rationales', async () => {
+    const model = new StubDecisionModel('http://127.0.0.1:8080', {
+      model: 'basal-3.0-mini-GGUF',
+      ranked: [
+        { id: 'c1', score: 0.7012 },
+        { id: 'c2', score: 0.2988 },
+      ],
+    });
+    const deciding = new Deciding({ model });
+    const term = new ScriptedTerminal(['n']);
+
+    await rank(
+      stubCoach(deciding),
+      term,
+      ['Esencjalista', 'Ego to Twój wróg'],
+      {
+        includeVaultContext: false,
+      },
+    );
+
+    const out = term.text();
+    expect(out).toContain('1. Esencjalista [0.70]');
+    expect(out).toContain('2. Ego to Twój wróg [0.30]');
+    expect(out).not.toContain('undefined');
+  });
+
   it('refuses --context on a remote endpoint with DecisionPrivacyError', async () => {
     const model = new StubDecisionModel('https://api.basal.example/v1', {
       model: 'basal-3.0',

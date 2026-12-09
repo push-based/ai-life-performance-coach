@@ -288,6 +288,37 @@ describe('coach MCP server', () => {
     }
   });
 
+  it('returns calibrated probabilities without rationales when the decision model omits them', async () => {
+    const env = await connectClient('http://127.0.0.1:8080', {
+      handler: async () => ({
+        model: 'basal-3.0-mini-GGUF',
+        ranked: [
+          { id: 'c1', score: 0.7012 },
+          { id: 'c2', score: 0.2988 },
+        ],
+      }),
+    });
+    try {
+      const res = await env.client.callTool({
+        name: 'rank_decisions',
+        arguments: {
+          candidates: ['Esencjalista', 'Ego to Twój wróg'],
+          criteria: 'Which book should I read next?',
+          language: 'Polish',
+        },
+      });
+      expect(res.isError).toBeFalsy();
+      const content = res.content as Array<{ type: string; text: string }>;
+      const data = JSON.parse(content[0].text);
+      expect(data.ranked).toEqual([
+        { id: 'c1', label: 'Esencjalista', rank: 1, score: 0.7012 },
+        { id: 'c2', label: 'Ego to Twój wróg', rank: 2, score: 0.2988 },
+      ]);
+    } finally {
+      await env.close();
+    }
+  });
+
   it('returns MCP tool error when the decision model is unavailable', async () => {
     const env = await connectClient('http://127.0.0.1:8000', {
       handler: async () => {

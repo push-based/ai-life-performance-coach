@@ -51,7 +51,9 @@ export async function rank(
     term.print(
       `  ${paint('cyan', `${item.rank}.`)} ${paint('bold', item.label)} ${paint('dim', `[${score}]`)}`,
     );
-    term.print(`     ${item.rationale}`);
+    if (item.rationale) {
+      term.print(`     ${item.rationale}`);
+    }
   }
 
   term.print();

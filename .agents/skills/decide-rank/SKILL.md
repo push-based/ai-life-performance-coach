@@ -1,6 +1,6 @@
 ---
 name: decide-rank
-description: Generate candidate options (books, tasks, plans, learning topics, or any choices) and rank them with Basal through the coach-mcp server. Obeys the loopback-only vault-context privacy policy and returns Basal's structured ranked list and rationales. Use when the user asks "help me decide", "rank these options", "which book should I read next", "prioritize these tasks", "compare these plans", or wants Basal to score candidates.
+description: Generate candidate options (books, tasks, plans, learning topics, or any choices) and rank them with Basal through the coach-mcp server. Obeys the loopback-only vault-context privacy policy and returns Basal's structured ranked list and calibrated scores. Use when the user asks "help me decide", "rank these options", "which book should I read next", "prioritize these tasks", "compare these plans", or wants Basal to score candidates.
 argument-hint: '[decision question or candidate list]'
 allowed-tools: mcp__coach-mcp__rank_decisions
 ---
@@ -30,7 +30,7 @@ Invoke `rank_decisions` on the `coach-mcp` MCP server:
   - Leave unset by default. On a local **loopback** endpoint (`127.0.0.1`, `localhost`, `::1`), `coach-mcp` automatically includes live vault context (active projects, areas, due reviews, reading progress). On a **remote** endpoint, vault context is strictly omitted.
   - Pass `include_vault_context: false` if the user explicitly asks to rank without vault context.
   - Never pass `include_vault_context: true` against a remote endpoint; the server refuses it to keep private vault notes on the user's machine.
-- `language`: optional rationale language (e.g. `"English"`, `"Polish"`).
+- `language`: optional prompt language (e.g. `"English"`, `"Polish"`, `"en"`, `"pl"`).
 
 If the tool returns an error (for example, Basal is not running or a remote endpoint refused vault context), report the exact error plainly and tell the user how to fix it (check `decision.host` / `DECISION_HOST`, or omit vault context on remote hosts).
 
@@ -39,5 +39,5 @@ If the tool returns an error (for example, Basal is not running or a remote endp
 Present the structured result faithfully without reordering Basal's ranks:
 
 1. One header line showing the provider, model, locality (`loopback` or `remote`), whether vault context was used, and the criteria (if any).
-2. An ordered list from rank 1 downward: **rank**, **label**, **score**, and **rationale** for every candidate.
+2. An ordered list from rank 1 downward: **rank**, **label**, **score** (calibrated probability), and **rationale** when present (Basal 3.0.3 is a typed-decision model and returns calibrated probabilities without free-text rationales).
 3. If the user wants to act on the top choice (for example, schedule it or add it as a task), offer to hand off to the existing planning skills (`add-task`, `plan-day`, `plan-week`).
