@@ -134,7 +134,8 @@ Mirrors `.github/ISSUE_TEMPLATE/new_feature.yml` and [references/feature-prd-sch
 
 ### Mockups / references
 
-- PRD: `reasonry/output/documents/prd/<slug>.md`
+- Starting branch: `[feat/<number>-<slug>](https://github.com/<owner>/<repo>/tree/feat/<number>-<slug>)`
+- PRD: `[reasonry/output/documents/prd/<slug>.md](https://github.com/<owner>/<repo>/blob/feat/<number>-<slug>/reasonry/output/documents/prd/<slug>.md)`
 - <Optional screenshots, sketches, related issues, or ADRs>
 
 ## Open Questions

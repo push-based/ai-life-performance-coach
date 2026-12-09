@@ -127,7 +127,38 @@ All New Feature PRDs (both Tier 1 and Tier 2) live in **`reasonry/output/documen
 
 Return to **Step 3 (Preview and Confirm)** and **Step 4 (Publish and Attach Screenshots)** in [SKILL.md](SKILL.md):
 
-- Show the PRD path (`reasonry/output/documents/prd/<slug>.md`) and content preview, plus the GitHub issue title (`feat(<scope>): <imperative subject>`), labels (`feature` plus optional `architecture` / `documentation`), and Markdown body.
-- Wait for explicit user confirmation before writing `reasonry/output/documents/prd/<slug>.md` or calling `gh issue create`.
-- After `gh issue create` returns the issue number, update the PRD header's `Target Issue` field with `#<number>` and run `npm run kb:check`.
-- Clean up temporary `/tmp/issue-shaping/<slug>.md` notes only when the user confirms they are no longer needed.
+1. **Preview and confirm**:
+   - Show the PRD path (`reasonry/output/documents/prd/<slug>.md`) and content preview, the planned feature branch name (`feat/<number>-<slug>` from `origin/main`), plus the GitHub issue title (`feat(<scope>): <imperative subject>`), labels (`feature` plus optional `architecture` / `documentation`), and Markdown body.
+   - Wait for explicit user confirmation before writing `reasonry/output/documents/prd/<slug>.md`, creating the GitHub issue, or creating/pushing a git branch.
+2. **Write PRD and publish the GitHub issue**:
+   - Write `reasonry/output/documents/prd/<slug>.md`.
+   - Publish the issue via `gh issue create` (or the REST fallback in [SKILL.md](SKILL.md#step-4-publish-and-attach-screenshots)) to obtain `#<number>`.
+   - Update the PRD header's `Target Issue` field with `#<number>` and run `npm run kb:check`.
+3. **Branch from `origin/main`, commit, and push the PRD**:
+   - **Check working-tree cleanliness first** (`git status --porcelain`), ignoring only the newly created `reasonry/output/documents/prd/<slug>.md`:
+     - **Clean working tree**: fetch `origin`, branch cleanly from `origin/main` (`git fetch origin && git checkout -b feat/<number>-<slug> origin/main`), confirm `reasonry/output/documents/prd/<slug>.md` is present with `Target Issue: #<number>`, run `npm run kb:check`, stage **only** the PRD file (`git add reasonry/output/documents/prd/<slug>.md`), commit with a Conventional Commit message (`docs(kb): add PRD for <subject> (#<number>)`), and push (`git push -u origin feat/<number>-<slug>`).
+     - **Dirty working tree (unrelated uncommitted changes present)**: never sweep unrelated changes into the PRD commit or discard the user's work. Isolate the PRD safely using a temporary git worktree off `origin/main`:
+       ```sh
+       git fetch origin
+       git worktree add -b feat/<number>-<slug> /tmp/prd-worktree-<number> origin/main
+       mkdir -p /tmp/prd-worktree-<number>/reasonry/output/documents/prd
+       mv reasonry/output/documents/prd/<slug>.md /tmp/prd-worktree-<number>/reasonry/output/documents/prd/<slug>.md
+       (
+         cd /tmp/prd-worktree-<number> &&
+         npm run kb:check &&
+         git add reasonry/output/documents/prd/<slug>.md &&
+         git commit -m "docs(kb): add PRD for <subject> (#<number>)" &&
+         git push -u origin feat/<number>-<slug>
+       )
+       git worktree remove /tmp/prd-worktree-<number>
+       ```
+       (Alternatively, ask the user if they prefer to stash/commit their unrelated work first and switch directly to `feat/<number>-<slug>`.)
+4. **Link the pushed branch and PRD blob URL in the GitHub issue**:
+   - Resolve the repository slug (`gh repo view --json nameWithOwner -q .nameWithOwner`, e.g., `push-based/ai-life-performance-coach`).
+   - Update `### Mockups / references` in the published issue body so it includes clickable links to both:
+     - Starting branch: `[feat/<number>-<slug>](https://github.com/<owner>/<repo>/tree/feat/<number>-<slug>)`
+     - PRD: `[reasonry/output/documents/prd/<slug>.md](https://github.com/<owner>/<repo>/blob/feat/<number>-<slug>/reasonry/output/documents/prd/<slug>.md)`
+   - Patch the issue via REST (`gh api -X PATCH repos/<owner>/<repo>/issues/<number> -F body=@/tmp/issue-body.md`) and remove `/tmp/issue-body.md`.
+5. **Cleanup**:
+   - Return the issue URL, branch URL, and PRD blob URL to the user.
+   - Clean up temporary `/tmp/issue-shaping/<slug>.md` notes only when the user confirms they are no longer needed.
