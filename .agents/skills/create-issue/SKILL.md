@@ -84,7 +84,7 @@ Read [new-feature.md](new-feature.md) and [references/feature-prd-schema.md](ref
    - Run the thin-input heuristic check, implementation-leak lint, and never-invent guardrail (`## Open Questions`).
    - Validate against [references/feature-prd-schema.md](references/feature-prd-schema.md).
    - Write the PRD to `reasonry/output/documents/prd/<slug>.md` (following `reasonry/AGENTS.md` `_Source: <ID> §<Section>_` citations) for both **Tier 1** (compact PRD + matching GitHub Feature issue) and **Tier 2** (full 10-section brownfield PRD + linked GitHub Feature issue).
-   - Continue to **Step 2** (if mockups/screenshots apply), **Step 3 (Preview and Confirm)**, and **Step 4 (Publish)**.
+   - Continue to **Step 2** (if mockups/screenshots apply), **Step 3 (Preview and Confirm)**, and **Step 4 (Publish)** — including creating `feat/<number>-<slug>` from `origin/main`, committing and pushing the PRD, and linking both the branch and pushed PRD blob URL in the published issue.
 
 ---
 
@@ -108,6 +108,7 @@ Present a single, complete preview to the user:
 - **Labels**: `<primary>` (and any secondary labels)
 - **Body**: Full rendered Markdown matching [templates.md](templates.md)
 - **Staged screenshots** (if any): exact `/tmp/issue-screenshots/...` paths and which attachment path will run after creation
+- **Route C PRD & branch** (when a PRD is generated): `reasonry/output/documents/prd/<slug>.md` plus the planned `feat/<number>-<slug>` branch from `origin/main` that will commit and push the PRD after issue creation
 
 **Stop and ask for confirmation.** Do not run `gh issue create` until the user explicitly approves (or edits and approves).
 
@@ -135,5 +136,10 @@ Present a single, complete preview to the user:
    ```
 
 2. Remove `/tmp/issue-body.md`.
-3. If screenshots were staged in `/tmp/issue-screenshots/`, complete attachment following [screenshots.md](screenshots.md#attaching-screenshots-to-github) (automated upload if the browser session is signed in to GitHub, or open the issue via `gh issue view <number> --web` with the exact local file path(s) for one-step drag-and-drop).
-4. Return the created issue number and URL to the user.
+3. **Route C only — branch, commit, push, and link the PRD** (full commands in [new-feature.md](new-feature.md#3-preview-confirm-and-publish)):
+   - Update `Target Issue` in `reasonry/output/documents/prd/<slug>.md` with `#<number>` and run `npm run kb:check`.
+   - Check `git status --porcelain` (excluding the new PRD file). If clean, branch `feat/<number>-<slug>` from `origin/main`; if dirty, isolate only the PRD in a temporary `git worktree` off `origin/main` so unrelated local changes are never swept in.
+   - Stage only `reasonry/output/documents/prd/<slug>.md`, commit with `docs(kb): add PRD for <subject> (#<number>)`, and push `feat/<number>-<slug>` to `origin`.
+   - Patch the created GitHub issue body (`gh api -X PATCH repos/<owner>/<repo>/issues/<number>`) so `### Mockups / references` includes clickable links to the starting branch (`.../tree/feat/<number>-<slug>`) and the pushed PRD (`.../blob/feat/<number>-<slug>/reasonry/output/documents/prd/<slug>.md`).
+4. If screenshots were staged in `/tmp/issue-screenshots/`, complete attachment following [screenshots.md](screenshots.md#attaching-screenshots-to-github) (automated upload if the browser session is signed in to GitHub, or open the issue via `gh issue view <number> --web` with the exact local file path(s) for one-step drag-and-drop).
+5. Return the created issue number and URL (plus the pushed branch and PRD URLs for Route C) to the user.
