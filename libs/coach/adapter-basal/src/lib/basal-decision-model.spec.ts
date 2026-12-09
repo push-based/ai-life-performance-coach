@@ -5,8 +5,13 @@ import {
 } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { UnavailableError, UnusableReplyError } from '@ai-coach/application';
-import { candidatesFromLabels, DecisionPrivacyError } from '@ai-coach/domain';
+import {
+  candidatesFromLabels,
+  DecisionError,
+  DecisionPrivacyError,
+} from '@ai-coach/domain';
 import { BasalDecisionModel } from './basal-decision-model.js';
+import { normalizeBasalLang } from './basal-payload.js';
 
 interface RecordedHttpCall {
   url: string;
@@ -42,103 +47,231 @@ async function withStubServer(
   }
 }
 
-describe('BasalDecisionModel', () => {
-  it('ranks candidates against a local loopback OpenAI-compatible server with vault context', async () => {
-    await withStubServer(
-      (_call, res) => {
-        res.writeHead(200, { 'content-type': 'application/json' });
-        res.end(
-          JSON.stringify({
-            model: 'basal-3.0',
-            choices: [
-              {
-                message: {
-                  content: JSON.stringify({
-                    ranked: [
-                      {
-                        id: 'c2',
-                        score: 0.94,
-                        rationale: 'Priorytet zgodny z aktywnym projektem.',
-                      },
-                      {
-                        id: 'c1',
-                        score: 0.61,
-                        rationale: 'Wartościowe, ale mniej pilne.',
-                      },
-                    ],
-                  }),
-                },
-              },
-            ],
-          }),
-        );
-      },
-      async (url, calls) => {
-        const adapter = new BasalDecisionModel({
-          host: url,
-          model: 'basal-3.0',
-          nonce: () => 'deadbeef',
-        });
-        const reply = await adapter.rank({
-          candidates: candidatesFromLabels([
-            'Przeczytać książkę o historii',
-            'Dokończyć prezentację na konferencję',
-          ]),
-          criteria: 'Największy wpływ w tym tygodniu',
-          vaultContext: 'Active projects:\n- Konferencja 2026',
-        });
-
-        expect(reply.model).toBe('basal-3.0');
-        expect(reply.ranked).toHaveLength(2);
-        expect(reply.ranked[0]?.id).toBe('c2');
-        expect(calls).toHaveLength(1);
-        expect(calls[0]?.url).toBe('/v1/chat/completions');
-        expect(calls[0]?.body['model']).toBe('basal-3.0');
-        const messages = calls[0]?.body['messages'] as { content: string }[];
-        expect(messages[1]?.content).toContain('<context-deadbeef>');
-        expect(messages[1]?.content).toContain('Konferencja 2026');
-      },
-    );
+describe('normalizeBasalLang', () => {
+  it('maps Polish and English names and locale tags to Basal ISO codes', () => {
+    expect(normalizeBasalLang('Polish')).toBe('pl');
+    expect(normalizeBasalLang('pl-PL')).toBe('pl');
+    expect(normalizeBasalLang('English')).toBe('en');
+    expect(normalizeBasalLang('en_US')).toBe('en');
+    expect(normalizeBasalLang('de')).toBe('de');
+    expect(normalizeBasalLang(undefined)).toBeUndefined();
+    expect(normalizeBasalLang('   ')).toBeUndefined();
+    expect(normalizeBasalLang('Klingon')).toBeUndefined();
   });
+});
 
-  it('retries once when the model returns malformed JSON and accepts fenced JSON', async () => {
-    let attempt = 0;
+describe('BasalDecisionModel', () => {
+  it('posts type=choice to /v1/basal and maps calibrated probabilities into ranked items', async () => {
     await withStubServer(
       (_call, res) => {
-        attempt++;
         res.writeHead(200, { 'content-type': 'application/json' });
-        const content =
-          attempt === 1
-            ? 'not valid json at all'
-            : '```json\n{"ranked":[{"id":"c1","score":0.9,"rationale":"First"},{"id":"c2","score":0.5,"rationale":"Second"}]}\n```';
         res.end(
           JSON.stringify({
-            model: 'basal-3.0',
-            choices: [{ message: { content } }],
+            model: 'basal-3.0-mini-GGUF',
+            answers: {
+              decision: {
+                type: 'choice',
+                choice: 'c1',
+                probabilities: {
+                  c1: 0.7012400031089783,
+                  c2: 0.1485820859670639,
+                  c3: 0.1501779705286026,
+                },
+                confidence: 0.7012400031089783,
+              },
+            },
+            usage: {
+              input_tokens: 241,
+              output_tokens: 0,
+              questions: 1,
+              branches: 1,
+              latency_ms: 5379.47,
+            },
           }),
         );
       },
       async (url, calls) => {
         const adapter = new BasalDecisionModel({ host: url });
         const reply = await adapter.rank({
-          candidates: candidatesFromLabels(['A', 'B']),
+          candidates: [
+            { id: 'c1', label: 'Esencjalista', details: 'Focus on essentials' },
+            { id: 'c2', label: 'Ego to Twój wróg' },
+            {
+              id: 'c3',
+              label: 'Negocjuj jakby od tego zależało twoje życie',
+            },
+          ],
+          criteria: 'Which book should I read next?',
+          language: 'Polish',
+          vaultContext: 'Active projects:\n- Konferencja 2026',
         });
-        expect(calls).toHaveLength(2);
-        expect(reply.ranked[0]?.id).toBe('c1');
+
+        expect(reply.model).toBe('basal-3.0-mini-GGUF');
+        expect(reply.ranked).toEqual([
+          { id: 'c1', score: 0.7012400031089783 },
+          { id: 'c3', score: 0.1501779705286026 },
+          { id: 'c2', score: 0.1485820859670639 },
+        ]);
+
+        expect(calls).toHaveLength(1);
+        expect(calls[0]?.url).toBe('/v1/basal');
+        expect(calls[0]?.body).toEqual({
+          state:
+            'Decision criteria: Which book should I read next?\n\nActive projects:\n- Konferencja 2026',
+          lang: 'pl',
+          questions: {
+            decision: {
+              type: 'choice',
+              instructions: 'Which book should I read next?',
+              criteria: {
+                c1: 'Esencjalista — Focus on essentials',
+                c2: 'Ego to Twój wróg',
+                c3: 'Negocjuj jakby od tego zależało twoje życie',
+              },
+            },
+          },
+        });
       },
     );
   });
 
-  it('throws UnusableReplyError when the model keeps returning unusable content', async () => {
+  it('switches to type=rank when candidate count exceeds maxChoiceOptions', async () => {
     await withStubServer(
       (_call, res) => {
         res.writeHead(200, { 'content-type': 'application/json' });
         res.end(
           JSON.stringify({
-            model: 'basal-3.0',
-            choices: [{ message: { content: 'still not json' } }],
+            model: 'basal-3.0-mini-GGUF',
+            answers: {
+              decision: {
+                type: 'rank',
+                ranking: [
+                  { key: 'c3', score: 0.94, yes: 0.96 },
+                  { key: 'c1', score: 0.62, yes: 0.62 },
+                  { key: 'c2', score: 0.28, yes: 0.28 },
+                ],
+                top: 'c3',
+                candidates: 3,
+              },
+            },
           }),
         );
+      },
+      async (url, calls) => {
+        const adapter = new BasalDecisionModel({
+          host: url,
+          maxChoiceOptions: 2,
+        });
+        const reply = await adapter.rank({
+          candidates: candidatesFromLabels(['Alpha', 'Beta', 'Gamma']),
+          criteria: 'Highest leverage this week',
+          language: 'English',
+        });
+
+        expect(reply.model).toBe('basal-3.0-mini-GGUF');
+        expect(reply.ranked).toEqual([
+          { id: 'c3', score: 0.94 },
+          { id: 'c1', score: 0.62 },
+          { id: 'c2', score: 0.28 },
+        ]);
+        expect(calls).toHaveLength(1);
+        expect(calls[0]?.body).toEqual({
+          state: 'Highest leverage this week',
+          lang: 'en',
+          questions: {
+            decision: {
+              type: 'rank',
+              instructions:
+                'Does {candidate} best satisfy: Highest leverage this week?',
+              candidates: [
+                { key: 'c1', text: 'Alpha' },
+                { key: 'c2', text: 'Beta' },
+                { key: 'c3', text: 'Gamma' },
+              ],
+              top: 2,
+            },
+          },
+        });
+      },
+    );
+  });
+
+  it('preserves explicit /v1/basal and /v1/systemone paths and falls back to configured model name', async () => {
+    const urls: string[] = [];
+    const stubFetch: typeof fetch = async (input) => {
+      urls.push(String(input));
+      return new Response(
+        JSON.stringify({
+          answers: {
+            decision: {
+              type: 'choice',
+              probabilities: { c1: 0.6, c2: 0.4 },
+            },
+          },
+        }),
+        { status: 200, headers: { 'content-type': 'application/json' } },
+      );
+    };
+
+    const basalEndpoint = new BasalDecisionModel({
+      host: 'http://127.0.0.1:8080/v1/basal',
+      model: 'custom-basal',
+      fetch: stubFetch,
+    });
+    const reply = await basalEndpoint.rank({
+      candidates: candidatesFromLabels(['A', 'B']),
+    });
+    expect(reply.model).toBe('custom-basal');
+
+    const systemOneEndpoint = new BasalDecisionModel({
+      host: 'http://127.0.0.1:8080/v1/systemone',
+      fetch: stubFetch,
+    });
+    await systemOneEndpoint.rank({
+      candidates: candidatesFromLabels(['A', 'B']),
+    });
+
+    expect(urls).toEqual([
+      'http://127.0.0.1:8080/v1/basal',
+      'http://127.0.0.1:8080/v1/systemone',
+    ]);
+  });
+
+  it('throws UnusableReplyError on non-JSON or schema-invalid Basal responses', async () => {
+    await withStubServer(
+      (_call, res) => {
+        res.writeHead(200, { 'content-type': 'application/json' });
+        res.end(JSON.stringify({ model: 'basal-3.0', answers: {} }));
+      },
+      async (url) => {
+        const adapter = new BasalDecisionModel({ host: url });
+        await expect(
+          adapter.rank({ candidates: candidatesFromLabels(['A', 'B']) }),
+        ).rejects.toThrow(UnusableReplyError);
+      },
+    );
+
+    await withStubServer(
+      (_call, res) => {
+        res.writeHead(200, { 'content-type': 'application/json' });
+        res.end(
+          JSON.stringify({
+            answers: { decision: { type: 'choice', probabilities: {} } },
+          }),
+        );
+      },
+      async (url) => {
+        const adapter = new BasalDecisionModel({ host: url });
+        await expect(
+          adapter.rank({ candidates: candidatesFromLabels(['A', 'B']) }),
+        ).rejects.toThrow(UnusableReplyError);
+      },
+    );
+
+    await withStubServer(
+      (_call, res) => {
+        res.writeHead(200, { 'content-type': 'text/plain' });
+        res.end('not json');
       },
       async (url) => {
         const adapter = new BasalDecisionModel({ host: url });
@@ -172,6 +305,12 @@ describe('BasalDecisionModel', () => {
     ).rejects.toThrow(UnavailableError);
   });
 
+  it('rejects invalid maxChoiceOptions below 2', () => {
+    expect(() => new BasalDecisionModel({ maxChoiceOptions: 1 })).toThrow(
+      DecisionError,
+    );
+  });
+
   it('sends Bearer authorization on remote endpoints and refuses vault context as defense-in-depth', async () => {
     const calls: { url: string; headers: Record<string, string> }[] = [];
     const stubFetch: typeof fetch = async (input, init) => {
@@ -182,18 +321,14 @@ describe('BasalDecisionModel', () => {
       return new Response(
         JSON.stringify({
           model: 'basal-3.0',
-          choices: [
-            {
-              message: {
-                content: JSON.stringify({
-                  ranked: [
-                    { id: 'c1', score: 0.8, rationale: 'Better fit' },
-                    { id: 'c2', score: 0.4, rationale: 'Weaker fit' },
-                  ],
-                }),
-              },
+          answers: {
+            decision: {
+              type: 'choice',
+              choice: 'c1',
+              probabilities: { c1: 0.78, c2: 0.22 },
+              confidence: 0.78,
             },
-          ],
+          },
         }),
         { status: 200, headers: { 'content-type': 'application/json' } },
       );
@@ -217,9 +352,12 @@ describe('BasalDecisionModel', () => {
       candidates: candidatesFromLabels(['A', 'B']),
       criteria: 'Impact',
     });
-    expect(reply.ranked).toHaveLength(2);
+    expect(reply.ranked).toEqual([
+      { id: 'c1', score: 0.78 },
+      { id: 'c2', score: 0.22 },
+    ]);
     expect(calls).toHaveLength(1);
-    expect(calls[0]?.url).toBe('https://api.basal.example/v1/chat/completions');
+    expect(calls[0]?.url).toBe('https://api.basal.example/v1/basal');
     expect(calls[0]?.headers['authorization']).toBe('Bearer secret-token');
   });
 });

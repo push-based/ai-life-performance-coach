@@ -14,13 +14,13 @@ export interface RankedCandidate {
   label: string;
   rank: number;
   score: number;
-  rationale: string;
+  rationale?: string;
 }
 
 export interface RawRankedItem {
   id: string;
   score: number;
-  rationale: string;
+  rationale?: string;
 }
 
 export interface DecisionVaultContext {
@@ -135,7 +135,7 @@ export function validateRankedCandidates(
   const items: {
     candidate: DecisionCandidate;
     score: number;
-    rationale: string;
+    rationale?: string;
   }[] = [];
 
   for (const entry of rawRanked) {
@@ -154,10 +154,7 @@ export function validateRankedCandidates(
     if (!Number.isFinite(entry.score)) {
       throw new DecisionError(`Candidate ${id} has a non-finite score.`);
     }
-    const rationale = entry.rationale.trim();
-    if (!rationale) {
-      throw new DecisionError(`Candidate ${id} is missing a rationale.`);
-    }
+    const rationale = entry.rationale?.trim() || undefined;
     seen.add(id);
     items.push({ candidate, score: entry.score, rationale });
   }
@@ -177,7 +174,7 @@ export function validateRankedCandidates(
     label: item.candidate.label,
     rank: index + 1,
     score: item.score,
-    rationale: item.rationale,
+    ...(item.rationale ? { rationale: item.rationale } : {}),
   }));
 }
 
@@ -287,8 +284,9 @@ export function formatDecisionNote(input: DecisionNoteInput): string {
 
   lines.push('## Ranked options', '');
   for (const item of input.ranked) {
+    const suffix = item.rationale ? ` — ${item.rationale}` : '';
     lines.push(
-      `${item.rank}. **${item.label}** (\`${item.score.toFixed(2)}\`) — ${item.rationale}`,
+      `${item.rank}. **${item.label}** (\`${item.score.toFixed(2)}\`)${suffix}`,
     );
   }
   lines.push('');

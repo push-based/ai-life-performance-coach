@@ -150,28 +150,41 @@ describe('decision-ranking domain rules', () => {
       ]);
     });
 
-    it('rejects missing, duplicate, unknown, non-finite, or unmotivated entries', () => {
+    it('accepts ranked entries without rationales and omits blank rationales', () => {
+      const ranked = validateRankedCandidates(candidates, [
+        { id: 'c1', score: 0.3 },
+        { id: 'c2', score: 0.7, rationale: '   ' },
+      ]);
+      expect(ranked).toEqual([
+        {
+          id: 'c2',
+          label: 'Finish Q4 planning',
+          rank: 1,
+          score: 0.7,
+        },
+        {
+          id: 'c1',
+          label: 'Read Designing Data-Intensive Applications',
+          rank: 2,
+          score: 0.3,
+        },
+      ]);
+    });
+
+    it('rejects missing, duplicate, unknown, or non-finite entries', () => {
+      expect(() =>
+        validateRankedCandidates(candidates, [{ id: 'c1', score: 0.8 }]),
+      ).toThrow(DecisionError);
       expect(() =>
         validateRankedCandidates(candidates, [
-          { id: 'c1', score: 0.8, rationale: 'Only one returned' },
+          { id: 'c1', score: 0.8 },
+          { id: 'c3', score: 0.7 },
         ]),
       ).toThrow(DecisionError);
       expect(() =>
         validateRankedCandidates(candidates, [
-          { id: 'c1', score: 0.8, rationale: 'Good' },
-          { id: 'c3', score: 0.7, rationale: 'Unknown' },
-        ]),
-      ).toThrow(DecisionError);
-      expect(() =>
-        validateRankedCandidates(candidates, [
-          { id: 'c1', score: Number.NaN, rationale: 'Bad score' },
-          { id: 'c2', score: 0.7, rationale: 'Good' },
-        ]),
-      ).toThrow(DecisionError);
-      expect(() =>
-        validateRankedCandidates(candidates, [
-          { id: 'c1', score: 0.8, rationale: '   ' },
-          { id: 'c2', score: 0.7, rationale: 'Good' },
+          { id: 'c1', score: Number.NaN },
+          { id: 'c2', score: 0.7 },
         ]),
       ).toThrow(DecisionError);
     });
@@ -277,6 +290,25 @@ describe('decision-ranking domain rules', () => {
       expect(md).toContain(
         '2. **Clean Code** (`0.55`) — More general than current project needs.',
       );
+    });
+
+    it('omits the rationale separator when candidates have no rationale', () => {
+      const md = formatDecisionNote({
+        title: 'Next book',
+        date: '2026-12-09',
+        provider: 'basal',
+        model: 'basal-3.0-mini-GGUF',
+        locality: 'loopback',
+        usedVaultContext: true,
+        ranked: [
+          { id: 'c1', label: 'Esencjalista', rank: 1, score: 0.7012 },
+          { id: 'c2', label: 'Ego to Twój wróg', rank: 2, score: 0.2988 },
+        ],
+      });
+
+      expect(md).toContain('1. **Esencjalista** (`0.70`)\n');
+      expect(md).toContain('2. **Ego to Twój wróg** (`0.30`)\n');
+      expect(md).not.toContain('—');
     });
 
     it('rejects empty title or empty ranked list', () => {
