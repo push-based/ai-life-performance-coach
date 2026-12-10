@@ -18,6 +18,14 @@
       @for (block of blocks(); track $index) {
         @if (block.kind === 'empty') {
           <p class="muted">No text on this page.</p>
+        } @else if (block.kind === 'image') {
+          <figure class="page-figure">
+            <img
+              [src]="assetUrl(block.path)"
+              [alt]="block.alt"
+              loading="lazy"
+            />
+          </figure>
         } @else if (block.kind === 'head') {
           <div class="head">
             @for (s of block.spans; track $index) {

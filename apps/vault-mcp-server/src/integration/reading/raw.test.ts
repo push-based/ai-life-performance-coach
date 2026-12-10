@@ -24,34 +24,59 @@ interface Entry {
   children?: Entry[];
 }
 
+interface PageSpec {
+  text: string;
+  extraOps?: string;
+  raster?: { width: number; height: number; rgb: Buffer };
+}
+
 function makePdf(
-  pages: string[],
+  pages: (string | PageSpec)[],
   info: { Title?: string; Author?: string } = {},
   outline: Entry[] = [],
 ): Buffer {
-  const objs: string[] = [];
+  const objs: (string | Buffer)[] = [];
   const reserve = () => {
     objs.push('');
     return objs.length;
   };
-  const set = (id: number, body: string) => {
+  const set = (id: number, body: string | Buffer) => {
     objs[id - 1] = body;
   };
   const esc = (s: string) => s.replace(/[()\\]/g, (m) => `\\${m}`);
   const font = reserve();
   set(font, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>');
   const pagesId = reserve();
-  const kids = pages.map((text) => {
-    const ops = text
-      .split('\n')
-      .map((l, i) => `BT /F1 10 Tf 40 ${760 - i * 12} Td (${esc(l)}) Tj ET`)
+  const kids = pages.map((entry) => {
+    const spec: PageSpec = typeof entry === 'string' ? { text: entry } : entry;
+    const textOps = spec.text
+      ? spec.text
+          .split('\n')
+          .map((l, i) => `BT /F1 10 Tf 40 ${760 - i * 12} Td (${esc(l)}) Tj ET`)
+          .join('\n')
+      : '';
+    let xobjectRef = '';
+    let imgOps = '';
+    if (spec.raster) {
+      const imgId = reserve();
+      const head = Buffer.from(
+        `<< /Type /XObject /Subtype /Image /Width ${spec.raster.width} /Height ${spec.raster.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Length ${spec.raster.rgb.length} >>\nstream\n`,
+        'latin1',
+      );
+      const tail = Buffer.from('\nendstream', 'latin1');
+      set(imgId, Buffer.concat([head, spec.raster.rgb, tail]));
+      xobjectRef = ` /XObject << /Im1 ${imgId} 0 R >>`;
+      imgOps = `q ${spec.raster.width} 0 0 ${spec.raster.height} 40 400 cm /Im1 Do Q`;
+    }
+    const ops = [textOps, spec.extraOps ?? '', imgOps]
+      .filter(Boolean)
       .join('\n');
     const content = reserve();
     set(content, `<< /Length ${ops.length} >>\nstream\n${ops}\nendstream`);
     const page = reserve();
     set(
       page,
-      `<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 ${font} 0 R >> >> /Contents ${content} 0 R >>`,
+      `<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 ${font} 0 R >>${xobjectRef} >> /Contents ${content} 0 R >>`,
     );
     return page;
   });
@@ -87,16 +112,24 @@ function makePdf(
     infoId,
     `<< ${info.Title ? `/Title (${esc(info.Title)})` : ''} ${info.Author ? `/Author (${esc(info.Author)})` : ''} >>`,
   );
-  let out = '%PDF-1.4\n';
+  const parts: Buffer[] = [Buffer.from('%PDF-1.4\n', 'latin1')];
+  let byteLen = parts[0].length;
   const offsets: number[] = [];
   objs.forEach((body, i) => {
-    offsets.push(Buffer.byteLength(out));
-    out += `${i + 1} 0 obj\n${body}\nendobj\n`;
+    offsets.push(byteLen);
+    const open = Buffer.from(`${i + 1} 0 obj\n`, 'latin1');
+    const mid = Buffer.isBuffer(body) ? body : Buffer.from(body, 'latin1');
+    const close = Buffer.from('\nendobj\n', 'latin1');
+    parts.push(open, mid, close);
+    byteLen += open.length + mid.length + close.length;
   });
-  const xref = Buffer.byteLength(out);
-  out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n${offsets.map((o) => `${String(o).padStart(10, '0')} 00000 n \n`).join('')}`;
-  out += `trailer\n<< /Size ${objs.length + 1} /Root ${catalog} 0 R /Info ${infoId} 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
-  return Buffer.from(out, 'latin1');
+  const xref = byteLen;
+  const tail = Buffer.from(
+    `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n${offsets.map((o) => `${String(o).padStart(10, '0')} 00000 n \n`).join('')}trailer\n<< /Size ${objs.length + 1} /Root ${catalog} 0 R /Info ${infoId} 0 R >>\nstartxref\n${xref}\n%%EOF\n`,
+    'latin1',
+  );
+  parts.push(tail);
+  return Buffer.concat(parts);
 }
 
 let dir: string;
@@ -223,7 +256,7 @@ describe('convert_raw splits a book into chapters', () => {
     expect(index).not.toContain('## Page');
   });
 
-  it('splits a chapter over the size limit into parts at page boundaries', async () => {
+  it('never splits an outlined chapter even when it exceeds maxChars', async () => {
     const long = Array.from(
       { length: 6 },
       (_, i) => `Page ${i + 1}\n` + Array(12).fill('x'.repeat(50)).join('\n'),
@@ -240,16 +273,85 @@ describe('convert_raw splits a book into chapters', () => {
       { maxChars: 1500 },
     );
     expect(r.chapters.map((c) => [c.title, c.pages])).toEqual([
-      ['Chapter 1: Everything (1 of 3)', '1-2'],
-      ['Chapter 1: Everything (2 of 3)', '3-4'],
-      ['Chapter 1: Everything (3 of 3)', '5-6'],
+      ['Chapter 1: Everything', '1-6'],
     ]);
     expect(r.chapters.map((c) => c.path.split('/').pop())).toEqual([
-      '01 Everything (1 of 3).md',
-      '01 Everything (2 of 3).md',
-      '01 Everything (3 of 3).md',
+      '01 Everything.md',
     ]);
-    expect(r.chapters.every((c) => c.chars <= 1500)).toBe(true);
+    expect(r.chapters[0].chars).toBeGreaterThan(1500);
+  });
+
+  it('extracts embedded raster images and vector diagrams into assets/, embeds them, hides them from list_raw, and serves them via readAsset', async () => {
+    const rgb = Buffer.alloc(32 * 32 * 3, 0x42);
+    const diagramOps = [
+      '1 w',
+      '50 500 100 60 re S',
+      '200 500 100 60 re S',
+      '150 530 m 200 530 l S',
+      'BT /F1 10 Tf 65 530 Td (Capture) Tj ET',
+      'BT /F1 10 Tf 215 530 Td (Organize) Tj ET',
+    ].join('\n');
+    const visualPdf = '3.Resources/0.Raw/Books/Visual.pdf';
+    put(
+      visualPdf,
+      makePdf(
+        [
+          { text: 'Figure page', raster: { width: 32, height: 32, rgb } },
+          { text: 'CODE overview', extraOps: diagramOps },
+        ],
+        { Title: 'Visual Book', Author: 'Ada' },
+        [{ title: 'Chapter 1: Diagrams', page: 1 }],
+      ),
+    );
+
+    const preview = await vault.convertRaw(visualPdf, false);
+    const visualHome = '3.Resources/0.Raw/Books/Ada/Visual Book';
+    expect(preview.executed).toBe(false);
+    expect(preview).not.toHaveProperty('assetWrites');
+    expect(preview.assets).toEqual([
+      `${visualHome}/assets/page-01-1.png`,
+      `${visualHome}/assets/page-02-1.svg`,
+    ]);
+    expect(existsSync(join(dir, `${visualHome}/assets/page-01-1.png`))).toBe(
+      false,
+    );
+
+    const done = await vault.convertRaw(visualPdf, true);
+    expect(done.executed).toBe(true);
+    const pngBytes = readFileSync(
+      join(dir, `${visualHome}/assets/page-01-1.png`),
+    );
+    expect([...pngBytes.subarray(0, 4)]).toEqual([137, 80, 78, 71]);
+
+    const svgText = read(`${visualHome}/assets/page-02-1.svg`);
+    expect(svgText).toContain('<svg ');
+    expect(svgText).toContain('Capture');
+    expect(svgText).toContain('Organize');
+
+    const chapterMd = read(`${visualHome}/chapters/01 Diagrams.md`);
+    expect(chapterMd).toContain(
+      `![[${visualHome}/assets/page-01-1.png|Page 1 image 1]]`,
+    );
+    expect(chapterMd).toContain(
+      `![[${visualHome}/assets/page-02-1.svg|Page 2 diagram 1]]`,
+    );
+
+    const rawPaths = (await vault.listRaw()).map((item) => item.path);
+    expect(rawPaths).not.toContain(`${visualHome}/assets/page-01-1.png`);
+    expect(rawPaths).not.toContain(`${visualHome}/assets/page-02-1.svg`);
+
+    const pngAsset = await vault.readAsset(
+      `${visualHome}/assets/page-01-1.png`,
+    );
+    expect(pngAsset?.contentType).toBe('image/png');
+    expect(pngAsset?.bytes.length).toBe(pngBytes.length);
+
+    const svgAsset = await vault.readAsset(
+      `${visualHome}/assets/page-02-1.svg`,
+    );
+    expect(svgAsset?.contentType).toBe('image/svg+xml');
+    expect(await vault.readAsset('1.Projects/secret.png')).toBeNull();
+    expect(await vault.readAsset(`${visualHome}/../e-book.pdf`)).toBeNull();
   });
 
   it('cuts a book without an outline into blocks of pages', async () => {
@@ -465,15 +567,16 @@ describe('planUnits', () => {
     ]);
   });
 
-  it('never lets a part exceed the limit when page sizes are uneven', () => {
+  it('never lets a page block exceed the limit when page sizes are uneven on an outline-less PDF', () => {
     const sizes = [900, 100, 100, 900, 100, 900];
     const plan = planUnits(
       pdf(
-        [{ title: 'Uneven', page: 1, part: null, isPart: false }],
+        [],
         sizes.map((n) => 'w'.repeat(n)),
       ),
       1000,
     );
+    expect(plan.byPages).toBe(true);
     expect(plan.units.every((u) => u.chars <= 1000)).toBe(true);
     expect(plan.units.map((u) => [u.from, u.to])).toEqual([
       [1, 2],

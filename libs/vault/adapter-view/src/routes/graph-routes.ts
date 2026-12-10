@@ -59,5 +59,11 @@ export async function handleGraphReadRoute(
     else send(404, 'text/plain; charset=utf-8', 'Not found');
     return true;
   }
+  if (path === '/vault-asset') {
+    const asset = await vault.readAsset(url.searchParams.get('path') ?? '');
+    if (asset) send(200, asset.contentType, asset.bytes);
+    else send(404, 'text/plain; charset=utf-8', 'Not found');
+    return true;
+  }
   return false;
 }

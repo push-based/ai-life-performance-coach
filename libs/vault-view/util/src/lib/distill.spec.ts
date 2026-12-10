@@ -43,6 +43,29 @@ describe('distill utilities', () => {
     expect(blocks[1]?.kind).toBe('para');
   });
 
+  it('parses Obsidian and Markdown image embeds as image blocks', () => {
+    const text = [
+      'Intro paragraph.',
+      '',
+      '![[3.Resources/0.Raw/Books/Ada/Visual Book/assets/page-01-1.png|Page 1 image 1]]',
+      '',
+      '![Diagram](3.Resources/0.Raw/Books/Ada/Visual Book/assets/page-02-1.svg)',
+    ].join('\n');
+    const blocks = parsePageBlocks(text);
+    expect(blocks).toHaveLength(3);
+    expect(blocks[0]?.kind).toBe('para');
+    expect(blocks[1]).toEqual({
+      kind: 'image',
+      path: '3.Resources/0.Raw/Books/Ada/Visual Book/assets/page-01-1.png',
+      alt: 'Page 1 image 1',
+    });
+    expect(blocks[2]).toEqual({
+      kind: 'image',
+      path: '3.Resources/0.Raw/Books/Ada/Visual Book/assets/page-02-1.svg',
+      alt: 'Diagram',
+    });
+  });
+
   it('formats distill mark labels', () => {
     expect(distillMarkLabel('none', true)).toBe('No text');
     expect(distillMarkLabel('none', false)).toBe('Not marked');

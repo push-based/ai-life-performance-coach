@@ -5,6 +5,7 @@ import {
   citations,
   editPageContent,
   pageSection,
+  RAW_ROOT,
   setChapterSummary,
   setPageSummary,
 } from '@ai-coach/vault-domain';
@@ -21,12 +22,22 @@ import { markedPassages } from '../reading/marked-passages.js';
 import { applyWrite, vaultPathOf, type VaultRuntime } from './helpers.js';
 import type { Vault } from './types.js';
 
+const ASSET_TYPES: Record<string, string> = {
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.svg': 'image/svg+xml',
+  '.webp': 'image/webp',
+  '.gif': 'image/gif',
+};
+
 export function createReadingSlice(
   rt: VaultRuntime,
 ): Pick<
   Vault,
   | 'listRaw'
   | 'convertRaw'
+  | 'readAsset'
   | 'readingProgress'
   | 'markedPassages'
   | 'markRead'
@@ -56,11 +67,30 @@ export function createReadingSlice(
         localDate(rt.now()),
         opts,
       );
-      const { writes: _writes, ...shown } = plan;
+      const { writes: _writes, assetWrites: _assetWrites, ...shown } = plan;
       if (!execute || plan.errors.length || plan.collisions.length)
         return { ...shown, executed: false };
       await executeConvert(store, plan);
       return { ...shown, executed: true };
+    },
+    async readAsset(path) {
+      const rel = vaultPathOf(path, store.separator);
+      if (
+        !rel.startsWith(`${RAW_ROOT}/`) ||
+        rel
+          .split('/')
+          .some((seg) => !seg || seg === '..' || seg.startsWith('.'))
+      )
+        return null;
+      const extMatch = rel.toLowerCase().match(/(\.[a-z0-9]+)$/);
+      const contentType = extMatch ? ASSET_TYPES[extMatch[1]] : undefined;
+      if (!contentType) return null;
+      if (!(await store.exists(rel)) || (await store.isDir(rel))) return null;
+      try {
+        return { bytes: await store.readBytes(rel), contentType };
+      } catch {
+        return null;
+      }
     },
     readingProgress: async () => bookProgress(await scanVault(store, parse)),
     markedPassages: async (target) =>

@@ -3,8 +3,10 @@ import { RAW_PDF, RAW_ROOT, RAW_TEXT, VaultTree } from '@ai-coach/vault-domain';
 import type { NoteStore } from '../ports/note-store.js';
 import { safeName } from '../shared/names.js';
 import {
+  assetFile,
   type Book,
   chapterFile,
+  type PageAsset,
   renderChapter,
   renderIndex,
 } from './convert-render.js';
@@ -26,6 +28,7 @@ export interface ConvertPlan {
   move: { from: string; to: string } | null;
   to: string | null;
   chapters: { path: string; title: string; pages: string; chars: number }[];
+  assets: string[];
   skipped: { title: string; page: number }[];
   byPages: boolean;
   collisions: string[];
@@ -33,6 +36,7 @@ export interface ConvertPlan {
   pages: number;
   chars: number;
   writes: { path: string; content: string }[];
+  assetWrites: { path: string; bytes: Uint8Array }[];
 }
 
 export type PdfLoader = (path: string) => Promise<PdfText>;
@@ -49,6 +53,7 @@ export async function planConvert(
     move: null,
     to: null,
     chapters: [],
+    assets: [],
     skipped: [],
     byPages: false,
     collisions: [],
@@ -56,6 +61,7 @@ export async function planConvert(
     pages: 0,
     chars: 0,
     writes: [],
+    assetWrites: [],
   };
   if (
     !path.startsWith(`${RAW_ROOT}/`) ||
@@ -132,6 +138,23 @@ export async function planConvert(
     date,
   };
   const digits = Math.max(2, String(units.units.at(-1)?.seq ?? 1).length);
+  const pageDigits = Math.max(2, String(pdf.pages.length).length);
+  const includedPages = new Set<number>();
+  for (const u of units.units) {
+    for (let p = u.from; p <= u.to; p++) includedPages.add(p);
+  }
+  const plannedAssets: { asset: PageAsset; bytes: Uint8Array }[] = (
+    pdf.images ?? []
+  )
+    .filter((img) => includedPages.has(img.page))
+    .map((img) => ({
+      asset: {
+        page: img.page,
+        path: assetFile(folder, img, pageDigits),
+        alt: img.alt,
+      },
+      bytes: img.bytes,
+    }));
   const paths = units.units.map((u) => chapterFile(folder, u, digits));
   plan.chapters = units.units.map((u, i) => ({
     path: paths[i],
@@ -139,18 +162,25 @@ export async function planConvert(
     pages: `${u.from}-${u.to}`,
     chars: u.chars,
   }));
+  plan.assets = plannedAssets.map((a) => a.asset.path);
   plan.skipped = units.skipped;
   plan.byPages = units.byPages;
+  const pageAssetList = plannedAssets.map((a) => a.asset);
   plan.writes = [
     ...units.units.map((u, i) => ({
       path: paths[i],
-      content: renderChapter(book, u, paths[i], pdf),
+      content: renderChapter(book, u, paths[i], pdf, pageAssetList),
     })),
     { path: plan.to, content: renderIndex(book, units, paths, pdf) },
   ];
+  plan.assetWrites = plannedAssets.map((a) => ({
+    path: a.asset.path,
+    bytes: a.bytes,
+  }));
   for (const target of [
     ...(plan.move ? [plan.move.to] : []),
     ...plan.writes.map((w) => w.path),
+    ...plan.assetWrites.map((w) => w.path),
   ]) {
     if (tree.exists(target)) plan.collisions.push(target);
   }
@@ -176,4 +206,6 @@ export async function executeConvert(
   if (plan.move) await store.moveFile(plan.move.from, plan.move.to);
   for (const w of plan.writes)
     await store.writeText(w.path, w.content, { create: true });
+  for (const a of plan.assetWrites)
+    await store.writeBytes(a.path, a.bytes, { create: true });
 }
