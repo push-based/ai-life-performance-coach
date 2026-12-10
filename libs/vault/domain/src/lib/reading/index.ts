@@ -38,7 +38,13 @@ export {
   type ConceptFields,
 } from './passages.js';
 
-export { RAW_ROOT, RAW_PDF, RAW_TEXT, RAW_CHAPTERS } from './raw-paths.js';
+export {
+  RAW_ROOT,
+  RAW_PDF,
+  RAW_TEXT,
+  RAW_CHAPTERS,
+  RAW_ASSETS,
+} from './raw-paths.js';
 
 export {
   READ_KEY,

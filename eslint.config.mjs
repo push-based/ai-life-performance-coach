@@ -154,7 +154,7 @@ export default [
             },
             {
               sourceTag: 'adapter:vault-pdf',
-              allowedExternalImports: ['pdfjs-dist/*'],
+              allowedExternalImports: ['pdfjs-dist/*', 'node:zlib'],
             },
             {
               sourceTag: 'adapter:vault-view',

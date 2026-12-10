@@ -9,8 +9,29 @@ export interface PageSpan {
 
 export type PageBlock =
   | { kind: 'empty' }
+  | { kind: 'image'; path: string; alt: string }
   | { kind: 'head'; spans: PageSpan[] }
   | { kind: 'para'; spans: PageSpan[] };
+
+const WIKI_IMAGE = /^!\[\[([^\]|]+?)(?:\|([^\]]*))?\]\]$/;
+const MD_IMAGE = /^!\[([^\]]*)\]\(([^)]+)\)$/;
+
+function parseImageLine(line: string): { path: string; alt: string } | null {
+  const trimmed = line.trim();
+  const wiki = WIKI_IMAGE.exec(trimmed);
+  if (wiki) {
+    const path = wiki[1].trim();
+    const alt = wiki[2]?.trim() || path.split('/').pop() || 'Book figure';
+    return { path, alt };
+  }
+  const md = MD_IMAGE.exec(trimmed);
+  if (md) {
+    const path = md[2].trim();
+    const alt = md[1].trim() || path.split('/').pop() || 'Book figure';
+    return { path, alt };
+  }
+  return null;
+}
 
 export function splitPageSummary(text: string): string | null {
   const m = /^>[ \t]*\[!summary\][^\n]*(?:\n>[^\n]*)*/im.exec(text);
@@ -64,6 +85,14 @@ export function parsePageBlocks(text: string): PageBlock[] {
     ) {
       out.push({ kind: 'empty' });
       continue;
+    }
+
+    if (block.length === 1) {
+      const img = parseImageLine(block[0].text);
+      if (img) {
+        out.push({ kind: 'image', path: img.path, alt: img.alt });
+        continue;
+      }
     }
 
     let bold = false;

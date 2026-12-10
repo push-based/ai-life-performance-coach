@@ -1,12 +1,31 @@
 import { posix } from '@ai-coach/util-path';
 import {
+  RAW_ASSETS,
   RAW_CHAPTERS,
   RAW_PDF,
   RAW_TEXT,
   yamlString,
 } from '@ai-coach/vault-domain';
 import { safeName } from '../shared/names.js';
-import type { PdfText, Unit, UnitPlan } from './convert-units.js';
+import type { PdfImage, PdfText, Unit, UnitPlan } from './convert-units.js';
+
+export interface PageAsset {
+  page: number;
+  path: string;
+  alt: string;
+}
+
+export function assetFile(
+  folder: string,
+  image: Pick<PdfImage, 'page' | 'index' | 'ext'>,
+  pageDigits: number,
+): string {
+  return posix.join(
+    folder,
+    RAW_ASSETS,
+    `page-${String(image.page).padStart(pageDigits, '0')}-${image.index}.${image.ext}`,
+  );
+}
 
 export interface Book {
   title: string;
@@ -49,7 +68,14 @@ export function renderChapter(
   unit: Unit,
   path: string,
   pdf: PdfText,
+  assets: PageAsset[] = [],
 ): string {
+  const byPage = new Map<number, PageAsset[]>();
+  for (const a of assets) {
+    const list = byPage.get(a.page);
+    if (list) list.push(a);
+    else byPage.set(a.page, [a]);
+  }
   const lines = [
     '---',
     `title: ${yamlString(unit.title)}`,
@@ -67,13 +93,21 @@ export function renderChapter(
     '',
     `From [[${noExt(posix.join(book.folder, RAW_TEXT))}|${book.title}]], pages ${unit.from}–${unit.to}. The PDF opens at [[${book.pdfPath}#page=${unit.from}]].`,
   ];
-  for (let p = unit.from; p <= unit.to; p++)
+  for (let p = unit.from; p <= unit.to; p++) {
+    const md = pageMarkdown(pdf.pages[p - 1]);
+    const pageAssets = byPage.get(p) ?? [];
+    const parts: string[] = [];
+    if (md) parts.push(md);
+    for (const asset of pageAssets) {
+      parts.push(`![[${asset.path}|${asset.alt}]]`);
+    }
     lines.push(
       '',
       `## Page ${p}`,
       '',
-      pageMarkdown(pdf.pages[p - 1]) || '_(no text on this page)_',
+      parts.length ? parts.join('\n\n') : '_(no text on this page)_',
     );
+  }
   return `${lines.join('\n')}\n`;
 }
 

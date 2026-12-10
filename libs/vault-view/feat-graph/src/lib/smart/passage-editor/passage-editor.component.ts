@@ -65,6 +65,10 @@ export class PassageEditorSmartComponent {
   public readonly saveSummaryFn = (text: string): Promise<boolean> =>
     this.store.savePageSummary(this.chapterId(), this.page(), text);
 
+  public assetUrl(path: string): string {
+    return `/vault-asset?path=${encodeURIComponent(path)}`;
+  }
+
   constructor() {
     effect(() => {
       const id = this.chapterId();

@@ -187,7 +187,12 @@ export interface Vault {
     path: string,
     execute: boolean,
     opts?: ConvertOptions,
-  ): Promise<Omit<ConvertPlan, 'writes'> & { executed: boolean }>;
+  ): Promise<
+    Omit<ConvertPlan, 'writes' | 'assetWrites'> & { executed: boolean }
+  >;
+  readAsset(
+    path: string,
+  ): Promise<{ bytes: Uint8Array; contentType: string } | null>;
   findPassages(
     query: string,
     opts?: PassageSearchOptions,

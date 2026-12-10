@@ -1,6 +1,7 @@
 import { posix } from '@ai-coach/util-path';
 import {
   classify,
+  RAW_ASSETS,
   RAW_ROOT,
   type VaultNote,
   VaultTree,
@@ -41,8 +42,14 @@ export function listRaw(tree: VaultTree, notes: VaultNote[]): RawItem[] {
       ]),
   );
   const generated = new Set(notes.filter((n) => n.rawRole).map((n) => n.path));
+  const assetPrefixes = [...indexFor.keys()].map(
+    (p) => `${posix.join(posix.dirname(p), RAW_ASSETS)}/`,
+  );
   return files
-    .filter((f) => !generated.has(f))
+    .filter(
+      (f) =>
+        !generated.has(f) && !assetPrefixes.some((pref) => f.startsWith(pref)),
+    )
     .map((path) => {
       const at = classify(path);
       return {
@@ -63,11 +70,20 @@ export interface OutlineEntry {
   isPart: boolean;
 }
 
+export interface PdfImage {
+  page: number;
+  index: number;
+  ext: 'png' | 'jpg' | 'svg';
+  alt: string;
+  bytes: Uint8Array;
+}
+
 export interface PdfText {
   title: string | null;
   author: string | null;
   pages: string[];
   outline: OutlineEntry[];
+  images?: PdfImage[];
 }
 
 export type PdfReader = (bytes: Uint8Array) => Promise<PdfText>;
@@ -165,35 +181,33 @@ export function planUnits(pdf: PdfText, limit = MAX_UNIT_CHARS): UnitPlan {
   if (byPages) chapters.push({ title: 'Pages', part: null, from: 1, to: last });
 
   const units: Unit[] = [];
-  chapters.forEach((c, i) => {
-    const runs = cut(pdf.pages, c.from, c.to, limit);
-    const shortTitle = c.title.replace(/^chapter\s+\d+\s*[:.\-–—]\s*/i, '');
+  if (byPages) {
+    const runs = cut(pdf.pages, 1, last, limit);
     runs.forEach(([from, to], k) => {
-      if (byPages) {
-        units.push({
-          seq: k + 1,
-          title: `Pages ${from}–${to}`,
-          shortTitle: `Pages ${from}-${to}`,
-          part: null,
-          from,
-          to,
-          section: null,
-          chars: charsOf(pdf.pages, from, to),
-        });
-        return;
-      }
-      const section = runs.length > 1 ? `${k + 1} of ${runs.length}` : null;
-      const suffix = section ? ` (${section})` : '';
       units.push({
-        seq: i + 1,
-        title: c.title + suffix,
-        shortTitle: shortTitle + suffix,
-        part: c.part,
+        seq: k + 1,
+        title: `Pages ${from}–${to}`,
+        shortTitle: `Pages ${from}-${to}`,
+        part: null,
         from,
         to,
-        section,
+        section: null,
         chars: charsOf(pdf.pages, from, to),
       });
+    });
+    return { units, skipped, byPages };
+  }
+  chapters.forEach((c, i) => {
+    const shortTitle = c.title.replace(/^chapter\s+\d+\s*[:.\-–—]\s*/i, '');
+    units.push({
+      seq: i + 1,
+      title: c.title,
+      shortTitle,
+      part: c.part,
+      from: c.from,
+      to: c.to,
+      section: null,
+      chars: charsOf(pdf.pages, c.from, c.to),
     });
   });
   return { units, skipped, byPages };

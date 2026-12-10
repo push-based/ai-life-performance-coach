@@ -13,7 +13,13 @@ export {
   type PdfLoader,
 } from './convert-plan.js';
 
-export { chapterFile, renderChapter, renderIndex } from './convert-render.js';
+export {
+  assetFile,
+  chapterFile,
+  renderChapter,
+  renderIndex,
+  type PageAsset,
+} from './convert-render.js';
 
 export {
   MAX_UNIT_CHARS,
@@ -22,6 +28,7 @@ export {
   pagesOf,
   type RawItem,
   type OutlineEntry,
+  type PdfImage,
   type PdfText,
   type PdfReader,
   type Unit,
