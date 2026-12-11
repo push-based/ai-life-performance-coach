@@ -40,6 +40,17 @@ Just ask in plain words. Agents that run skills as commands also take them by na
 
 When a request spans periods, the skills run from the largest down: a year before its quarter, a quarter before its month, a month before its week.
 
+## Dedicated planning agent
+
+Instead of running planning skills inside a general coding agent with all 38 vault tools, use the dedicated **`planning`** agent shipped for **Antigravity** (`.agents/agents/planning.md`) and **Claude Code** (`.claude/agents/planning.md`), generated from one canonical definition in `.agents/definitions/planning.json` (`npm run agents:sync` / `npm run agents:check`).
+
+| Harness         | Agent file                   | Toolbox enforcement                                                                                                       | How it connects                                                                                     |
+| --------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| **Antigravity** | `.agents/agents/planning.md` | Scoped `tools` list (`read_file` + `planning` profile tools)                                                              | Uses your registered `life-vault` MCP server; pass `--profile planning` for server-side enforcement |
+| **Claude Code** | `.claude/agents/planning.md` | Enforced via `tools` allowlist (`Read` + `mcp__life-vault__<tool>` for `planning` profile) and `mcpServers: [life-vault]` | Uses your git-ignored `.mcp.json` registration (`life-vault`); no personal paths in git             |
+
+Where your harness supports hand-off, vault planning requests ("plan my week", "what's on today") route to `planning`, while coding requests ("plan the refactor") stay with the main agent. All skills in `skills/` still work directly without the agent.
+
 Contributor skills for developing this repository (`create-issue`, `package-readme`, `root-readme`, and Nx skills) live separately in `.agents/skills/` (see [Contributing](../CONTRIBUTING.md)).
 
 ---
