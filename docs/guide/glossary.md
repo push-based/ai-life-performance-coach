@@ -26,10 +26,6 @@ A note holding one idea, in your own words, with its core assertions, buzzwords 
 
 One of the key points of a concept note: what your explanation must cover to pass. They are drafted from your own summary and answers, never from the book, and you approve each one.
 
-## Decision record
-
-A short document that records one decision about how ai-coach is built, and why: an ADR. The coach's records are numbered `DEC-AIC-0001` onwards; the vault server's earlier ones are `DEC-KI-0058` to `DEC-KI-0071`. They live in the [knowledge base](#knowledge-base) and on the documentation site under **Decisions**.
-
 ## Distill
 
 Marking a chapter in Obsidian: bolding what matters, highlighting the best of it, and summarising the chapter in your own words.
@@ -65,14 +61,6 @@ A reusable piece of a finished [workstream](#workstream), such as a checklist or
 ## Judge
 
 The online model (Gemini) that gives a second, stricter verdict on your sparring answers. Also called **Tier 2**. It sees only the questions and your answers, never your notes.
-
-## kb-template
-
-A separate, private documentation project by [Kirill](https://github.com/Karnaukhov-kh), now publicly released as [Reasonry](https://github.com/push-based/reasonry). The [vault server](#vault-server) was written for ai-coach in a branch of it, then moved into ai-coach in November 2026 (DEC-AIC-0048). Only three small files come from kb-template itself: see [Code from kb-template](../architecture.md#code-from-kb-template). Decision records numbered KI, such as DEC-KI-0058, were written there and moved here too (DEC-AIC-0049).
-
-## Knowledge base
-
-The `reasonry/` folder, where the [decision records](#decision-record) live. It's a [Reasonry](https://github.com/push-based/reasonry) workspace (`@push-based/reasonry`), evolved from [kb-template](#kb-template). The engine checks the records and serves them to agents over MCP as the `reasonry-keeper` server. See [`reasonry/README.md`](../../reasonry/README.md).
 
 ## Local agent
 

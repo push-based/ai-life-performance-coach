@@ -19,7 +19,7 @@ const github = `https://github.com/${REPOSITORY}`;
 export default {
   title: 'ai-coach',
   tagline:
-    'A study partner that makes you explain what you have read, in your own words.',
+    'An AI coach that holds you to your goals and makes what you read stick, inside your Obsidian vault.',
   favicon: 'img/favicon.svg',
   url: `https://${owner}.github.io`,
   baseUrl: `/${project}/`,
@@ -109,7 +109,7 @@ export default {
             { label: 'Setup', to: '/guide/setup' },
             { label: 'Configuration', to: '/guide/configuration' },
             { label: 'Architecture', to: '/architecture' },
-            { label: 'Planning with Claude Code', to: '/planning' },
+            { label: 'Planning with an AI agent', to: '/planning' },
             { label: 'Decisions', to: '/decisions' },
           ],
         },
