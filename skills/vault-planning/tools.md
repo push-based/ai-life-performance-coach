@@ -6,7 +6,7 @@ The tools come from the MCP server `life-vault` (see `skills/README.md`). This f
 
 - The server refused to start because the vault is private: tell the user this vault opens only from their local agent, and to plan there.
 - The tools are not registered: tell the user to register the server as that README shows.
-- Some write tools (`add_tasks`, `update_task`, `plan_days`, `set_frontmatter`, `edit_note`, `create_workstream`) are missing: the server runs an old build or a profile without them. Tell the user to rebuild (`npx nx run-many -t build`) and restart the server.
+- Some write tools (`add_tasks`, `update_task`, `plan_days`, `set_frontmatter`, `edit_note`) are missing: the server runs an old build or a profile without them. Tell the user to rebuild (`npx nx run-many -t build`) and restart the server.
 
 ## Every write: preview, versions, execute
 
@@ -84,11 +84,7 @@ A batch of previews shown together may be confirmed once; each call still gets i
 
 **`edit_note`**: prose and tables only, by exact `old`/`new` text or one section by `heading`. It refuses any change to a task line (use `add_tasks` or `update_task`) and to frontmatter (use `set_frontmatter`).
 
-**`create_workstream`**: a new workstream in an active project, listed in its project note. Add its tasks after with `add_tasks`.
-
-**`capture` + `file_note`**: a new project (`file_note` to `1.Projects/<P>`), area (`2.Areas`) or task note (to the project or folder workstream). `capture` writes into `0.Inbox` exactly the body given; its preview doesn't show the body, so show the user the body and where it goes. Preview and execute `capture`, then `file_note`; one yes covers both when `file_note` has no collision or warning. These two return no `versions`. Most tasks go into their owner's note with `add_tasks`, not a task note.
-
-**`harvest_workstream`**: for a `finished` workstream, call without `packets` to list candidates, agree with the user which to keep, then preview with `packets` and execute. It marks the workstream `migrated`.
+For creating projects, workstreams, and areas, harvesting finished workstreams, or archiving projects, hand off to the `organize-projects` agent and skill (`skills/organize-projects/tools.md`).
 
 ## What no tool can do: the hand edit
 

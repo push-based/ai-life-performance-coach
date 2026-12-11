@@ -144,7 +144,7 @@ The two models. **Tier 1** is the local sparring partner (Gemma on Ollama), whic
 
 ## Tool profile
 
-A named subset of the vault server's tools for one kind of session: `planning`, `filing` or `reading`. Start the server with `--profile planning` and an agent sees only those tools, which keeps a small local model's prompt short. Without a profile, the server offers every tool.
+A named subset of the vault server's tools for one kind of session: `planning`, `organizing`, `filing` or `reading`. Start the server with `--profile planning` and an agent sees only those tools, which keeps a small local model's prompt short. Without a profile, the server offers every tool.
 
 ## Topic
 

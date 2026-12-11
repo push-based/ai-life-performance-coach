@@ -34,7 +34,7 @@ function allVaultTools(): string[] {
 describe('dedicated harness agents', () => {
   it('loads valid agent definitions from .agents/definitions/', () => {
     const defs = loadAgentDefinitions(REPO_ROOT);
-    expect(defs.map((d) => d.name)).toContain('planning');
+    expect(defs.map((d) => d.name)).toEqual(['organize-projects', 'planning']);
   });
 
   it('keeps committed Antigravity and Claude Code agent files in sync with definitions', () => {
@@ -89,6 +89,35 @@ describe('dedicated harness agents', () => {
     }
     expect(claude?.content).not.toContain('mcp__life-vault__create_concept');
     expect(agy?.content).not.toContain('  - create_concept');
+    for (const forbidden of [
+      'capture',
+      'file_note',
+      'create_workstream',
+      'harvest_workstream',
+      'archive_project',
+    ]) {
+      expect(claude?.content).not.toContain(`mcp__life-vault__${forbidden}`);
+      expect(agy?.content).not.toContain(`  - ${forbidden}`);
+    }
+
+    const organizing = loadAgentDefinitions(REPO_ROOT).find(
+      (d) => d.name === 'organize-projects',
+    );
+    expect(organizing).toBeDefined();
+    if (!organizing) return;
+    const orgFiles = expectedHarnessFiles(organizing);
+    const orgAgy = orgFiles.find(
+      (f) => f.relativePath === '.agents/agents/organize-projects.md',
+    );
+    const orgClaude = orgFiles.find(
+      (f) => f.relativePath === '.claude/agents/organize-projects.md',
+    );
+    for (const tool of TOOL_PROFILES.organizing) {
+      expect(orgAgy?.content).toContain(`  - ${tool}`);
+      expect(orgClaude?.content).toContain(`  - mcp__life-vault__${tool}`);
+    }
+    expect(orgClaude?.content).not.toContain('mcp__life-vault__plan_period');
+    expect(orgAgy?.content).not.toContain('  - plan_period');
   });
 
   it('scopes the planning agent description to vault planning and excludes coding', () => {
