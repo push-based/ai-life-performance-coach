@@ -56,7 +56,7 @@ node apps/vault-mcp-server/dist/main.js privacy private --vault ~/Documents/my-v
 node apps/vault-mcp-server/dist/main.js serve --vault ~/Documents/my-vault --local-agent --profile planning
 ```
 
-See [Setup](../../docs/guide/setup.md) and the [planning skills](../../skills/README.md#set-it-up) for full usage.
+See [Setup](../../docs/guide/setup.md) and the [planning skills](../../skills/README.md#set-it-up) for full usage. Run `npm run agents:sync` (or `npm run agents:check`) to regenerate or verify `.agents/agents/` and `.claude/agents/` against `.agents/definitions/` and `src/mcp/profiles.ts`.
 
 ```sh
 npm exec nx lint @ai-coach/vault-mcp-server

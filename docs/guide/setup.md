@@ -77,14 +77,15 @@ For the planning skills only. You plan by talking to an AI coding agent. Product
 
 The agent reaches your vault through the same vault server, registered as an MCP server named `life-vault`. Every agent needs the same two absolute paths (`~` is not expanded): the vault server, `apps/vault-mcp-server/dist/main.js` in this checkout, and your vault. Keep the server name `life-vault`. Register it in a git-ignored file or in your user settings, so your paths stay out of git.
 
-| Agent                     | Register `life-vault` in                                                |
-| ------------------------- | ----------------------------------------------------------------------- |
-| Claude Code               | `.mcp.json` (git-ignored), copied from `examples/.mcp.example.json`     |
-| Cursor                    | `~/.cursor/mcp.json`, in the same `mcpServers` shape                    |
-| Gemini CLI                | `~/.gemini/settings.json`, in the same `mcpServers` shape               |
-| GitHub Copilot in VS Code | `.vscode/mcp.json` (git-ignored)                                        |
-| Codex                     | your user settings, with `codex mcp add`                                |
-| OpenCode                  | `~/.config/opencode/opencode.json` (see the private-mode example below) |
+| Agent                     | Register `life-vault` in                                                       |
+| ------------------------- | ------------------------------------------------------------------------------ |
+| Antigravity               | `~/.gemini/config/mcp_config.json` (or `.agents/mcp_config.json`, git-ignored) |
+| Claude Code               | `.mcp.json` (git-ignored), copied from `examples/.mcp.example.json`            |
+| Cursor                    | `~/.cursor/mcp.json`, in the same `mcpServers` shape                           |
+| Gemini CLI                | `~/.gemini/settings.json`, in the same `mcpServers` shape                      |
+| GitHub Copilot in VS Code | `.vscode/mcp.json` (git-ignored)                                               |
+| Codex                     | your user settings, with `codex mcp add`                                       |
+| OpenCode                  | `~/.config/opencode/opencode.json` (see the private-mode example below)        |
 
 **Claude Code, Cursor and Gemini CLI** share one shape. For Claude Code, copy the example and replace the two placeholders:
 
