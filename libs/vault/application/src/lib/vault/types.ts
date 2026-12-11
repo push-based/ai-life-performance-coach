@@ -127,6 +127,7 @@ export type Versions = Record<string, string>;
 export type WriteOutcome<T> = Omit<T, 'originals' | 'writes' | 'created'> & {
   versions: Versions;
   executed: boolean;
+  notice?: string;
 };
 
 export type PublicEdit =

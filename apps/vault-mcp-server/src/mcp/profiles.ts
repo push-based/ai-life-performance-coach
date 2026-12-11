@@ -1,0 +1,74 @@
+export const TOOL_PROFILES = {
+  planning: [
+    'planning_overview',
+    'plan_period',
+    'plan_days',
+    'add_tasks',
+    'add_habits',
+    'update_task',
+    'set_frontmatter',
+    'edit_note',
+    'create_workstream',
+    'roll_over',
+    'review_period',
+    'harvest_workstream',
+    'read_note',
+    'list_notes',
+    'search',
+    'init_vault',
+    'capture',
+    'file_note',
+    'archive_project',
+  ],
+  filing: [
+    'list_notes',
+    'read_note',
+    'search',
+    'vault_graph',
+    'init_vault',
+    'capture',
+    'file_note',
+    'archive_project',
+  ],
+  reading: [
+    'list_notes',
+    'read_note',
+    'search',
+    'vault_graph',
+    'list_raw',
+    'convert_raw',
+    'reading_progress',
+    'mark_read',
+    'write_summary',
+    'find_passages',
+    'marked_passages',
+    'create_concept',
+    'extend_concept',
+    'add_reading_notes',
+    'write_structure',
+    'list_topics',
+    'due_for_review',
+    'climb',
+    'rebuild_climb',
+    'record_session',
+    'tier2_payload',
+    'save_guideline',
+  ],
+} as const;
+
+export type ToolProfile = keyof typeof TOOL_PROFILES;
+
+export const TOOL_PROFILE_NAMES = Object.keys(TOOL_PROFILES) as ToolProfile[];
+
+export const isToolProfile = (name: string): name is ToolProfile =>
+  name in TOOL_PROFILES;
+
+export function profileAllows(
+  profile: ToolProfile | undefined,
+  tool: string,
+): boolean {
+  return (
+    profile === undefined ||
+    (TOOL_PROFILES[profile] as readonly string[]).includes(tool)
+  );
+}

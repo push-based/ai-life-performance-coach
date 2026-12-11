@@ -2,7 +2,6 @@
 name: plan-quarter
 description: Quarterly review and plan in the life vault. Closes last quarter, chooses which projects get the next 13 weeks, sets 3-5 quarter goals under the year's goals, and checks every active project has a deadline and a definition of done. Use when the user says "plan the quarter", "quarterly review", "plan Q1", "what should this quarter be about", or names a quarter such as 2027-Q1.
 argument-hint: '[YYYY-Qn | this | next]'
-allowed-tools: mcp__life-vault__planning_overview, mcp__life-vault__review_period, mcp__life-vault__read_note, mcp__life-vault__list_notes, mcp__life-vault__search
 ---
 
 # Plan a quarter

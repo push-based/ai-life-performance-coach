@@ -2,7 +2,6 @@
 name: plan-day
 description: Plan or run one day in the life vault. Morning - show today's tasks, overdue work, habits and posting slots, add ad-hoc tasks, move tasks to other days. Evening - close the day, see what got done, and move leftovers. Use when the user says "plan my day", "what's on today", "plan tomorrow", "move X to Thursday", "close the day", or names a date to plan.
 argument-hint: '[YYYY-MM-DD | today | tomorrow] [close]'
-allowed-tools: mcp__life-vault__planning_overview, mcp__life-vault__review_period, mcp__life-vault__read_note, mcp__life-vault__list_notes, mcp__life-vault__search
 ---
 
 # Plan a day

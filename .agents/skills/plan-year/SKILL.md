@@ -2,7 +2,6 @@
 name: plan-year
 description: Yearly review and plan in the life vault. Reviews the past year's goals (keep, drop or rewrite each, since a year never rolls over), looks at every area for what should be different in a year, and sets 3-7 year goals that the quarters will serve. Use when the user says "plan the year", "yearly review", "plan 2027", "set my goals for the year", or wants a top for the goal chain.
 argument-hint: '[YYYY | this | next]'
-allowed-tools: mcp__life-vault__planning_overview, mcp__life-vault__review_period, mcp__life-vault__read_note, mcp__life-vault__list_notes, mcp__life-vault__search
 ---
 
 # Plan a year

@@ -1,0 +1,157 @@
+import type { FrontmatterParser } from '../note/md.js';
+import { checkNoteWrite, taskLineProblems } from './write-checks.js';
+
+const parse: FrontmatterParser = (content) => {
+  const end = content.indexOf('\n---', 4);
+  const data: Record<string, unknown> = {};
+  for (const line of content.slice(4, end).split('\n').filter(Boolean)) {
+    const m = line.match(/^([A-Za-z_][\w-]*):\s*(.*)$/);
+    if (!m) throw new Error(`bad yaml: ${line}`);
+    data[m[1]] = m[2];
+  }
+  return { data, content: content.slice(end + 4) };
+};
+
+describe('taskLineProblems', () => {
+  it('accepts a well-formed task', () => {
+    expect(
+      taskLineProblems('- [ ] Book the venue #M ⏳ 2026-12-07 ⏫'),
+    ).toEqual([]);
+    expect(
+      taskLineProblems(
+        '- [x] Pasta drawer [[Home]] #S ⏳ 2026-11-01 ✅ 2026-11-01 ^pasta',
+      ),
+    ).toEqual([]);
+    expect(
+      taskLineProblems(
+        '- [ ] Clean the bathroom #M 🔁 every week on Saturday ⏳ 2026-12-12',
+      ),
+    ).toEqual([]);
+  });
+
+  it('flags a task without text', () => {
+    expect(taskLineProblems('- [ ] #S ⏳ 2026-12-07')).toEqual(['has no text']);
+  });
+
+  it('flags dates that are not real days', () => {
+    expect(taskLineProblems('- [ ] Call Jane ⏳ 2026-13-40')).toEqual([
+      'has a scheduled date "2026-13-40" that is not a real YYYY-MM-DD day',
+    ]);
+    expect(taskLineProblems('- [ ] Call Jane 📅 tomorrow')).toEqual([
+      'has a due date "tomorrow" that is not a real YYYY-MM-DD day',
+    ]);
+    expect(taskLineProblems('- [ ] Call Jane ⏳ 2026-02-30')).toEqual([
+      'has a scheduled date "2026-02-30" that is not a real YYYY-MM-DD day',
+    ]);
+  });
+
+  it('flags repeated signifiers, priorities and sizes', () => {
+    expect(
+      taskLineProblems('- [ ] Call Jane ⏳ 2026-12-07 ⏳ 2026-12-08'),
+    ).toEqual(['has ⏳ more than once']);
+    expect(taskLineProblems('- [ ] Call Jane ⏫ 🔽')).toEqual([
+      'has more than one priority',
+    ]);
+    expect(taskLineProblems('- [ ] Call Jane #S #L')).toEqual([
+      'has more than one size',
+    ]);
+  });
+
+  it('ignores lines that are not tasks', () => {
+    expect(taskLineProblems('Just prose ⏳ nonsense')).toEqual([]);
+    expect(taskLineProblems('- Long walk 🔁 every day')).toEqual([]);
+  });
+});
+
+describe('checkNoteWrite', () => {
+  const project = '1.Projects/Meetup/Meetup.md';
+
+  it('accepts a correct new task', () => {
+    const before = '# Meetup\n\n- [ ] Book the venue #M ⏳ 2026-12-07\n';
+    const after = `${before}- [ ] Buy name badges #S ⏳ 2026-12-10\n`;
+    expect(checkNoteWrite(project, before, after, parse)).toEqual([]);
+  });
+
+  it('checks only the lines the write adds or changes', () => {
+    const before = '# Meetup\n\n- [ ] Old broken ⏳ someday\n';
+    const after = `${before}- [ ] Buy name badges #S ⏳ 2026-12-10\n`;
+    expect(checkNoteWrite(project, before, after, parse)).toEqual([]);
+    const worse = `${before}- [ ] Buy name badges ⏳ 2026-12-99\n`;
+    expect(checkNoteWrite(project, before, worse, parse)).toEqual([
+      `${project} line 4: the task has a scheduled date "2026-12-99" that is not a real YYYY-MM-DD day`,
+    ]);
+  });
+
+  it('checks every task line of a new note', () => {
+    expect(
+      checkNoteWrite('0.Inbox/List.md', null, '- [ ] #S\n', parse),
+    ).toEqual(['0.Inbox/List.md line 1: the task has no text']);
+  });
+
+  it('requires a new goal in a plan to link its owner before the parent', () => {
+    const week = 'Plans/Weekly/2026-W50.md';
+    const before = '# 2026-W50\n\n## Goals\n\n## This week\n';
+    const good = before.replace(
+      '## Goals\n',
+      '## Goals\n\n- [ ] Both speakers confirmed [[Talks]] ↑ [[2026-12#^meetup-delivered]] ^both\n',
+    );
+    expect(checkNoteWrite(week, before, good, parse)).toEqual([]);
+    const bad = before.replace(
+      '## Goals\n',
+      '## Goals\n\n- [ ] Both speakers confirmed ↑ [[2026-12#^meetup-delivered]]\n',
+    );
+    expect(checkNoteWrite(week, before, bad, parse)).toEqual([
+      `${week} line 5: the goal links no project, workstream or area before its ↑ parent`,
+    ]);
+  });
+
+  it('does not apply the goal rule to day plans or other sections', () => {
+    const day = 'Plans/Daily/2026/12-December/2026-12-07.md';
+    expect(
+      checkNoteWrite(
+        day,
+        '## Ad-hoc\n',
+        '## Ad-hoc\n- [ ] Call the venue\n',
+        parse,
+      ),
+    ).toEqual([]);
+    const week = 'Plans/Weekly/2026-W50.md';
+    expect(
+      checkNoteWrite(
+        week,
+        '## Ad-hoc\n',
+        '## Ad-hoc\n- [ ] Call the venue\n',
+        parse,
+      ),
+    ).toEqual([]);
+  });
+
+  it('checks frontmatter only when the write changes it', () => {
+    const before = '---\nstatus: whatever\n---\n# Meetup\n';
+    const body = `${before}- [ ] Buy name badges #S\n`;
+    expect(checkNoteWrite(project, before, body, parse)).toEqual([]);
+    const bad = '---\nstatus: paused\ndeadline: 2026-02-30\n---\n# Meetup\n';
+    expect(checkNoteWrite(project, before, bad, parse)).toEqual([
+      `${project}: its status "paused" is not one of todo, in-progress, blocked, done`,
+      `${project}: its deadline "2026-02-30" is not a real YYYY-MM-DD day`,
+    ]);
+  });
+
+  it('uses the workstream statuses for workstream notes', () => {
+    const ws = '1.Projects/Meetup/Workstreams/Talks.md';
+    expect(
+      checkNoteWrite(ws, null, '---\nstatus: finished\n---\n# Talks\n', parse),
+    ).toEqual([]);
+    expect(
+      checkNoteWrite(ws, null, '---\nstatus: blocked\n---\n# Talks\n', parse),
+    ).toEqual([
+      `${ws}: its status "blocked" is not one of draft, ready, in-progress, finished, migrated`,
+    ]);
+  });
+
+  it('flags frontmatter that does not parse', () => {
+    expect(
+      checkNoteWrite(project, null, '---\n: nope\n---\n# Meetup\n', parse),
+    ).toEqual([`${project}: its frontmatter does not parse`]);
+  });
+});

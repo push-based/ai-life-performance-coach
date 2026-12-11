@@ -1,4 +1,5 @@
 import { readNote, scanVault } from '../notes/scan.js';
+import { guardPrivacySetting } from '../privacy/privacy-store.js';
 import { searchNotes } from '../notes/search.js';
 import { createClimbSlice } from './climb-slice.js';
 import { createNotesSlice } from './notes-slice.js';
@@ -8,7 +9,11 @@ import { createReadingSlice } from './reading-slice.js';
 import type { Vault, VaultDeps, VaultOptions } from './types.js';
 import { writeViewGraph } from './view-graph.js';
 
-export function createVault(deps: VaultDeps, opts: VaultOptions = {}): Vault {
+export function createVault(
+  unguarded: VaultDeps,
+  opts: VaultOptions = {},
+): Vault {
+  const deps = { ...unguarded, store: guardPrivacySetting(unguarded.store) };
   const rt = createVaultRuntime(deps, opts);
   const { store, frontmatter: parse } = deps;
 

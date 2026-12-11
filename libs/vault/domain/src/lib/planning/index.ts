@@ -81,3 +81,5 @@ export {
   isRecurrence,
   type Field,
 } from './task-line.js';
+
+export { checkNoteWrite, taskLineProblems } from './write-checks.js';

@@ -43,6 +43,12 @@ export function vaultOptionsFromEnv(
   return { serverBin, vault: env['DOCS_MCP_VAULT'] || undefined };
 }
 
+export function serverArgs(options: VaultClientOptions): string[] {
+  const args = [options.serverBin, 'serve', '--local-agent'];
+  if (options.vault) args.push('--vault', options.vault);
+  return args;
+}
+
 export class VaultClient {
   private constructor(
     private readonly client: Client,
@@ -50,8 +56,7 @@ export class VaultClient {
   ) {}
 
   static async connect(options: VaultClientOptions): Promise<VaultClient> {
-    const args = [options.serverBin, 'serve'];
-    if (options.vault) args.push('--vault', options.vault);
+    const args = serverArgs(options);
 
     const env = getDefaultEnvironment();
     const fallbackVault = process.env['DOCS_MCP_VAULT'];

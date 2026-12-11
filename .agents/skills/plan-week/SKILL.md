@@ -2,7 +2,6 @@
 name: plan-week
 description: Weekly review and plan in the life vault. Closes last week (review, roll over its slipped tasks and goals), sets this week's goals under the month's goals, spreads tasks over the days by the user's scheduling rules, and creates the day plans. Use when the user says "plan my week", "weekly review", "plan next week", "roll over the week", or names an ISO week such as 2026-W46.
 argument-hint: '[YYYY-Www | this | next]'
-allowed-tools: mcp__life-vault__planning_overview, mcp__life-vault__review_period, mcp__life-vault__read_note, mcp__life-vault__list_notes, mcp__life-vault__search
 ---
 
 # Plan a week

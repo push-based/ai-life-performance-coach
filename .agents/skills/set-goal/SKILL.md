@@ -2,7 +2,6 @@
 name: set-goal
 description: Set goals in the life vault's year, quarter, month or week plans and connect them into one chain - each goal an outcome linked to the project, workstream or area it counts for and to the goal it serves one level up. Also fixes broken chains (goals with no parent) and turns habits into counted goals. Use when the user says "set a goal", "add a goal for this week", "link my goals", "why does W45 say no parent", or "make gym a goal".
 argument-hint: '<goal> [for YYYY | YYYY-Qn | YYYY-MM | YYYY-Www]'
-allowed-tools: mcp__life-vault__planning_overview, mcp__life-vault__review_period, mcp__life-vault__read_note, mcp__life-vault__list_notes, mcp__life-vault__search
 ---
 
 # Set and connect goals

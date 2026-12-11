@@ -1,0 +1,145 @@
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
+import type { Vault } from '@ai-coach/vault-application';
+import { profileFlag } from '../cli/serve.js';
+import { composeVault } from '../compose.js';
+import {
+  TOOL_PROFILE_NAMES,
+  TOOL_PROFILES,
+  type ToolProfile,
+} from './profiles.js';
+import { createVaultTools } from './registry.js';
+import { createVaultServer, serverInstructions } from './server.js';
+
+const SKILLS = join(import.meta.dirname, '../../../../.agents/skills');
+const PLANNING_SKILLS = [
+  'vault-planning',
+  'plan-day',
+  'plan-week',
+  'plan-month',
+  'plan-quarter',
+  'plan-year',
+  'add-task',
+  'set-goal',
+  'review-period',
+  'organize-projects',
+];
+
+let dir: string;
+let vault: Vault;
+
+beforeEach(() => {
+  dir = mkdtempSync(join(tmpdir(), 'vault-profiles-'));
+  vault = composeVault(dir);
+});
+
+afterEach(() => {
+  rmSync(dir, { recursive: true, force: true });
+});
+
+const allTools = () => createVaultTools(vault).map((t) => t.name);
+
+async function listedTools(profile?: ToolProfile) {
+  const server = createVaultServer({
+    vault,
+    pkg: { name: 'ai-coach', version: '0.0.0' },
+    profile,
+  });
+  const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
+  await server.connect(serverSide);
+  const client = new Client({ name: 'profiles-test', version: '0.0.0' });
+  await client.connect(clientSide);
+  try {
+    const { tools } = await client.listTools();
+    return {
+      tools: tools.map((t) => t.name).sort(),
+      instructions: client.getInstructions() ?? '',
+    };
+  } finally {
+    await client.close();
+  }
+}
+
+function skillText(skill: string): string {
+  const folder = join(SKILLS, skill);
+  return readdirSync(folder)
+    .filter((f) => f.endsWith('.md'))
+    .map((f) => readFileSync(join(folder, f), 'utf8'))
+    .join('\n');
+}
+
+describe('tool profiles', () => {
+  it('name only tools the server has', () => {
+    const known = new Set(allTools());
+    for (const name of TOOL_PROFILE_NAMES)
+      for (const tool of TOOL_PROFILES[name]) expect(known).toContain(tool);
+  });
+
+  it('expose all tools when the server starts without a profile', async () => {
+    const { tools } = await listedTools();
+    expect(tools).toEqual(allTools().sort());
+    expect(tools).toHaveLength(38);
+  });
+
+  it('expose exactly the profile tools when one is given', async () => {
+    for (const name of TOOL_PROFILE_NAMES) {
+      const { tools } = await listedTools(name);
+      expect(tools).toEqual([...TOOL_PROFILES[name]].sort());
+    }
+  });
+
+  it('describe only the tools a profile exposes', async () => {
+    const { instructions } = await listedTools('planning');
+    expect(instructions).toContain("'planning_overview'");
+    expect(instructions).toContain('Note bodies are the user');
+    expect(instructions).not.toContain('create_concept');
+    expect(instructions).not.toContain('tier2_payload');
+    expect(serverInstructions('planning').length).toBeLessThan(
+      serverInstructions().length,
+    );
+  });
+
+  it('give the planning profile every tool the planning skills name', () => {
+    const tools = allTools();
+    const missing: string[] = [];
+    for (const skill of PLANNING_SKILLS) {
+      const text = skillText(skill);
+      for (const tool of tools)
+        if (
+          text.includes(`\`${tool}\``) &&
+          !(TOOL_PROFILES.planning as readonly string[]).includes(tool)
+        )
+          missing.push(`${skill}: ${tool}`);
+    }
+    expect(missing).toEqual([]);
+  });
+
+  it('let planning skills name tools only by their bare names', () => {
+    const prefixed = PLANNING_SKILLS.filter((skill) =>
+      /mcp__|allowed-tools/.test(skillText(skill)),
+    );
+    expect(prefixed).toEqual([]);
+  });
+});
+
+describe('profileFlag', () => {
+  it('reads the profile in both spellings', () => {
+    expect(profileFlag(['--profile', 'planning'])).toEqual({
+      profile: 'planning',
+    });
+    expect(profileFlag(['--profile=reading'])).toEqual({ profile: 'reading' });
+    expect(profileFlag(['--vault', '/v'])).toEqual({});
+  });
+
+  it('rejects an unknown or missing profile', () => {
+    expect(profileFlag(['--profile', 'coding']).error).toContain(
+      'unknown tool profile "coding"',
+    );
+    expect(profileFlag(['--profile']).error).toContain(
+      'use planning, filing, reading',
+    );
+  });
+});

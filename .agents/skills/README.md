@@ -127,9 +127,9 @@ To keep your own rules out of a public fork, add `.agents/skills/vault-planning/
 
 - **Preview, show, confirm, execute.** Every write tool runs once as a preview. The agent shows you which lines change in which notes, and executes only after your yes.
 - **Your edits in Obsidian are never overwritten.** Each preview returns a version hash of every note it would change. The skills pass them back on execute, and the server refuses the write if a note changed in between. The agent then previews again and shows you what's different.
-- **Vault files are never touched directly.** The skills reach the vault only through the `life-vault` tools, never through files or the shell. In Claude Code, the skills' `allowed-tools` are read-only planning tools, so every write tool asks for its permission as well as yours.
+- **Vault files are never touched directly.** The skills reach the vault only through the `life-vault` tools, never through files or the shell. The skills name tools by their bare names, so no agent's tool prefix is baked into them. In Claude Code, every vault tool asks for its permission unless you allow it in your settings; allow only the read tools (`planning_overview`, `review_period`, `read_note`, `list_notes`, `search`) so every write still asks.
 - **What no tool can do becomes a hand edit.** For example, ticking a repeating `🔁` task so that Obsidian Tasks writes its next occurrence. The agent gives you the exact note, place and line, and you make the change in Obsidian.
-- **What the agent reads, its model sees.** Planning runs on whatever model your agent uses, so the notes the skills read are sent to it. The coach's offline guarantee covers the `coach` CLI, not these skills.
+- **What the agent reads, its model sees.** Planning runs on whatever model your agent uses, so the notes the skills read are sent to it. In private mode only a local agent can open the vault, and the skills tell any other agent to stop rather than read files. See [Privacy](../../docs/guide/privacy.md#two-privacy-modes).
 
 ---
 
@@ -140,7 +140,7 @@ To keep your own rules out of a public fork, add `.agents/skills/vault-planning/
 ├── vault-planning/
 │   ├── SKILL.md         shared rules and which skill does what
 │   ├── conventions.md   the planning model: structure, task and goal lines, the chain
-│   ├── tools.md         every planning tool: arguments, traps, ordering, the hand edit
+│   ├── tools.md         the planning tools' order, traps and the hand edit
 │   └── rules.md         your scheduling rules
 ├── plan-day/  plan-week/  plan-month/  plan-quarter/  plan-year/
 ├── add-task/  set-goal/  organize-projects/
@@ -160,11 +160,11 @@ ln -s ../../.agents/skills/<skill> .claude/skills/<skill>
 
 The `nx-*`, `monitor-ci` and `link-workspace-packages` skills beside them come from Nx and are kept up to date by `nx configure-ai-agents`.
 
-Each `SKILL.md` has a frontmatter `name` and `description` (when the agent should use it). Claude Code also reads `argument-hint` and `allowed-tools` (the read tools it may call without asking); other agents ignore them. Each one starts by reading `vault-planning`, then walks through numbered steps with explicit **Ask** points where it stops for you.
+Each `SKILL.md` has a frontmatter `name` and `description` (when the agent should use it). Claude Code also reads `argument-hint`; other agents ignore it. No skill carries `allowed-tools`, because its tool names would need Claude Code's prefix, and other agents feed that text to their model. Each one starts by reading `vault-planning`, then walks through numbered steps with explicit **Ask** points where it stops for you.
 
 The decisions behind them are [DEC-AIC-0029](../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0029-plan-the-vault-with-agent-skills-through-the-vault-tools-only.md) (skills, not CLI commands, and the vault only through the server), [DEC-AIC-0050](../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0050-keep-the-planning-skills-in-agentsskills-for-every-agent.md) (one copy for every agent), [DEC-AIC-0030](../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0030-plan-the-vault-with-the-full-set-of-vault-planning-tools.md) (the full tool set and passing versions back) and [DEC-AIC-0031](../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0031-plan-habits-as-definitions-checked-off-per-day-never-carried-over.md) (habits checked off per day).
 
-To change a skill, edit its `SKILL.md`. If a change to the vault server changes a tool's arguments, update `vault-planning/tools.md` in the same commit: every skill relies on it.
+To change a skill, edit its `SKILL.md`. If a change to the vault server changes how a tool behaves or adds a trap, update `vault-planning/tools.md` in the same commit: every skill relies on it. Arguments belong in the tool's own description, not there.
 
 ---
 
