@@ -8,7 +8,7 @@ Canonical schema and validation rules for New Feature issues and brownfield PRDs
 
 - **Canonical location**: both Tier 1 and Tier 2 PRDs live at **`reasonry/output/documents/prd/<slug>.md`** (Reasonry's `output/` layer for deliverables built on top of `reasonry/source/`).
 - **Reasonry citations (`reasonry/AGENTS.md`)**: trace every non-obvious architectural constraint, existing contract, or preserved-behavior claim to its source document as `_Source: <ID> §<Section>_` (for example, `_Source: DEC-AIC-0061 §Decision_`). If the cited document is not an accepted decision, include its trust level: `(<doc_type>, <status>)`.
-- **Lifecycle**: PRDs are planning deliverables in `output/`; lasting architectural decisions made during implementation are recorded separately as `DEC-AIC-NNNN` in `reasonry/source/initiatives/ai-coach/decisions/` (`DEC-AIC-0001`).
+- **Lifecycle**: PRDs are planning deliverables in `output/`; empirical spikes, benchmarks, and PoCs belong in `reasonry/source/initiatives/ai-coach/evidence/` (`EVID-AIC-NNNN`), major unresolved architectural unknowns can be promoted to `reasonry/source/initiatives/ai-coach/questions/` (`Q-AIC-NNNN`), and lasting architectural decisions made during implementation are recorded as accepted `DEC-AIC-NNNN` in `reasonry/source/initiatives/ai-coach/decisions/` (`DEC-AIC-0001`, `DEC-AIC-0075`).
 
 ### Tier 1 — Standard New Feature (Compact PRD + GitHub Issue)
 

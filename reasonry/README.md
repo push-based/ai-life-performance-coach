@@ -30,7 +30,8 @@ The workspace has three layers:
   `initiative.json` is an initiative. Inside it, each document type has its own folder:
   `decisions/` for decisions, `questions/` for open questions, `evidence/` for evidence, and `context/` and
   `plan/` for the charter and other background. A document's status lives in its frontmatter.
-  `source/reports/` holds reports about defects in the corpus.
+  `source/raw/` holds untrusted raw material (transcripts, logs, threads) kept outside document folders,
+  and `source/reports/` holds reports about defects in the corpus.
 - `wiki/`: pages synthesized from the source documents, in Open Knowledge Format (v0.3). Each page names
   the documents it rests on.
 - `output/`: documents produced from the knowledge base for a specific audience.
