@@ -5,6 +5,7 @@ import {
   planning,
   type VaultNote,
   VaultTree,
+  WORKSTREAM_MAIN_NOTE,
   WORKSTREAM_STATUSES,
   WORKSTREAMS_FOLDER,
 } from '@ai-coach/vault-domain';
@@ -73,7 +74,7 @@ export function createWorkstream(
 
   const dir = posix.join(pr.folder, WORKSTREAMS_FOLDER);
   const path = input.folder
-    ? posix.join(dir, name, `${name}.md`)
+    ? posix.join(dir, name, WORKSTREAM_MAIN_NOTE)
     : posix.join(dir, `${name}.md`);
   out.note = path;
   const resolver = noteResolver(notes);
@@ -95,7 +96,11 @@ export function createWorkstream(
   const original = read(tree, pr.note);
   out.originals[pr.note] = original;
   const clash = notes.some((n) => posix.basename(n.path, '.md') === name);
-  const link = clash ? `[[${path.slice(0, -3)}|${name}]]` : `[[${name}]]`;
+  const link = input.folder
+    ? `[[${posix.join(WORKSTREAMS_FOLDER, name, posix.basename(path, '.md'))}|${name}]]`
+    : clash
+      ? `[[${path.slice(0, -3)}|${name}]]`
+      : `[[${name}]]`;
   const fmText = original.match(FRONTMATTER)?.[0] ?? '';
   let body = original.slice(fmText.length);
   body = body.replace(/^## Workstreams\n\nNone yet\.\n/m, '## Workstreams\n\n');

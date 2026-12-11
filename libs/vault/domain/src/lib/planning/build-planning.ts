@@ -15,6 +15,7 @@ import {
   type Status,
   STATUSES,
   WORKSTREAM_STATUSES,
+  WORKSTREAM_MAIN_NOTE,
   WORKSTREAMS_FOLDER,
   type WorkstreamStatus,
 } from './plan-paths.js';
@@ -70,6 +71,7 @@ function units(
   dir: string,
   notes: VaultNote[],
   skip: string[] = [],
+  mainNote: (name: string) => string = (name) => `${name}.md`,
 ) {
   const folders = new Set(listing.dirsIn(dir));
   const names = new Set(
@@ -79,7 +81,7 @@ function units(
   return [...names].sort().map((name) => {
     const folder = posix.join(dir, name);
     const single = `${folder}.md`;
-    const own = `${folder}/${name}.md`;
+    const own = `${folder}/${mainNote(name)}`;
     const isFolder = folders.has(name);
     const members = inDir
       .filter((n) => (isFolder && under(n.path, folder)) || n.path === single)
@@ -110,6 +112,15 @@ function buildProjects(
     const ws = posix.join(folder, WORKSTREAMS_FOLDER);
     if (!archived && !pn)
       warnings.push(`${folder}: no project note ${notePath}`);
+    if (!archived)
+      for (const name of listing.dirsIn(ws)) {
+        const main = posix.join(ws, name, WORKSTREAM_MAIN_NOTE);
+        const old = posix.join(ws, name, `${name}.md`);
+        if (!byPath.has(main) && byPath.has(old))
+          warnings.push(
+            `${old}: a folder workstream's main note is ${WORKSTREAM_MAIN_NOTE}; rename it to ${main}`,
+          );
+      }
     return {
       name,
       folder,
@@ -117,7 +128,13 @@ function buildProjects(
       status: statusOf(pn, archived ? [] : warnings),
       deadline: text(pn?.frontmatter.deadline),
       doneWhen: text(pn?.frontmatter.done_when),
-      workstreams: units(listing, ws, notes).map((u) => ({
+      workstreams: units(
+        listing,
+        ws,
+        notes,
+        [],
+        () => WORKSTREAM_MAIN_NOTE,
+      ).map((u) => ({
         ...u,
         project: name,
         status: workstreamStatusOf(

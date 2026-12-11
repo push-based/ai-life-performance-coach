@@ -2,6 +2,7 @@ import { posix } from '@ai-coach/util-path';
 import { LinkResolver } from '../note/links.js';
 import type { VaultNote } from '../note/note.js';
 import type { ParaBucket } from '../note/para.js';
+import { folderWorkstreamOf } from '../planning/plan-paths.js';
 
 export interface VaultGraphNode {
   id: string;
@@ -47,7 +48,9 @@ export function noteResolver(
         n.pageRange ?? undefined,
       ]),
     notes.flatMap((n) =>
-      aliasesOf(n).map((a) => [at(n.path), a] as [string, string]),
+      [...aliasesOf(n), folderWorkstreamOf(at(n.path))]
+        .filter((a): a is string => a !== null)
+        .map((a) => [at(n.path), a] as [string, string]),
     ),
   );
 }

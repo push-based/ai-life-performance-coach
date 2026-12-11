@@ -55,7 +55,7 @@ function seed(): void {
     ].join('\n'),
   );
   put(
-    `${WS}/Marketing/Marketing.md`,
+    `${WS}/Marketing/tasks.md`,
     '---\nstatus: in-progress\n---\n# Marketing\n',
   );
   put(
@@ -79,10 +79,7 @@ describe('resetChecklist', () => {
 describe('harvest_workstream', () => {
   it('lists candidates: notes, sections with three or more checkboxes, and files', async () => {
     seed();
-    put(
-      `${WS}/Marketing/Marketing.md`,
-      '---\nstatus: done\n---\n# Marketing\n',
-    );
+    put(`${WS}/Marketing/tasks.md`, '---\nstatus: done\n---\n# Marketing\n');
     const plan = harvestWorkstream(
       ...(await snapshot(dir)),
       'Expo2026',
@@ -106,7 +103,7 @@ describe('harvest_workstream', () => {
       },
       {
         kind: 'note',
-        path: `${WS}/Marketing/Marketing.md`,
+        path: `${WS}/Marketing/tasks.md`,
         title: 'Marketing',
         tasks: 0,
       },
@@ -204,10 +201,7 @@ describe('harvest_workstream', () => {
 
   it('copies a reused file beside the packet and embeds it, refusing to overwrite', async () => {
     seed();
-    put(
-      `${WS}/Marketing/Marketing.md`,
-      '---\nstatus: done\n---\n# Marketing\n',
-    );
+    put(`${WS}/Marketing/tasks.md`, '---\nstatus: done\n---\n# Marketing\n');
     const vault = createVault(dir);
     const input = [
       {
@@ -365,7 +359,7 @@ describe('harvest edge cases', () => {
       '---\nstatus: in-progress\n---\n# Expo2026\n',
     );
     put(
-      '1.Projects/Expo2026/Workstreams/Marketing/Marketing.md',
+      '1.Projects/Expo2026/Workstreams/Marketing/tasks.md',
       '---\nstatus: done\n---\n# Marketing\n',
     );
     put('1.Projects/Expo2026/Workstreams/Marketing/poster.png', 'png');

@@ -105,10 +105,7 @@ describe('plan_period', () => {
       '1.Projects/Expo2026/Expo2026.md',
       '---\nstatus: in-progress\n---\n# Expo2026\n',
     );
-    put(
-      '1.Projects/Expo2026/Workstreams/Marketing/Marketing.md',
-      '# Marketing\n',
-    );
+    put('1.Projects/Expo2026/Workstreams/Marketing/tasks.md', '# Marketing\n');
     put(
       '1.Projects/Expo2026/Workstreams/Marketing/Items.md',
       '---\nstatus: in-progress\n---\n## Posters\n\n- [ ] Workshop posters #S\n- [ ] Panel posters #M ⏳ 2026-10-20 ^pp\n- [x] Badge design ✅ 2026-10-01\n',
@@ -168,7 +165,7 @@ describe('plan_period', () => {
       '',
       '## Goals',
       '',
-      '- [ ] All workshop posters out [[Marketing]] #M ↑ [[2026-11#^posters-printed]] ^all-workshop-posters-out',
+      '- [ ] All workshop posters out [[Workstreams/Marketing/tasks|Marketing]] #M ↑ [[2026-11#^posters-printed]] ^all-workshop-posters-out',
       '- [ ] Sleep eight hours [[Health]] ^sleep-eight-hours',
       '',
     ]);
@@ -186,7 +183,7 @@ describe('plan_period', () => {
     );
     expect(goals.map((g) => [g.text, g.owner, g.parent])).toEqual([
       [
-        'All workshop posters out [[Marketing]]',
+        'All workshop posters out [[Workstreams/Marketing/tasks|Marketing]]',
         { project: 'Expo2026', workstream: 'Marketing', area: null },
         { target: '2026-11', block: 'posters-printed' },
       ],
@@ -218,7 +215,7 @@ describe('plan_period', () => {
       ],
     });
     expect(plan.content).toBe(
-      '# My month 2026-11\n\n## Goals\n\n- [ ] Posters printed [[Marketing]] ↑ [[2026-Q4#^expo-delivered]] ^posters-printed\n\n## Notes\n',
+      '# My month 2026-11\n\n## Goals\n\n- [ ] Posters printed [[Workstreams/Marketing/tasks|Marketing]] ↑ [[2026-Q4#^expo-delivered]] ^posters-printed\n\n## Notes\n',
     );
   });
 

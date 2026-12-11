@@ -91,7 +91,7 @@ export function createWorkstreamTool(vault: Vault): ToolDef {
   return defineTool({
     name: 'create_workstream',
     description:
-      "Start a workstream in an active project (ADR-KI-0064): writes 1.Projects/<Project>/Workstreams/<Name>.md, or <Name>/<Name>.md with folder: true for one that will hold several notes or files, with its status (default draft), an optional description and an optional area linked in its frontmatter, and lists it under the project note's ## Workstreams. Preview, then execute: true with the preview's versions.",
+      "Start a workstream in an active project (ADR-KI-0064): writes 1.Projects/<Project>/Workstreams/<Name>.md, or <Name>/tasks.md with folder: true for one that will hold several notes or files (DEC-AIC-0076), with its status (default draft), an optional description and an optional area linked in its frontmatter, and lists it under the project note's ## Workstreams. Preview, then execute: true with the preview's versions.",
     annotations: WRITES,
     schema: {
       project: z.string().describe('The project folder name, e.g. DevFest2026'),

@@ -231,7 +231,7 @@ describe('planning', () => {
       '---\nstatus: done\n---\n- [x] All slots taken #M ✅ 2026-10-20\n',
     );
     put(
-      '1.Projects/Expo2026/Workstreams/Marketing/Marketing.md',
+      '1.Projects/Expo2026/Workstreams/Marketing/tasks.md',
       '---\nstatus: in-progress\n---\n# Marketing\n',
     );
     put(
@@ -305,7 +305,7 @@ describe('planning', () => {
       [
         'Marketing',
         '1.Projects/Expo2026/Workstreams/Marketing',
-        '1.Projects/Expo2026/Workstreams/Marketing/Marketing.md',
+        '1.Projects/Expo2026/Workstreams/Marketing/tasks.md',
         'in-progress',
         2,
       ],
@@ -344,6 +344,22 @@ describe('planning', () => {
       ['Health', '2.Areas/Health.md', 'todo', 1],
       ['Reading', '2.Areas/Reading/Reading.md', null, 2],
     ]);
+  });
+
+  it('warns about a folder workstream whose main note is not tasks.md', async () => {
+    seed();
+    put(
+      '1.Projects/Expo2026/Workstreams/Panels/Panels.md',
+      '---\nstatus: draft\n---\n# Panels\n',
+    );
+    const p = planning(await loadTree(dir), await scanVault(dir));
+    const panels = p.projects
+      .find((x) => x.name === 'Expo2026')!
+      .workstreams.find((w) => w.name === 'Panels')!;
+    expect(panels.note).toBeNull();
+    expect(p.warnings).toContain(
+      "1.Projects/Expo2026/Workstreams/Panels/Panels.md: a folder workstream's main note is tasks.md; rename it to 1.Projects/Expo2026/Workstreams/Panels/tasks.md",
+    );
   });
 
   it('lists plans and warns about a note in Plans/ that is not one', async () => {

@@ -3,6 +3,7 @@ import { PARA_FOLDERS, PLANS_ROOT } from '../note/para.js';
 
 export const WORKSTREAMS_FOLDER = 'Workstreams';
 export const PACKETS_FOLDER = 'Intermediate Packets';
+export const WORKSTREAM_MAIN_NOTE = 'tasks.md';
 
 export function isWorkstreamPath(relPath: string): boolean {
   const parts = relPath.split('/');
@@ -22,8 +23,17 @@ export function workstreamMainNotePath(relPath: string): string | null {
     parts[1],
     WORKSTREAMS_FOLDER,
     parts[3],
-    `${parts[3]}.md`,
+    WORKSTREAM_MAIN_NOTE,
   );
+}
+
+export function folderWorkstreamOf(relPath: string): string | null {
+  const parts = relPath.split('/');
+  return isWorkstreamPath(relPath) &&
+    parts.length === 5 &&
+    parts[4] === WORKSTREAM_MAIN_NOTE
+    ? parts[3]
+    : null;
 }
 
 export function isProjectNotePath(relPath: string): boolean {
