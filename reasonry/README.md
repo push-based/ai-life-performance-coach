@@ -7,7 +7,7 @@ Why ai-coach is built the way it is. Every important change ships with a decisio
 
 ## Read a decision
 
-Open the file, or ask your agent. With the `reasonry-keeper` server from [`.mcp.example.json`](../.mcp.example.json) connected, an agent finds decisions with `search`, reads one with `read_document`, and follows what cites it with `find_references`.
+Open the file, or ask your agent. With the `reasonry-keeper` server from [`examples/.mcp.example.json`](../examples/.mcp.example.json) connected, an agent finds decisions with `search`, reads one with `read_document`, and follows what cites it with `find_references`.
 
 Graph questions, such as what a decision affects, need `graph.json`. The file is generated and git-ignored: run `npx reasonry graph build` from the repository root, or have the agent call `rebuild_graph`.
 

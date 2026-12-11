@@ -70,7 +70,7 @@ Mirror `.github/ISSUE_TEMPLATE/enhancement.yml` (full template in [templates.md]
 
 Read [new-feature.md](new-feature.md) and [references/feature-prd-schema.md](references/feature-prd-schema.md) and run the two-stage brownfield feature planning workflow:
 
-1. **Stage 1 — Facilitated Feature Discovery (8 phases)** grounded in `ARCHITECTURE.md`, affected Nx packages, and `reasonry/` ADRs:
+1. **Stage 1 — Facilitated Feature Discovery (8 phases)** grounded in `docs/architecture.md`, affected Nx packages, and `reasonry/` ADRs:
    - Current system & motivation (including what must NOT break)
    - Persona & surface boundaries
    - Smallest valuable slice & Primary / Secondary / Guardrail success criteria

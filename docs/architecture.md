@@ -2,7 +2,7 @@
 
 ai-coach is a ports-and-adapters (hexagonal) application. The core knows nothing about MCP, Ollama, Gemini, the file system or the terminal. Those sit behind ports the core defines, and one composition root wires them together.
 
-Why each part is the way it is lives in the decisions in [`reasonry/`](reasonry/README.md), a knowledge base that [Reasonry](https://github.com/push-based/reasonry) (`@push-based/reasonry`) serves to agents. This page is the map; the decisions are the reasons.
+Why each part is the way it is lives in the decisions in [`reasonry/`](../reasonry/README.md), a knowledge base that [Reasonry](https://github.com/push-based/reasonry) (`@push-based/reasonry`) serves to agents. This page is the map; the decisions are the reasons.
 
 ## The system around it
 
@@ -13,7 +13,7 @@ Why each part is the way it is lives in the decisions in [`reasonry/`](reasonry/
                          │        │                                   ▲                    │   (Markdown files)
                          │        └──HTTP, loopback only──► Ollama (Gemma)                  │
                          │                                            │                    │
-  you ── AI agent ─────► .agents/skills (this repo) ──stdio/MCP───────┘                    │
+  you ── AI agent ─────► skills/ (this repo) ──stdio/MCP──────────────┘                    │
                          │                                                                │
                          └────────────────────────────────────────────────────────────────┘
                                   │
@@ -23,7 +23,7 @@ Why each part is the way it is lives in the decisions in [`reasonry/`](reasonry/
 - **The vault servers** (`apps/vault-mcp-server`, run as `coach-vault-mcp`, and `apps/vault-view-server`, run as `coach-vault-view`) own the vault (DEC-AIC-0048, DEC-AIC-0061). They are the only programs that read or write vault files. The vault code was written for ai-coach in a branch of kb-template and moved here with its history; only three small files come from kb-template itself (see [Code from kb-template](#code-from-kb-template)). The reasons for its behaviour are the DEC-KI-0058 to DEC-KI-0071 written there, which moved here too (DEC-AIC-0049). `vault-mcp-server` serves MCP over stdio (PARA layout, PDF conversion, quote checks, `Coach/sessions/`, `Plans/`, preview-before-write); `vault-view-server` serves the browser UI on port 4747.
 - **The `coach` CLI** holds the learning rules, the conversations with Gemma and Gemini, and the confirm-before-write terminal flow. It starts `node <docsMcpBin> serve --vault <vault>` as a child process for each command, talks to it over MCP on stdio, and stops it when the command ends.
 - **Ollama** runs Gemma locally. The CLI refuses any Ollama host that is not on loopback.
-- **The planning skills** in `.agents/skills/` are instructions for any AI coding agent that reads [Agent Skills](https://agentskills.io), not code; `.claude/skills/` links to them for Claude Code. They reach the same server through the agent's MCP registration (the agent starts its own copy), and never touch vault files directly (DEC-AIC-0029, DEC-AIC-0030, DEC-AIC-0050).
+- **The planning skills** in `skills/` are instructions for any AI coding agent that reads [Agent Skills](https://agentskills.io), not code; `.agents/skills.json` registers them for Antigravity and `.claude/skills/` links to them for Claude Code. They reach the same server through the agent's MCP registration (the agent starts its own copy), and never touch vault files directly (DEC-AIC-0029, DEC-AIC-0030, DEC-AIC-0050).
 
 ## Projects
 
@@ -53,7 +53,7 @@ Why each part is the way it is lives in the decisions in [`reasonry/`](reasonry/
 
 The ports are the interfaces in `libs/coach/application/src/lib/ports/`: the vault ports in `vault.ts` and `library.ts`, the model ports in `models.ts` and `library.ts`, and the local state in `state.ts`. Each group has one adapter. `McpVault` implements all four vault ports, each local model port has its own `Ollama…` class, `GeminiJudge` is the judge, and `FilePendingJudgements` and `SystemClock` keep the local state. Only `cli` knows the adapters: `composeCoach` plugs them into the use cases.
 
-All executable code lives in `apps/` and `libs/<domain>/<lib>` (DEC-AIC-0051). Non-code repository content stays at the root (`reasonry/`, `docs/`, `README.md`, `ARCHITECTURE.md`, `CONTRIBUTING.md`). Two architectural styles coexist under `@nx/enforce-module-boundaries`:
+All executable code lives in `apps/` and `libs/<domain>/<lib>` (DEC-AIC-0051). Non-code repository content lives in `skills/`, `docs/`, `examples/`, `reasonry/`, `README.md`, and `CONTRIBUTING.md`. Two architectural styles coexist under `@nx/enforce-module-boundaries`:
 
 - **`architecture:hexagonal`** for backend domains (`scope:coach`, `scope:vault`): `type:domain`, `type:application`, `type:adapter`, and `type:app`.
 - **`architecture:layered`** for frontend applications (`scope:vault-view`, `scope:docs`, and future UIs): `type:app`, `type:feat`, `type:ui`, `type:data-access`, `type:util`.
@@ -91,35 +91,35 @@ All executable code lives in `apps/` and `libs/<domain>/<lib>` (DEC-AIC-0051). N
 
 Adapters never import each other, and nothing imports `apps/*`. Nothing in `scope:coach` imports `scope:vault`: the coach reaches the vault only over MCP, through `adapter-vault-mcp` (DEC-AIC-0048). Each project's README says what it does in plain words:
 
-| Project                                                                      | In one line                                                                     |
-| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| [`libs/coach/domain`](libs/coach/domain/README.md)                           | The rules of learning: rounds, verdicts, the review schedule. No I/O at all.    |
-| [`libs/coach/application`](libs/coach/application/README.md)                 | The things you can do (spar, judge, study, synthesize) and the ports they need. |
-| [`libs/coach/adapter-ollama`](libs/coach/adapter-ollama/README.md)           | The local sparring partner, powered by Gemma.                                   |
-| [`libs/coach/adapter-gemini`](libs/coach/adapter-gemini/README.md)           | The online judge, powered by Gemini.                                            |
-| [`libs/coach/adapter-basal`](libs/coach/adapter-basal/README.md)             | The decision-ranking adapter, powered by Basal (`basal-3.0`).                   |
-| [`libs/coach/adapter-vault-mcp`](libs/coach/adapter-vault-mcp/README.md)     | Talks to your vault through the vault server.                                   |
-| [`libs/coach/adapter-local-state`](libs/coach/adapter-local-state/README.md) | Remembers which sessions are waiting for the judge, and what day it is.         |
-| [`apps/cli`](apps/cli/README.md)                                             | The `coach` command you type.                                                   |
-| [`apps/coach-mcp-server`](apps/coach-mcp-server/README.md)                   | Offers decision ranking (`rank_decisions`) as an MCP tool to AI agents.         |
-| [`libs/shared/util-path`](libs/shared/util-path/README.md)                   | Path helpers any library may use.                                               |
-| [`libs/vault/domain`](libs/vault/domain/README.md)                           | The rules of the vault: notes, reading, the climb, planning. No I/O.            |
-| [`libs/vault/application`](libs/vault/application/README.md)                 | What you can do with your vault, and the ports it needs.                        |
-| [`libs/vault/adapter-fs`](libs/vault/adapter-fs/README.md)                   | Reads and writes the vault's files.                                             |
-| [`libs/vault/adapter-markdown`](libs/vault/adapter-markdown/README.md)       | Reads a note's YAML frontmatter.                                                |
-| [`libs/vault/adapter-search`](libs/vault/adapter-search/README.md)           | Ranks full-text search hits.                                                    |
-| [`libs/vault/adapter-pdf`](libs/vault/adapter-pdf/README.md)                 | Reads the text of a PDF book.                                                   |
-| [`libs/vault/adapter-view`](libs/vault/adapter-view/README.md)               | Serves the graph view in your browser.                                          |
-| [`apps/vault-mcp-server`](apps/vault-mcp-server/README.md)                   | Offers the vault as MCP tools to the coach and to AI agents.                    |
-| [`apps/vault-view-server`](apps/vault-view-server/README.md)                 | Serves the local vault-view web UI and its JSON/write APIs on `127.0.0.1`.      |
-| [`apps/vault-view`](apps/vault-view/README.md)                               | The Angular layered frontend for the vault view.                                |
-| [`libs/vault-view/data-access`](libs/vault-view/data-access/README.md)       | The vault view's HTTP APIs, DTOs and signal stores.                             |
-| [`libs/vault-view/feat-graph`](libs/vault-view/feat-graph/README.md)         | The vault view's graph page.                                                    |
-| [`libs/vault-view/feat-plans`](libs/vault-view/feat-plans/README.md)         | The vault view's plans page.                                                    |
-| [`libs/vault-view/feat-climb`](libs/vault-view/feat-climb/README.md)         | The vault view's climb page.                                                    |
-| [`libs/vault-view/ui`](libs/vault-view/ui/README.md)                         | Shared presentational UI for the vault view.                                    |
-| [`libs/vault-view/util`](libs/vault-view/util/README.md)                     | Pure helpers for the vault view.                                                |
-| [`apps/docs`](apps/docs/README.md)                                           | This documentation site, built from the repository's Markdown.                  |
+| Project                                                                         | In one line                                                                     |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| [`libs/coach/domain`](../libs/coach/domain/README.md)                           | The rules of learning: rounds, verdicts, the review schedule. No I/O at all.    |
+| [`libs/coach/application`](../libs/coach/application/README.md)                 | The things you can do (spar, judge, study, synthesize) and the ports they need. |
+| [`libs/coach/adapter-ollama`](../libs/coach/adapter-ollama/README.md)           | The local sparring partner, powered by Gemma.                                   |
+| [`libs/coach/adapter-gemini`](../libs/coach/adapter-gemini/README.md)           | The online judge, powered by Gemini.                                            |
+| [`libs/coach/adapter-basal`](../libs/coach/adapter-basal/README.md)             | The decision-ranking adapter, powered by Basal (`basal-3.0`).                   |
+| [`libs/coach/adapter-vault-mcp`](../libs/coach/adapter-vault-mcp/README.md)     | Talks to your vault through the vault server.                                   |
+| [`libs/coach/adapter-local-state`](../libs/coach/adapter-local-state/README.md) | Remembers which sessions are waiting for the judge, and what day it is.         |
+| [`apps/cli`](../apps/cli/README.md)                                             | The `coach` command you type.                                                   |
+| [`apps/coach-mcp-server`](../apps/coach-mcp-server/README.md)                   | Offers decision ranking (`rank_decisions`) as an MCP tool to AI agents.         |
+| [`libs/shared/util-path`](../libs/shared/util-path/README.md)                   | Path helpers any library may use.                                               |
+| [`libs/vault/domain`](../libs/vault/domain/README.md)                           | The rules of the vault: notes, reading, the climb, planning. No I/O.            |
+| [`libs/vault/application`](../libs/vault/application/README.md)                 | What you can do with your vault, and the ports it needs.                        |
+| [`libs/vault/adapter-fs`](../libs/vault/adapter-fs/README.md)                   | Reads and writes the vault's files.                                             |
+| [`libs/vault/adapter-markdown`](../libs/vault/adapter-markdown/README.md)       | Reads a note's YAML frontmatter.                                                |
+| [`libs/vault/adapter-search`](../libs/vault/adapter-search/README.md)           | Ranks full-text search hits.                                                    |
+| [`libs/vault/adapter-pdf`](../libs/vault/adapter-pdf/README.md)                 | Reads the text of a PDF book.                                                   |
+| [`libs/vault/adapter-view`](../libs/vault/adapter-view/README.md)               | Serves the graph view in your browser.                                          |
+| [`apps/vault-mcp-server`](../apps/vault-mcp-server/README.md)                   | Offers the vault as MCP tools to the coach and to AI agents.                    |
+| [`apps/vault-view-server`](../apps/vault-view-server/README.md)                 | Serves the local vault-view web UI and its JSON/write APIs on `127.0.0.1`.      |
+| [`apps/vault-view`](../apps/vault-view/README.md)                               | The Angular layered frontend for the vault view.                                |
+| [`libs/vault-view/data-access`](../libs/vault-view/data-access/README.md)       | The vault view's HTTP APIs, DTOs and signal stores.                             |
+| [`libs/vault-view/feat-graph`](../libs/vault-view/feat-graph/README.md)         | The vault view's graph page.                                                    |
+| [`libs/vault-view/feat-plans`](../libs/vault-view/feat-plans/README.md)         | The vault view's plans page.                                                    |
+| [`libs/vault-view/feat-climb`](../libs/vault-view/feat-climb/README.md)         | The vault view's climb page.                                                    |
+| [`libs/vault-view/ui`](../libs/vault-view/ui/README.md)                         | Shared presentational UI for the vault view.                                    |
+| [`libs/vault-view/util`](../libs/vault-view/util/README.md)                     | Pure helpers for the vault view.                                                |
+| [`apps/docs`](../apps/docs/README.md)                                           | This documentation site, built from the repository's Markdown.                  |
 
 ## Ports and who provides them
 
@@ -156,7 +156,7 @@ Adapters never import each other, and nothing imports `apps/*`. Nothing in `scop
 
 ### Frontend standards (`vault-view`)
 
-`apps/vault-view` and `libs/vault-view/*` follow the Angular layered standards in [DEC-AIC-0062](reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0062-establish-angular-frontend-architecture-standards-ui-component-types-and-nx-guardrails-for-vault-view.md) and the typed component taxonomy in [DEC-AIC-0063](reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0063-adopt-typed-component-taxonomy-with-smart-components-ui-atoms-molecules-and-type-suffixes.md):
+`apps/vault-view` and `libs/vault-view/*` follow the Angular layered standards in [DEC-AIC-0062](../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0062-establish-angular-frontend-architecture-standards-ui-component-types-and-nx-guardrails-for-vault-view.md) and the typed component taxonomy in [DEC-AIC-0063](../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0063-adopt-typed-component-taxonomy-with-smart-components-ui-atoms-molecules-and-type-suffixes.md):
 
 - **`data-access`**: pure HTTP API services and focused signal stores/facades (no raw `globalThis.location`/`document`, no god-stores).
 - **`ui`**: pure presentational components (`input()`/`output()` only, `ChangeDetectionStrategy.OnPush`, zero `data-access` imports or injection), organized into **atoms** (`atoms/`, `*AtomComponent`), **molecules** (`molecules/`, `*MoleculeComponent`), and **shell** frames (`shell/`, `*ShellComponent`), all using standard `*.component.{ts,html,css}` filenames.
@@ -188,12 +188,12 @@ Tests that start the vault server (the MCP adapter and end-to-end CLI tests) are
 
 ## Code from kb-template
 
-The vault server (`libs/vault/*`, `apps/vault-mcp-server`, `apps/vault-view-server`, and `apps/vault-view`) was first written in [kb-template](docs/guide/glossary.md#kb-template), a separate private project (now publicly released as [Reasonry](https://github.com/push-based/reasonry)), and moved here with its history ([DEC-AIC-0048](reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0048-keep-the-vault-server-in-this-repository-behind-the-same-mcp-boundary.md)). It was written for ai-coach. Only these three small pieces hold code that was already in kb-template before that work began:
+The vault server (`libs/vault/*`, `apps/vault-mcp-server`, `apps/vault-view-server`, and `apps/vault-view`) was first written in [kb-template](guide/glossary.md#kb-template), a separate private project (now publicly released as [Reasonry](https://github.com/push-based/reasonry)), and moved here with its history ([DEC-AIC-0048](../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0048-keep-the-vault-server-in-this-repository-behind-the-same-mcp-boundary.md)). It was written for ai-coach. Only these three small pieces hold code that was already in kb-template before that work began:
 
-| File                                                                                                                                                                                    | Comes from kb-template's                       | What it is                                                                                                      |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| [`libs/vault/domain/src/lib/note/md.ts`](libs/vault/domain/src/lib/note/md.ts) and [`libs/vault/adapter-markdown/src/lib/markdown.ts`](libs/vault/adapter-markdown/src/lib/markdown.ts) | `core/src/kernel/md/frontmatter.ts`, `yaml.ts` | reading a note's frontmatter and body (`parseFrontmatter`, `extractBody`) and `yamlString`, slightly simplified |
-| [`apps/vault-mcp-server/src/mcp/tool-types.ts`](apps/vault-mcp-server/src/mcp/tool-types.ts)                                                                                            | `mcp/src/tool-types.ts`                        | the shape of an MCP tool (`ToolDef`, `defineTool`), copied as is apart from formatting                          |
-| [`apps/vault-mcp-server/src/main.ts`](apps/vault-mcp-server/src/main.ts)                                                                                                                | `cli/src/main.ts`                              | the command dispatcher's shape; the `serve` command is new                                                      |
+| File                                                                                                                                                                                          | Comes from kb-template's                       | What it is                                                                                                      |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| [`libs/vault/domain/src/lib/note/md.ts`](../libs/vault/domain/src/lib/note/md.ts) and [`libs/vault/adapter-markdown/src/lib/markdown.ts`](../libs/vault/adapter-markdown/src/lib/markdown.ts) | `core/src/kernel/md/frontmatter.ts`, `yaml.ts` | reading a note's frontmatter and body (`parseFrontmatter`, `extractBody`) and `yamlString`, slightly simplified |
+| [`apps/vault-mcp-server/src/mcp/tool-types.ts`](../apps/vault-mcp-server/src/mcp/tool-types.ts)                                                                                               | `mcp/src/tool-types.ts`                        | the shape of an MCP tool (`ToolDef`, `defineTool`), copied as is apart from formatting                          |
+| [`apps/vault-mcp-server/src/main.ts`](../apps/vault-mcp-server/src/main.ts)                                                                                                                   | `cli/src/main.ts`                              | the command dispatcher's shape; the `serve` command is new                                                      |
 
 Everything else in this repository was written for ai-coach.

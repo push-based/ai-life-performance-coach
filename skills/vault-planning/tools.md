@@ -1,6 +1,6 @@
 # The life-vault tools for planning
 
-The tools come from the MCP server `life-vault` (see `.agents/skills/README.md`). This file names them by their bare names; your agent may show them with a prefix. Each tool's own description lists its arguments; this file holds what the descriptions don't: the order of calls, the traps and the fallback.
+The tools come from the MCP server `life-vault` (see `skills/README.md`). This file names them by their bare names; your agent may show them with a prefix. Each tool's own description lists its arguments; this file holds what the descriptions don't: the order of calls, the traps and the fallback.
 
 **When the tools are missing or refused, stop.** Never read or edit vault files directly, not even to help.
 

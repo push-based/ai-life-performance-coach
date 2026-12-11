@@ -5,7 +5,7 @@ description: Author, refactor, or review the root README.md in the ai-performanc
 
 # Root README Standard
 
-Write and review the repository's root `README.md` so it serves as a sharp, authentic, newcomer-friendly product front door, and keep it cleanly separated from `docs/guide/*`, `ARCHITECTURE.md`, and package READMEs.
+Write and review the repository's root `README.md` so it serves as a sharp, authentic, newcomer-friendly product front door, and keep it cleanly separated from `docs/guide/*`, `docs/architecture.md`, and package READMEs.
 
 Governed by [DEC-AIC-0066](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0066-standardize-the-root-readme-with-a-seven-section-product-front-door-blueprint-and-agent-skill.md) (extending [DEC-AIC-0060](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0060-standardize-documentation-roles-and-package-readmes-with-an-eight-section-blueprint-and-agent-skill.md)).
 
@@ -13,24 +13,24 @@ Governed by [DEC-AIC-0066](../../../reasonry/source/initiatives/ai-coach/decisio
 
 Keep every kind of documentation in its single home:
 
-| Document                                | Audience                                           | Role                                                                                                                                      |
-| --------------------------------------- | -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| **Root `README.md`**                    | New users deciding whether to try `ai-coach`       | Product front door and story: what problem it solves, how it helps, how to see it in Docusaurus, minimal quick start, why it exists.      |
-| **`docs/guide/*.md`**                   | Users installing and operating `ai-coach`          | Full setup prerequisites, Obsidian plugins, Ollama/Gemini setup, command & config references, privacy, troubleshooting, and glossary.     |
-| **`ARCHITECTURE.md` & Package READMEs** | Contributors and AI agents working on the codebase | System map, boundaries, internal rules, file-level provenance (such as `Code from kb-template`), verified Nx targets, and governing ADRs. |
-| **`CONTRIBUTING.md`**                   | Contributors                                       | Workspace commands, house rules, commit conventions, and documentation workflow.                                                          |
-| **`reasonry/`**                         | Contributors and AI agents                         | Architectural decision records (`DEC-AIC-*`, `DEC-KI-*`) and open questions.                                                              |
+| Document                                     | Audience                                           | Role                                                                                                                                      |
+| -------------------------------------------- | -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| **Root `README.md`**                         | New users deciding whether to try `ai-coach`       | Product front door and story: what problem it solves, how it helps, how to see it in Docusaurus, minimal quick start, why it exists.      |
+| **`docs/guide/*.md`**                        | Users installing and operating `ai-coach`          | Full setup prerequisites, Obsidian plugins, Ollama/Gemini setup, command & config references, privacy, troubleshooting, and glossary.     |
+| **`docs/architecture.md` & Package READMEs** | Contributors and AI agents working on the codebase | System map, boundaries, internal rules, file-level provenance (such as `Code from kb-template`), verified Nx targets, and governing ADRs. |
+| **`CONTRIBUTING.md`**                        | Contributors                                       | Workspace commands, house rules, commit conventions, and documentation workflow.                                                          |
+| **`reasonry/`**                              | Contributors and AI agents                         | Architectural decision records (`DEC-AIC-*`, `DEC-KI-*`) and open questions.                                                              |
 
-Never duplicate full prerequisite tables, Obsidian plugin tables, CLI command catalogs, configuration settings, or internal source file paths in `README.md`. Link to `docs/guide/*` or `ARCHITECTURE.md` instead.
+Never duplicate full prerequisite tables, Obsidian plugin tables, CLI command catalogs, configuration settings, or internal source file paths in `README.md`. Link to `docs/guide/*` or `docs/architecture.md` instead.
 
 ## 1. Gather Facts Before Writing
 
 Never guess commands, links, or capabilities. Verify against the repository first:
 
-1. **Verify CLI and npm commands**: check root `package.json` scripts (`npm run coach -- ...`) and `coach.config.example.json` so every quick-start command runs as written.
+1. **Verify CLI and npm commands**: check root `package.json` scripts (`npm run coach -- ...`) and `examples/coach.config.example.json` so every quick-start command runs as written.
 2. **Verify Docusaurus targets**: check `apps/docs/src/sources.mjs` and `docs/guide/*.md` so every guide link and anchor resolves cleanly.
 3. **Check assets and badges**: confirm `docs/assets/banner.png`, `LICENSE`, and workflow badge URLs exist.
-4. **Preserve single-home boundaries**: if a detail belongs in `docs/guide/setup.md` or `ARCHITECTURE.md`, confirm it is already documented there before trimming it from `README.md`.
+4. **Preserve single-home boundaries**: if a detail belongs in `docs/guide/setup.md` or `docs/architecture.md`, confirm it is already documented there before trimming it from `README.md`.
 
 ## 2. The Seven-Section Blueprint
 
@@ -67,12 +67,12 @@ The root `README.md` must include all seven sections in this exact order:
 
 - Give the **minimal copy-pasteable happy path** to install, build, configure, and run `ai-coach` against a copy of a vault:
   - One short note naming the prerequisites at a glance (Node.js 24+, Obsidian, Ollama with a Gemma model; optional Gemini key & AI coding agent) with a link to [Setup](../../../docs/guide/setup.md) for installation, model pulls, `.env`, and Obsidian plugins (`Tasks`, `Periodic Notes`).
-  - A compact 4–5 line shell block (`npm install && npx nx run-many -t build`, `cp coach.config.example.json coach.config.json`, `init`, `due`, `view`).
+  - A compact 4–5 line shell block (`npm install && npx nx run-many -t build`, `cp examples/coach.config.example.json coach.config.json`, `init`, `due`, `view`).
 - No multi-step prerequisite tables or plugin tables here. Those live in `docs/guide/setup.md`.
 
 ### 6. Where to go next
 
-- A single compact navigation table (`I want to…` / `Read`) linking to `docs/guide/*`, `ARCHITECTURE.md`, `reasonry/README.md`, and `CONTRIBUTING.md`, noting that all pages are published on the Docusaurus site.
+- A single compact navigation table (`I want to…` / `Read`) linking to `docs/guide/*`, `docs/architecture.md`, `reasonry/README.md`, and `CONTRIBUTING.md`, noting that all pages are published on the Docusaurus site.
 
 ### 7. Credits, status & license
 
@@ -89,9 +89,9 @@ Follow these rules:
 - **Plain words, human voice**: use "you", short sentences, and active voice. Sound like a person sharing a tool that worked for them, not marketing fluff.
 - **No em dashes**: never use `—` in `README.md`. Use a full stop, a comma, a colon or parentheses instead.
 - **Scannable length**: aim for **~90–140 lines** (~2 screens max on GitHub). Keep at most **one** compact link table (`Where to go next`); avoid reference, prerequisite, or file-inventory tables.
-- **Link, don't duplicate**: link domain terms to `docs/guide/glossary.md`, setup details to `docs/guide/setup.md`, and architectural/provenance details to `ARCHITECTURE.md` and `reasonry/README.md`.
+- **Link, don't duplicate**: link domain terms to `docs/guide/glossary.md`, setup details to `docs/guide/setup.md`, and architectural/provenance details to `docs/architecture.md` and `reasonry/README.md`.
 - **Single H1 and clean H2s**: one `# ai-coach` heading at the top and standard `##` headings for the sections. Do not skip heading levels.
-- **Root-relative links**: use links relative to the repository root (`docs/guide/setup.md`, `ARCHITECTURE.md`, `reasonry/README.md`, `CONTRIBUTING.md`, `LICENSE`).
+- **Root-relative links**: use links relative to the repository root (`docs/guide/setup.md`, `docs/architecture.md`, `reasonry/README.md`, `CONTRIBUTING.md`, `LICENSE`).
 - **Verify with Docusaurus**: run `npx nx build docs` after every edit to `README.md` and confirm zero broken links or anchors.
 
 ## 4. Template
@@ -135,7 +135,7 @@ You need [Node.js 24+](https://nodejs.org), an [Obsidian](https://obsidian.md) v
 
 ```sh
 npm install && npx nx run-many -t build
-cp coach.config.example.json coach.config.json   # set vault and ollama.model
+cp examples/coach.config.example.json coach.config.json   # set vault and ollama.model
 npm run coach -- init                            # preview & set up PARA folders
 npm run coach -- due                             # see what to study today
 npm run coach -- view                            # open your vault in the browser

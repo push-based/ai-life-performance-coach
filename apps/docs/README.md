@@ -1,6 +1,6 @@
 # @ai-coach/docs
 
-**The Docusaurus documentation site for `ai-coach`.** It ingests the repository's existing Markdown files—the root `README.md`, user guides in `docs/guide/`, `ARCHITECTURE.md`, `CONTRIBUTING.md`, package READMEs across `apps/*` and `libs/*/*`, planning skill docs, and `reasonry/` decision records—and publishes them as a single static site with local search and strict broken-link checks.
+**The Docusaurus documentation site for `ai-coach`.** It ingests the repository's existing Markdown files—the root `README.md`, user guides in `docs/guide/`, `docs/architecture.md`, `CONTRIBUTING.md`, package READMEs across `apps/*` and `libs/*/*`, planning skill docs, and `reasonry/` decision records—and publishes them as a single static site with local search and strict broken-link checks.
 
 ## What it does not do
 
@@ -17,7 +17,7 @@
 - **Used by:** Contributors validating docs locally (`npx nx build docs`) and CI publishing the static site from `apps/docs/build/`
 
 ```text
-[README.md / docs/guide/* / ARCHITECTURE.md / apps/*/README.md / libs/*/*/README.md]
+[README.md / docs/guide/* / docs/architecture.md / apps/*/README.md / libs/*/*/README.md]
                + [reasonry/source/initiatives/ai-coach/decisions/*]
                                           │
                        src/sources.mjs + remark plugins
@@ -42,7 +42,7 @@
 
 - `/` — Root getting-started page (`README.md`).
 - `/guide/*` — User guides (`docs/guide/*.md`), including setup, commands, vault view, planning, privacy, troubleshooting, and [glossary](../../docs/guide/glossary.md).
-- `/architecture` and `/apps/*`, `/libs/*/*` — System map ([`ARCHITECTURE.md`](../../ARCHITECTURE.md)) and every package README in `PACKAGE_ORDER`.
+- `/architecture` and `/apps/*`, `/libs/*/*` — System map ([`docs/architecture.md`](../../docs/architecture.md)) and every package README in `PACKAGE_ORDER`.
 - `/planning` and `/planning/conventions` — Agent planning skills documentation.
 - `/decisions` and `/decisions/*` — Knowledge base ADRs from `reasonry/source/initiatives/ai-coach/decisions/`.
 

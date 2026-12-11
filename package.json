@@ -37,5 +37,32 @@
     "apps/*",
     "libs/*/*"
   ],
-  "packageManager": "npm@11.20.0"
+  "packageManager": "npm@11.20.0",
+  "prettier": {
+    "singleQuote": true
+  },
+  "commitlint": {
+    "extends": [
+      "@commitlint/config-conventional"
+    ],
+    "rules": {
+      "type-enum": [
+        2,
+        "always",
+        [
+          "feat",
+          "fix",
+          "docs",
+          "refactor",
+          "perf",
+          "test",
+          "build",
+          "ci",
+          "chore",
+          "style",
+          "revert"
+        ]
+      ]
+    }
+  }
 }

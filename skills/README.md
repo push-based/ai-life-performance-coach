@@ -1,6 +1,6 @@
 # Planning skills for AI agents
 
-**Plan your year, quarter, month, week and day in your Obsidian vault by talking to an AI coding agent: Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI or OpenCode.**
+**Plan your year, quarter, month, week and day in your Obsidian vault by talking to an AI coding agent: Antigravity or Claude Code (or any agent supporting the open Agent Skills format).**
 
 These skills turn your agent into a planning partner that works on the same vault as the `coach` CLI. You say "plan my week". The agent closes last week, shows what slipped, helps you set this week's goals under the month's, spreads the work over the days by your own scheduling rules, and writes it all into your vault after you've seen a preview and said yes.
 
@@ -40,26 +40,18 @@ Just ask in plain words. Agents that run skills as commands also take them by na
 
 When a request spans periods, the skills run from the largest down: a year before its quarter, a quarter before its month, a month before its week.
 
-### Repository skills
-
-Alongside the planning skills, `.agents/skills/` also holds shared contributor skills for working in this repository:
-
-| Skill            | Say                                                                       | It                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| ---------------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `package-readme` | "write the README for this package", "update package README"              | authors or reviews `apps/*/README.md` and `libs/*/*/README.md` using the eight-section architectural blueprint ([DEC-AIC-0060](../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0060-standardize-documentation-roles-and-package-readmes-with-an-eight-section-blueprint-and-agent-skill.md))                                                                                                                                                                                                                                                                    |
-| `root-readme`    | "update the main README", "review root README"                            | authors or reviews the root `README.md` using the seven-section product front-door blueprint ([DEC-AIC-0066](../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0066-standardize-the-root-readme-with-a-seven-section-product-front-door-blueprint-and-agent-skill.md))                                                                                                                                                                                                                                                                                            |
-| `create-issue`   | "create an issue", "file a bug", "open an enhancement", "shape a feature" | guides Bug, Enhancement, and facilitated brownfield New Feature shaping & optional PRD generation with screenshot capture, preview-before-publish, and `gh issue create` ([DEC-AIC-0067](../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0067-adopt-an-issue-first-planning-workflow-with-the-create-issue-multi-agent-skill-and-zero-bloat-screenshot-attachment.md), [DEC-AIC-0068](../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0068-extend-create-issue-with-a-two-stage-brownfield-new-feature-shaping-and-schema-driven-prd-workflow.md)) |
+Contributor skills for developing this repository (`create-issue`, `package-readme`, `root-readme`, and Nx skills) live separately in `.agents/skills/` (see [Contributing](../CONTRIBUTING.md)).
 
 ---
 
 ## Set it up
 
-**1. Have the vault server ready.** Build the workspace as in the [setup guide](../../docs/guide/setup.md#1-install-and-build-ai-coach). The planning tools need a recent build. If a skill reports that `add_tasks`, `plan_days` or `add_habits` is missing, pull and rebuild (`npx nx run-many -t build`).
+**1. Have the vault server ready.** Build the workspace as in the [setup guide](../docs/guide/setup.md#1-install-and-build-ai-coach). The planning tools need a recent build. If a skill reports that `add_tasks`, `plan_days` or `add_habits` is missing, pull and rebuild (`npx nx run-many -t build`).
 
-**2. Register the server in your agent.** Your agent reaches the vault through the vault server, registered as an MCP server named **`life-vault`**. [Connect your AI agent](../../docs/guide/setup.md#5-connect-your-ai-agent-optional) shows how for Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI and OpenCode.
+**2. Register the server in your agent.** Your agent reaches the vault through the vault server, registered as an MCP server named **`life-vault`**. [Connect your AI agent](../docs/guide/setup.md#5-connect-your-ai-agent-optional) shows how.
 
 - Keep the name **`life-vault`**. The skills name its tools by their bare names (`planning_overview`), and each agent prefixes them its own way.
-- For **`decide-rank`**, also register **`coach-mcp`** (`apps/coach-mcp-server/dist/main.js serve --vault <vault>`, shown in `.mcp.example.json`). It exposes `rank_decisions` over MCP and obeys the same loopback-only vault-context privacy policy as `coach decide rank`.
+- For **`decide-rank`**, also register **`coach-mcp`** (`apps/coach-mcp-server/dist/main.js serve --vault <vault>`, shown in `examples/.mcp.example.json`). It exposes `rank_decisions` over MCP and obeys the same loopback-only vault-context privacy policy as `coach decide rank`.
 - Use **absolute paths**. `~` is not expanded.
 - Use the same vault as `vault` in your `coach.config.json`.
 - Keep `--vault` explicit. Without it the server falls back to `DOCS_MCP_VAULT` or `~/.config/docs-mcp/config.json`, which may name another vault.
@@ -119,7 +111,7 @@ The full model, with every task signifier, is in [`vault-planning/conventions.md
 
 Change them freely. When you tell the agent a new rule during a session, it follows it straight away and offers to add it to the file.
 
-To keep your own rules out of a public fork, add `.agents/skills/vault-planning/rules.md` to your local `.git/info/exclude` after editing it, or keep the shipped file generic and tell the agent your specifics in the session.
+To keep your own rules out of a public fork, add `skills/vault-planning/rules.md` to your local `.git/info/exclude` after editing it, or keep the shipped file generic and tell the agent your specifics in the session.
 
 ---
 
@@ -129,14 +121,14 @@ To keep your own rules out of a public fork, add `.agents/skills/vault-planning/
 - **Your edits in Obsidian are never overwritten.** Each preview returns a version hash of every note it would change. The skills pass them back on execute, and the server refuses the write if a note changed in between. The agent then previews again and shows you what's different.
 - **Vault files are never touched directly.** The skills reach the vault only through the `life-vault` tools, never through files or the shell. The skills name tools by their bare names, so no agent's tool prefix is baked into them. In Claude Code, every vault tool asks for its permission unless you allow it in your settings; allow only the read tools (`planning_overview`, `review_period`, `read_note`, `list_notes`, `search`) so every write still asks.
 - **What no tool can do becomes a hand edit.** For example, ticking a repeating `🔁` task so that Obsidian Tasks writes its next occurrence. The agent gives you the exact note, place and line, and you make the change in Obsidian.
-- **What the agent reads, its model sees.** Planning runs on whatever model your agent uses, so the notes the skills read are sent to it. In private mode only a local agent can open the vault, and the skills tell any other agent to stop rather than read files. See [Privacy](../../docs/guide/privacy.md#two-privacy-modes).
+- **What the agent reads, its model sees.** Planning runs on whatever model your agent uses, so the notes the skills read are sent to it. In private mode only a local agent can open the vault, and the skills tell any other agent to stop rather than read files. See [Privacy](../docs/guide/privacy.md#two-privacy-modes).
 
 ---
 
 ## How the skills are built
 
 ```text
-.agents/skills/
+skills/
 ├── vault-planning/
 │   ├── SKILL.md         shared rules and which skill does what
 │   ├── conventions.md   the planning model: structure, task and goal lines, the chain
@@ -145,24 +137,23 @@ To keep your own rules out of a public fork, add `.agents/skills/vault-planning/
 ├── plan-day/  plan-week/  plan-month/  plan-quarter/  plan-year/
 ├── add-task/  set-goal/  organize-projects/
 ├── review-period/
-├── package-readme/      eight-section blueprint for apps/*/README.md and libs/*/*/README.md
-├── root-readme/         seven-section product front-door blueprint for root README.md
-└── create-issue/        issue-first workflow for Bug, Enhancement, and New Feature shaping & PRDs
+└── decide-rank/
 
-.claude/skills/<skill>  →  ../../.agents/skills/<skill>   links for Claude Code (and .cursor/, .opencode/, .gemini/, .codex/ for repo skills)
+.agents/skills.json     registers skills/ for Antigravity alongside contributor skills in .agents/skills/
+.claude/skills/<skill>  →  ../../skills/<skill>   links for Claude Code
 ```
 
-The skills follow the open [Agent Skills](https://agentskills.io) format, so one copy serves every agent. `.agents/skills/` is the shared folder most agents read. Claude Code reads only `.claude/skills/`, so each skill has a relative link there. Add a new skill to `.agents/skills/` and link it the same way:
+The skills follow the open [Agent Skills](https://agentskills.io) format, so one copy serves every agent. Product skills live in `skills/`, registered for Antigravity via `.agents/skills.json`. Claude Code reads `.claude/skills/`, so each skill has a relative link there. Add a new product skill to `skills/` and link it for Claude Code:
 
 ```sh
-ln -s ../../.agents/skills/<skill> .claude/skills/<skill>
+ln -s ../../skills/<skill> .claude/skills/<skill>
 ```
 
-The `nx-*`, `monitor-ci` and `link-workspace-packages` skills beside them come from Nx and are kept up to date by `nx configure-ai-agents`.
+Contributor skills (`create-issue`, `package-readme`, `root-readme`, and the `nx-*` skills) live separately in `.agents/skills/`.
 
 Each `SKILL.md` has a frontmatter `name` and `description` (when the agent should use it). Claude Code also reads `argument-hint`; other agents ignore it. No skill carries `allowed-tools`, because its tool names would need Claude Code's prefix, and other agents feed that text to their model. Each one starts by reading `vault-planning`, then walks through numbered steps with explicit **Ask** points where it stops for you.
 
-The decisions behind them are [DEC-AIC-0029](../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0029-plan-the-vault-with-agent-skills-through-the-vault-tools-only.md) (skills, not CLI commands, and the vault only through the server), [DEC-AIC-0050](../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0050-keep-the-planning-skills-in-agentsskills-for-every-agent.md) (one copy for every agent), [DEC-AIC-0030](../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0030-plan-the-vault-with-the-full-set-of-vault-planning-tools.md) (the full tool set and passing versions back) and [DEC-AIC-0031](../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0031-plan-habits-as-definitions-checked-off-per-day-never-carried-over.md) (habits checked off per day).
+The decisions behind them are [DEC-AIC-0029](../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0029-plan-the-vault-with-agent-skills-through-the-vault-tools-only.md) (skills, not CLI commands, and the vault only through the server), [DEC-AIC-0050](../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0050-keep-the-planning-skills-in-agentsskills-for-every-agent.md) (one agent-neutral copy), [DEC-AIC-0030](../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0030-plan-the-vault-with-the-full-set-of-vault-planning-tools.md) (the full tool set and passing versions back) and [DEC-AIC-0031](../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0031-plan-habits-as-definitions-checked-off-per-day-never-carried-over.md) (habits checked off per day).
 
 To change a skill, edit its `SKILL.md`. If a change to the vault server changes how a tool behaves or adds a trap, update `vault-planning/tools.md` in the same commit: every skill relies on it. Arguments belong in the tool's own description, not there.
 

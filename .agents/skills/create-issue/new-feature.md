@@ -7,7 +7,7 @@ Governed by [DEC-AIC-0068](../../../reasonry/source/initiatives/ai-coach/decisio
 ## Core Facilitator Rules
 
 1. **Facilitator, never author.** Never invent user pain points, domain rules, preserved-behavior guarantees, acceptance criteria, or non-goals. Ask concise questions — prefer gray-area multi-select choices with a clearly marked recommended default when options are ambiguous.
-2. **Ground in the brownfield codebase first.** Before asking Phase 1 questions, quickly inspect `ARCHITECTURE.md`, relevant Nx packages (`apps/*`, `libs/*/*`), and related `reasonry/` decisions so you know what already exists and never ask questions the repo already answers.
+2. **Ground in the brownfield codebase first.** Before asking Phase 1 questions, quickly inspect `docs/architecture.md`, relevant Nx packages (`apps/*`, `libs/*/*`), and related `reasonry/` decisions so you know what already exists and never ask questions the repo already answers.
 3. **Explicit delta framing.** Every requirement must state what is `new`, what is `modified`, and what existing behavior is `preserved`.
 4. **Resumable checkpoints for large features.** If a feature spans multiple sessions (or touches 3+ packages), offer to save structured shaping notes to `/tmp/issue-shaping/<slug>.md` (or a user-specified scratch path outside git) after Phase 4 and Phase 8 so the user can pause and resume without losing decisions. Never commit temporary shaping notes to git unless explicitly asked.
 5. **Never invent answers.** Any unresolved gap or deferred choice goes verbatim into `## Open Questions` — never fill it in silently.

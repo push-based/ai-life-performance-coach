@@ -1,6 +1,6 @@
 # Contributing
 
-How to build, test and change ai-coach. For how it's put together, read [ARCHITECTURE.md](ARCHITECTURE.md) first; for why, the [decision records](reasonry/README.md).
+How to build, test and change ai-coach. For how it's put together, read [docs/architecture.md](docs/architecture.md) first; for why, the [decision records](reasonry/README.md).
 
 ## Issues
 
@@ -22,7 +22,7 @@ When working from an AI coding agent, use the `create-issue` skill (`.agents/ski
 
 Bugs and enhancements are quick to scope directly in a GitHub issue. New features go through a two-stage brownfield workflow before code is written:
 
-1. **Shape the feature**: `create-issue` inspects the existing packages, `ARCHITECTURE.md`, and `reasonry/` decisions, then walks you through motivation, surface boundaries, `FR-NNN` requirements (`new` / `modified` / `preserved`), Given/When/Then acceptance criteria, a Socratic challenge on each requirement, domain rule deltas, and non-goals. Multi-session drafts stay in `/tmp/issue-shaping/<slug>.md` (never committed).
+1. **Shape the feature**: `create-issue` inspects the existing packages, `docs/architecture.md`, and `reasonry/` decisions, then walks you through motivation, surface boundaries, `FR-NNN` requirements (`new` / `modified` / `preserved`), Given/When/Then acceptance criteria, a Socratic challenge on each requirement, domain rule deltas, and non-goals. Multi-session drafts stay in `/tmp/issue-shaping/<slug>.md` (never committed).
 2. **Write the PRD in Reasonry's `output/` layer**: both focused (Tier 1) and large multi-package (Tier 2) features save their PRD to `reasonry/output/documents/prd/<slug>.md` and link it to the GitHub issue created with `gh issue create --label feature`. Every non-obvious architectural constraint cites its source in `reasonry/source/` as `_Source: <ID> §<Section>_` (see `reasonry/AGENTS.md`).
 3. **Keep gaps and evidence in their right homes**: unresolved questions stay verbatim in `## Open Questions` rather than being guessed; major cross-cutting architectural unknowns can be promoted into `reasonry/source/initiatives/ai-coach/questions/` (`Q-AIC-*`). Spikes, benchmarks, model evaluations, and PoCs belong in `reasonry/source/initiatives/ai-coach/evidence/` (`EVID-AIC-*`) and are cited from the PRD (`_Source: EVID-AIC-NNNN §Result (evidence, active)_`) rather than embedded inline.
 4. **Record durable decisions when you build**: the PRD captures what to build; once you implement the feature, the lasting architectural choices ship as an accepted `DEC-AIC-*` record in `reasonry/source/initiatives/ai-coach/decisions/` that settles any promoted `Q-AIC-*` via `resolves:` (plus transitioning the question to `resolved` with `succeeded_by:`) and cites supporting `EVID-AIC-*` via `links:` (see [Decision records](#decision-records)).
@@ -54,14 +54,14 @@ npx nx serve docs                 # preview the site while you edit
 npx nx build docs                 # build it and check every link
 ```
 
-| What you're writing            | Where it goes                                                  |
-| ------------------------------ | -------------------------------------------------------------- |
-| What ai-coach is, how to start | [`README.md`](README.md): keep it to one screen                |
-| How to use it                  | [`docs/guide/`](docs/guide/setup.md)                           |
-| How to work on it              | this file                                                      |
-| How it's built                 | [`ARCHITECTURE.md`](ARCHITECTURE.md) and each package's README |
-| Why it's built that way        | [`reasonry/`](reasonry/README.md)                              |
-| Planning with an AI agent      | [`.agents/skills/README.md`](.agents/skills/README.md)         |
+| What you're writing            | Where it goes                                                            |
+| ------------------------------ | ------------------------------------------------------------------------ |
+| What ai-coach is, how to start | [`README.md`](README.md): keep it to one screen                          |
+| How to use it                  | [`docs/guide/`](docs/guide/setup.md)                                     |
+| How to work on it              | this file                                                                |
+| How it's built                 | [`docs/architecture.md`](docs/architecture.md) and each package's README |
+| Why it's built that way        | [`reasonry/`](reasonry/README.md)                                        |
+| Planning with an AI agent      | [`skills/README.md`](skills/README.md)                                   |
 
 Write for someone new: say who a page is for and what they'll be able to do, use short sentences and "you", and link a term to the [glossary](docs/guide/glossary.md) instead of explaining it twice ([DEC-AIC-0060](reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0060-standardize-documentation-roles-and-package-readmes-with-an-eight-section-blueprint-and-agent-skill.md)). For the root `README.md`, follow the seven-section product front-door blueprint in the `root-readme` skill (`.agents/skills/root-readme/SKILL.md`, [DEC-AIC-0066](reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0066-standardize-the-root-readme-with-a-seven-section-product-front-door-blueprint-and-agent-skill.md)). For package READMEs (`apps/*/README.md`, `libs/*/*/README.md`), follow the eight-section blueprint in the `package-readme` skill (`.agents/skills/package-readme/SKILL.md`).
 
@@ -87,7 +87,7 @@ The `ai-coach` initiative follows Reasonry v2's **Decision – Question – Evid
 
 **Writing** uses `@push-based/reasonry` (installed by `npm install`):
 
-1. Connect the `reasonry-keeper` server from [`.mcp.example.json`](.mcp.example.json) in your `.mcp.json` (or install the Reasonry plugin / `npx -y @push-based/reasonry-skills install`).
+1. Connect the `reasonry-keeper` server from [`examples/.mcp.example.json`](examples/.mcp.example.json) in your `.mcp.json` (or install the Reasonry plugin / `npx -y @push-based/reasonry-skills install`).
 2. Have your agent write the record with the `upsert_document` tool, or run `npx reasonry upsert --spec=<file> --execute`. The engine gives the record its ID and file name. Don't copy an existing file.
 3. Run `npm run kb:check` (`npx reasonry check --strict`). CI runs it on every push and pull request and fails on warnings as well as errors — checking fields, owners, tags, IDs, cross-references, and wiki pages.
 4. A new record is a `draft`. When the change is committed, accept it with the `transition_status` tool.

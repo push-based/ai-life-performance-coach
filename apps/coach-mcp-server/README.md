@@ -17,7 +17,7 @@
 - **Downstream dependencies:** `@ai-coach/domain`, `@ai-coach/application`, `@ai-coach/adapter-basal`, `@ai-coach/adapter-vault-mcp`, `@ai-coach/adapter-local-state`, `@modelcontextprotocol/sdk`, `zod`.
 
 ```text
-  AI agent (.agents/skills/decide-rank)
+  AI agent (skills/decide-rank)
          │  MCP over stdio (rank_decisions)
          ▼
   apps/coach-mcp-server (composition root)

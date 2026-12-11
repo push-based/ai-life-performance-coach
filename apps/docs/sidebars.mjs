@@ -9,7 +9,7 @@ export default {
       collapsed: false,
       items: GUIDE.map((page) => `docs/guide/${page}`),
     },
-    'ARCHITECTURE',
+    'docs/architecture',
     {
       type: 'category',
       label: 'Apps & libs',
@@ -20,8 +20,8 @@ export default {
       type: 'category',
       label: 'Planning with an AI agent',
       collapsed: false,
-      link: { type: 'doc', id: '.agents/skills/README' },
-      items: ['.agents/skills/vault-planning/conventions'],
+      link: { type: 'doc', id: 'skills/README' },
+      items: ['skills/vault-planning/conventions'],
     },
     'CONTRIBUTING',
     {

@@ -4,13 +4,13 @@ This page gets ai-coach running against your vault. When you're done, `coach due
 
 ## What you need
 
-| You need                                                                                                      | Why                                                             |
-| ------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| **[Node.js](https://nodejs.org) 24 or newer**                                                                 | ai-coach is a Node command-line tool.                           |
-| **An [Obsidian](https://obsidian.md) vault**, organised in [PARA](https://fortelabs.com/blog/para/) folders   | Your notes. `coach init` can create the folders for you.        |
-| **[Ollama](https://ollama.com)** with a Gemma model                                                           | Runs the sparring partner on your machine.                      |
-| **A Gemini API key** (optional)                                                                               | Only for `coach judge`. Everything else works without it.       |
-| **An AI coding agent** (optional), such as Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI or OpenCode | Only for the [planning skills](../../.agents/skills/README.md). |
+| You need                                                                                                    | Why                                                       |
+| ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| **[Node.js](https://nodejs.org) 24 or newer**                                                               | ai-coach is a Node command-line tool.                     |
+| **An [Obsidian](https://obsidian.md) vault**, organised in [PARA](https://fortelabs.com/blog/para/) folders | Your notes. `coach init` can create the folders for you.  |
+| **[Ollama](https://ollama.com)** with a Gemma model                                                         | Runs the sparring partner on your machine.                |
+| **A Gemini API key** (optional)                                                                             | Only for `coach judge`. Everything else works without it. |
+| **An AI coding agent** (optional), such as Antigravity or Claude Code                                       | Only for the [planning skills](../../skills/README.md).   |
 
 ### Obsidian
 
@@ -44,7 +44,7 @@ Optionally pull a larger one too, such as `gemma3:12b`, and set it as [`ollama.c
 
 ## 3. Create `coach.config.json`
 
-Create it in the repository root. Git ignores it, so your paths stay private. [`coach.config.example.json`](../../coach.config.example.json) is a starting point; the minimum is:
+Create it in the repository root. Git ignores it, so your paths stay private. [`examples/coach.config.example.json`](../../examples/coach.config.example.json) is a starting point; the minimum is:
 
 ```json
 {
@@ -73,13 +73,13 @@ Without a key, sparring still works. Each session waits for the judge, and `coac
 
 ## 5. Connect your AI agent (optional)
 
-For the planning skills only. You plan by talking to an AI coding agent. The skills live in `.agents/skills/`, and the agent finds them when you start it in this folder. Claude Code reads them through the links in `.claude/skills/`.
+For the planning skills only. You plan by talking to an AI coding agent. Product skills live in `skills/`, registered for Antigravity through `.agents/skills.json` and linked into `.claude/skills/` for Claude Code.
 
 The agent reaches your vault through the same vault server, registered as an MCP server named `life-vault`. Every agent needs the same two absolute paths (`~` is not expanded): the vault server, `apps/vault-mcp-server/dist/main.js` in this checkout, and your vault. Keep the server name `life-vault`. Register it in a git-ignored file or in your user settings, so your paths stay out of git.
 
 | Agent                     | Register `life-vault` in                                                |
 | ------------------------- | ----------------------------------------------------------------------- |
-| Claude Code               | `.mcp.json` (git-ignored), copied from `.mcp.example.json`              |
+| Claude Code               | `.mcp.json` (git-ignored), copied from `examples/.mcp.example.json`     |
 | Cursor                    | `~/.cursor/mcp.json`, in the same `mcpServers` shape                    |
 | Gemini CLI                | `~/.gemini/settings.json`, in the same `mcpServers` shape               |
 | GitHub Copilot in VS Code | `.vscode/mcp.json` (git-ignored)                                        |
@@ -89,7 +89,7 @@ The agent reaches your vault through the same vault server, registered as an MCP
 **Claude Code, Cursor and Gemini CLI** share one shape. For Claude Code, copy the example and replace the two placeholders:
 
 ```sh
-cp .mcp.example.json .mcp.json
+cp examples/.mcp.example.json .mcp.json
 ```
 
 ```json
@@ -153,11 +153,11 @@ codex mcp add life-vault -- node /absolute/path/to/ai-coach/apps/vault-mcp-serve
 }
 ```
 
-The [planning skills guide](../../.agents/skills/README.md#set-it-up) has the rest of the set-up.
+The [planning skills guide](../../skills/README.md#set-it-up) has the rest of the set-up.
 
-To let your AI agent rank candidate options with Basal via the `decide-rank` skill, also register `coach-mcp` (`apps/coach-mcp-server/dist/main.js serve --vault /absolute/path/to/your-vault`) as shown in `.mcp.example.json`.
+To let your AI agent rank candidate options with Basal via the `decide-rank` skill, also register `coach-mcp` (`apps/coach-mcp-server/dist/main.js serve --vault /absolute/path/to/your-vault`) as shown in `examples/.mcp.example.json`.
 
-`.mcp.example.json` also has a third server, `reasonry-keeper`, which serves the project's [decision records](glossary.md#decision-record) to agents using `@push-based/reasonry` (see [Contributing](../../CONTRIBUTING.md#decision-records)). If you only plan, you can remove that entry from your `.mcp.json`.
+`examples/.mcp.example.json` also has a third server, `reasonry-keeper`, which serves the project's [decision records](glossary.md#decision-record) to agents using `@push-based/reasonry` (see [Contributing](../../CONTRIBUTING.md#decision-records)). If you only plan, you can remove that entry from your `.mcp.json`.
 
 ### Choose a privacy mode
 
@@ -275,7 +275,7 @@ Plans/          year, quarter, month, week and day plans (planning skills)
 Coach/          sparring sessions and the graph, written by the server
 ```
 
-ai-coach never opens these files itself. The vault server reads and writes them, and the coach asks it over the [Model Context Protocol](https://modelcontextprotocol.io). The [architecture](../../ARCHITECTURE.md#the-system-around-it) shows how the pieces connect.
+ai-coach never opens these files itself. The vault server reads and writes them, and the coach asks it over the [Model Context Protocol](https://modelcontextprotocol.io). The [architecture](../architecture.md#the-system-around-it) shows how the pieces connect.
 
 ## Next
 

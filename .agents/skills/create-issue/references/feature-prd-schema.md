@@ -29,7 +29,7 @@ Stored at `reasonry/output/documents/prd/<slug>.md` and mirrored into the linked
 Stored at `reasonry/output/documents/prd/<slug>.md` and linked from the GitHub issue. Includes all Tier 1 content organized into the full 10-section PRD structure:
 
 1. **Header metadata**: Title, Target Issue (`#<n>` or `pending`), Status (`draft | shaped`), Affected Packages, Related ADRs (`DEC-AIC-*` / `DEC-KI-*`).
-2. **1. Context & Problem Statement**: current system state (grounded in `ARCHITECTURE.md` / Nx packages), motivation, and why now.
+2. **1. Context & Problem Statement**: current system state (grounded in `docs/architecture.md` / Nx packages), motivation, and why now.
 3. **2. Personas & Surface Boundaries**: affected personas, touched surfaces/packages, and explicitly untouched surfaces.
 4. **3. User Flow & Business Logic Delta**: step-by-step delta flow and one-sentence domain rule delta (or explicit _"Infrastructure / UX / workflow only — no domain rule change"_).
 5. **4. Functional Requirements (`FR-NNN`)**: every requirement tagged `Change: new | modified | preserved` with observable behavior and Socratic challenge outcome.
