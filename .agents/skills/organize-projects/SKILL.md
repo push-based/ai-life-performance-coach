@@ -46,7 +46,7 @@ For a **recurring yearly project** (`rules.md`), also add the hand-off task to s
 
 Settle: the project, the name, `status` (`draft`, `ready`, `in-progress`, `finished` or `migrated`, default `draft`), one paragraph on what it delivers and when it is done, a link to its area if it has one, and its first tasks (shaped as in `add-task`, with full Tasks syntax: sizes, dates, `🔁`, `🆔`/`⛔`, subtasks).
 
-A note workstream holds its tasks in one note; a **folder** workstream (`Workstreams/<W>/<W>.md`) can later receive task notes, pictures and files. Prefer a folder when the workstream will collect files or many batches of tasks (Marketing); a note when it is a single list (Deep clean).
+A note workstream holds its tasks in one note; a **folder** workstream (`Workstreams/<W>/tasks.md`) can later receive task notes, pictures and files beside its `tasks.md`. Prefer a folder when the workstream will collect files or many batches of tasks (Marketing); a note when it is a single list (Deep clean).
 
 `create_workstream {project, name, folder, status, description, area}` writes the note with its frontmatter and lists it under the project note's `## Workstreams`. Then `add_tasks` into it with its first tasks, under the headings it needs:
 

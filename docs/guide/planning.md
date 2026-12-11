@@ -31,6 +31,8 @@ You plan by talking to an AI coding agent, such as Claude Code, Codex, Cursor, G
 | **Task**       | a line in its project, workstream or area          | one concrete action, with a size and the day you'll do it                     |
 | **Habit**      | under `## Habits` in its owner's note              | a routine you keep or miss each day                                           |
 
+A workstream that collects more than tasks, such as posts, banners and photos, is a folder instead: `Workstreams/<Workstream>/`, with its tasks in `tasks.md` and anything else beside it. Links to it read `[[Workstreams/<Workstream>/tasks|<Workstream>]]`, so they open its tasks and show its name.
+
 The skill `organize-projects` creates projects, workstreams and areas for you: say "new project" or "start a workstream for the talks".
 
 ## Goals chain upward

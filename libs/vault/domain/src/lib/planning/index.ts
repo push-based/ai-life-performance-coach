@@ -40,8 +40,10 @@ export {
 export {
   WORKSTREAMS_FOLDER,
   PACKETS_FOLDER,
+  WORKSTREAM_MAIN_NOTE,
   isWorkstreamPath,
   workstreamMainNotePath,
+  folderWorkstreamOf,
   isProjectNotePath,
   isPlanPath,
   isPlanTemplatePath,

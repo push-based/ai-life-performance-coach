@@ -947,13 +947,11 @@ describe('create_workstream', () => {
       r.versions,
     );
     expect(done.executed).toBe(true);
-    expect(
-      read('1.Projects/DevFest2026/Workstreams/Sponsors/Sponsors.md'),
-    ).toBe(
+    expect(read('1.Projects/DevFest2026/Workstreams/Sponsors/tasks.md')).toBe(
       '---\nstatus: draft\narea: "[[Sport]]"\n---\n# Sponsors\n\nWho pays for what.\n',
     );
     expect(read('1.Projects/DevFest2026/DevFest2026.md')).toMatch(
-      /## Workstreams\n\n- \[\[Talks\]\]\n- \[\[Sponsors\]\]\n$/,
+      /## Workstreams\n\n- \[\[Talks\]\]\n- \[\[Workstreams\/Sponsors\/tasks\|Sponsors\]\]\n$/,
     );
     expect(
       (

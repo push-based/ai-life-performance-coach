@@ -1,5 +1,6 @@
 import { posix } from '@ai-coach/util-path';
 import {
+  folderWorkstreamOf,
   isRecurrence,
   noteResolver,
   OPEN_CHECKBOX,
@@ -8,6 +9,7 @@ import {
   TaskLine,
   type VaultNote,
   VaultTree,
+  WORKSTREAMS_FOLDER,
 } from '@ai-coach/vault-domain';
 import type { NoteEdit } from '../shared/note-edits.js';
 
@@ -227,6 +229,18 @@ export function wikilinkTo(
   from: string,
   target: string,
 ): string {
+  const workstream = folderWorkstreamOf(target);
+  if (workstream) {
+    const short = posix.join(
+      WORKSTREAMS_FOLDER,
+      workstream,
+      posix.basename(target, '.md'),
+    );
+    return resolver.resolve(from, { kind: 'wikilink', target: short }) ===
+      target
+      ? `[[${short}|${workstream}]]`
+      : `[[${target.slice(0, -3)}|${workstream}]]`;
+  }
   const name = posix.basename(target, '.md');
   return resolver.resolve(from, { kind: 'wikilink', target: name }) === target
     ? `[[${name}]]`

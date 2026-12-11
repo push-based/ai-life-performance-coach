@@ -513,7 +513,7 @@ describe('graph labels and book folding', () => {
       '---\nstatus: ready\n---\n# Speakers\n',
     );
     put(
-      '1.Projects/Expo/Workstreams/Marketing/Marketing.md',
+      '1.Projects/Expo/Workstreams/Marketing/tasks.md',
       '---\nstatus: in-progress\n---\n# Marketing\n',
     );
     put('1.Projects/Expo/Workstreams/Marketing/Merch/Badges.md', '# Badges\n');

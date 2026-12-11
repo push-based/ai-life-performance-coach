@@ -4,10 +4,12 @@ import { classify } from '../note/para.js';
 import type { VaultListing } from '../vault/listing.js';
 import { planning } from './build-planning.js';
 import {
+  folderWorkstreamOf,
   isPlanPath,
   isPlanTemplatePath,
   isProjectNotePath,
   isWorkstreamPath,
+  workstreamMainNotePath,
 } from './plan-paths.js';
 
 const parse: FrontmatterParser = (content) => {
@@ -62,7 +64,7 @@ describe('isWorkstreamPath', () => {
   it('matches notes inside a project or archived project Workstreams folder', () => {
     expect(isWorkstreamPath('1.Projects/Expo/Workstreams/Talks.md')).toBe(true);
     expect(
-      isWorkstreamPath('1.Projects/Expo/Workstreams/Marketing/Marketing.md'),
+      isWorkstreamPath('1.Projects/Expo/Workstreams/Marketing/tasks.md'),
     ).toBe(true);
     expect(
       isWorkstreamPath('1.Projects/Expo/Workstreams/Marketing/Merch/Badges.md'),
@@ -73,6 +75,37 @@ describe('isWorkstreamPath', () => {
       isWorkstreamPath('1.Projects/Expo/Intermediate Packets/Packet.md'),
     ).toBe(false);
     expect(isWorkstreamPath('3.Resources/Workstreams/Other.md')).toBe(false);
+  });
+});
+
+describe('workstreamMainNotePath', () => {
+  it('names tasks.md as the main note of a folder workstream', () => {
+    expect(
+      workstreamMainNotePath('1.Projects/Expo/Workstreams/Marketing/posts.md'),
+    ).toBe('1.Projects/Expo/Workstreams/Marketing/tasks.md');
+    expect(workstreamMainNotePath('1.Projects/Expo/Workstreams/Talks.md')).toBe(
+      '1.Projects/Expo/Workstreams/Talks.md',
+    );
+    expect(workstreamMainNotePath('1.Projects/Expo/Expo.md')).toBeNull();
+  });
+});
+
+describe('folderWorkstreamOf', () => {
+  it('names the workstream whose main note a path is', () => {
+    expect(
+      folderWorkstreamOf('1.Projects/Expo/Workstreams/Marketing/tasks.md'),
+    ).toBe('Marketing');
+    expect(
+      folderWorkstreamOf('1.Projects/Expo/Workstreams/Marketing/Marketing.md'),
+    ).toBeNull();
+    expect(
+      folderWorkstreamOf(
+        '1.Projects/Expo/Workstreams/Marketing/Merch/tasks.md',
+      ),
+    ).toBeNull();
+    expect(
+      folderWorkstreamOf('1.Projects/Expo/Workstreams/tasks.md'),
+    ).toBeNull();
   });
 });
 
