@@ -4,6 +4,10 @@
   "domain": "Building and changing ai-coach, the study partner that makes you explain what you have read",
   "tags": [
     "kind/decision",
+    "kind/question",
+    "kind/evidence",
+    "kind/reference",
+    "kind/process",
     "topic/architecture",
     "topic/coach-sparring",
     "topic/cli",

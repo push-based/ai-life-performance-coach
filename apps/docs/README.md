@@ -5,6 +5,7 @@
 ## What it does not do
 
 - **No duplicated documentation prose.** Every page is sourced directly from the Markdown files in the repository (`src/sources.mjs`); never copy guides or ADRs into `apps/docs/`.
+- **Decisions-only Reasonry publishing.** `/decisions` intentionally publishes `DEC-AIC-*` records from `reasonry/source/initiatives/ai-coach/decisions/` only (`DEC-AIC-0075`); `questions/`, `evidence/`, and `output/documents/prd/` stay contributor and agent artifacts in git and Reasonry MCP.
 - **No runtime code imports from `coach`, `vault`, or `vault-view`.** `@nx/enforce-module-boundaries` restricts `scope:docs` to `scope:docs` and `scope:shared`.
 - **No silent link rot.** `docusaurus.config.mjs` sets `onBrokenLinks: 'throw'`, `onBrokenAnchors: 'throw'`, `onDuplicateRoutes: 'throw'`, and `onBrokenMarkdownLinks: 'throw'` so builds fail on any broken link or heading anchor.
 
@@ -16,7 +17,8 @@
 - **Used by:** Contributors validating docs locally (`npx nx build docs`) and CI publishing the static site from `apps/docs/build/`
 
 ```text
-[README.md / docs/guide/* / ARCHITECTURE.md / apps/*/README.md / libs/*/*/README.md / kb/decisions/*]
+[README.md / docs/guide/* / ARCHITECTURE.md / apps/*/README.md / libs/*/*/README.md]
+               + [reasonry/source/initiatives/ai-coach/decisions/*]
                                           │
                        src/sources.mjs + remark plugins
                                           ▼
@@ -74,4 +76,5 @@ See [CONTRIBUTING.md](../../CONTRIBUTING.md) for documentation authoring guideli
 
 - [DEC-AIC-0060](../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0060-standardize-documentation-roles-and-package-readmes-with-an-eight-section-blueprint-and-agent-skill.md) — Defines documentation roles and the eight-section package README blueprint ingested by this site.
 - [DEC-AIC-0051](../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0051-organize-workspace-into-apps-and-libs-with-hexagonal-and-layered-boundaries.md) — Establishes the `apps/` and `libs/` layout and `scope:docs` module-boundary tags.
-- [DEC-AIC-0049](../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0049-keep-the-decision-records-in-a-kb-kit-knowledge-base.md) — Explains the `reasonry/` knowledge base whose ADRs are published under `/decisions`.
+- [DEC-AIC-0065](../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0065-migrate-the-knowledge-base-to-the-reasonry-npm-package.md) — Migrates the knowledge base to `reasonry/` (`@push-based/reasonry`), whose `DEC-AIC-*` decisions are published under `/decisions`.
+- [DEC-AIC-0075](../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0075-adopt-reasonry-v2-preset-layout-and-decision-question-evidence-workflow.md) — Aligns `reasonry/` to the v2 preset layout and Decision–Question–Evidence workflow while keeping `apps/docs` Decisions-only.

@@ -24,8 +24,8 @@ Bugs and enhancements are quick to scope directly in a GitHub issue. New feature
 
 1. **Shape the feature**: `create-issue` inspects the existing packages, `ARCHITECTURE.md`, and `reasonry/` decisions, then walks you through motivation, surface boundaries, `FR-NNN` requirements (`new` / `modified` / `preserved`), Given/When/Then acceptance criteria, a Socratic challenge on each requirement, domain rule deltas, and non-goals. Multi-session drafts stay in `/tmp/issue-shaping/<slug>.md` (never committed).
 2. **Write the PRD in Reasonry's `output/` layer**: both focused (Tier 1) and large multi-package (Tier 2) features save their PRD to `reasonry/output/documents/prd/<slug>.md` and link it to the GitHub issue created with `gh issue create --label feature`. Every non-obvious architectural constraint cites its source in `reasonry/source/` as `_Source: <ID> §<Section>_` (see `reasonry/AGENTS.md`).
-3. **Keep gaps visible**: unresolved questions stay verbatim in `## Open Questions` rather than being guessed. Major cross-cutting architectural unknowns can be promoted into `reasonry/source/initiatives/ai-coach/questions/` (`Q-AIC-*`).
-4. **Record durable decisions when you build**: the PRD captures what to build; once you implement the feature, the lasting architectural choices ship as an accepted `DEC-AIC-*` record in `reasonry/source/initiatives/ai-coach/decisions/` (see [Decision records](#decision-records)).
+3. **Keep gaps and evidence in their right homes**: unresolved questions stay verbatim in `## Open Questions` rather than being guessed; major cross-cutting architectural unknowns can be promoted into `reasonry/source/initiatives/ai-coach/questions/` (`Q-AIC-*`). Spikes, benchmarks, model evaluations, and PoCs belong in `reasonry/source/initiatives/ai-coach/evidence/` (`EVID-AIC-*`) and are cited from the PRD (`_Source: EVID-AIC-NNNN §Result (evidence, active)_`) rather than embedded inline.
+4. **Record durable decisions when you build**: the PRD captures what to build; once you implement the feature, the lasting architectural choices ship as an accepted `DEC-AIC-*` record in `reasonry/source/initiatives/ai-coach/decisions/` that settles any promoted `Q-AIC-*` via `resolves:` (plus transitioning the question to `resolved` with `succeeded_by:`) and cites supporting `EVID-AIC-*` via `links:` (see [Decision records](#decision-records)).
 
 ## Build and test
 
@@ -67,12 +67,21 @@ Write for someone new: say who a page is for and what they'll be able to do, use
 
 ## Decision records
 
-Every important change ships with a decision record in the same commit. [DEC-AIC-0001](reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0001-record-important-changes-in-adrs.md) lists what counts. The records live in [`reasonry/`](reasonry/README.md), a [Reasonry](https://github.com/push-based/reasonry) knowledge base (`@push-based/reasonry`, installed as a devDependency; see [DEC-AIC-0065](reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0065-migrate-the-knowledge-base-to-the-reasonry-npm-package.md), superseding [DEC-AIC-0049](reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0049-keep-the-decision-records-in-a-kb-kit-knowledge-base.md)):
+Every important change ships with a decision record in the same commit. [DEC-AIC-0001](reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0001-record-important-changes-in-adrs.md) lists what counts. The records live in [`reasonry/`](reasonry/README.md), a [Reasonry](https://github.com/push-based/reasonry) knowledge base (`@push-based/reasonry`, installed as a devDependency; see [DEC-AIC-0065](reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0065-migrate-the-knowledge-base-to-the-reasonry-npm-package.md), superseding [DEC-AIC-0049](reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0049-keep-the-decision-records-in-a-kb-kit-knowledge-base.md), and [DEC-AIC-0075](reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0075-adopt-reasonry-v2-preset-layout-and-decision-question-evidence-workflow.md)):
 
-| Folder                                  | Holds                                                                                 |
-| --------------------------------------- | ------------------------------------------------------------------------------------- |
-| `reasonry/source/initiatives/ai-coach/` | the coach's decisions, `DEC-AIC-0001` onwards. New records go here.                   |
-| `reasonry/source/initiatives/vault/`    | the vault server's earlier decisions, `DEC-KI-0058` to `DEC-KI-0071`, and `Q-KI-0042` |
+| Folder                                  | Holds                                                                                                      |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `reasonry/source/initiatives/ai-coach/` | `decisions/` (`DEC-AIC-*`), `questions/` (`Q-AIC-*`), and `evidence/` (`EVID-AIC-*`). New records go here. |
+| `reasonry/source/initiatives/vault/`    | the vault server's historical baseline: `DEC-KI-0058` to `DEC-KI-0072`, and `Q-KI-0042`                    |
+| `reasonry/source/raw/`                  | untrusted raw inputs (transcripts, benchmark logs, pasted threads) kept outside document folders           |
+| `reasonry/source/reports/`              | corpus defect or contradiction reports (`RPT-*`)                                                           |
+
+The `ai-coach` initiative follows Reasonry v2's **Decision – Question – Evidence** lifecycle:
+
+- **Decisions (`DEC-AIC-*`, `kind/decision`)**: durable architectural, domain, privacy, or workflow choices. Include `## Alternatives Considered` on new decisions.
+- **Questions (`Q-AIC-*`, `kind/question`)**: cross-cutting architectural unknowns framed with the lean template (`## Summary`, `## Problem Statement`, `## Open Questions`) before committing to a decision.
+- **Evidence (`EVID-AIC-*`, `kind/evidence` or `kind/reference`)**: spikes, benchmarks, model evaluations, PoCs, or technical references kept separate from PRDs and decisions.
+- **Linking the three**: a `DEC-AIC-*` settles a `Q-AIC-*` by listing it in `resolves: ["Q-AIC-NNNN"]` and transitioning the question to `resolved` (`succeeded_by: ["DEC-AIC-NNNN"]`), and cites empirical `EVID-AIC-*` in flat `links: ["EVID-AIC-NNNN"]`.
 
 **Reading** needs nothing: open the file, or the Decisions pages on the documentation site.
 
@@ -87,7 +96,7 @@ Never rewrite an accepted record: write a new one that supersedes it. `reasonry/
 
 ## House rules
 
-- **Important changes come with a decision record** in the [knowledge base](reasonry/README.md), in the same commit. DEC-AIC-0001 says what counts, and DEC-AIC-0049 says how a record is written. Accepted records are never rewritten, only superseded.
+- **Important changes come with a decision record** in the [knowledge base](reasonry/README.md), in the same commit. DEC-AIC-0001 says what counts, and DEC-AIC-0065 / DEC-AIC-0075 say how records, questions, and evidence are written. Accepted records are never rewritten, only superseded.
 - **No comments in source code.** Names and tests carry the meaning (DEC-AIC-0011).
 - **Commit messages follow [Conventional Commits](https://www.conventionalcommits.org)**: `feat(cli): add the review command`, `fix(domain): …`, `docs: …`, `build: …`. CI checks every commit in a pull request (DEC-AIC-0033); `npx commitlint --from origin/main` checks yours before you push.
 - **Rules go in the domain, not in prompts.** If a model could talk its way past it, it belongs in code.
