@@ -20,7 +20,7 @@ Yet without a system, ideas get buried in folders, books fade a month after you 
 
 `ai-coach` works directly on your own [Obsidian](https://obsidian.md) vault (plain Markdown files) to carry an idea from first note to a shipped project or a lasting habit:
 
-- **Plan (from year to day).** Talk your plans through with your AI coding agent, using the [planning skills](.agents/skills/README.md). Turn an idea into a project or a new habit in one of your areas. Break a project into workstreams and tasks. Set goals for the year, and let them flow down through the quarter and month to your week and today. Your daily habits and regular reviews fit right in. For notes too personal for a cloud model, switch your vault to [private mode](docs/guide/privacy.md#two-privacy-modes), and plan with a [local agent](docs/guide/glossary.md#local-agent) on your own machine.
+- **Plan (from year to day).** Talk your plans through with your AI coding agent, using the [planning skills](skills/README.md). Turn an idea into a project or a new habit in one of your areas. Break a project into workstreams and tasks. Set goals for the year, and let them flow down through the quarter and month to your week and today. Your daily habits and regular reviews fit right in. For notes too personal for a cloud model, switch your vault to [private mode](docs/guide/privacy.md#two-privacy-modes), and plan with a [local agent](docs/guide/glossary.md#local-agent) on your own machine.
 - **Organize.** Every note has its place, using [PARA](docs/guide/glossary.md#para) plus a few folders the [vault server](docs/guide/glossary.md#vault-server) looks after. A quick inbox note can grow into a full project, and every task, goal, and resource links back to where it belongs. When a [workstream](docs/guide/glossary.md#workstream) is done, keep its useful checklists and notes as [Intermediate Packets](docs/guide/glossary.md#intermediate-packet) for your next project:
 
   ```text
@@ -48,7 +48,7 @@ You need [Node.js 24+](https://nodejs.org), an [Obsidian](https://obsidian.md) v
 
 ```sh
 npm install && npx nx run-many -t build
-cp coach.config.example.json coach.config.json   # set vault and ollama.model
+cp examples/coach.config.example.json coach.config.json   # set vault and ollama.model
 npm run coach -- init                            # preview and set up the PARA folders
 npm run coach -- due                             # see what to study today
 npm run coach -- view                            # open your vault in the browser
@@ -70,7 +70,7 @@ See [Setup](docs/guide/setup.md) for Ollama model pulls, Gemini `.env` configura
 | Know what leaves my machine    | [Privacy](docs/guide/privacy.md)                                                  |
 | Fix an error                   | [Troubleshooting](docs/guide/troubleshooting.md)                                  |
 | Understand a term              | [Glossary](docs/guide/glossary.md)                                                |
-| See how it's built, and why    | [Architecture](ARCHITECTURE.md) · [Decisions](reasonry/README.md)                 |
+| See how it's built, and why    | [Architecture](docs/architecture.md) · [Decisions](reasonry/README.md)            |
 | Change the code                | [Contributing](CONTRIBUTING.md)                                                   |
 
 All of these pages are built from Markdown in this repository and published to the [documentation site](https://push-based.github.io/ai-life-performance-coach/).

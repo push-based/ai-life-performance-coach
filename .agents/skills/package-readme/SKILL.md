@@ -97,7 +97,7 @@ Follow these rules:
 - **Relative links from the README's own folder**:
   - From `apps/<app>/README.md`, repo root is `../../` (e.g. `../../docs/guide/glossary.md`, `../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0051-...md`).
   - From `libs/<scope>/<lib>/README.md`, repo root is `../../../` (e.g. `../../../docs/guide/glossary.md`, `../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0051-...md`).
-  - `apps/docs/src/remark/repo-links.mjs` rewrites relative links to non-site files (like `src/...`) into GitHub URLs automatically, and resolves site files (like `docs/guide/*.md`, `ARCHITECTURE.md`, `reasonry/source/initiatives/ai-coach/decisions/*.md`, other package READMEs) internally.
+  - `apps/docs/src/remark/repo-links.mjs` rewrites relative links to non-site files (like `src/...`) into GitHub URLs automatically, and resolves site files (like `docs/guide/*.md`, `docs/architecture.md`, `reasonry/source/initiatives/ai-coach/decisions/*.md`, other package READMEs) internally.
 - **Verify with Docusaurus**: run `npx nx build docs` after writing or updating any package README and confirm zero broken links or anchors.
 
 ## 4. Template

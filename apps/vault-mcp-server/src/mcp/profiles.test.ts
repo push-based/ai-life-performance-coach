@@ -14,7 +14,7 @@ import {
 import { createVaultTools } from './registry.js';
 import { createVaultServer, serverInstructions } from './server.js';
 
-const SKILLS = join(import.meta.dirname, '../../../../.agents/skills');
+const SKILLS = join(import.meta.dirname, '../../../../skills');
 const PLANNING_SKILLS = [
   'vault-planning',
   'plan-day',

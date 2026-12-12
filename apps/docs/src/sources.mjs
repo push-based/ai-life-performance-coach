@@ -10,13 +10,13 @@ export const ADR_DIR = 'reasonry/source/initiatives/ai-coach/decisions';
 
 export const INCLUDE = [
   'README.md',
-  'ARCHITECTURE.md',
+  'docs/architecture.md',
   'CONTRIBUTING.md',
   'docs/guide/*.md',
   'apps/*/README.md',
   'libs/*/*/README.md',
-  '.agents/skills/README.md',
-  '.agents/skills/vault-planning/conventions.md',
+  'skills/README.md',
+  'skills/vault-planning/conventions.md',
   'reasonry/README.md',
   `${ADR_DIR}/*.md`,
 ];
@@ -141,7 +141,7 @@ export function pageFor(path, frontMatter) {
   if (guide) {
     return { slug: `/guide/${guide[1]}` };
   }
-  if (path === 'ARCHITECTURE.md') {
+  if (path === 'docs/architecture.md') {
     return { slug: '/architecture', sidebar_label: 'Architecture' };
   }
   const app = path.match(/^apps\/([^/]+)\/README\.md$/);
@@ -155,10 +155,10 @@ export function pageFor(path, frontMatter) {
       sidebar_label: `${lib[1]}/${lib[2]}`,
     };
   }
-  if (path === '.agents/skills/README.md') {
+  if (path === 'skills/README.md') {
     return { slug: '/planning', sidebar_label: 'Planning skills' };
   }
-  if (path === '.agents/skills/vault-planning/conventions.md') {
+  if (path === 'skills/vault-planning/conventions.md') {
     return {
       slug: '/planning/conventions',
       sidebar_label: 'The planning model',

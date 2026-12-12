@@ -38,7 +38,7 @@
 
 1. Implement the domain rule or use case in [`vault-domain`](../../libs/vault/domain/README.md) or [`vault-application`](../../libs/vault/application/README.md) with unit tests.
 2. Add a thin MCP tool under the matching domain folder in `src/mcp/` (`notes/`, `reading/`, `climb/`, or `planning/`) reusing primitives from `src/mcp/shared/schemas.ts`, and register it in `src/mcp/registry.ts`.
-3. If `coach` or a planning skill calls the tool, wrap it in [`adapter-vault-mcp`](../../libs/coach/adapter-vault-mcp/README.md), add it to its session's tool profile in `src/mcp/profiles.ts`, and update [`.agents/skills/vault-planning/tools.md`](../../.agents/skills/vault-planning/tools.md) if it has a trap the tool's description can't carry.
+3. If `coach` or a planning skill calls the tool, wrap it in [`adapter-vault-mcp`](../../libs/coach/adapter-vault-mcp/README.md), add it to its session's tool profile in `src/mcp/profiles.ts`, and update [`skills/vault-planning/tools.md`](../../skills/vault-planning/tools.md) if it has a trap the tool's description can't carry.
 4. Add handler/MCP tests in `src/mcp/mcp.test.ts` and run `npm exec nx run @ai-coach/vault-mcp-server:lint`, `typecheck`, `test`, and `build`.
 
 ## Running & testing
@@ -56,7 +56,7 @@ node apps/vault-mcp-server/dist/main.js privacy private --vault ~/Documents/my-v
 node apps/vault-mcp-server/dist/main.js serve --vault ~/Documents/my-vault --local-agent --profile planning
 ```
 
-See [Setup](../../docs/guide/setup.md) and the [planning skills](../../.agents/skills/README.md#set-it-up) for full usage.
+See [Setup](../../docs/guide/setup.md) and the [planning skills](../../skills/README.md#set-it-up) for full usage.
 
 ```sh
 npm exec nx lint @ai-coach/vault-mcp-server
