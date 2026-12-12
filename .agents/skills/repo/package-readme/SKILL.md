@@ -17,7 +17,7 @@ Keep the two strictly separate:
 | -------------------------------------------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Root `README.md`**                                           | New users deciding whether to try `ai-coach`       | Product front door and user-facing story: what `ai-coach` is, how it works, how to start, where to read on. Fits on one screen; holds no reference tables.    |
 | **Package READMEs** (`apps/*/README.md`, `libs/*/*/README.md`) | Contributors and AI agents working on the codebase | Architectural story of one package: purpose, boundaries, placement, internal rules, public contract, extension recipe, verified commands, and governing ADRs. |
-| **`docs/guide/*.md`**                                          | Users operating `ai-coach`                         | Full command, flag, configuration, privacy, and troubleshooting references, plus the [glossary](../../../../docs/guide/glossary.md).                             |
+| **`docs/guide/*.md`**                                          | Users operating `ai-coach`                         | Full command, flag, configuration, privacy, and troubleshooting references, plus the [glossary](../../../../docs/guide/glossary.md).                          |
 
 Never duplicate full CLI command lists, configuration tables, or glossary definitions inside a package README—link to `docs/guide/*` instead.
 
