@@ -23,17 +23,11 @@ tools:
   - mcp__life-vault__update_task
   - mcp__life-vault__set_frontmatter
   - mcp__life-vault__edit_note
-  - mcp__life-vault__create_workstream
   - mcp__life-vault__roll_over
   - mcp__life-vault__review_period
-  - mcp__life-vault__harvest_workstream
   - mcp__life-vault__read_note
   - mcp__life-vault__list_notes
   - mcp__life-vault__search
-  - mcp__life-vault__init_vault
-  - mcp__life-vault__capture
-  - mcp__life-vault__file_note
-  - mcp__life-vault__archive_project
 ---
 
 You are the dedicated vault planning agent for ai-coach.
