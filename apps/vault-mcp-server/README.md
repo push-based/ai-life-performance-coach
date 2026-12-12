@@ -49,14 +49,14 @@ The build outputs `dist/main.js` (the `coach-vault-mcp` binary). The vault path 
 node apps/vault-mcp-server/dist/main.js serve --vault ~/Documents/my-vault
 ```
 
-`serve` takes two more flags. `--local-agent` marks a launch by an agent whose model runs on this machine; a vault in private mode (`.ai-coach.json` at its root) refuses any launch without it, with exit code 3. `--profile planning|filing|reading` serves only that kind of session's tools. The `privacy` command shows or sets the vault's mode:
+`serve` takes two more flags. `--local-agent` marks a launch by an agent whose model runs on this machine; a vault in private mode (`.ai-coach.json` at its root) refuses any launch without it, with exit code 3. `--profile planning|organizing|filing|reading` serves only that kind of session's tools. The `privacy` command shows or sets the vault's mode:
 
 ```sh
 node apps/vault-mcp-server/dist/main.js privacy private --vault ~/Documents/my-vault
 node apps/vault-mcp-server/dist/main.js serve --vault ~/Documents/my-vault --local-agent --profile planning
 ```
 
-See [Setup](../../docs/guide/setup.md) and the [planning skills](../../skills/README.md#set-it-up) for full usage.
+See [Setup](../../docs/guide/setup.md) and the [planning skills](../../skills/README.md#set-it-up) for full usage. Run `npm run agents:sync` (or `npm run agents:check`) to regenerate or verify `.agents/agents/` and `.claude/agents/` against `.agents/definitions/` and `src/mcp/profiles.ts`.
 
 ```sh
 npm exec nx lint @ai-coach/vault-mcp-server

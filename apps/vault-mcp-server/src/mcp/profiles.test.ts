@@ -25,8 +25,8 @@ const PLANNING_SKILLS = [
   'add-task',
   'set-goal',
   'review-period',
-  'organize-projects',
 ];
+const ORGANIZING_SKILLS = ['organize-projects'];
 
 let dir: string;
 let vault: Vault;
@@ -102,7 +102,7 @@ describe('tool profiles', () => {
     );
   });
 
-  it('give the planning profile every tool the planning skills name', () => {
+  it('give the planning profile every tool the planning skills name and no organizing/filing tools', () => {
     const tools = allTools();
     const missing: string[] = [];
     for (const skill of PLANNING_SKILLS) {
@@ -115,11 +115,35 @@ describe('tool profiles', () => {
           missing.push(`${skill}: ${tool}`);
     }
     expect(missing).toEqual([]);
+    for (const forbidden of [
+      'capture',
+      'file_note',
+      'create_workstream',
+      'harvest_workstream',
+      'archive_project',
+    ]) {
+      expect(TOOL_PROFILES.planning).not.toContain(forbidden);
+    }
   });
 
-  it('let planning skills name tools only by their bare names', () => {
-    const prefixed = PLANNING_SKILLS.filter((skill) =>
-      /mcp__|allowed-tools/.test(skillText(skill)),
+  it('give the organizing profile every tool the organize-projects skill names', () => {
+    const tools = allTools();
+    const missing: string[] = [];
+    for (const skill of ORGANIZING_SKILLS) {
+      const text = skillText(skill);
+      for (const tool of tools)
+        if (
+          text.includes(`\`${tool}\``) &&
+          !(TOOL_PROFILES.organizing as readonly string[]).includes(tool)
+        )
+          missing.push(`${skill}: ${tool}`);
+    }
+    expect(missing).toEqual([]);
+  });
+
+  it('let planning and organizing skills name tools only by their bare names', () => {
+    const prefixed = [...PLANNING_SKILLS, ...ORGANIZING_SKILLS].filter(
+      (skill) => /mcp__|allowed-tools/.test(skillText(skill)),
     );
     expect(prefixed).toEqual([]);
   });
@@ -139,7 +163,7 @@ describe('profileFlag', () => {
       'unknown tool profile "coding"',
     );
     expect(profileFlag(['--profile']).error).toContain(
-      'use planning, filing, reading',
+      'use planning, organizing, filing, reading',
     );
   });
 });

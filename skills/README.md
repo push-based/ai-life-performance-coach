@@ -40,6 +40,20 @@ Just ask in plain words. Agents that run skills as commands also take them by na
 
 When a request spans periods, the skills run from the largest down: a year before its quarter, a quarter before its month, a month before its week.
 
+## Dedicated agents
+
+Instead of running vault skills inside a general coding agent with all 38 vault tools, use the dedicated agents shipped for **Antigravity** (`.agents/agents/`) and **Claude Code** (`.claude/agents/`), generated from canonical definitions in `.agents/definitions/` (`npm run agents:sync` / `npm run agents:check`):
+
+- **`planning`** (`--profile planning`): runs `vault-planning`, `plan-*`, `add-task`, `set-goal`, and `review-period` without filing/project-structuring tools (`capture`, `file_note`, `create_workstream`, `harvest_workstream`, `archive_project`).
+- **`organize-projects`** (`--profile organizing`): runs `organize-projects` to create projects, workstreams, and areas, audit vault structure, harvest finished workstreams into Intermediate Packets, and archive completed projects.
+
+| Harness         | Agent files                                                         | Toolbox enforcement                                                                                                 | How it connects                                                                                                               |
+| --------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| **Antigravity** | `.agents/agents/planning.md`, `.agents/agents/organize-projects.md` | Scoped `tools` list (`read_file` + profile tools)                                                                   | Uses your registered `life-vault` MCP server; pass `--profile planning` or `--profile organizing` for server-side enforcement |
+| **Claude Code** | `.claude/agents/planning.md`, `.claude/agents/organize-projects.md` | Enforced via `tools` allowlist (`Read` + `mcp__life-vault__<tool>` for each profile) and `mcpServers: [life-vault]` | Uses your git-ignored `.mcp.json` registration (`life-vault`); no personal paths in git                                       |
+
+Where your harness supports hand-off, period planning requests ("plan my week", "what's on today") route to `planning`, project/workstream structuring requests ("new project", "start a workstream") route to `organize-projects`, and coding requests ("plan the refactor", "create a new Nx library") stay with the main agent. All skills in `skills/` still work directly without the agents.
+
 Contributor skills for developing this repository (`create-issue`, `package-readme`, `root-readme`, and Nx skills) live separately in `.agents/skills/` (see [Contributing](../CONTRIBUTING.md)).
 
 ---

@@ -1,0 +1,223 @@
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs';
+import { dirname, join } from 'node:path';
+import { isToolProfile, TOOL_PROFILES, type ToolProfile } from './profiles.js';
+
+export interface AgentDefinition {
+  name: string;
+  description: string;
+  mcpServer: string;
+  profile: ToolProfile;
+  skills: string[];
+  instructions: string[];
+}
+
+export interface GeneratedAgentFile {
+  relativePath: string;
+  content: string;
+}
+
+const PERSONAL_PATH_PATTERNS = [
+  /\/Users\/[^\s"'`]+/g,
+  /\/home\/[^\s"'`]+/g,
+  /[A-Za-z]:\\[^\s"'`]+/g,
+  /~\/[^\s"'`]+/g,
+];
+
+function assertNonEmptyString(value: unknown, field: string): string {
+  if (typeof value !== 'string' || value.trim().length === 0) {
+    throw new Error(
+      `agent definition field "${field}" must be a non-empty string`,
+    );
+  }
+  return value.trim();
+}
+
+function assertStringArray(value: unknown, field: string): string[] {
+  if (!Array.isArray(value) || value.length === 0) {
+    throw new Error(
+      `agent definition field "${field}" must be a non-empty string array`,
+    );
+  }
+  return value.map((item, idx) =>
+    assertNonEmptyString(item, `${field}[${idx}]`),
+  );
+}
+
+export function parseAgentDefinition(raw: unknown): AgentDefinition {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    throw new Error('agent definition must be a JSON object');
+  }
+  const obj = raw as Record<string, unknown>;
+  const name = assertNonEmptyString(obj.name, 'name');
+  if (!/^[a-z0-9-]+$/.test(name)) {
+    throw new Error(`agent name "${name}" must be lowercase kebab-case`);
+  }
+  const description = assertNonEmptyString(obj.description, 'description');
+  const mcpServer = assertNonEmptyString(obj.mcpServer, 'mcpServer');
+  const profileRaw = assertNonEmptyString(obj.profile, 'profile');
+  if (!isToolProfile(profileRaw)) {
+    throw new Error(`unknown tool profile "${profileRaw}" in agent "${name}"`);
+  }
+  const skills = assertStringArray(obj.skills, 'skills');
+  const instructions = assertStringArray(obj.instructions, 'instructions');
+  return {
+    name,
+    description,
+    mcpServer,
+    profile: profileRaw,
+    skills,
+    instructions,
+  };
+}
+
+function yamlQuoted(text: string): string {
+  return `'${text.replaceAll("'", "''")}'`;
+}
+
+function yamlList(items: readonly string[]): string[] {
+  return items.map((item) => `  - ${item}`);
+}
+
+export function renderAntigravityAgent(def: AgentDefinition): string {
+  const tools = ['read_file', ...TOOL_PROFILES[def.profile]];
+  return [
+    '---',
+    `name: ${def.name}`,
+    `description: ${yamlQuoted(def.description)}`,
+    'subagent: true',
+    'mainAgent: true',
+    'skills:',
+    ...yamlList(def.skills),
+    'tools:',
+    ...yamlList(tools),
+    '---',
+    '',
+    ...def.instructions,
+    '',
+  ].join('\n');
+}
+
+export function renderClaudeAgent(def: AgentDefinition): string {
+  const tools = [
+    'Read',
+    ...TOOL_PROFILES[def.profile].map(
+      (tool) => `mcp__${def.mcpServer}__${tool}`,
+    ),
+  ];
+  return [
+    '---',
+    `name: ${def.name}`,
+    `description: ${yamlQuoted(def.description)}`,
+    'mcpServers:',
+    ...yamlList([def.mcpServer]),
+    'skills:',
+    ...yamlList(def.skills),
+    'tools:',
+    ...yamlList(tools),
+    '---',
+    '',
+    ...def.instructions,
+    '',
+  ].join('\n');
+}
+
+export function expectedHarnessFiles(
+  def: AgentDefinition,
+): GeneratedAgentFile[] {
+  return [
+    {
+      relativePath: `.agents/agents/${def.name}.md`,
+      content: renderAntigravityAgent(def),
+    },
+    {
+      relativePath: `.claude/agents/${def.name}.md`,
+      content: renderClaudeAgent(def),
+    },
+  ];
+}
+
+export function loadAgentDefinitions(repoRoot: string): AgentDefinition[] {
+  const dir = join(repoRoot, '.agents/definitions');
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir)
+    .filter((file) => file.endsWith('.json'))
+    .sort()
+    .map((file) => {
+      const text = readFileSync(join(dir, file), 'utf8');
+      return parseAgentDefinition(JSON.parse(text));
+    });
+}
+
+export function syncAgentFiles(repoRoot: string): string[] {
+  const definitions = loadAgentDefinitions(repoRoot);
+  const written: string[] = [];
+  for (const def of definitions) {
+    for (const file of expectedHarnessFiles(def)) {
+      const fullPath = join(repoRoot, file.relativePath);
+      mkdirSync(dirname(fullPath), { recursive: true });
+      writeFileSync(fullPath, file.content, 'utf8');
+      written.push(file.relativePath);
+    }
+  }
+  return written;
+}
+
+export function checkAgentDrift(repoRoot: string): string[] {
+  const definitions = loadAgentDefinitions(repoRoot);
+  const drifted: string[] = [];
+  for (const def of definitions) {
+    for (const file of expectedHarnessFiles(def)) {
+      const fullPath = join(repoRoot, file.relativePath);
+      if (!existsSync(fullPath)) {
+        drifted.push(file.relativePath);
+        continue;
+      }
+      const actual = readFileSync(fullPath, 'utf8');
+      if (actual !== file.content) {
+        drifted.push(file.relativePath);
+      }
+    }
+  }
+  return drifted;
+}
+
+export function findPersonalPathLeaks(content: string): string[] {
+  const leaks: string[] = [];
+  for (const pattern of PERSONAL_PATH_PATTERNS) {
+    const matches = content.match(pattern);
+    if (matches) leaks.push(...matches);
+  }
+  return leaks;
+}
+
+export function findSkillToolViolations(
+  repoRoot: string,
+  def: AgentDefinition,
+  knownTools: readonly string[],
+): string[] {
+  const allowed = new Set<string>(TOOL_PROFILES[def.profile]);
+  const violations: string[] = [];
+  for (const skill of def.skills) {
+    const folder = join(repoRoot, 'skills', skill);
+    if (!existsSync(folder)) {
+      violations.push(`${def.name} / ${skill}: skill directory missing`);
+      continue;
+    }
+    const text = readdirSync(folder)
+      .filter((file) => file.endsWith('.md'))
+      .map((file) => readFileSync(join(folder, file), 'utf8'))
+      .join('\n');
+    for (const tool of knownTools) {
+      if (text.includes(`\`${tool}\``) && !allowed.has(tool)) {
+        violations.push(`${def.name} / ${skill}: ${tool}`);
+      }
+    }
+  }
+  return violations;
+}

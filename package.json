@@ -4,7 +4,9 @@
   "license": "MIT",
   "scripts": {
     "coach": "node --env-file-if-exists=.env apps/cli/dist/main.js",
-    "kb:check": "reasonry check --strict"
+    "kb:check": "reasonry check --strict",
+    "agents:sync": "node apps/vault-mcp-server/dist/main.js sync-agents",
+    "agents:check": "node apps/vault-mcp-server/dist/main.js sync-agents --check"
   },
   "private": true,
   "devDependencies": {
