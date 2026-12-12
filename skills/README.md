@@ -22,19 +22,19 @@ They are instructions, not code. All the bookkeeping (plans, goal links, roll-ov
 
 ## The skills
 
-| Skill               | Say                                                            | It                                                                                                              |
-| ------------------- | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `plan-day`          | "plan my day", "what's on today", "close the day"              | shows today's tasks, overdue work, habits and fixed times; adds and moves tasks; in the evening, closes the day |
-| `plan-week`         | "plan my week", "weekly review"                                | reviews and rolls over last week, sets 3–7 week goals, lays the work out day by day, creates the day plans      |
-| `plan-month`        | "plan the month", "monthly review"                             | reviews and rolls over last month, sets 3–6 goals, places deadlines and sketches which week carries what        |
-| `plan-quarter`      | "plan the quarter", "plan Q1"                                  | reviews the quarter, sorts projects into move / keep alive / pause, sets 3–5 goals, checks every deadline       |
-| `plan-year`         | "plan 2027", "yearly review"                                   | keeps, drops or rewrites each year goal, asks what should change in every area, sets 3–7 year goals             |
-| `add-task`          | "remind me to…", "add these to the conference", a list         | shapes each task (text, owner, size, day, dependencies) and writes it into its owner's note                     |
-| `set-goal`          | "set a goal", "link my goals", "make gym a goal"               | writes outcome goals, links each to its owner and to the goal it serves, repairs broken chains                  |
-| `organize-projects` | "new project", "start a workstream", "this workstream is done" | creates projects, workstreams and areas, checks the structure for gaps, harvests a finished workstream          |
-| `review-period`     | "how did my week go", "where did my time go"                   | reads any period back: goals met or missed, effort per project and area, what keeps slipping, habit streaks     |
-| `vault-planning`    | "help me plan", "what should I work on"                        | the shared model, tool reference and your rules; every other skill reads it first                               |
-| `decide-rank`       | "help me decide", "rank these options", "which book next?"     | brainstorms or takes candidate options and ranks them with Basal via `coach-mcp` (`rank_decisions`)             |
+| Skill               | Say                                                                | It                                                                                                              |
+| ------------------- | ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
+| `plan-day`          | "plan my day", "what's on today", "close the day"                  | shows today's tasks, overdue work, habits and fixed times; adds and moves tasks; in the evening, closes the day |
+| `plan-week`         | "plan my week", "weekly review"                                    | reviews and rolls over last week, sets 3–7 week goals, lays the work out day by day, creates the day plans      |
+| `plan-month`        | "plan the month", "monthly review"                                 | reviews and rolls over last month, sets 3–6 goals, places deadlines and sketches which week carries what        |
+| `plan-quarter`      | "plan the quarter", "plan Q1"                                      | reviews the quarter, sorts projects into move / keep alive / pause, sets 3–5 goals, checks every deadline       |
+| `plan-year`         | "plan 2027", "yearly review"                                       | keeps, drops or rewrites each year goal, asks what should change in every area, sets 3–7 year goals             |
+| `add-task`          | "remind me to…", "add these to the conference", a list             | shapes each task (text, owner, size, day, dependencies) and writes it into its owner's note                     |
+| `set-goal`          | "set a goal", "link my goals", "make gym a goal"                   | writes outcome goals, links each to its owner and to the goal it serves, repairs broken chains                  |
+| `organize-projects` | "new project", "start a workstream", "this workstream is done"     | creates projects, workstreams and areas, checks the structure for gaps, harvests a finished workstream          |
+| `review-period`     | "how did my week go", "where did my time go"                       | reads any period back: goals met or missed, effort per project and area, what keeps slipping, habit streaks     |
+| `vault-planning`    | "help me plan", "what should I work on"                            | the shared model, tool reference and your rules; every other skill reads it first                               |
+| `decide-rank`       | "prioritize these tasks", "rank these options", "which book next?" | brainstorms or takes candidate options and prioritizes them with Basal via `coach-mcp` (`rank_decisions`)       |
 
 Just ask in plain words. Agents that run skills as commands also take them by name, such as `/plan-week` or `/plan-day tomorrow` in Claude Code.
 
@@ -65,7 +65,7 @@ Contributor skills for developing this repository (`create-issue`, `package-read
 **2. Register the server in your agent.** Your agent reaches the vault through the vault server, registered as an MCP server named **`life-vault`**. [Connect your AI agent](../docs/guide/setup.md#5-connect-your-ai-agent-optional) shows how.
 
 - Keep the name **`life-vault`**. The skills name its tools by their bare names (`planning_overview`), and each agent prefixes them its own way.
-- For **`decide-rank`**, also register **`coach-mcp`** (`apps/coach-mcp-server/dist/main.js serve --vault <vault>`, shown in `examples/.mcp.example.json`). It exposes `rank_decisions` over MCP and obeys the same loopback-only vault-context privacy policy as `coach decide rank`.
+- For **`decide-rank`**, also register **`coach-mcp`** (`apps/coach-mcp-server/dist/main.js serve --vault <vault>`, shown in `examples/.mcp.example.json`). It exposes `rank_decisions` over MCP to prioritize options and obeys the same loopback-only vault-context privacy policy as `coach decide rank`.
 - Use **absolute paths**. `~` is not expanded.
 - Use the same vault as `vault` in your `coach.config.json`.
 - Keep `--vault` explicit. Without it the server falls back to `DOCS_MCP_VAULT` or `~/.config/docs-mcp/config.json`, which may name another vault.

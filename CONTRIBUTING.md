@@ -94,6 +94,20 @@ The `ai-coach` initiative follows Reasonry v2's **Decision – Question – Evid
 
 Never rewrite an accepted record: write a new one that supersedes it. `reasonry/` isn't formatted by Prettier, because the engine writes it.
 
+### Contributor terminology
+
+#### Knowledge base
+
+The `reasonry/` folder, where the [decision records](#decision-records) live. It is a [Reasonry](https://github.com/push-based/reasonry) workspace (`@push-based/reasonry`), evolved from [kb-template](#kb-template). The engine checks the records and serves them to agents over MCP as the `reasonry-keeper` server. See [`reasonry/README.md`](reasonry/README.md).
+
+#### Decision record
+
+A short document that records one decision about how ai-coach is built, and why (an ADR). The coach's records are numbered `DEC-AIC-0001` onwards; the vault server's earlier ones are `DEC-KI-0058` to `DEC-KI-0072`. They live in `reasonry/` and on the documentation site under **Decisions**.
+
+#### kb-template
+
+A separate, private documentation project by [Kirill](https://github.com/Karnaukhov-kh), now publicly released as [Reasonry](https://github.com/push-based/reasonry). The vault server was written for ai-coach in a branch of it, then moved into ai-coach in November 2026 (DEC-AIC-0048). Only three small files come from kb-template itself: see [Code from kb-template](docs/architecture.md#code-from-kb-template). Decision records numbered KI, such as DEC-KI-0058, were written there and moved here too (DEC-AIC-0049).
+
 ## House rules
 
 - **Important changes come with a decision record** in the [knowledge base](reasonry/README.md), in the same commit. DEC-AIC-0001 says what counts, and DEC-AIC-0065 / DEC-AIC-0075 say how records, questions, and evidence are written. Accepted records are never rewritten, only superseded.

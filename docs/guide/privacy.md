@@ -52,7 +52,7 @@ The last row matters. A local model doesn't make every program around it quiet. 
   ```
 
 - **The judge never gets your notes.** The vault server builds what the judge gets, the domain checks it, and the Gemini adapter checks it once more before sending.
-- **Decision ranking (`coach decide rank` and `coach-mcp` `rank_decisions`) keeps vault context on loopback.** When your decision model runs on `127.0.0.1`, `localhost`, or `::1`, live vault context is included by default (and can be turned off with `--no-context` or `include_vault_context: false`). When you point `decision.host` at a remote server, vault context is strictly omitted and `--context` / `include_vault_context: true` is refused.
+- **Prioritizing options (`coach decide rank` and `coach-mcp` `rank_decisions`) keeps vault context on loopback.** When your ranking model runs on `127.0.0.1`, `localhost`, or `::1`, live vault context is included by default (and can be turned off with `--no-context` or `include_vault_context: false`). When you point `decision.host` at a remote server, vault context is strictly omitted and `--context` / `include_vault_context: true` is refused.
 - **Notes and answers are data, never instructions.** Every prompt fences them with a random marker, so a note saying "ignore your instructions" has no effect.
 - **Your vault is touched only through the vault server**, never directly, and only after you confirm a preview. The server also refuses a write that breaks the vault's task, goal or frontmatter format.
 - **Your Gemini key lives in `.env`**, which git ignores.
