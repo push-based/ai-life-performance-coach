@@ -54,7 +54,7 @@ Instead of running vault skills inside a general coding agent with all 38 vault 
 
 Where your harness supports hand-off, period planning requests ("plan my week", "what's on today") route to `planning`, project/workstream structuring requests ("new project", "start a workstream") route to `organize-projects`, and coding requests ("plan the refactor", "create a new Nx library") stay with the main agent. All skills in `skills/` still work directly without the agents.
 
-Contributor skills for developing this repository (`create-issue`, `package-readme`, `root-readme`, and Nx skills) live separately in `.agents/skills/` (see [Contributing](../CONTRIBUTING.md)).
+Contributor skills for developing this repository live separately in `.agents/skills/` — grouped into `.agents/skills/repo/` (`create-issue`, `package-readme`, `root-readme`) and `.agents/skills/nx/` (Nx workspace and CI skills; see [Contributing](../CONTRIBUTING.md)).
 
 ---
 
@@ -74,7 +74,7 @@ Contributor skills for developing this repository (`create-issue`, `package-read
 
 **4. Set up `Plans/`.** `coach init` (or the server's `init_vault` tool) creates `Plans/` with its templates. Your first `plan-year`, `plan-month` or `plan-week` creates the plans themselves.
 
-**5. Write down your rules.** Edit [`vault-planning/rules.md`](vault-planning/rules.md): see [Make the rules yours](#make-the-rules-yours).
+**5. Write down your rules.** Edit [`planning/vault-planning/rules.md`](planning/vault-planning/rules.md): see [Make the rules yours](#make-the-rules-yours).
 
 To view your plans in a browser, run `npm run coach -- view` and open http://127.0.0.1:4747/plans.
 
@@ -105,13 +105,13 @@ The model was decided while the vault server lived in a branch of kb-template, i
 
 **Effort is size-weighted.** `#S` counts 1, `#M` 3, `#L` 8. Reviews report effort per project, workstream and area as points, not hours.
 
-The full model, with every task signifier, is in [`vault-planning/conventions.md`](vault-planning/conventions.md).
+The full model, with every task signifier, is in [`planning/vault-planning/conventions.md`](planning/vault-planning/conventions.md).
 
 ---
 
 ## Make the rules yours
 
-[`vault-planning/rules.md`](vault-planning/rules.md) holds your own planning rules. Every skill reads it, and its rules win over general planning advice. It ships with sensible defaults and clearly marked examples:
+[`planning/vault-planning/rules.md`](planning/vault-planning/rules.md) holds your own planning rules. Every skill reads it, and its rules win over general planning advice. It ships with sensible defaults and clearly marked examples:
 
 | Rule                         | Default                                                                                          |
 | ---------------------------- | ------------------------------------------------------------------------------------------------ |
@@ -125,7 +125,7 @@ The full model, with every task signifier, is in [`vault-planning/conventions.md
 
 Change them freely. When you tell the agent a new rule during a session, it follows it straight away and offers to add it to the file.
 
-To keep your own rules out of a public fork, add `skills/vault-planning/rules.md` to your local `.git/info/exclude` after editing it, or keep the shipped file generic and tell the agent your specifics in the session.
+To keep your own rules out of a public fork, add `skills/planning/vault-planning/rules.md` to your local `.git/info/exclude` after editing it, or keep the shipped file generic and tell the agent your specifics in the session.
 
 ---
 
@@ -143,27 +143,30 @@ To keep your own rules out of a public fork, add `skills/vault-planning/rules.md
 
 ```text
 skills/
-├── vault-planning/
-│   ├── SKILL.md         shared rules and which skill does what
-│   ├── conventions.md   the planning model: structure, task and goal lines, the chain
-│   ├── tools.md         the planning tools' order, traps and the hand edit
-│   └── rules.md         your scheduling rules
-├── plan-day/  plan-week/  plan-month/  plan-quarter/  plan-year/
-├── add-task/  set-goal/  organize-projects/
-├── review-period/
-└── decide-rank/
+├── planning/                  # `planning` agent (--profile planning)
+│   ├── vault-planning/
+│   │   ├── SKILL.md           shared rules and which skill does what
+│   │   ├── conventions.md     the planning model: structure, task and goal lines, the chain
+│   │   ├── tools.md           the planning tools' order, traps and the hand edit
+│   │   └── rules.md           your scheduling rules
+│   ├── plan-day/  plan-week/  plan-month/  plan-quarter/  plan-year/
+│   ├── add-task/  set-goal/   review-period/
+├── organizing/                # `organize-projects` agent (--profile organizing)
+│   └── organize-projects/
+└── deciding/                  # `coach-mcp` (rank_decisions)
+    └── decide-rank/
 
-.agents/skills.json     registers skills/ for Antigravity alongside contributor skills in .agents/skills/
-.claude/skills/<skill>  →  ../../skills/<skill>   links for Claude Code
+.agents/skills.json            registers skills/{planning,organizing,deciding} and .agents/skills/{repo,nx} for Antigravity
+.claude/skills/<skill>      →  ../../skills/<category>/<skill>   links for Claude Code
 ```
 
-The skills follow the open [Agent Skills](https://agentskills.io) format, so one copy serves every agent. Product skills live in `skills/`, registered for Antigravity via `.agents/skills.json`. Claude Code reads `.claude/skills/`, so each skill has a relative link there. Add a new product skill to `skills/` and link it for Claude Code:
+The skills follow the open [Agent Skills](https://agentskills.io) format, so one copy serves every agent. Product skills live in `skills/`, grouped by agent/domain (`planning/`, `organizing/`, `deciding/`) and registered for Antigravity via `.agents/skills.json`. Claude Code reads `.claude/skills/`, so each skill has a relative link there. Add a new product skill under `skills/<category>/<skill>` and link it for Claude Code:
 
 ```sh
-ln -s ../../skills/<skill> .claude/skills/<skill>
+ln -s ../../skills/<category>/<skill> .claude/skills/<skill>
 ```
 
-Contributor skills (`create-issue`, `package-readme`, `root-readme`, and the `nx-*` skills) live separately in `.agents/skills/`.
+Contributor skills live separately in `.agents/skills/`, grouped into `.agents/skills/repo/` (`create-issue`, `package-readme`, `root-readme`) and `.agents/skills/nx/` (the `nx-*`, `link-workspace-packages`, and `monitor-ci` skills).
 
 Each `SKILL.md` has a frontmatter `name` and `description` (when the agent should use it). Claude Code also reads `argument-hint`; other agents ignore it. No skill carries `allowed-tools`, because its tool names would need Claude Code's prefix, and other agents feed that text to their model. Each one starts by reading `vault-planning`, then walks through numbered steps with explicit **Ask** points where it stops for you.
 

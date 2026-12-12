@@ -7,7 +7,7 @@ description: Author, refactor, or review package READMEs (apps/*/README.md and l
 
 Write and review package READMEs (`apps/*/README.md` and `libs/*/*/README.md`) so every app and library tells a clear, consistent architectural story instead of a stale file listing.
 
-Governed by [DEC-AIC-0060](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0060-standardize-documentation-roles-and-package-readmes-with-an-eight-section-blueprint-and-agent-skill.md) (superseding DEC-AIC-0034).
+Governed by [DEC-AIC-0060](../../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0060-standardize-documentation-roles-and-package-readmes-with-an-eight-section-blueprint-and-agent-skill.md) (superseding DEC-AIC-0034).
 
 ## Root `README.md` vs. Package READMEs
 
@@ -17,7 +17,7 @@ Keep the two strictly separate:
 | -------------------------------------------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Root `README.md`**                                           | New users deciding whether to try `ai-coach`       | Product front door and user-facing story: what `ai-coach` is, how it works, how to start, where to read on. Fits on one screen; holds no reference tables.    |
 | **Package READMEs** (`apps/*/README.md`, `libs/*/*/README.md`) | Contributors and AI agents working on the codebase | Architectural story of one package: purpose, boundaries, placement, internal rules, public contract, extension recipe, verified commands, and governing ADRs. |
-| **`docs/guide/*.md`**                                          | Users operating `ai-coach`                         | Full command, flag, configuration, privacy, and troubleshooting references, plus the [glossary](../../../docs/guide/glossary.md).                             |
+| **`docs/guide/*.md`**                                          | Users operating `ai-coach`                         | Full command, flag, configuration, privacy, and troubleshooting references, plus the [glossary](../../../../docs/guide/glossary.md).                             |
 
 Never duplicate full CLI command lists, configuration tables, or glossary definitions inside a package README—link to `docs/guide/*` instead.
 

@@ -21,7 +21,7 @@ export default {
       label: 'Planning with an AI agent',
       collapsed: false,
       link: { type: 'doc', id: 'skills/README' },
-      items: ['skills/vault-planning/conventions'],
+      items: ['skills/planning/vault-planning/conventions'],
     },
     'CONTRIBUTING',
     {
