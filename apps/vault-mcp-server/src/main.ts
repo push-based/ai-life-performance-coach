@@ -12,6 +12,7 @@ export const USAGE = [
   '  serve --vault [<path>] [--vault-config=<path>] [--local-agent] [--profile planning|filing|reading]',
   "        serve the vault over MCP on stdio; a profile exposes only that kind of session's tools",
   "  privacy [standard|private] --vault [<path>]                    show or set the vault's privacy mode",
+  '  sync-agents [--check]                                          generate or check .agents/agents/ and .claude/agents/ from .agents/definitions/',
   '',
   "  A private vault is served only with --local-agent, which only a local agent's config should pass.",
 ].join('\n');
@@ -29,6 +30,10 @@ export async function main(
     case 'privacy': {
       const { privacyCommand } = await import('./cli/privacy.js');
       return privacyCommand({ cwd: io.cwd, argv: rest, env: process.env });
+    }
+    case 'sync-agents': {
+      const { syncAgentsCommand } = await import('./cli/sync-agents.js');
+      return syncAgentsCommand({ cwd: io.cwd, argv: rest });
     }
     default:
       console.error(USAGE);
