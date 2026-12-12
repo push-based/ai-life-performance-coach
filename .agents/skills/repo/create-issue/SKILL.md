@@ -7,7 +7,7 @@ description: Guide contributors and maintainers through an issue-first GitHub wo
 
 Turn a bug report, enhancement idea, or feature proposal into a scoped, verifiable GitHub issue before writing code.
 
-Governed by [DEC-AIC-0067](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0067-adopt-an-issue-first-planning-workflow-with-the-create-issue-multi-agent-skill-and-zero-bloat-screenshot-attachment.md) and [DEC-AIC-0068](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0068-extend-create-issue-with-a-two-stage-brownfield-new-feature-shaping-and-schema-driven-prd-workflow.md). Aligned with `.github/ISSUE_TEMPLATE/*.yml`, [templates.md](templates.md), [screenshots.md](screenshots.md), [new-feature.md](new-feature.md), and [references/feature-prd-schema.md](references/feature-prd-schema.md).
+Governed by [DEC-AIC-0067](../../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0067-adopt-an-issue-first-planning-workflow-with-the-create-issue-multi-agent-skill-and-zero-bloat-screenshot-attachment.md) and [DEC-AIC-0068](../../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0068-extend-create-issue-with-a-two-stage-brownfield-new-feature-shaping-and-schema-driven-prd-workflow.md). Aligned with `.github/ISSUE_TEMPLATE/*.yml`, [templates.md](templates.md), [screenshots.md](screenshots.md), [new-feature.md](new-feature.md), and [references/feature-prd-schema.md](references/feature-prd-schema.md).
 
 ## Core Rules
 

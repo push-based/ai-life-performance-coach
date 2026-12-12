@@ -1,7 +1,19 @@
 {
   "entries": [
     {
-      "path": "skills"
+      "path": "skills/planning"
+    },
+    {
+      "path": "skills/organizing"
+    },
+    {
+      "path": "skills/deciding"
+    },
+    {
+      "path": ".agents/skills/repo"
+    },
+    {
+      "path": ".agents/skills/nx"
     }
   ]
 }

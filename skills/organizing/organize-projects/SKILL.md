@@ -6,7 +6,7 @@ argument-hint: '<project | workstream | area | harvest> <name>'
 
 # Organize projects, workstreams and areas
 
-First read `tools.md` beside this file and the `vault-planning` skill (`../vault-planning/SKILL.md`) with its companion files. Every goal and task must link a project, workstream or area, so this skill comes first whenever planning finds work with no home.
+First read `tools.md` beside this file and the `vault-planning` skill (`../../planning/vault-planning/SKILL.md`) with its companion files. Every goal and task must link a project, workstream or area, so this skill comes first whenever planning finds work with no home.
 
 ## Decide what it is
 

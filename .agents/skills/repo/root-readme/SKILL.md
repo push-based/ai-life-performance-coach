@@ -7,7 +7,7 @@ description: Author, refactor, or review the root README.md in the ai-performanc
 
 Write and review the repository's root `README.md` so it serves as a sharp, authentic, newcomer-friendly product front door, and keep it cleanly separated from `docs/guide/*`, `docs/architecture.md`, and package READMEs.
 
-Governed by [DEC-AIC-0066](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0066-standardize-the-root-readme-with-a-seven-section-product-front-door-blueprint-and-agent-skill.md) (extending [DEC-AIC-0060](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0060-standardize-documentation-roles-and-package-readmes-with-an-eight-section-blueprint-and-agent-skill.md)).
+Governed by [DEC-AIC-0066](../../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0066-standardize-the-root-readme-with-a-seven-section-product-front-door-blueprint-and-agent-skill.md) (extending [DEC-AIC-0060](../../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0060-standardize-documentation-roles-and-package-readmes-with-an-eight-section-blueprint-and-agent-skill.md)).
 
 ## Root `README.md` vs. Other Documentation
 
@@ -53,7 +53,7 @@ The root `README.md` must include all seven sections in this exact order:
 
 ### 3. See it in action (optional — in Docusaurus)
 
-- Optional until dedicated Docusaurus visuals/demos are ready. When present, point readers to the Docusaurus walkthroughs and visual guides ([Your first session](../../../docs/guide/first-session.md), [The climb](../../../docs/guide/the-climb.md), [The vault view](../../../docs/guide/vault-view.md), [Planning and habits](../../../docs/guide/planning.md)) rather than bloating `README.md` with large tables or screenshots.
+- Optional until dedicated Docusaurus visuals/demos are ready. When present, point readers to the Docusaurus walkthroughs and visual guides ([Your first session](../../../../docs/guide/first-session.md), [The climb](../../../../docs/guide/the-climb.md), [The vault view](../../../../docs/guide/vault-view.md), [Planning and habits](../../../../docs/guide/planning.md)) rather than bloating `README.md` with large tables or screenshots.
 - Optionally include **one** short, concrete terminal sparring snippet (4–6 lines) to convey the feel of the tutor immediately.
 
 ### 4. How it all started
@@ -66,7 +66,7 @@ The root `README.md` must include all seven sections in this exact order:
 ### 5. Quick start
 
 - Give the **minimal copy-pasteable happy path** to install, build, configure, and run `ai-coach` against a copy of a vault:
-  - One short note naming the prerequisites at a glance (Node.js 24+, Obsidian, Ollama with a Gemma model; optional Gemini key & AI coding agent) with a link to [Setup](../../../docs/guide/setup.md) for installation, model pulls, `.env`, and Obsidian plugins (`Tasks`, `Periodic Notes`).
+  - One short note naming the prerequisites at a glance (Node.js 24+, Obsidian, Ollama with a Gemma model; optional Gemini key & AI coding agent) with a link to [Setup](../../../../docs/guide/setup.md) for installation, model pulls, `.env`, and Obsidian plugins (`Tasks`, `Periodic Notes`).
   - A compact 4–5 line shell block (`npm install && npx nx run-many -t build`, `cp examples/coach.config.example.json coach.config.json`, `init`, `due`, `view`).
 - No multi-step prerequisite tables or plugin tables here. Those live in `docs/guide/setup.md`.
 

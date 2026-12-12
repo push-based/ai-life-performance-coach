@@ -84,12 +84,12 @@ All of these pages are built from Markdown in this repository and published to t
 ```text
 apps/       Product apps: coach CLI, vault MCP server, vault view, coach MCP server, docs site
 libs/       Product libraries: coach domain/adapters, vault domain/adapters, vault view UI
-skills/     Product agent skills: plan year-to-day, organize projects, review periods, prioritize
+skills/     Product agent skills grouped by domain: planning/, organizing/, deciding/
 docs/       User guides, architecture map, and assets
 examples/   Starter config files for coach.config.json and .mcp.json
 reasonry/   Development: architecture decision records kept with Reasonry (not the product)
-.agents/    Development: contributor skills and Antigravity agent configuration
-.claude/    Development: Claude Code skill links and agent configuration
+.agents/    Development: contributor skills (repo/, nx/) and Antigravity agent definitions
+.claude/    Development: Claude Code skill links and generated agent files
 ```
 
 ## Credits, status & license

@@ -196,6 +196,22 @@ export function findPersonalPathLeaks(content: string): string[] {
   return leaks;
 }
 
+export function resolveSkillFolder(
+  repoRoot: string,
+  skill: string,
+): string | undefined {
+  const skillsRoot = join(repoRoot, 'skills');
+  if (!existsSync(skillsRoot)) return undefined;
+  const direct = join(skillsRoot, skill);
+  if (existsSync(join(direct, 'SKILL.md'))) return direct;
+  for (const entry of readdirSync(skillsRoot, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const nested = join(skillsRoot, entry.name, skill);
+    if (existsSync(join(nested, 'SKILL.md'))) return nested;
+  }
+  return undefined;
+}
+
 export function findSkillToolViolations(
   repoRoot: string,
   def: AgentDefinition,
@@ -204,8 +220,8 @@ export function findSkillToolViolations(
   const allowed = new Set<string>(TOOL_PROFILES[def.profile]);
   const violations: string[] = [];
   for (const skill of def.skills) {
-    const folder = join(repoRoot, 'skills', skill);
-    if (!existsSync(folder)) {
+    const folder = resolveSkillFolder(repoRoot, skill);
+    if (!folder) {
       violations.push(`${def.name} / ${skill}: skill directory missing`);
       continue;
     }
