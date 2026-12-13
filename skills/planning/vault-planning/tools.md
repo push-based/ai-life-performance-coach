@@ -84,7 +84,7 @@ A batch of previews shown together may be confirmed once; each call still gets i
 
 **`edit_note`**: prose and tables only, by exact `old`/`new` text or one section by `heading`. It refuses any change to a task line (use `add_tasks` or `update_task`) and to frontmatter (use `set_frontmatter`).
 
-For creating projects, workstreams, and areas, harvesting finished workstreams, or archiving projects, hand off to the `organize-projects` agent and skill (`skills/organize-projects/tools.md`).
+For creating projects, workstreams, and areas, harvesting finished workstreams, or archiving projects, hand off to the `organize-projects` agent and skill (`skills/organizing/organize-projects/tools.md`).
 
 ## What no tool can do: the hand edit
 

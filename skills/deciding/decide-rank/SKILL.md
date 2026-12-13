@@ -2,7 +2,6 @@
 name: decide-rank
 description: Generate candidate options (books, tasks, plans, learning topics, or any choices) and rank them with Basal through the coach-mcp server. Obeys the loopback-only vault-context privacy policy and returns Basal's structured ranked list and calibrated scores. Use when the user asks "help me decide", "rank these options", "which book should I read next", "prioritize these tasks", "compare these plans", or wants Basal to score candidates.
 argument-hint: '[decision question or candidate list]'
-allowed-tools: mcp__coach-mcp__rank_decisions
 ---
 
 # Rank decisions with Basal

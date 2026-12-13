@@ -2,7 +2,7 @@
 
 Two-stage brownfield feature planning for `ai-coach`: facilitated discovery (Stage 1) followed by schema-driven GitHub Feature issue and optional brownfield PRD generation (Stage 2).
 
-Governed by [DEC-AIC-0068](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0068-extend-create-issue-with-a-two-stage-brownfield-new-feature-shaping-and-schema-driven-prd-workflow.md) (extending [DEC-AIC-0067](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0067-adopt-an-issue-first-planning-workflow-with-the-create-issue-multi-agent-skill-and-zero-bloat-screenshot-attachment.md)). Validated against [references/feature-prd-schema.md](references/feature-prd-schema.md).
+Governed by [DEC-AIC-0068](../../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0068-extend-create-issue-with-a-two-stage-brownfield-new-feature-shaping-and-schema-driven-prd-workflow.md) (extending [DEC-AIC-0067](../../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0067-adopt-an-issue-first-planning-workflow-with-the-create-issue-multi-agent-skill-and-zero-bloat-screenshot-attachment.md)). Validated against [references/feature-prd-schema.md](references/feature-prd-schema.md).
 
 ## Core Facilitator Rules
 

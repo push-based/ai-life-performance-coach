@@ -1,6 +1,6 @@
 # Organizing tools (`organizing` profile)
 
-These `life-vault` tools extend `skills/vault-planning/tools.md` for creating projects, workstreams, and areas, harvesting finished workstreams, and archiving completed projects.
+These `life-vault` tools extend `skills/planning/vault-planning/tools.md` for creating projects, workstreams, and areas, harvesting finished workstreams, and archiving completed projects.
 
 **`create_workstream`**: a new workstream in an active project, listed in its project note. Add its tasks after with `add_tasks`.
 

@@ -28,7 +28,7 @@
           "{workspaceRoot}/apps/*/README.md",
           "{workspaceRoot}/libs/*/*/README.md",
           "{workspaceRoot}/skills/README.md",
-          "{workspaceRoot}/skills/vault-planning/conventions.md",
+          "{workspaceRoot}/skills/planning/vault-planning/conventions.md",
           "{workspaceRoot}/reasonry/README.md",
           "{workspaceRoot}/reasonry/source/initiatives/ai-coach/decisions/*.md",
           {

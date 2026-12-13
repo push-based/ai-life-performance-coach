@@ -70,7 +70,7 @@ Several tasks for the same note go in one `add_tasks` call per heading or parent
 - **Habits**, a routine that is simply missed on a day it is not done (up at 6:00, a walk, reading): `add_habits {note, habits: [{text, rule}]}` into the habit's owner note, a habit workstream for a personal habit (rules.md). `rule` is `every day`, `every weekday`, `every weekend` or `every week on <days>`. It writes `- <text> 🔁 <rule>` under `## Habits`; the day plans then get a check for each due day. Change or end a habit with `edit_note` on its line. When the user says "make X a habit", ask which of the two it is only if it is unclear.
 - **An existing task** that should change (new date, size, a dependency) is `update_task`, not a new line.
 
-**Task note** (option 2): creating a standalone task note in a project or folder workstream uses the filing tools in the `organize-projects` agent (`skills/organize-projects/tools.md`). Use option 1 (`add_tasks` into the owner's note) for normal task batches, and hand off to `organize-projects` only when the batch genuinely needs its own note.
+**Task note** (option 2): creating a standalone task note in a project or folder workstream uses the filing tools in the `organize-projects` agent (`skills/organizing/organize-projects/tools.md`). Use option 1 (`add_tasks` into the owner's note) for normal task batches, and hand off to `organize-projects` only when the batch genuinely needs its own note.
 
 ## 4. Connect to goals
 

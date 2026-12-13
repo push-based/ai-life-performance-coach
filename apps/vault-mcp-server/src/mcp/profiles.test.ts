@@ -6,6 +6,7 @@ import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import type { Vault } from '@ai-coach/vault-application';
 import { profileFlag } from '../cli/serve.js';
 import { composeVault } from '../compose.js';
+import { resolveSkillFolder } from './agents.js';
 import {
   TOOL_PROFILE_NAMES,
   TOOL_PROFILES,
@@ -14,7 +15,7 @@ import {
 import { createVaultTools } from './registry.js';
 import { createVaultServer, serverInstructions } from './server.js';
 
-const SKILLS = join(import.meta.dirname, '../../../../skills');
+const REPO_ROOT = join(import.meta.dirname, '../../../..');
 const PLANNING_SKILLS = [
   'vault-planning',
   'plan-day',
@@ -64,7 +65,8 @@ async function listedTools(profile?: ToolProfile) {
 }
 
 function skillText(skill: string): string {
-  const folder = join(SKILLS, skill);
+  const folder = resolveSkillFolder(REPO_ROOT, skill);
+  if (!folder) throw new Error(`skill folder missing: ${skill}`);
   return readdirSync(folder)
     .filter((f) => f.endsWith('.md'))
     .map((f) => readFileSync(join(folder, f), 'utf8'))

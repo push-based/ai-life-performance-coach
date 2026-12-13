@@ -16,7 +16,7 @@ export const INCLUDE = [
   'apps/*/README.md',
   'libs/*/*/README.md',
   'skills/README.md',
-  'skills/vault-planning/conventions.md',
+  'skills/planning/vault-planning/conventions.md',
   'reasonry/README.md',
   `${ADR_DIR}/*.md`,
 ];
@@ -158,7 +158,7 @@ export function pageFor(path, frontMatter) {
   if (path === 'skills/README.md') {
     return { slug: '/planning', sidebar_label: 'Planning skills' };
   }
-  if (path === 'skills/vault-planning/conventions.md') {
+  if (path === 'skills/planning/vault-planning/conventions.md') {
     return {
       slug: '/planning/conventions',
       sidebar_label: 'The planning model',

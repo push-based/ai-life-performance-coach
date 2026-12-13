@@ -17,7 +17,7 @@ You plan by talking to an AI coding agent, such as Antigravity or Claude Code. T
    | Monthly | `YYYY-MM`                | `Plans/Templates/Monthly` | `Plans/Monthly` |
 
 4. Run `npm run coach -- init` once. It creates `Plans/` with a template for each kind of plan.
-5. Read [your planning rules](../../skills/vault-planning/rules.md) and change them to suit you, for example which work goes early in the week.
+5. Read [your planning rules](../../skills/planning/vault-planning/rules.md) and change them to suit you, for example which work goes early in the week.
 
 ## The pieces
 
@@ -157,5 +157,5 @@ Say "this workstream is done". The agent lists what in it could be reused: notes
 ## Where to go next
 
 - [Planning skills](../../skills/README.md): set-up details, every skill, your rules and troubleshooting.
-- [The planning model](../../skills/vault-planning/conventions.md): every task mark and plan section, in full.
+- [The planning model](../../skills/planning/vault-planning/conventions.md): every task mark and plan section, in full.
 - [The vault view](vault-view.md): your plans in the browser.
