@@ -51,7 +51,7 @@ import {
   createWorkstream,
   type CreateWorkstreamInput,
 } from '../planning/create-workstream.js';
-import type { HarvestPlan, PacketInput } from '../planning/harvest.js';
+import type { HarvestPacketInput, HarvestPlan } from '../planning/harvest.js';
 import type {
   PlanningOverview,
   PlanningOverviewOptions,
@@ -329,7 +329,7 @@ export interface Vault {
   harvestWorkstream(
     project: string,
     workstream: string,
-    packets: PacketInput[] | undefined,
+    packet: HarvestPacketInput | undefined,
     execute: boolean,
   ): Promise<HarvestResult>;
   plansView(span?: string, by?: string): Promise<PlansView | { error: string }>;

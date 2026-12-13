@@ -99,12 +99,12 @@ export function createPlanningSlice(
         period,
         today ?? localDate(rt.now()),
       ),
-    async harvestWorkstream(project, workstream, packets, execute) {
+    async harvestWorkstream(project, workstream, packet, execute) {
       const plan = harvestWorkstream(
         ...(await rt.snapshot()),
         project,
         workstream,
-        packets,
+        packet,
         localDate(rt.now()),
       );
       const { writes, updates: _updates, ...shown } = plan;
@@ -112,7 +112,7 @@ export function createPlanningSlice(
         execute &&
         !plan.errors.length &&
         !plan.collisions.length &&
-        plan.packets.length > 0;
+        plan.packet !== null;
       if (ok) await executeHarvest(store, plan);
       return { ...shown, contents: writes, executed: ok };
     },

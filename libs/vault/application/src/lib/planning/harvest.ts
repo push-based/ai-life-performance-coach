@@ -23,27 +23,61 @@ export type Candidate =
   | { kind: 'checklist'; path: string; section: string; items: number }
   | { kind: 'file'; path: string };
 
-export interface PacketInput {
-  title: string;
+export interface HarvestAssetDoc {
+  name: string;
+  how: string;
+}
 
-  text?: string;
+export interface HarvestTimelineStep {
+  when: string;
+  what: string;
+}
 
+export interface HarvestFilesInput {
+  banners?: string[];
+  eventPhotos?: string[];
+  speakerPhotos?: string[];
+  other?: string[];
+}
+
+export interface HarvestTasksInput {
   from?: string[];
+  lessons?: string[];
+  text?: string;
+}
+
+export interface HarvestPostsInput {
+  from?: string[];
+  text?: string;
+}
+
+export interface HarvestPacketInput {
+  name: string;
+  description: string;
+  reuseSteps?: string[];
+  timeline?: HarvestTimelineStep[];
+  assets?: HarvestAssetDoc[];
+  tasks?: HarvestTasksInput;
+  posts?: HarvestPostsInput;
+  files?: HarvestFilesInput;
 }
 
 export interface HarvestPlan {
   project: string;
   workstream: string;
   candidates: Candidate[];
-  packets: { title: string; path: string; files: string[] }[];
+  packet: {
+    name: string;
+    folder: string;
+    frontNote: string;
+    notes: string[];
+    files: string[];
+  } | null;
   errors: string[];
   warnings: string[];
   collisions: string[];
-
   writes: Record<string, string>;
-
   updates: Record<string, string>;
-
   copies: { from: string; to: string }[];
 }
 
@@ -51,6 +85,32 @@ const HEADING = /^(#{1,6})\s+(.+?)\s*#*\s*$/;
 const CHECKBOX = /^(\s*[-*+]\s+)\[(.)\]/;
 const SPACED_DATE = new RegExp(`\\s*${DATED_SIGNIFIER.source}`, 'gu');
 const SPACED_PRIORITY = new RegExp(`\\s*${PRIORITY_SIGNIFIER.source}`, 'gu');
+const WIKILINK_OR_EMBED = /(!?)\[\[([^\]|#]+)(#[^\]|]+)?(\|[^\]]+)?\]\]/g;
+
+const TRANSLITERATE: Record<string, string> = {
+  ł: 'l',
+  Ł: 'l',
+  đ: 'd',
+  Đ: 'd',
+  ø: 'o',
+  Ø: 'o',
+  ß: 'ss',
+};
+
+export function workstreamPrefix(workstream: string): string {
+  const withoutDate = workstream.replace(/\s+\d{4}-\d{2}-\d{2}$/, '').trim();
+  const base = withoutDate || workstream;
+  const ascii = base
+    .replace(/[łŁđĐøØß]/g, (c) => TRANSLITERATE[c] ?? c)
+    .normalize('NFKD')
+    .replace(/[^\p{ASCII}]/gu, '');
+  return (
+    ascii
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '') || 'workstream'
+  );
+}
 
 export function resetChecklist(text: string): string {
   return text
@@ -66,6 +126,10 @@ export function resetChecklist(text: string): string {
         .replace(/\s+$/, '');
     })
     .join('\n');
+}
+
+function stripLeadingH1(text: string): string {
+  return text.replace(/^\s*#\s+[^\n]+(?:\n+|$)/, '').trim();
 }
 
 function sections(body: string): { heading: string; text: string }[] {
@@ -103,19 +167,153 @@ function filesIn(tree: VaultTree, folder: string): string[] {
   return out;
 }
 
+function shortestUniquePathLink(
+  allNotePaths: string[],
+  targetPath: string,
+): string {
+  const noExt = targetPath.endsWith('.md')
+    ? targetPath.slice(0, -3)
+    : targetPath;
+  const parts = noExt.split('/');
+  for (let len = 2; len <= parts.length; len++) {
+    const suffix = parts.slice(-len).join('/');
+    const suffixMd = `${suffix}.md`.toLowerCase();
+    const matches = allNotePaths.filter((p) => {
+      const lower = p.toLowerCase();
+      return lower === suffixMd || lower.endsWith(`/${suffixMd}`);
+    });
+    if (matches.length === 1 && matches[0] === targetPath) return suffix;
+  }
+  return noExt;
+}
+
+interface CopiedFile {
+  from: string;
+  to: string;
+  prefixed: string;
+  category: 'banners' | 'eventPhotos' | 'speakerPhotos' | 'other';
+}
+
+function buildPacketFrontmatter(
+  projectName: string,
+  wsFrontmatter: string,
+  today: string,
+): string[] {
+  return [
+    '---',
+    `type: ${PACKET_TYPE}`,
+    `project: "[[${projectName}]]"`,
+    `workstream: "${wsFrontmatter}"`,
+    `harvested: ${today}`,
+    '---',
+  ];
+}
+
+function findCopiedFile(
+  rawTarget: string,
+  wsPath: string,
+  copiedByPath: Map<string, CopiedFile>,
+  copiedByBase: Map<string, CopiedFile[]>,
+): CopiedFile | undefined {
+  const cleaned = rawTarget.trim().replace(/^\/+/, '');
+  const exact =
+    copiedByPath.get(cleaned) ?? copiedByPath.get(posix.join(wsPath, cleaned));
+  if (exact) return exact;
+  if (!cleaned.includes('/')) {
+    const list = copiedByBase.get(cleaned.toLowerCase()) ?? [];
+    if (list.length === 1) return list[0];
+  } else {
+    const lower = cleaned.toLowerCase();
+    const suffixMatches = [...copiedByPath.values()].filter((c) =>
+      c.from.toLowerCase().endsWith(`/${lower}`),
+    );
+    if (suffixMatches.length === 1) return suffixMatches[0];
+  }
+  return undefined;
+}
+
+function rewriteNoteContent(
+  text: string,
+  srcNotePath: string,
+  opts: {
+    mode: 'packet' | 'source';
+    wsPath: string;
+    resolver: ReturnType<typeof noteResolver>;
+    allPostPaths: string[];
+    postCountByName: Map<string, number>;
+    newBasenames: Set<string>;
+    sourceToPacketNote: Map<string, string>;
+    copiedByPath: Map<string, CopiedFile>;
+    copiedByBase: Map<string, CopiedFile[]>;
+  },
+): string {
+  return text.replace(
+    WIKILINK_OR_EMBED,
+    (
+      match,
+      bang: string,
+      rawTarget: string,
+      heading: string | undefined,
+      alias: string | undefined,
+    ) => {
+      const target = rawTarget.trim();
+      const headingPart = heading ?? '';
+      const aliasPart = alias ?? '';
+
+      if (opts.mode === 'packet') {
+        const copied = findCopiedFile(
+          target,
+          opts.wsPath,
+          opts.copiedByPath,
+          opts.copiedByBase,
+        );
+        if (copied)
+          return `${bang}[[${copied.prefixed}${headingPart}${aliasPart}]]`;
+      }
+
+      if (bang === '!') return match;
+
+      const resolved = opts.resolver.resolve(srcNotePath, {
+        kind: 'wikilink',
+        target,
+      });
+      if (!resolved) return match;
+
+      const desired =
+        opts.mode === 'packet'
+          ? (opts.sourceToPacketNote.get(resolved) ?? resolved)
+          : resolved;
+      const baseKey = posix.basename(desired, '.md').toLowerCase();
+      const ambiguous = (opts.postCountByName.get(baseKey) ?? 0) > 1;
+      const redirected =
+        opts.mode === 'packet' && opts.sourceToPacketNote.has(resolved);
+
+      if (opts.mode === 'source' && !opts.newBasenames.has(baseKey))
+        return match;
+      if (!redirected && (target.includes('/') || !ambiguous)) return match;
+
+      const linkPath = ambiguous
+        ? shortestUniquePathLink(opts.allPostPaths, desired)
+        : posix.basename(desired, '.md');
+      const displayAlias = aliasPart || `|${target}`;
+      return `[[${linkPath}${headingPart}${displayAlias}]]`;
+    },
+  );
+}
+
 export function harvestWorkstream(
   tree: VaultTree,
   notes: VaultNote[],
   project: string,
   workstream: string,
-  packets: PacketInput[] | undefined,
+  packet: HarvestPacketInput | undefined,
   today: string,
 ): HarvestPlan {
   const out: HarvestPlan = {
     project,
     workstream,
     candidates: [],
-    packets: [],
+    packet: null,
     errors: [],
     warnings: [],
     collisions: [],
@@ -169,9 +367,195 @@ export function harvestWorkstream(
   if (isFolder)
     for (const f of filesIn(tree, ws.path))
       out.candidates.push({ kind: 'file', path: f });
-  if (!packets?.length) return out;
+  if (!packet) return out;
 
-  const folder = posix.join(pr.folder, PACKETS_FOLDER);
+  const safePacketName = safeName(packet.name);
+  if (!safePacketName) {
+    out.errors.push(
+      `packet "${packet.name}": the name is empty once characters Obsidian forbids are removed`,
+    );
+    return out;
+  }
+  if (!packet.description?.trim()) {
+    out.errors.push(
+      `packet "${packet.name}": provide a description of what it is for and when to reuse it`,
+    );
+    return out;
+  }
+
+  const packetFolder = posix.join(pr.folder, PACKETS_FOLDER, safePacketName);
+  const frontNotePath = posix.join(packetFolder, `${safePacketName}.md`);
+  const tasksPath = posix.join(packetFolder, 'tasks.md');
+  const postsPath = posix.join(packetFolder, 'posts.md');
+
+  const targets = new Set<string>();
+  const claim = (to: string) => {
+    if (tree.exists(to) || targets.has(to)) {
+      out.collisions.push(to);
+      return false;
+    }
+    targets.add(to);
+    return true;
+  };
+
+  if (tree.exists(packetFolder)) out.collisions.push(packetFolder);
+
+  const inWorkstream = (path: string) =>
+    isFolder ? path.startsWith(`${ws.path}/`) : path === ws.path;
+
+  const prefix = workstreamPrefix(ws.name);
+  const copiedFiles: CopiedFile[] = [];
+  const copiedByPath = new Map<string, CopiedFile>();
+  const copiedByBase = new Map<string, CopiedFile[]>();
+
+  const fileGroups: {
+    category: CopiedFile['category'];
+    subfolder: string;
+    sources: string[];
+  }[] = [
+    {
+      category: 'banners',
+      subfolder: 'banners',
+      sources: packet.files?.banners ?? [],
+    },
+    {
+      category: 'eventPhotos',
+      subfolder: 'photos/event',
+      sources: packet.files?.eventPhotos ?? [],
+    },
+    {
+      category: 'speakerPhotos',
+      subfolder: 'photos/speakers',
+      sources: packet.files?.speakerPhotos ?? [],
+    },
+    {
+      category: 'other',
+      subfolder: 'assets',
+      sources: packet.files?.other ?? [],
+    },
+  ];
+
+  for (const group of fileGroups) {
+    for (const src of group.sources) {
+      if (!inWorkstream(src)) {
+        out.errors.push(
+          `packet "${packet.name}": ${src} is not in the workstream ${workstream}`,
+        );
+        continue;
+      }
+      if (!tree.exists(src) || !tree.isFile(src)) {
+        out.errors.push(`packet "${packet.name}": no file ${src}`);
+        continue;
+      }
+      const base = posix.basename(src);
+      const prefixed = base.toLowerCase().startsWith(`${prefix}-`)
+        ? base
+        : `${prefix}-${base}`;
+      const to = posix.join(packetFolder, group.subfolder, prefixed);
+      const existing = out.copies.find((c) => c.to === to);
+      if (!existing) {
+        if (claim(to)) out.copies.push({ from: src, to });
+      } else if (existing.from !== src) {
+        out.collisions.push(to);
+        continue;
+      }
+      const entry: CopiedFile = {
+        from: src,
+        to,
+        prefixed,
+        category: group.category,
+      };
+      copiedFiles.push(entry);
+      copiedByPath.set(src, entry);
+      const baseKey = base.toLowerCase();
+      copiedByBase.set(baseKey, [...(copiedByBase.get(baseKey) ?? []), entry]);
+    }
+  }
+
+  interface ExtractedPart {
+    srcPath: string;
+    heading: string | null;
+    text: string;
+  }
+
+  const extractParts = (refs: string[], reset: boolean): ExtractedPart[] => {
+    const parts: ExtractedPart[] = [];
+    for (const ref of refs) {
+      const [src, section] = ref.split('#');
+      if (!inWorkstream(src)) {
+        out.errors.push(
+          `packet "${packet.name}": ${src} is not in the workstream ${workstream}`,
+        );
+        continue;
+      }
+      const n = byPath.get(src);
+      if (!n) {
+        out.errors.push(`packet "${packet.name}": no note ${src}`);
+        continue;
+      }
+      if (section) {
+        const part = sections(n.body).find(
+          (s) => s.heading.toLowerCase() === section.trim().toLowerCase(),
+        );
+        if (!part) {
+          out.errors.push(
+            `packet "${packet.name}": no section "${section}" in ${src}`,
+          );
+          continue;
+        }
+        parts.push({
+          srcPath: src,
+          heading: part.heading,
+          text: reset ? resetChecklist(part.text) : part.text,
+        });
+      } else {
+        const body = stripLeadingH1(n.body);
+        parts.push({
+          srcPath: src,
+          heading: refs.length > 1 ? n.title : null,
+          text: reset ? resetChecklist(body) : body,
+        });
+      }
+    }
+    return parts;
+  };
+
+  const hasTasks = Boolean(
+    packet.tasks?.from?.length ||
+    packet.tasks?.lessons?.length ||
+    packet.tasks?.text?.trim(),
+  );
+  const hasPosts = Boolean(
+    packet.posts?.from?.length || packet.posts?.text?.trim(),
+  );
+
+  const taskParts = extractParts(packet.tasks?.from ?? [], true);
+  const postParts = extractParts(packet.posts?.from ?? [], false);
+
+  const sourceToPacketNote = new Map<string, string>();
+  for (const ref of packet.tasks?.from ?? []) {
+    const [src] = ref.split('#');
+    if (byPath.has(src)) sourceToPacketNote.set(src, tasksPath);
+  }
+  for (const ref of packet.posts?.from ?? []) {
+    const [src] = ref.split('#');
+    if (byPath.has(src)) sourceToPacketNote.set(src, postsPath);
+  }
+
+  const newNotePaths = [
+    frontNotePath,
+    ...(hasTasks ? [tasksPath] : []),
+    ...(hasPosts ? [postsPath] : []),
+  ];
+  const newBasenames = new Set(
+    newNotePaths.map((pth) => posix.basename(pth, '.md').toLowerCase()),
+  );
+  const allPostPaths = [...notes.map((n) => n.path), ...newNotePaths];
+  const postCountByName = new Map<string, number>();
+  for (const pth of allPostPaths) {
+    const k = posix.basename(pth, '.md').toLowerCase();
+    postCountByName.set(k, (postCountByName.get(k) ?? 0) + 1);
+  }
 
   const resolver = noteResolver(notes);
   const linkTo = (note: string | null, name: string) => {
@@ -186,101 +570,212 @@ export function harvestWorkstream(
   const projectLink = linkTo(pr.note, pr.name);
   const wsLink = linkTo(ws.note, ws.name);
   const wsFrontmatter = ws.note ? wsLink : `[[${ws.name}]]`;
-  const inWorkstream = (path: string) =>
-    isFolder ? path.startsWith(`${ws.path}/`) : path === ws.path;
-  const targets = new Set<string>();
-  const claim = (to: string) => {
-    if (tree.exists(to) || targets.has(to)) {
-      out.collisions.push(to);
-      return false;
-    }
-    targets.add(to);
-    return true;
+  const frontmatter = buildPacketFrontmatter(pr.name, wsFrontmatter, today);
+
+  const linkToPacketNote = (notePath: string, label: string) => {
+    const baseKey = posix.basename(notePath, '.md').toLowerCase();
+    const target =
+      (postCountByName.get(baseKey) ?? 0) > 1
+        ? shortestUniquePathLink(allPostPaths, notePath)
+        : posix.basename(notePath, '.md');
+    return `[[${target}|${label}]]`;
   };
 
-  for (const k of packets) {
-    const name = safeName(k.title);
-    if (!name) {
-      out.errors.push(
-        `packet "${k.title}": the title is empty once characters Obsidian forbids are removed`,
-      );
-      continue;
-    }
-    if (!k.text?.trim() && !k.from?.length) {
-      out.errors.push(
-        `packet "${k.title}": give it text, or what it is built from`,
-      );
-      continue;
-    }
-    const path = posix.join(folder, `${name}.md`);
-    const body: string[] = [];
-    const files: string[] = [];
-    for (const ref of k.from ?? []) {
-      const [src, section] = ref.split('#');
-      if (!inWorkstream(src)) {
-        out.errors.push(
-          `packet "${k.title}": ${src} is not in the workstream ${workstream}`,
-        );
-        continue;
-      }
-      const n = byPath.get(src);
-      if (n) {
-        const part = section
-          ? sections(n.body).find(
-              (s) => s.heading.toLowerCase() === section.trim().toLowerCase(),
-            )
-          : { heading: n.title, text: n.body.trim() };
-        if (!part) {
-          out.errors.push(
-            `packet "${k.title}": no section "${section}" in ${src}`,
-          );
-          continue;
-        }
-        body.push(`## ${part.heading}`, '', resetChecklist(part.text), '');
-      } else if (tree.exists(src) && tree.isFile(src)) {
-        const to = posix.join(folder, posix.basename(src));
+  const writtenNotes: string[] = [];
 
-        const shared = out.copies.find((c) => c.to === to);
-        if (!shared) {
-          if (claim(to)) out.copies.push({ from: src, to });
-        } else if (shared.from !== src) out.collisions.push(to);
-        files.push(to);
-        body.push(`![[${posix.basename(src)}]]`, '');
-      } else out.errors.push(`packet "${k.title}": no note or file ${src}`);
+  if (hasTasks && claim(tasksPath)) {
+    const lines: string[] = [...frontmatter, `# ${packet.name} — Tasks`, ''];
+    if (packet.tasks?.text?.trim()) lines.push(packet.tasks.text.trim(), '');
+    for (const part of taskParts) {
+      const rewritten = rewriteNoteContent(part.text, part.srcPath, {
+        mode: 'packet',
+        wsPath: ws.path,
+        resolver,
+        allPostPaths,
+        postCountByName,
+        newBasenames,
+        sourceToPacketNote,
+        copiedByPath,
+        copiedByBase,
+      });
+      if (part.heading) lines.push(`## ${part.heading}`, '');
+      if (rewritten) lines.push(rewritten, '');
     }
-    if (!claim(path)) continue;
-    out.writes[path] = [
-      '---',
-      `type: ${PACKET_TYPE}`,
-      `project: "[[${pr.name}]]"`,
-      `workstream: "${wsFrontmatter}"`,
-      `harvested: ${today}`,
-      '---',
-      `# ${k.title}`,
+    if (packet.tasks?.lessons?.length) {
+      lines.push('## Lessons for next time', '');
+      for (const lesson of packet.tasks.lessons) {
+        const cleaned = lesson.trim().replace(/^-\s*\[.\]\s*/, '');
+        if (cleaned) lines.push(`- [ ] ${cleaned}`);
+      }
+      lines.push('');
+    }
+    out.writes[tasksPath] = `${lines.join('\n').replace(/\n+$/, '')}\n`;
+    writtenNotes.push(tasksPath);
+  }
+
+  if (hasPosts && claim(postsPath)) {
+    const lines: string[] = [...frontmatter, `# ${packet.name} — Posts`, ''];
+    if (packet.posts?.text?.trim()) lines.push(packet.posts.text.trim(), '');
+    for (const part of postParts) {
+      const rewritten = rewriteNoteContent(part.text, part.srcPath, {
+        mode: 'packet',
+        wsPath: ws.path,
+        resolver,
+        allPostPaths,
+        postCountByName,
+        newBasenames,
+        sourceToPacketNote,
+        copiedByPath,
+        copiedByBase,
+      });
+      if (part.heading) lines.push(`## ${part.heading}`, '');
+      if (rewritten) lines.push(rewritten, '');
+    }
+    out.writes[postsPath] = `${lines.join('\n').replace(/\n+$/, '')}\n`;
+    writtenNotes.push(postsPath);
+  }
+
+  const tocRows: [string, string][] = [];
+  if (hasTasks)
+    tocRows.push([
+      linkToPacketNote(tasksPath, 'tasks.md'),
+      'Reset checklist and lessons for next time',
+    ]);
+  if (hasPosts)
+    tocRows.push([
+      linkToPacketNote(postsPath, 'posts.md'),
+      'Reusable post and announcement texts',
+    ]);
+  const banners = copiedFiles.filter((f) => f.category === 'banners');
+  const eventPhotos = copiedFiles.filter((f) => f.category === 'eventPhotos');
+  const speakerPhotos = copiedFiles.filter(
+    (f) => f.category === 'speakerPhotos',
+  );
+  const otherFiles = copiedFiles.filter((f) => f.category === 'other');
+  if (banners.length)
+    tocRows.push([
+      '`banners/`',
+      `${banners.length} banner example${banners.length === 1 ? '' : 's'}`,
+    ]);
+  if (eventPhotos.length)
+    tocRows.push([
+      '`photos/event/`',
+      `${eventPhotos.length} event photo example${eventPhotos.length === 1 ? '' : 's'}`,
+    ]);
+  if (speakerPhotos.length)
+    tocRows.push([
+      '`photos/speakers/`',
+      `${speakerPhotos.length} speaker photo example${speakerPhotos.length === 1 ? '' : 's'}`,
+    ]);
+  if (otherFiles.length)
+    tocRows.push([
+      '`assets/`',
+      `${otherFiles.length} supporting file${otherFiles.length === 1 ? '' : 's'}`,
+    ]);
+
+  if (claim(frontNotePath)) {
+    const lines: string[] = [
+      ...frontmatter,
+      `# ${packet.name}`,
       '',
       `From ${projectLink} → ${wsLink}.`,
       '',
-      ...(k.text?.trim() ? [k.text.trim(), ''] : []),
-      ...body,
-    ]
-      .join('\n')
-      .replace(/\n+$/, '\n');
-    out.packets.push({ title: k.title, path, files });
+      packet.description.trim(),
+      '',
+    ];
+
+    if (packet.reuseSteps?.length) {
+      lines.push('## How to reuse', '');
+      packet.reuseSteps.forEach((step, idx) => {
+        if (step.trim()) lines.push(`${idx + 1}. ${step.trim()}`);
+      });
+      lines.push('');
+    }
+
+    if (packet.timeline?.length) {
+      lines.push('## Timeline', '', '| When | What |', '| --- | --- |');
+      for (const step of packet.timeline) {
+        lines.push(`| ${step.when.trim()} | ${step.what.trim()} |`);
+      }
+      lines.push('');
+    }
+
+    if (packet.assets?.length) {
+      lines.push('## How assets were made', '');
+      for (const asset of packet.assets) {
+        lines.push(`- **${asset.name.trim()}**: ${asset.how.trim()}`);
+      }
+      lines.push('');
+    }
+
+    if (tocRows.length) {
+      lines.push('## Contents', '', '| Item | Holds |', '| --- | --- |');
+      for (const [item, holds] of tocRows) {
+        lines.push(`| ${item} | ${holds} |`);
+      }
+      lines.push('');
+    }
+
+    if (banners.length) {
+      lines.push('## Banners', '');
+      for (const b of banners) {
+        lines.push(`![[${b.prefixed}]]`, '');
+      }
+    }
+
+    out.writes[frontNotePath] = `${lines.join('\n').replace(/\n+$/, '')}\n`;
+    writtenNotes.unshift(frontNotePath);
   }
-  if (!out.packets.length && !out.errors.length)
-    out.warnings.push('no packet written');
-  if (
-    out.packets.length &&
-    !out.errors.length &&
-    !out.collisions.length &&
-    ws.note
-  ) {
-    const statusEdit = setFrontmatter(tree, notes, ws.note, {
-      status: 'migrated',
-    });
-    if (statusEdit.writes[ws.note])
-      out.updates[ws.note] = statusEdit.writes[ws.note];
+
+  if (!out.errors.length && !out.collisions.length) {
+    out.packet = {
+      name: packet.name,
+      folder: packetFolder,
+      frontNote: frontNotePath,
+      notes: writtenNotes,
+      files: out.copies.map((c) => c.to),
+    };
+
+    for (const srcPath of ws.notes) {
+      const original = tree.text(srcPath);
+      const rewritten = rewriteNoteContent(original, srcPath, {
+        mode: 'source',
+        wsPath: ws.path,
+        resolver,
+        allPostPaths,
+        postCountByName,
+        newBasenames,
+        sourceToPacketNote,
+        copiedByPath,
+        copiedByBase,
+      });
+      if (rewritten !== original) out.updates[srcPath] = rewritten;
+    }
+
+    if (ws.note) {
+      const baseText = out.updates[ws.note] ?? tree.text(ws.note);
+      const statusEdit = setFrontmatter(tree, notes, ws.note, {
+        status: 'migrated',
+      });
+      if (statusEdit.writes[ws.note]) {
+        if (out.updates[ws.note]) {
+          const fmMatch = statusEdit.writes[ws.note].match(
+            /^---\r?\n[\s\S]*?\r?\n---\r?\n?/,
+          );
+          const bodyMatch = baseText.replace(
+            /^---\r?\n[\s\S]*?\r?\n---\r?\n?/,
+            '',
+          );
+          out.updates[ws.note] = fmMatch
+            ? `${fmMatch[0]}${bodyMatch}`
+            : statusEdit.writes[ws.note];
+        } else {
+          out.updates[ws.note] = statusEdit.writes[ws.note];
+        }
+      }
+    }
   }
+
   return out;
 }
 
