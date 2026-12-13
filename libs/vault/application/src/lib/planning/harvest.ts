@@ -14,6 +14,7 @@ import {
 import type { NoteStore } from '../ports/note-store.js';
 import { setFrontmatter } from '../shared/frontmatter.js';
 import { safeName } from '../shared/names.js';
+import { wikilinkTo } from './task-line-editor.js';
 
 export const PACKET_TYPE = 'intermediate-packet';
 
@@ -175,16 +176,16 @@ export function harvestWorkstream(
   const resolver = noteResolver(notes);
   const linkTo = (note: string | null, name: string) => {
     if (!note) return name;
-    const bare = posix.basename(note, '.md');
-    if (resolver.resolve(note, { kind: 'wikilink', target: bare }) === note)
-      return bare === name ? `[[${bare}]]` : `[[${bare}|${name}]]`;
-    out.warnings.push(
-      `${bare} names more than one note, so the packet links ${note} by path; that link breaks when the project is archived`,
-    );
-    return `[[${note.slice(0, -3)}|${name}]]`;
+    const link = wikilinkTo(resolver, note, note);
+    if (link === `[[${note.slice(0, -3)}|${name}]]`)
+      out.warnings.push(
+        `${name} names more than one note, so the packet links ${note} by path; that link breaks when the project is archived`,
+      );
+    return link;
   };
   const projectLink = linkTo(pr.note, pr.name);
   const wsLink = linkTo(ws.note, ws.name);
+  const wsFrontmatter = ws.note ? wsLink : `[[${ws.name}]]`;
   const inWorkstream = (path: string) =>
     isFolder ? path.startsWith(`${ws.path}/`) : path === ws.path;
   const targets = new Set<string>();
@@ -252,7 +253,7 @@ export function harvestWorkstream(
       '---',
       `type: ${PACKET_TYPE}`,
       `project: "[[${pr.name}]]"`,
-      `workstream: "[[${ws.name}]]"`,
+      `workstream: "${wsFrontmatter}"`,
       `harvested: ${today}`,
       '---',
       `# ${k.title}`,

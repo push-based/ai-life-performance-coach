@@ -292,6 +292,69 @@ describe('harvest_workstream links', () => {
       'From [[1.Projects/Expo2026/Expo2026|Expo2026]] → [[Workshops]].',
     );
   });
+
+  it('links a folder workstream by Workstreams/<Name>/tasks with its name as alias in frontmatter and body', async () => {
+    seed();
+    put(`${WS}/Marketing/tasks.md`, '---\nstatus: done\n---\n# Marketing\n');
+    put(
+      `${WS}/Sponsors/tasks.md`,
+      '---\nstatus: in-progress\n---\n# Sponsors\n',
+    );
+    const vault = createVault(dir, { now: () => new Date(2026, 10, 30, 12) });
+    const r = await vault.harvestWorkstream(
+      'Expo2026',
+      'Marketing',
+      [
+        {
+          title: 'Poster checklist',
+          from: [`${WS}/Marketing/Items.md#Posters`],
+        },
+      ],
+      true,
+    );
+    expect(r.errors).toEqual([]);
+    expect(r.warnings).toEqual([]);
+    const path = '1.Projects/Expo2026/Intermediate Packets/Poster checklist.md';
+    const content = read(path);
+    expect(content).toContain(
+      'workstream: "[[Workstreams/Marketing/tasks|Marketing]]"',
+    );
+    expect(content).toContain(
+      'From [[Expo2026]] → [[Workstreams/Marketing/tasks|Marketing]].',
+    );
+    const graph = buildVaultGraph(await scanVault(dir));
+    expect(graph.unresolved.filter((u) => u.source === path)).toEqual([]);
+    expect(
+      graph.edges.filter((e) => e.source === path).map((e) => e.target),
+    ).toEqual(['1.Projects/Expo2026/Expo2026.md', `${WS}/Marketing/tasks.md`]);
+  });
+
+  it('links a folder workstream by full path when another project shares its name', async () => {
+    seed();
+    put(`${WS}/Marketing/tasks.md`, '---\nstatus: done\n---\n# Marketing\n');
+    put(
+      '1.Projects/Alpha/Workstreams/Marketing/tasks.md',
+      '---\nstatus: in-progress\n---\n# Marketing\n',
+    );
+    const r = harvestWorkstream(
+      ...(await snapshot(dir)),
+      'Expo2026',
+      'Marketing',
+      [{ title: 'Poster checklist', text: 'Reuse the poster template.' }],
+      '2026-11-30',
+    );
+    const written =
+      r.writes['1.Projects/Expo2026/Intermediate Packets/Poster checklist.md'];
+    expect(r.warnings).toEqual([
+      `Marketing names more than one note, so the packet links ${WS}/Marketing/tasks.md by path; that link breaks when the project is archived`,
+    ]);
+    expect(written).toContain(
+      `workstream: "[[${WS}/Marketing/tasks|Marketing]]"`,
+    );
+    expect(written).toContain(
+      `From [[Expo2026]] → [[${WS}/Marketing/tasks|Marketing]].`,
+    );
+  });
 });
 
 describe('archive_project with Intermediate Packets (Decision 13)', () => {
