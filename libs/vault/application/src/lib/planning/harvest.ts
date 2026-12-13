@@ -40,32 +40,40 @@ export interface HarvestFilesInput {
   other?: string[];
 }
 
+export type HarvestMode = 'create' | 'update';
+
 export interface HarvestTasksInput {
   from?: string[];
   lessons?: string[];
   text?: string;
+  remove?: string[];
 }
 
 export interface HarvestPostsInput {
   from?: string[];
   text?: string;
+  remove?: string[];
 }
 
 export interface HarvestPacketInput {
+  mode?: HarvestMode;
   name: string;
-  description: string;
+  description?: string;
   reuseSteps?: string[];
   timeline?: HarvestTimelineStep[];
   assets?: HarvestAssetDoc[];
   tasks?: HarvestTasksInput;
   posts?: HarvestPostsInput;
   files?: HarvestFilesInput;
+  removeFiles?: string[];
+  removeNotes?: string[];
 }
 
 export interface HarvestPlan {
   project: string;
   workstream: string;
   candidates: Candidate[];
+  existingPackets: string[];
   packet: {
     name: string;
     folder: string;
@@ -79,6 +87,7 @@ export interface HarvestPlan {
   writes: Record<string, string>;
   updates: Record<string, string>;
   copies: { from: string; to: string }[];
+  deletes: string[];
 }
 
 const HEADING = /^(#{1,6})\s+(.+?)\s*#*\s*$/;
@@ -209,6 +218,211 @@ function buildPacketFrontmatter(
   ];
 }
 
+function setFrontmatterKey(
+  content: string,
+  key: string,
+  value: string,
+): string {
+  const m = content.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);
+  if (!m) return content;
+  const nl = content.includes('\r\n') ? '\r\n' : '\n';
+  const lines = m[1].split(/\r?\n/);
+  const idx = lines.findIndex((l) => new RegExp(`^${key}\\s*:`).test(l));
+  const nextLine = `${key}: ${value}`;
+  if (idx >= 0) lines[idx] = nextLine;
+  else lines.push(nextLine);
+  return `---${nl}${lines.join(nl)}${nl}---${nl}${content.slice(m[0].length)}`;
+}
+
+function removeMatchingLines(
+  content: string,
+  needles: string[],
+  noteLabel: string,
+  packetName: string,
+  errors: string[],
+): string {
+  if (!needles.length) return content;
+  const fmMatch = content.match(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/);
+  const fm = fmMatch ? fmMatch[0] : '';
+  let bodyLines = content.slice(fm.length).split('\n');
+  for (const raw of needles) {
+    const needle = raw.trim().toLowerCase();
+    if (!needle) continue;
+    const before = bodyLines.length;
+    bodyLines = bodyLines.filter(
+      (l) => !l.trim().toLowerCase().includes(needle),
+    );
+    if (bodyLines.length === before) {
+      errors.push(
+        `packet "${packetName}": "${raw.trim()}" not found in ${noteLabel}`,
+      );
+    }
+  }
+  const collapsed = bodyLines
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .replace(/\n+$/, '');
+  return `${fm}${collapsed}\n`;
+}
+
+function removeFileEmbeds(content: string, filenames: string[]): string {
+  if (!filenames.length) return content;
+  const targets = new Set(filenames.map((f) => f.toLowerCase()));
+  const out: string[] = [];
+  for (const line of content.split('\n')) {
+    const standalone = line
+      .trim()
+      .match(/^!\[\[([^\]|#]+)(?:#[^\]|]+)?(?:\|[^\]]+)?\]\]$/);
+    if (
+      standalone &&
+      targets.has(posix.basename(standalone[1].trim()).toLowerCase())
+    )
+      continue;
+    const cleaned = line
+      .replace(
+        /\s*!\[\[([^\]|#]+)(?:#[^\]|]+)?(?:\|[^\]]+)?\]\]/g,
+        (m, raw: string) =>
+          targets.has(posix.basename(raw.trim()).toLowerCase()) ? '' : m,
+      )
+      .replace(/ {2,}/g, ' ')
+      .replace(/\s+$/, '');
+    out.push(cleaned);
+  }
+  return `${out
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .replace(/\n+$/, '')}\n`;
+}
+
+function appendToSection(
+  content: string,
+  heading: string,
+  linesToAdd: string[],
+  headerLines: string[] = [],
+  blankBetween = false,
+): string {
+  if (!linesToAdd.length) return content;
+  const all = content.replace(/\n+$/, '').split('\n');
+  const at = all.findIndex(
+    (l) =>
+      /^##\s+/.test(l) &&
+      l
+        .replace(/^##\s+/, '')
+        .trim()
+        .toLowerCase() === heading.toLowerCase(),
+  );
+  if (at < 0) {
+    const block = [
+      `## ${heading}`,
+      '',
+      ...headerLines,
+      ...(blankBetween
+        ? linesToAdd.flatMap((x) => [x, '']).slice(0, -1)
+        : linesToAdd),
+    ];
+    return `${all.join('\n')}\n\n${block.join('\n')}\n`;
+  }
+  let end = all.findIndex((l, i) => i > at && /^#{1,2}\s+/.test(l));
+  if (end < 0) end = all.length;
+  let last = end - 1;
+  while (last > at && all[last].trim() === '') last--;
+  const before = all.slice(0, last + 1);
+  const after = all.slice(last + 1);
+  const insert = blankBetween ? linesToAdd.flatMap((x) => ['', x]) : linesToAdd;
+  return `${[...before, ...insert, ...after].join('\n').replace(/\n+$/, '')}\n`;
+}
+
+function replaceSection(
+  content: string,
+  heading: string,
+  bodyLines: string[],
+): string {
+  const all = content.replace(/\n+$/, '').split('\n');
+  const at = all.findIndex(
+    (l) =>
+      /^##\s+/.test(l) &&
+      l
+        .replace(/^##\s+/, '')
+        .trim()
+        .toLowerCase() === heading.toLowerCase(),
+  );
+  if (at < 0) {
+    if (!bodyLines.length) return content;
+    return `${all.join('\n')}\n\n## ${heading}\n\n${bodyLines.join('\n')}\n`;
+  }
+  let end = all.findIndex((l, i) => i > at && /^#{1,2}\s+/.test(l));
+  if (end < 0) end = all.length;
+  const before = all.slice(0, at);
+  const after = all.slice(end);
+  if (!bodyLines.length) {
+    return `${[...before, ...after]
+      .join('\n')
+      .replace(/\n{3,}/g, '\n\n')
+      .replace(/\n+$/, '')}\n`;
+  }
+  const section = [
+    `## ${heading}`,
+    '',
+    ...bodyLines,
+    ...(after.length ? [''] : []),
+  ];
+  return `${[...before, ...section, ...after].join('\n').replace(/\n+$/, '')}\n`;
+}
+
+function appendUpdateProvenance(content: string, line: string): string {
+  const all = content.replace(/\n+$/, '').split('\n');
+  let anchor = -1;
+  for (let i = 0; i < all.length; i++) {
+    if (/^(From |Updated from )/.test(all[i])) anchor = i;
+    else if (/^##\s+/.test(all[i])) break;
+  }
+  if (anchor < 0) return content;
+  if (all.slice(0, anchor + 1).includes(line)) return content;
+  all.splice(anchor + 1, 0, line);
+  return `${all.join('\n')}\n`;
+}
+
+function replaceDescriptionParagraph(
+  content: string,
+  description: string,
+): string {
+  const all = content.replace(/\n+$/, '').split('\n');
+  let provEnd = -1;
+  let firstH2 = all.length;
+  for (let i = 0; i < all.length; i++) {
+    if (/^(From |Updated from )/.test(all[i])) provEnd = i;
+    if (/^##\s+/.test(all[i])) {
+      firstH2 = i;
+      break;
+    }
+  }
+  if (provEnd < 0) return content;
+  const before = all.slice(0, provEnd + 1);
+  const after = all.slice(firstH2);
+  return `${[...before, '', description.trim(), ...(after.length ? ['', ...after] : [])].join('\n')}\n`;
+}
+
+function nextNumberedIndex(content: string, heading: string): number {
+  const all = content.split('\n');
+  const at = all.findIndex(
+    (l) =>
+      /^##\s+/.test(l) &&
+      l
+        .replace(/^##\s+/, '')
+        .trim()
+        .toLowerCase() === heading.toLowerCase(),
+  );
+  if (at < 0) return 1;
+  let end = all.findIndex((l, i) => i > at && /^#{1,2}\s+/.test(l));
+  if (end < 0) end = all.length;
+  let max = 0;
+  for (let i = at + 1; i < end; i++) {
+    const m = all[i].match(/^\s*(\d+)\.\s+/);
+    if (m) max = Math.max(max, Number(m[1]));
+  }
+  return max + 1;
+}
+
 function findCopiedFile(
   rawTarget: string,
   wsPath: string,
@@ -313,6 +527,7 @@ export function harvestWorkstream(
     project,
     workstream,
     candidates: [],
+    existingPackets: [],
     packet: null,
     errors: [],
     warnings: [],
@@ -320,6 +535,7 @@ export function harvestWorkstream(
     writes: {},
     updates: {},
     copies: [],
+    deletes: [],
   };
   const p = planning(tree, notes);
   const pr: Project | undefined = p.projects.find(
@@ -328,6 +544,14 @@ export function harvestWorkstream(
   if (!pr) {
     out.errors.push(`no project ${project} in 1.Projects`);
     return out;
+  }
+  const packetsRoot = posix.join(pr.folder, PACKETS_FOLDER);
+  if (tree.isDir(packetsRoot)) {
+    out.existingPackets = tree
+      .entries(packetsRoot)
+      .filter((e) => e.isDirectory() && !e.name.startsWith('.'))
+      .map((e) => e.name)
+      .sort();
   }
   const ws: Workstream | undefined = pr.workstreams.find(
     (w) => w.name === workstream,
@@ -369,6 +593,8 @@ export function harvestWorkstream(
       out.candidates.push({ kind: 'file', path: f });
   if (!packet) return out;
 
+  const mode: HarvestMode = packet.mode ?? 'create';
+  const isUpdate = mode === 'update';
   const safePacketName = safeName(packet.name);
   if (!safePacketName) {
     out.errors.push(
@@ -376,7 +602,7 @@ export function harvestWorkstream(
     );
     return out;
   }
-  if (!packet.description?.trim()) {
+  if (!isUpdate && !packet.description?.trim()) {
     out.errors.push(
       `packet "${packet.name}": provide a description of what it is for and when to reuse it`,
     );
@@ -388,6 +614,15 @@ export function harvestWorkstream(
   const tasksPath = posix.join(packetFolder, 'tasks.md');
   const postsPath = posix.join(packetFolder, 'posts.md');
 
+  if (isUpdate) {
+    if (!tree.isDir(packetFolder) || !tree.exists(frontNotePath)) {
+      out.errors.push(
+        `packet "${packet.name}": no existing Intermediate Packet folder at ${packetFolder} to update`,
+      );
+      return out;
+    }
+  }
+
   const targets = new Set<string>();
   const claim = (to: string) => {
     if (tree.exists(to) || targets.has(to)) {
@@ -398,7 +633,73 @@ export function harvestWorkstream(
     return true;
   };
 
-  if (tree.exists(packetFolder)) out.collisions.push(packetFolder);
+  if (!isUpdate && tree.exists(packetFolder)) out.collisions.push(packetFolder);
+
+  const deleteSet = new Set<string>();
+  const deletedFilenames: string[] = [];
+  if (isUpdate) {
+    const resolvePacketPath = (raw: string): string | null => {
+      const cleaned = raw.trim().replace(/\\/g, '/').replace(/^\/+/, '');
+      const full = cleaned.startsWith(`${packetFolder}/`)
+        ? posix.normalize(cleaned)
+        : posix.normalize(posix.join(packetFolder, cleaned));
+      if (!full.startsWith(`${packetFolder}/`)) return null;
+      return full;
+    };
+    for (const raw of packet.removeFiles ?? []) {
+      const full = resolvePacketPath(raw);
+      if (!full) {
+        out.errors.push(
+          `packet "${packet.name}": ${raw} is not inside ${packetFolder}`,
+        );
+        continue;
+      }
+      if (full.endsWith('.md')) {
+        out.errors.push(
+          `packet "${packet.name}": ${raw} is a note; use removeNotes to remove notes`,
+        );
+        continue;
+      }
+      if (!tree.exists(full) || !tree.isFile(full)) {
+        out.errors.push(`packet "${packet.name}": no file ${full} to remove`);
+        continue;
+      }
+      if (!deleteSet.has(full)) {
+        deleteSet.add(full);
+        out.deletes.push(full);
+        deletedFilenames.push(posix.basename(full));
+      }
+    }
+    for (const raw of packet.removeNotes ?? []) {
+      const full = resolvePacketPath(raw);
+      if (!full) {
+        out.errors.push(
+          `packet "${packet.name}": ${raw} is not inside ${packetFolder}`,
+        );
+        continue;
+      }
+      if (full === frontNotePath) {
+        out.errors.push(
+          `packet "${packet.name}": cannot remove the front note ${frontNotePath}`,
+        );
+        continue;
+      }
+      if (!full.endsWith('.md')) {
+        out.errors.push(
+          `packet "${packet.name}": ${raw} is not a markdown note; use removeFiles`,
+        );
+        continue;
+      }
+      if (!tree.exists(full) || !tree.isFile(full)) {
+        out.errors.push(`packet "${packet.name}": no note ${full} to remove`);
+        continue;
+      }
+      if (!deleteSet.has(full)) {
+        deleteSet.add(full);
+        out.deletes.push(full);
+      }
+    }
+  }
 
   const inWorkstream = (path: string) =>
     isFolder ? path.startsWith(`${ws.path}/`) : path === ws.path;
@@ -520,14 +821,23 @@ export function harvestWorkstream(
     return parts;
   };
 
-  const hasTasks = Boolean(
+  const existingTasks =
+    isUpdate && tree.exists(tasksPath) && !deleteSet.has(tasksPath);
+  const existingPosts =
+    isUpdate && tree.exists(postsPath) && !deleteSet.has(postsPath);
+  const wantsTasks = Boolean(
     packet.tasks?.from?.length ||
     packet.tasks?.lessons?.length ||
-    packet.tasks?.text?.trim(),
+    packet.tasks?.text?.trim() ||
+    packet.tasks?.remove?.length,
   );
-  const hasPosts = Boolean(
-    packet.posts?.from?.length || packet.posts?.text?.trim(),
+  const wantsPosts = Boolean(
+    packet.posts?.from?.length ||
+    packet.posts?.text?.trim() ||
+    packet.posts?.remove?.length,
   );
+  const hasTasks = !deleteSet.has(tasksPath) && (existingTasks || wantsTasks);
+  const hasPosts = !deleteSet.has(postsPath) && (existingPosts || wantsPosts);
 
   const taskParts = extractParts(packet.tasks?.from ?? [], true);
   const postParts = extractParts(packet.posts?.from ?? [], false);
@@ -543,14 +853,17 @@ export function harvestWorkstream(
   }
 
   const newNotePaths = [
-    frontNotePath,
-    ...(hasTasks ? [tasksPath] : []),
-    ...(hasPosts ? [postsPath] : []),
+    ...(isUpdate ? [] : [frontNotePath]),
+    ...(hasTasks && !existingTasks ? [tasksPath] : []),
+    ...(hasPosts && !existingPosts ? [postsPath] : []),
   ];
   const newBasenames = new Set(
     newNotePaths.map((pth) => posix.basename(pth, '.md').toLowerCase()),
   );
-  const allPostPaths = [...notes.map((n) => n.path), ...newNotePaths];
+  const allPostPaths = [
+    ...notes.map((n) => n.path).filter((pth) => !deleteSet.has(pth)),
+    ...newNotePaths,
+  ];
   const postCountByName = new Map<string, number>();
   for (const pth of allPostPaths) {
     const k = posix.basename(pth, '.md').toLowerCase();
@@ -583,7 +896,50 @@ export function harvestWorkstream(
 
   const writtenNotes: string[] = [];
 
-  if (hasTasks && claim(tasksPath)) {
+  if (existingTasks && (wantsTasks || deletedFilenames.length)) {
+    let next = tree.text(tasksPath);
+    next = removeMatchingLines(
+      next,
+      packet.tasks?.remove ?? [],
+      'tasks.md',
+      packet.name,
+      out.errors,
+    );
+    next = removeFileEmbeds(next, deletedFilenames);
+    if (packet.tasks?.text?.trim()) {
+      next = `${next.replace(/\n+$/, '')}\n\n${packet.tasks.text.trim()}\n`;
+    }
+    for (const part of taskParts) {
+      const rewritten = rewriteNoteContent(part.text, part.srcPath, {
+        mode: 'packet',
+        wsPath: ws.path,
+        resolver,
+        allPostPaths,
+        postCountByName,
+        newBasenames,
+        sourceToPacketNote,
+        copiedByPath,
+        copiedByBase,
+      });
+      const block = [
+        ...(part.heading ? [`## ${part.heading}`, ''] : []),
+        ...(rewritten ? [rewritten] : []),
+      ].join('\n');
+      if (block) next = `${next.replace(/\n+$/, '')}\n\n${block}\n`;
+    }
+    if (packet.tasks?.lessons?.length) {
+      const lessonLines = packet.tasks.lessons
+        .map((l) => l.trim().replace(/^-\s*\[.\]\s*/, ''))
+        .filter(Boolean)
+        .map((l) => `- [ ] ${l}`);
+      next = appendToSection(next, 'Lessons for next time', lessonLines);
+    }
+    if (next !== tree.text(tasksPath)) {
+      next = setFrontmatterKey(next, 'updated', today);
+      out.updates[tasksPath] = next;
+      writtenNotes.push(tasksPath);
+    }
+  } else if (hasTasks && !existingTasks && claim(tasksPath)) {
     const lines: string[] = [...frontmatter, `# ${packet.name} — Tasks`, ''];
     if (packet.tasks?.text?.trim()) lines.push(packet.tasks.text.trim(), '');
     for (const part of taskParts) {
@@ -613,7 +969,43 @@ export function harvestWorkstream(
     writtenNotes.push(tasksPath);
   }
 
-  if (hasPosts && claim(postsPath)) {
+  if (existingPosts && (wantsPosts || deletedFilenames.length)) {
+    let next = tree.text(postsPath);
+    next = removeMatchingLines(
+      next,
+      packet.posts?.remove ?? [],
+      'posts.md',
+      packet.name,
+      out.errors,
+    );
+    next = removeFileEmbeds(next, deletedFilenames);
+    if (packet.posts?.text?.trim()) {
+      next = `${next.replace(/\n+$/, '')}\n\n${packet.posts.text.trim()}\n`;
+    }
+    for (const part of postParts) {
+      const rewritten = rewriteNoteContent(part.text, part.srcPath, {
+        mode: 'packet',
+        wsPath: ws.path,
+        resolver,
+        allPostPaths,
+        postCountByName,
+        newBasenames,
+        sourceToPacketNote,
+        copiedByPath,
+        copiedByBase,
+      });
+      const block = [
+        ...(part.heading ? [`## ${part.heading}`, ''] : []),
+        ...(rewritten ? [rewritten] : []),
+      ].join('\n');
+      if (block) next = `${next.replace(/\n+$/, '')}\n\n${block}\n`;
+    }
+    if (next !== tree.text(postsPath)) {
+      next = setFrontmatterKey(next, 'updated', today);
+      out.updates[postsPath] = next;
+      writtenNotes.push(postsPath);
+    }
+  } else if (hasPosts && !existingPosts && claim(postsPath)) {
     const lines: string[] = [...frontmatter, `# ${packet.name} — Posts`, ''];
     if (packet.posts?.text?.trim()) lines.push(packet.posts.text.trim(), '');
     for (const part of postParts) {
@@ -635,6 +1027,25 @@ export function harvestWorkstream(
     writtenNotes.push(postsPath);
   }
 
+  const existingFilesIn = (sub: string) => {
+    const dir = posix.join(packetFolder, sub);
+    if (!isUpdate || !tree.isDir(dir)) return [];
+    return filesIn(tree, dir).filter((f) => !deleteSet.has(f));
+  };
+  const banners = copiedFiles.filter((f) => f.category === 'banners');
+  const eventPhotos = copiedFiles.filter((f) => f.category === 'eventPhotos');
+  const speakerPhotos = copiedFiles.filter(
+    (f) => f.category === 'speakerPhotos',
+  );
+  const otherFiles = copiedFiles.filter((f) => f.category === 'other');
+
+  const bannerCount = existingFilesIn('banners').length + banners.length;
+  const eventPhotoCount =
+    existingFilesIn('photos/event').length + eventPhotos.length;
+  const speakerPhotoCount =
+    existingFilesIn('photos/speakers').length + speakerPhotos.length;
+  const otherFileCount = existingFilesIn('assets').length + otherFiles.length;
+
   const tocRows: [string, string][] = [];
   if (hasTasks)
     tocRows.push([
@@ -646,41 +1057,88 @@ export function harvestWorkstream(
       linkToPacketNote(postsPath, 'posts.md'),
       'Reusable post and announcement texts',
     ]);
-  const banners = copiedFiles.filter((f) => f.category === 'banners');
-  const eventPhotos = copiedFiles.filter((f) => f.category === 'eventPhotos');
-  const speakerPhotos = copiedFiles.filter(
-    (f) => f.category === 'speakerPhotos',
-  );
-  const otherFiles = copiedFiles.filter((f) => f.category === 'other');
-  if (banners.length)
+  if (bannerCount)
     tocRows.push([
       '`banners/`',
-      `${banners.length} banner example${banners.length === 1 ? '' : 's'}`,
+      `${bannerCount} banner example${bannerCount === 1 ? '' : 's'}`,
     ]);
-  if (eventPhotos.length)
+  if (eventPhotoCount)
     tocRows.push([
       '`photos/event/`',
-      `${eventPhotos.length} event photo example${eventPhotos.length === 1 ? '' : 's'}`,
+      `${eventPhotoCount} event photo example${eventPhotoCount === 1 ? '' : 's'}`,
     ]);
-  if (speakerPhotos.length)
+  if (speakerPhotoCount)
     tocRows.push([
       '`photos/speakers/`',
-      `${speakerPhotos.length} speaker photo example${speakerPhotos.length === 1 ? '' : 's'}`,
+      `${speakerPhotoCount} speaker photo example${speakerPhotoCount === 1 ? '' : 's'}`,
     ]);
-  if (otherFiles.length)
+  if (otherFileCount)
     tocRows.push([
       '`assets/`',
-      `${otherFiles.length} supporting file${otherFiles.length === 1 ? '' : 's'}`,
+      `${otherFileCount} supporting file${otherFileCount === 1 ? '' : 's'}`,
     ]);
 
-  if (claim(frontNotePath)) {
+  if (isUpdate) {
+    let front = tree.text(frontNotePath);
+    front = setFrontmatterKey(front, 'updated', today);
+    front = appendUpdateProvenance(front, `Updated from ${wsLink} (${today}).`);
+    if (packet.description?.trim()) {
+      front = replaceDescriptionParagraph(front, packet.description);
+    }
+    if (packet.reuseSteps?.length) {
+      let idx = nextNumberedIndex(front, 'How to reuse');
+      const stepLines = packet.reuseSteps
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .map((s) => `${idx++}. ${s}`);
+      front = appendToSection(front, 'How to reuse', stepLines);
+    }
+    if (packet.timeline?.length) {
+      const rows = packet.timeline.map(
+        (step) => `| ${step.when.trim()} | ${step.what.trim()} |`,
+      );
+      front = appendToSection(front, 'Timeline', rows, [
+        '| When | What |',
+        '| --- | --- |',
+      ]);
+    }
+    if (packet.assets?.length) {
+      const assetLines = packet.assets.map(
+        (asset) => `- **${asset.name.trim()}**: ${asset.how.trim()}`,
+      );
+      front = appendToSection(front, 'How assets were made', assetLines);
+    }
+    front = replaceSection(
+      front,
+      'Contents',
+      tocRows.length
+        ? [
+            '| Item | Holds |',
+            '| --- | --- |',
+            ...tocRows.map(([item, holds]) => `| ${item} | ${holds} |`),
+          ]
+        : [],
+    );
+    front = removeFileEmbeds(front, deletedFilenames);
+    if (banners.length) {
+      front = appendToSection(
+        front,
+        'Banners',
+        banners.map((b) => `![[${b.prefixed}]]`),
+        [],
+        true,
+      );
+    }
+    out.updates[frontNotePath] = front;
+    writtenNotes.unshift(frontNotePath);
+  } else if (claim(frontNotePath)) {
     const lines: string[] = [
       ...frontmatter,
       `# ${packet.name}`,
       '',
       `From ${projectLink} → ${wsLink}.`,
       '',
-      packet.description.trim(),
+      packet.description!.trim(),
       '',
     ];
 
@@ -790,6 +1248,14 @@ export async function executeHarvest(
     await store.writeText(path, text, { create: true });
   for (const [path, text] of Object.entries(plan.updates))
     await store.replaceText(path, text);
+  const dirsToPrune = new Set<string>();
+  for (const path of plan.deletes) {
+    await store.deleteFile(path);
+    const parent = posix.dirname(path);
+    if (plan.packet && parent.startsWith(`${plan.packet.folder}/`))
+      dirsToPrune.add(parent);
+  }
+  for (const dir of dirsToPrune) await store.removeEmptyDirs(dir);
 }
 
 export const isPacket = (n: VaultNote) => n.frontmatter.type === PACKET_TYPE;

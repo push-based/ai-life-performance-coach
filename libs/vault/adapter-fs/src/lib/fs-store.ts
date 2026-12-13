@@ -96,6 +96,9 @@ export function createFsNoteStore(root: string): NoteStore {
       await ensureParent(to);
       await copyFile(abs(from), abs(to), constants.COPYFILE_EXCL);
     },
+    async deleteFile(path) {
+      await unlink(abs(path));
+    },
     removeEmptyDirs: (path) => removeEmpty(abs(path)),
   };
 }

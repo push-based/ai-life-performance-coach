@@ -8,13 +8,19 @@ export function harvestWorkstreamTool(vault: Vault): ToolDef {
   return defineTool({
     name: 'harvest_workstream',
     description:
-      "Turn a finished workstream into a named, self-explaining Intermediate Packet folder (ADR-KI-0062): <project>/Intermediate Packets/<name>/ with a front note <name>.md (description, source workstream link, reuse steps, timeline, how assets were made, table of contents, and embedded banners), tasks.md for reset checklists and lessons, posts.md for reusable texts, and prefixed file copies under banners/, photos/event/, photos/speakers/ or assets/. The workstream's status must be finished (legacy done is also accepted). Call without 'packet' to list candidates (notes, sections holding 3+ checkboxes, and files); interview the user before previewing; then pass 'packet' to preview the whole folder and execute: true to write. Copied files are prefixed with the workstream's name, ambiguous bare links in both the packet and source workstream are rewritten as path links, and executing sets the workstream's status to migrated. When the project is archived, the folder moves whole to 3.Resources/Intermediate Packets/<project>/<name>/.",
+      "Turn a finished workstream into a named, self-explaining Intermediate Packet folder (ADR-KI-0062), or update an existing one when closing a workstream created from it: <project>/Intermediate Packets/<name>/ with a front note <name>.md (description, source workstream link, reuse steps, timeline, how assets were made, table of contents, and embedded banners), tasks.md for reset checklists and lessons, posts.md for reusable texts, and prefixed file copies under banners/, photos/event/, photos/speakers/ or assets/. The workstream's status must be finished (legacy done is also accepted). Call without 'packet' to list candidates and existing packet folders; interview the user before previewing; then pass 'packet' (mode 'create' by default, or 'update' to extend an existing packet with new lessons/notes/files and remove obsolete lines, files, or notes) to preview and execute: true to write. Copied files are prefixed with the workstream's name, ambiguous bare links in both the packet and source workstream are rewritten as path links, and executing sets the workstream's status to migrated. When the project is archived, the folder moves whole to 3.Resources/Intermediate Packets/<project>/<name>/.",
     annotations: WRITES,
     schema: {
       project: z.string().describe('The project folder name, e.g. Expo2026'),
       workstream: z.string().describe('The workstream name, e.g. Workshops'),
       packet: z
         .object({
+          mode: z
+            .enum(['create', 'update'])
+            .optional()
+            .describe(
+              "'create' (default) writes a new folder and refuses collisions; 'update' extends an existing packet folder and can remove obsolete lines, files, or notes",
+            ),
           name: z
             .string()
             .min(1)
@@ -22,8 +28,9 @@ export function harvestWorkstreamTool(vault: Vault): ToolDef {
           description: z
             .string()
             .min(1)
+            .optional()
             .describe(
-              "One paragraph on what this packet is for and when to reuse it, in the user's words",
+              "One paragraph on what this packet is for and when to reuse it, in the user's words (required for create; replaces existing description on update)",
             ),
           reuseSteps: z
             .array(z.string())
@@ -70,7 +77,13 @@ export function harvestWorkstreamTool(vault: Vault): ToolDef {
               text: z
                 .string()
                 .optional()
-                .describe('Optional intro note for tasks.md'),
+                .describe('Optional intro or appended note for tasks.md'),
+              remove: z
+                .array(z.string())
+                .optional()
+                .describe(
+                  'In update mode, lines in existing tasks.md matching these texts are removed',
+                ),
             })
             .optional(),
           posts: z
@@ -84,7 +97,13 @@ export function harvestWorkstreamTool(vault: Vault): ToolDef {
               text: z
                 .string()
                 .optional()
-                .describe('Optional intro note for posts.md'),
+                .describe('Optional intro or appended note for posts.md'),
+              remove: z
+                .array(z.string())
+                .optional()
+                .describe(
+                  'In update mode, lines in existing posts.md matching these texts are removed',
+                ),
             })
             .optional(),
           files: z
@@ -107,9 +126,21 @@ export function harvestWorkstreamTool(vault: Vault): ToolDef {
                 .describe('Other workstream file paths copied to assets/'),
             })
             .optional(),
+          removeFiles: z
+            .array(z.string())
+            .optional()
+            .describe(
+              "In update mode, packet-relative or vault paths of obsolete files to delete (e.g. 'banners/old.png'); matching embeds are also removed",
+            ),
+          removeNotes: z
+            .array(z.string())
+            .optional()
+            .describe(
+              "In update mode, packet-relative or vault paths of obsolete notes to delete (e.g. 'posts.md'); cannot delete the front note",
+            ),
         })
         .optional()
-        .describe('Omit to list candidates'),
+        .describe('Omit to list candidates and existing packets'),
       execute: executeFlag('Write the packet folder (default: preview only)'),
     },
     handler: async (args) => {

@@ -474,6 +474,176 @@ describe('harvest_workstream', () => {
       ),
     ).toEqual([]);
   });
+
+  it('updates an existing Intermediate Packet when closing a workstream created from it, adding lessons/files and removing obsolete items', async () => {
+    const project = 'meet.js Summit 2027';
+    const ws1 = 'Bielsko-Biała 2026-12-03';
+    const ws2 = 'Wrocław 2026-12-10';
+    const ws1Dir = `1.Projects/${project}/Completed/${ws1}`;
+    const ws2Dir = `1.Projects/${project}/Completed/${ws2}`;
+    put(
+      `1.Projects/${project}/${project}.md`,
+      `---\nstatus: in-progress\n---\n# ${project}\n`,
+    );
+    put(
+      `${ws1Dir}/tasks.md`,
+      `---\nstatus: finished\n---\n# ${ws1}\n\n## Promo\n\n- [x] Print paper flyers #S ✅ 2026-11-20\n- [x] Share ![[banners/all-speakers.png]] #S ✅ 2026-11-21\n`,
+    );
+    put(`${ws1Dir}/posts.md`, '# Posts\n\n## Draft\n\nOld announcement.\n');
+    put(`${ws1Dir}/banners/all-speakers.png`, 'old-banner');
+
+    const vault = createVault(dir, { now: () => new Date(2026, 11, 13, 12) });
+    await vault.harvestWorkstream(
+      project,
+      ws1,
+      {
+        name: 'Meetup',
+        description: 'Meetup playbook.',
+        reuseSteps: ['Copy tasks.md into the new meetup workstream.'],
+        timeline: [{ when: 'T-2 weeks', what: 'Announce meetup' }],
+        assets: [{ name: 'Banners', how: 'Use meetjs.pl/organizers.' }],
+        tasks: {
+          from: [`${ws1Dir}/tasks.md`],
+          lessons: ['Collect speaker photos one week before'],
+        },
+        posts: { from: [`${ws1Dir}/posts.md`] },
+        files: { banners: [`${ws1Dir}/banners/all-speakers.png`] },
+      },
+      true,
+    );
+
+    put(
+      `${ws2Dir}/tasks.md`,
+      `---\nstatus: finished\n---\n# ${ws2}\n\n## Venue\n\n- [x] Test projector HDMI adapter #S ✅ 2026-12-10\n`,
+    );
+    put(`${ws2Dir}/banners/event.png`, 'wroclaw-banner');
+
+    const listed = await vault.harvestWorkstream(
+      project,
+      ws2,
+      undefined,
+      false,
+    );
+    expect(listed.existingPackets).toEqual(['Meetup']);
+
+    const updateInput = {
+      mode: 'update' as const,
+      name: 'Meetup',
+      reuseSteps: ['Check venue AV adapters a day before.'],
+      timeline: [{ when: 'T-1 day', what: 'Confirm HDMI and mic with venue' }],
+      assets: [
+        { name: 'Photos', how: 'Export 1600px JPEGs for LinkedIn recap.' },
+      ],
+      tasks: {
+        from: [`${ws2Dir}/tasks.md#Venue`],
+        lessons: ['Bring a spare USB-C to HDMI dongle'],
+        remove: ['Print paper flyers'],
+      },
+      files: { banners: [`${ws2Dir}/banners/event.png`] },
+      removeFiles: ['banners/bielsko-biala-all-speakers.png'],
+      removeNotes: ['posts.md'],
+    };
+
+    const preview = await vault.harvestWorkstream(
+      project,
+      ws2,
+      updateInput,
+      false,
+    );
+    expect(preview.errors).toEqual([]);
+    expect(preview.collisions).toEqual([]);
+    expect(preview.executed).toBe(false);
+    expect(preview.deletes).toEqual([
+      `1.Projects/${project}/Intermediate Packets/Meetup/banners/bielsko-biala-all-speakers.png`,
+      `1.Projects/${project}/Intermediate Packets/Meetup/posts.md`,
+    ]);
+    expect(
+      preview.contents[
+        `1.Projects/${project}/Intermediate Packets/Meetup/Meetup.md`
+      ],
+    ).toContain(`Updated from [[Completed/${ws2}/tasks|${ws2}]] (2026-12-13).`);
+
+    const applied = await vault.harvestWorkstream(
+      project,
+      ws2,
+      updateInput,
+      true,
+    );
+    expect(applied.errors).toEqual([]);
+    expect(applied.executed).toBe(true);
+
+    const base = `1.Projects/${project}/Intermediate Packets/Meetup`;
+    const front = read(`${base}/Meetup.md`);
+    expect(front).toContain('updated: 2026-12-13');
+    expect(front).toContain(
+      `Updated from [[Completed/${ws2}/tasks|${ws2}]] (2026-12-13).`,
+    );
+    expect(front).toContain('2. Check venue AV adapters a day before.');
+    expect(front).toContain('| T-1 day | Confirm HDMI and mic with venue |');
+    expect(front).toContain(
+      '- **Photos**: Export 1600px JPEGs for LinkedIn recap.',
+    );
+    expect(front).toContain('![[wroclaw-event.png]]');
+    expect(front).not.toContain('bielsko-biala-all-speakers.png');
+    expect(front).not.toContain('posts.md');
+    expect(front).toContain('| `banners/` | 1 banner example |');
+
+    const packetTasks = read(`${base}/tasks.md`);
+    expect(packetTasks).toContain('updated: 2026-12-13');
+    expect(packetTasks).not.toContain('Print paper flyers');
+    expect(packetTasks).not.toContain('bielsko-biala-all-speakers.png');
+    expect(packetTasks).toContain('- [ ] Test projector HDMI adapter #S');
+    expect(packetTasks).toContain(
+      '- [ ] Collect speaker photos one week before',
+    );
+    expect(packetTasks).toContain('- [ ] Bring a spare USB-C to HDMI dongle');
+
+    expect(
+      existsSync(join(dir, `${base}/banners/bielsko-biala-all-speakers.png`)),
+    ).toBe(false);
+    expect(existsSync(join(dir, `${base}/posts.md`))).toBe(false);
+    expect(read(`${base}/banners/wroclaw-event.png`)).toBe('wroclaw-banner');
+    expect(read(`${ws2Dir}/tasks.md`)).toContain('status: migrated');
+  });
+
+  it('refuses invalid update mode operations (missing packet, deleting front note, missing remove target)', async () => {
+    seed();
+    const missing = harvestWorkstream(
+      ...(await snapshot(dir)),
+      'Expo2026',
+      'Workshops',
+      { mode: 'update', name: 'DoesNotExist' },
+      '2026-11-30',
+    );
+    expect(missing.errors[0]).toMatch(/no existing Intermediate Packet folder/);
+
+    put(
+      '1.Projects/Expo2026/Intermediate Packets/Existing/Existing.md',
+      '---\ntype: intermediate-packet\n---\n# Existing\n\nFrom [[Expo2026]] → [[Workshops]].\n',
+    );
+    put(
+      '1.Projects/Expo2026/Intermediate Packets/Existing/tasks.md',
+      '---\ntype: intermediate-packet\n---\n# Existing — Tasks\n\n- [ ] Keep me\n',
+    );
+    const bad = harvestWorkstream(
+      ...(await snapshot(dir)),
+      'Expo2026',
+      'Workshops',
+      {
+        mode: 'update',
+        name: 'Existing',
+        tasks: { remove: ['Not present anywhere'] },
+        removeNotes: ['Existing.md'],
+        removeFiles: ['../escape.png'],
+      },
+      '2026-11-30',
+    );
+    expect(bad.errors).toEqual([
+      'packet "Existing": ../escape.png is not inside 1.Projects/Expo2026/Intermediate Packets/Existing',
+      'packet "Existing": cannot remove the front note 1.Projects/Expo2026/Intermediate Packets/Existing/Existing.md',
+      'packet "Existing": "Not present anywhere" not found in tasks.md',
+    ]);
+  });
 });
 
 describe('harvest_workstream links', () => {

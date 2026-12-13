@@ -107,14 +107,21 @@ export function createPlanningSlice(
         packet,
         localDate(rt.now()),
       );
-      const { writes, updates: _updates, ...shown } = plan;
+      const { writes, updates, ...shown } = plan;
+      const packetFolder = plan.packet?.folder;
+      const contents: Record<string, string> = { ...writes };
+      if (packetFolder) {
+        for (const [k, v] of Object.entries(updates)) {
+          if (k.startsWith(`${packetFolder}/`)) contents[k] = v;
+        }
+      }
       const ok =
         execute &&
         !plan.errors.length &&
         !plan.collisions.length &&
         plan.packet !== null;
       if (ok) await executeHarvest(store, plan);
-      return { ...shown, contents: writes, executed: ok };
+      return { ...shown, contents, executed: ok };
     },
     async plansView(span, by) {
       const today = localDate(rt.now());

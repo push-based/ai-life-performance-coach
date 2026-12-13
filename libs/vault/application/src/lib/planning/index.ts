@@ -15,6 +15,7 @@ export {
   executeHarvest,
   isPacket,
   type Candidate,
+  type HarvestMode,
   type HarvestAssetDoc,
   type HarvestTimelineStep,
   type HarvestFilesInput,
