@@ -7,6 +7,7 @@ import {
   ConfigError,
   loadConfig,
   ollamaOptions,
+  planningOllamaOptions,
 } from './config.js';
 
 describe('loadConfig', () => {
@@ -58,6 +59,32 @@ describe('loadConfig', () => {
     });
     expect(config.sparring.maxFollowUps).toBe(3);
     expect(() => ollamaOptions(config)).toThrow(/OLLAMA_MODEL/);
+    expect(() => planningOllamaOptions(config)).toThrow(/OLLAMA_PLAN_MODEL/);
+  });
+
+  it('resolves planningOllamaOptions from planning.model, OLLAMA_PLAN_MODEL, or falls back to ollama.model', async () => {
+    await writeFile(
+      join(dir, 'coach.config.json'),
+      JSON.stringify({
+        ollama: { model: 'gemma3:4b' },
+        planning: { model: 'qwen2.5:7b' },
+      }),
+    );
+    const fromFile = loadConfig(base());
+    expect(planningOllamaOptions(fromFile).model).toBe('qwen2.5:7b');
+
+    const fromEnv = loadConfig({
+      ...base(),
+      env: { ...base().env, OLLAMA_PLAN_MODEL: 'llama3.2:8b' },
+    });
+    expect(planningOllamaOptions(fromEnv).model).toBe('llama3.2:8b');
+
+    await writeFile(
+      join(dir, 'coach.config.json'),
+      JSON.stringify({ ollama: { model: 'gemma3:4b' } }),
+    );
+    const fallback = loadConfig(base());
+    expect(planningOllamaOptions(fallback).model).toBe('gemma3:4b');
   });
 
   it('reads coach.config.json, resolving ~ and relative paths, and lets the environment win', async () => {

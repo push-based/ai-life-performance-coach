@@ -1,10 +1,10 @@
 # PRD: A Built-In Local Planning Agent
 
 - **Target Issue**: #88
-- **Status**: draft
+- **Status**: accepted
 - **Date**: 2026-12-06
 - **Affected Packages**: `apps/cli`, `libs/coach/application`, `libs/coach/adapter-ollama`, `libs/coach/adapter-vault-mcp`, `apps/vault-mcp-server`, `docs`
-- **Related ADRs**: `DEC-AIC-0002`, `DEC-AIC-0004`, `DEC-AIC-0008`, `DEC-AIC-0009`
+- **Related ADRs**: `DEC-AIC-0002`, `DEC-AIC-0004`, `DEC-AIC-0008`, `DEC-AIC-0009`, `DEC-AIC-0074`, `DEC-AIC-0078`, `DEC-AIC-0083`
 - **Depends on**: #86 (privacy modes, planning profile), #87 (planning agent definition)
 
 ---
@@ -54,12 +54,12 @@
 - **Secondary**: With the same model, the built-in agent uses a smaller first prompt and finishes scenarios faster than OpenCode.
 - **Guardrail**: existing coach commands and their tests pass unchanged; Tier 1 and Tier 2 behave as before.
 
-- [ ] **US-01** (`FR-001`, `FR-005`): **Given** Ollama on localhost, **When** the user runs the planning command, **Then** a planning conversation starts and a network trace shows connections only to localhost.
-- [ ] **US-02** (`FR-001`): **Given** an Ollama host that isn't localhost in the config, **When** the user runs the planning command, **Then** it refuses to start, as Tier 1 does.
-- [ ] **US-03** (`FR-002`): **Given** the model proposes a write, **When** the user answers no, **Then** nothing is written.
-- [ ] **US-04** (`FR-002`, `FR-003`): **Given** the model proposes a write, **When** the user answers yes, **Then** the CLI executes it with the preview's versions and shows the lines the server actually wrote.
-- [ ] **US-05** (`FR-003`): **Given** the model claims a change was made without any write, **When** the turn ends, **Then** the CLI shows that nothing was written.
-- [ ] **US-06** (`FR-006`): **Given** a private vault, **When** the user runs the planning command, **Then** the vault opens.
+- [x] **US-01** (`FR-001`, `FR-005`): **Given** Ollama on localhost, **When** the user runs the planning command, **Then** a planning conversation starts and a network trace shows connections only to localhost.
+- [x] **US-02** (`FR-001`): **Given** an Ollama host that isn't localhost in the config, **When** the user runs the planning command, **Then** it refuses to start, as Tier 1 does.
+- [x] **US-03** (`FR-002`): **Given** the model proposes a write, **When** the user answers no, **Then** nothing is written.
+- [x] **US-04** (`FR-002`, `FR-003`): **Given** the model proposes a write, **When** the user answers yes, **Then** the CLI executes it with the preview's versions and shows the lines the server actually wrote.
+- [x] **US-05** (`FR-003`): **Given** the model claims a change was made without any write, **When** the turn ends, **Then** the CLI shows that nothing was written.
+- [x] **US-06** (`FR-006`): **Given** a private vault, **When** the user runs the planning command, **Then** the vault opens.
 
 ### Mockups / references
 
@@ -67,8 +67,8 @@
 
 ## Open Questions
 
-- [ ] What is the command called (`coach plan` or another name)? — _Needed before: implementation_
-- [ ] Does the CLI host the vault server in-process or start it as a child process? — _Needed before: implementation_
-- [ ] Is a conversation kept between runs, or does each run start fresh? — _Needed before: implementation_
-- [ ] Does the agent support planning in Polish as well as English? — _Needed before: implementation_
-- [ ] Which local model is the default, and does it share the coach's `ollama.model` setting or get its own? — _Needed before: implementation_
+- [x] What is the command called (`coach plan` or another name)? — _Resolved: `coach plan` (top-level direct domain, matching `coach teach` and `coach progress`)._
+- [x] Does the CLI host the vault server in-process or start it as a child process? — _Resolved: child process over stdio MCP (`serve --local-agent --profile planning`), matching `McpVault`._
+- [x] Is a conversation kept between runs, or does each run start fresh? — _Resolved: each run starts fresh; the vault holds persistent state and local context stays small._
+- [x] Does the agent support planning in Polish as well as English? — _Resolved: yes, both English and Polish are supported, honoring the user's language and `sparring.language`._
+- [x] Which local model is the default, and does it share the coach's `ollama.model` setting or get its own? — _Resolved: shares `ollama.model` / `OLLAMA_MODEL` with an optional `planning.model` / `OLLAMA_PLAN_MODEL` override (no hardcoded default)._

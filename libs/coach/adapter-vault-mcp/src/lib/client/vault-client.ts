@@ -8,6 +8,7 @@ import type { z } from 'zod';
 export interface VaultClientOptions {
   serverBin: string;
   vault?: string;
+  profile?: string;
   node?: string;
 }
 
@@ -45,6 +46,7 @@ export function vaultOptionsFromEnv(
 
 export function serverArgs(options: VaultClientOptions): string[] {
   const args = [options.serverBin, 'serve', '--local-agent'];
+  if (options.profile) args.push('--profile', options.profile);
   if (options.vault) args.push('--vault', options.vault);
   return args;
 }
@@ -93,6 +95,29 @@ export class VaultClient {
 
   serverLog(): string {
     return this.stderr();
+  }
+
+  async listTools() {
+    const result = await this.client.listTools();
+    return result.tools;
+  }
+
+  async callRaw(
+    tool: string,
+    args: Record<string, unknown>,
+  ): Promise<{ isError: boolean; text: string }> {
+    const result = await this.client.callTool({
+      name: tool,
+      arguments: args,
+    });
+    const content = result.content as { type: string; text?: string }[];
+    const text =
+      content.find((c) => c.type === 'text')?.text ??
+      (result.isError ? 'failed without a message' : '');
+    return {
+      isError: result.isError === true,
+      text,
+    };
   }
 
   async call<T>(tool: string, args: object, schema: z.ZodType<T>): Promise<T> {

@@ -75,3 +75,15 @@ export type {
   FilingRequest,
   VaultFiling,
 } from './vault.js';
+
+export type {
+  ToolDefinition,
+  ToolCall,
+  AgentMessage,
+  ToolModelReply,
+  ToolModel,
+  RawToolResult,
+  PlanningToolbox,
+  SkillSummary,
+  SkillStore,
+} from './planning.js';

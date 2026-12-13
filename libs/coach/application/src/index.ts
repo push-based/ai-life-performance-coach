@@ -7,3 +7,4 @@ export * from './lib/teach/index.js';
 export * from './lib/progress/index.js';
 export * from './lib/vault/index.js';
 export * from './lib/decide/index.js';
+export * from './lib/plan/index.js';

@@ -19,6 +19,7 @@ import {
   init,
   judge,
   list,
+  plan,
   rank,
   read,
   spar,
@@ -51,7 +52,14 @@ export interface CliDeps extends AdapterOverrides {
 }
 
 export type DomainName =
-  'progress' | 'source' | 'learn' | 'exam' | 'teach' | 'decide' | 'vault';
+  | 'progress'
+  | 'source'
+  | 'learn'
+  | 'exam'
+  | 'teach'
+  | 'decide'
+  | 'plan'
+  | 'vault';
 
 type CommandBase = {
   name: string;
@@ -78,6 +86,7 @@ export type CommandSpec =
         config: CoachConfig,
         term: Terminal,
         args: string[],
+        context: { today?: string; overrides: AdapterOverrides },
       ) => Promise<void>;
     });
 
@@ -237,6 +246,23 @@ export const DOMAINS: readonly DomainSpec[] = [
         extra:
           '(--criteria <text>, --no-context to skip vault context, --json for machine output)',
         run: rank,
+      },
+    ],
+  },
+  {
+    name: 'plan',
+    title: 'Plan',
+    summary: 'plan your vault locally with confirmation before every write',
+    direct: true,
+    commands: [
+      {
+        name: 'plan',
+        domain: 'plan',
+        usage: 'coach plan [prompt ...]',
+        summary:
+          'start a local planning conversation with Ollama and the planning profile',
+        needsCoach: false,
+        run: (config, term, args, context) => plan(config, term, args, context),
       },
     ],
   },
@@ -460,7 +486,7 @@ export async function run(argv: string[], deps: CliDeps): Promise<number> {
       cwd: deps.cwd,
     });
     if (spec.needsCoach === false) {
-      await spec.run(config, term, args);
+      await spec.run(config, term, args, { today, overrides: deps });
       return 0;
     }
     coach = await composeCoach(config, today, deps);
