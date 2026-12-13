@@ -33,6 +33,8 @@ You plan by talking to an AI coding agent, such as Antigravity or Claude Code. T
 
 A workstream that collects more than tasks, such as posts, banners and photos, is a folder instead: `Workstreams/<Workstream>/`, with its tasks in `tasks.md` and anything else beside it. Links to it read `[[Workstreams/<Workstream>/tasks|<Workstream>]]`, so they open its tasks and show its name.
 
+When you mark a workstream `finished`, the vault server moves it into a sibling `1.Projects/<Project>/Completed/` folder (keeping `Workstreams/` for active work) and rewrites links to it across the vault. Inside `Completed/`, workstreams stay flat and can carry an optional `kind` frontmatter field: `repeatable` for ongoing activities that can later be automated, or `milestone` for periodic deliverables that mark project milestones. A completed workstream still belongs to its project for reviews and harvesting.
+
 The skill `organize-projects` creates projects, workstreams and areas for you: say "new project" or "start a workstream for the talks".
 
 ## Goals chain upward

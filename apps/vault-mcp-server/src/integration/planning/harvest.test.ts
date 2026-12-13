@@ -355,6 +355,40 @@ describe('harvest_workstream links', () => {
       `From [[Expo2026]] → [[${WS}/Marketing/tasks|Marketing]].`,
     );
   });
+
+  it('harvests a folder workstream from sibling Completed/ and links Completed/<Name>/tasks', async () => {
+    seed();
+    put(
+      '1.Projects/Expo2026/Completed/Bielsko/tasks.md',
+      '---\nstatus: finished\nkind: milestone\n---\n# Bielsko\n\n## Runbook\n\n- [x] Book venue\n- [x] Confirm speakers\n- [x] Send invites\n',
+    );
+    const vault = createVault(dir, { now: () => new Date(2026, 10, 30, 12) });
+    const r = await vault.harvestWorkstream(
+      'Expo2026',
+      'Bielsko',
+      [
+        {
+          title: 'Meetup runbook',
+          from: ['1.Projects/Expo2026/Completed/Bielsko/tasks.md#Runbook'],
+        },
+      ],
+      true,
+    );
+    expect(r.errors).toEqual([]);
+    expect(r.warnings).toEqual([]);
+    expect(r.executed).toBe(true);
+    const packetPath =
+      '1.Projects/Expo2026/Intermediate Packets/Meetup runbook.md';
+    expect(read(packetPath)).toContain(
+      'workstream: "[[Completed/Bielsko/tasks|Bielsko]]"',
+    );
+    expect(read(packetPath)).toContain(
+      'From [[Expo2026]] → [[Completed/Bielsko/tasks|Bielsko]].',
+    );
+    expect(read('1.Projects/Expo2026/Completed/Bielsko/tasks.md')).toContain(
+      'status: migrated',
+    );
+  });
 });
 
 describe('archive_project with Intermediate Packets (Decision 13)', () => {

@@ -6,17 +6,21 @@ import type { VaultListing } from '../vault/listing.js';
 import { HABIT_RULES, parseHabits } from './habits.js';
 import { parseTasks } from './parse-tasks.js';
 import {
+  COMPLETED_FOLDER,
   flatDay,
   PACKETS_FOLDER,
+  parseWorkstreamKind,
   parseWorkstreamStatus,
   PLAN_LEVELS,
   PLAN_TEMPLATES,
   planOf,
   type Status,
   STATUSES,
+  WORKSTREAM_KINDS,
   WORKSTREAM_STATUSES,
   WORKSTREAM_MAIN_NOTE,
   WORKSTREAMS_FOLDER,
+  type WorkstreamKind,
   type WorkstreamStatus,
 } from './plan-paths.js';
 import type {
@@ -53,6 +57,20 @@ function workstreamStatusOf(
   if (parsed) return parsed;
   warnings.push(
     `${note!.path}: status "${String(s)}" is not one of ${WORKSTREAM_STATUSES.join(', ')}`,
+  );
+  return null;
+}
+
+function workstreamKindOf(
+  note: VaultNote | undefined,
+  warnings: string[],
+): WorkstreamKind | null {
+  const k = note?.frontmatter.kind;
+  if (k === undefined || k === null) return null;
+  const parsed = parseWorkstreamKind(k);
+  if (parsed) return parsed;
+  warnings.push(
+    `${note!.path}: kind "${String(k)}" is not one of ${WORKSTREAM_KINDS.join(', ')}`,
   );
   return null;
 }
@@ -110,17 +128,44 @@ function buildProjects(
     const notePath = `${folder}/${name}.md`;
     const pn = byPath.get(notePath);
     const ws = posix.join(folder, WORKSTREAMS_FOLDER);
+    const completed = posix.join(folder, COMPLETED_FOLDER);
     if (!archived && !pn)
       warnings.push(`${folder}: no project note ${notePath}`);
     if (!archived)
-      for (const name of listing.dirsIn(ws)) {
-        const main = posix.join(ws, name, WORKSTREAM_MAIN_NOTE);
-        const old = posix.join(ws, name, `${name}.md`);
-        if (!byPath.has(main) && byPath.has(old))
+      for (const dir of [ws, completed])
+        for (const wsName of listing.dirsIn(dir)) {
+          const main = posix.join(dir, wsName, WORKSTREAM_MAIN_NOTE);
+          const old = posix.join(dir, wsName, `${wsName}.md`);
+          if (!byPath.has(main) && byPath.has(old))
+            warnings.push(
+              `${old}: a folder workstream's main note is ${WORKSTREAM_MAIN_NOTE}; rename it to ${main}`,
+            );
+        }
+    const activeUnits = units(
+      listing,
+      ws,
+      notes,
+      [],
+      () => WORKSTREAM_MAIN_NOTE,
+    );
+    const completedUnits = units(
+      listing,
+      completed,
+      notes,
+      [],
+      () => WORKSTREAM_MAIN_NOTE,
+    );
+    if (!archived) {
+      const activeNames = new Set(activeUnits.map((u) => u.name.toLowerCase()));
+      for (const u of completedUnits)
+        if (activeNames.has(u.name.toLowerCase()))
           warnings.push(
-            `${old}: a folder workstream's main note is ${WORKSTREAM_MAIN_NOTE}; rename it to ${main}`,
+            `${folder}: workstream "${u.name}" exists in both ${WORKSTREAMS_FOLDER}/ and ${COMPLETED_FOLDER}/`,
           );
-      }
+    }
+    const allUnits = [...activeUnits, ...completedUnits].sort((a, b) =>
+      a.name < b.name ? -1 : a.name > b.name ? 1 : 0,
+    );
     return {
       name,
       folder,
@@ -128,20 +173,16 @@ function buildProjects(
       status: statusOf(pn, archived ? [] : warnings),
       deadline: text(pn?.frontmatter.deadline),
       doneWhen: text(pn?.frontmatter.done_when),
-      workstreams: units(
-        listing,
-        ws,
-        notes,
-        [],
-        () => WORKSTREAM_MAIN_NOTE,
-      ).map((u) => ({
-        ...u,
-        project: name,
-        status: workstreamStatusOf(
-          byPath.get(u.note ?? ''),
-          archived ? [] : warnings,
-        ),
-      })),
+      workstreams: allUnits.map((u) => {
+        const wsNote = byPath.get(u.note ?? '');
+        const kind = workstreamKindOf(wsNote, archived ? [] : warnings);
+        return {
+          ...u,
+          project: name,
+          status: workstreamStatusOf(wsNote, archived ? [] : warnings),
+          ...(kind ? { kind } : {}),
+        };
+      }),
       packets: notes
         .filter((n) => under(n.path, posix.join(folder, PACKETS_FOLDER)))
         .map((n) => n.path),
@@ -157,7 +198,7 @@ function buildProjects(
         (byPath.has(posix.join(PARA_FOLDERS.archive, name, `${name}.md`)) ||
           listing
             .dirsIn(posix.join(PARA_FOLDERS.archive, name))
-            .includes(WORKSTREAMS_FOLDER)),
+            .some((d) => d === WORKSTREAMS_FOLDER || d === COMPLETED_FOLDER)),
     );
   return [
     ...active.map((name) => project(PARA_FOLDERS.projects, name, false)),

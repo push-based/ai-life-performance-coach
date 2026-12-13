@@ -2,6 +2,7 @@ import { posix } from '@ai-coach/util-path';
 import { PARA_FOLDERS, PLANS_ROOT } from '../note/para.js';
 
 export const WORKSTREAMS_FOLDER = 'Workstreams';
+export const COMPLETED_FOLDER = 'Completed';
 export const PACKETS_FOLDER = 'Intermediate Packets';
 export const WORKSTREAM_MAIN_NOTE = 'tasks.md';
 
@@ -10,7 +11,7 @@ export function isWorkstreamPath(relPath: string): boolean {
   return (
     (parts[0] === PARA_FOLDERS.projects || parts[0] === PARA_FOLDERS.archive) &&
     parts.length > 3 &&
-    parts[2] === WORKSTREAMS_FOLDER
+    (parts[2] === WORKSTREAMS_FOLDER || parts[2] === COMPLETED_FOLDER)
   );
 }
 
@@ -21,7 +22,7 @@ export function workstreamMainNotePath(relPath: string): string | null {
   return posix.join(
     parts[0],
     parts[1],
-    WORKSTREAMS_FOLDER,
+    parts[2],
     parts[3],
     WORKSTREAM_MAIN_NOTE,
   );
@@ -34,6 +35,27 @@ export function folderWorkstreamOf(relPath: string): string | null {
     parts[4] === WORKSTREAM_MAIN_NOTE
     ? parts[3]
     : null;
+}
+
+export function completedWorkstreamMove(
+  relPath: string,
+): { from: string; to: string; dir: boolean } | null {
+  const parts = relPath.split('/');
+  if (parts[0] !== PARA_FOLDERS.projects || parts[2] !== WORKSTREAMS_FOLDER)
+    return null;
+  if (parts.length === 4 && relPath.endsWith('.md'))
+    return {
+      from: relPath,
+      to: posix.join(parts[0], parts[1], COMPLETED_FOLDER, parts[3]),
+      dir: false,
+    };
+  if (parts.length === 5 && parts[4] === WORKSTREAM_MAIN_NOTE)
+    return {
+      from: posix.join(parts[0], parts[1], WORKSTREAMS_FOLDER, parts[3]),
+      to: posix.join(parts[0], parts[1], COMPLETED_FOLDER, parts[3]),
+      dir: true,
+    };
+  return null;
 }
 
 export function isProjectNotePath(relPath: string): boolean {
@@ -91,6 +113,16 @@ export function parseWorkstreamStatus(value: unknown): WorkstreamStatus | null {
   if (value === 'todo') return 'ready';
   if (value === 'done') return 'finished';
   return null;
+}
+
+export const WORKSTREAM_KINDS = ['repeatable', 'milestone'] as const;
+export type WorkstreamKind = (typeof WORKSTREAM_KINDS)[number];
+
+export function parseWorkstreamKind(value: unknown): WorkstreamKind | null {
+  if (typeof value !== 'string') return null;
+  return (WORKSTREAM_KINDS as readonly string[]).includes(value)
+    ? (value as WorkstreamKind)
+    : null;
 }
 
 export const SIZE_WEIGHTS = { S: 1, M: 3, L: 8 } as const;

@@ -231,8 +231,9 @@ export function wikilinkTo(
 ): string {
   const workstream = folderWorkstreamOf(target);
   if (workstream) {
+    const container = target.split('/')[2] ?? WORKSTREAMS_FOLDER;
     const short = posix.join(
-      WORKSTREAMS_FOLDER,
+      container,
       workstream,
       posix.basename(target, '.md'),
     );

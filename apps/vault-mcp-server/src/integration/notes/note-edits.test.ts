@@ -1,4 +1,4 @@
-import { createVault } from '../fixtures.js';
+import { createVault, scanVault } from '../fixtures.js';
 import {
   mkdtempSync,
   mkdirSync,
@@ -10,7 +10,7 @@ import {
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import type { Vault } from '@ai-coach/vault-application';
-import { parseTasks, TaskLine } from '@ai-coach/vault-domain';
+import { buildVaultGraph, parseTasks, TaskLine } from '@ai-coach/vault-domain';
 
 let dir: string;
 let vault: Vault;
@@ -781,6 +781,145 @@ describe('set_frontmatter', () => {
     expect(read('2.Areas/Sport.md')).toBe(
       '---\nstatus: in-progress\n---\n# Sport\n',
     );
+  });
+
+  it('moves a folder workstream to sibling Completed/, sets kind, and rewrites vault links', async () => {
+    const folderWs = '1.Projects/DevFest2026/Workstreams/Bielsko/tasks.md';
+    put(
+      folderWs,
+      '---\nstatus: in-progress\n---\n# Bielsko\n\n- [x] Hold meetup #L ✅ 2026-11-05\n',
+    );
+    put(
+      '1.Projects/DevFest2026/Workstreams/Bielsko/posts.md',
+      '# Posts\n\nSee [[Workstreams/Bielsko/tasks|Bielsko]].\n',
+    );
+    put(
+      '1.Projects/DevFest2026/DevFest2026.md',
+      '---\nstatus: in-progress\ndeadline: 2026-11-20\ndone_when: talks delivered\n---\n# DevFest2026\n\n## Workstreams\n\n- [[Talks]]\n- [[Workstreams/Bielsko/tasks|Bielsko]]\n',
+    );
+    put(
+      WEEK,
+      '## Goals\n\n- [x] Hold Bielsko meetup [[Workstreams/Bielsko/tasks|Bielsko]] ↑ [[2026-11#^devfest]] ^bielsko\n',
+    );
+
+    const preview = await vault.setFrontmatter(
+      folderWs,
+      { status: 'finished', kind: 'milestone' },
+      false,
+    );
+    expect(preview.errors).toEqual([]);
+    expect(preview.executed).toBe(false);
+    expect(preview.moves).toEqual([
+      {
+        from: '1.Projects/DevFest2026/Workstreams/Bielsko',
+        to: '1.Projects/DevFest2026/Completed/Bielsko',
+        dir: true,
+      },
+    ]);
+    expect(existsSync(join(dir, folderWs))).toBe(true);
+    expect(
+      existsSync(join(dir, '1.Projects/DevFest2026/Completed/Bielsko')),
+    ).toBe(false);
+
+    const applied = await vault.setFrontmatter(
+      folderWs,
+      { status: 'finished', kind: 'milestone' },
+      true,
+      preview.versions,
+    );
+    expect(applied.errors).toEqual([]);
+    expect(applied.executed).toBe(true);
+    expect(existsSync(join(dir, folderWs))).toBe(false);
+    expect(read('1.Projects/DevFest2026/Completed/Bielsko/tasks.md')).toContain(
+      'status: finished\nkind: milestone',
+    );
+    expect(read('1.Projects/DevFest2026/Completed/Bielsko/posts.md')).toContain(
+      '[[Completed/Bielsko/tasks|Bielsko]]',
+    );
+    expect(read('1.Projects/DevFest2026/DevFest2026.md')).toContain(
+      '- [[Completed/Bielsko/tasks|Bielsko]]',
+    );
+    expect(read(WEEK)).toContain('[[Completed/Bielsko/tasks|Bielsko]]');
+
+    const graph = buildVaultGraph(await scanVault(dir));
+    expect(
+      graph.unresolved.filter((u) => u.target.includes('Bielsko')),
+    ).toEqual([]);
+
+    const overview = await vault.planningOverview();
+    expect('error' in overview).toBe(false);
+    if (!('error' in overview) && 'projects' in overview) {
+      const devfest = overview.projects.find((p) => p.name === 'DevFest2026');
+      expect(devfest?.workstreams.map((w) => w.name)).not.toContain(
+        'Completed',
+      );
+      expect(devfest?.workstreams).toContainEqual(
+        expect.objectContaining({
+          name: 'Bielsko',
+          path: '1.Projects/DevFest2026/Completed/Bielsko',
+          status: 'finished',
+          kind: 'milestone',
+        }),
+      );
+    }
+
+    const review = await vault.reviewPeriod('2026-W45');
+    expect('error' in review).toBe(false);
+    if (!('error' in review)) {
+      const devfestEffort = review.effort.projects.find(
+        (p) => p.name === 'DevFest2026',
+      );
+      expect(devfestEffort?.workstreams).toContainEqual({
+        name: 'Bielsko',
+        weight: 8,
+        tasks: 1,
+      });
+    }
+  });
+
+  it('moves a single-note workstream to sibling Completed/, preserves bare links, and validates kind', async () => {
+    expect(
+      (await vault.setFrontmatter(TALKS, { kind: 'adhoc' }, false)).errors[0],
+    ).toMatch(/not one of repeatable, milestone/);
+
+    const preview = await vault.setFrontmatter(
+      TALKS,
+      { status: 'finished', kind: 'repeatable' },
+      false,
+    );
+    expect(preview.errors).toEqual([]);
+    expect(preview.moves).toEqual([
+      {
+        from: TALKS,
+        to: '1.Projects/DevFest2026/Completed/Talks.md',
+        dir: false,
+      },
+    ]);
+    const applied = await vault.setFrontmatter(
+      TALKS,
+      { status: 'finished', kind: 'repeatable' },
+      true,
+      preview.versions,
+    );
+    expect(applied.executed).toBe(true);
+    expect(existsSync(join(dir, TALKS))).toBe(false);
+    expect(read('1.Projects/DevFest2026/Completed/Talks.md')).toContain(
+      'status: finished\nkind: repeatable',
+    );
+    expect(read('1.Projects/DevFest2026/DevFest2026.md')).toContain(
+      '- [[Talks]]',
+    );
+    const graph = buildVaultGraph(await scanVault(dir));
+    expect(graph.unresolved.filter((u) => u.target === 'Talks')).toEqual([]);
+  });
+
+  it('refuses to move a finished workstream when Completed/<Name> already exists', async () => {
+    put(
+      '1.Projects/DevFest2026/Completed/Talks.md',
+      '---\nstatus: finished\n---\n# Talks\n',
+    );
+    const r = await vault.setFrontmatter(TALKS, { status: 'finished' }, false);
+    expect(r.errors[0]).toMatch(/already exists; cannot move/);
   });
 });
 
