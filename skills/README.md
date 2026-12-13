@@ -65,7 +65,7 @@ Contributor skills for developing this repository live separately in `.agents/sk
 **2. Register the server in your agent.** Your agent reaches the vault through the vault server, registered as an MCP server named **`life-vault`**. [Connect your AI agent](../docs/guide/setup.md#5-connect-your-ai-agent-optional) shows how.
 
 - Keep the name **`life-vault`**. The skills name its tools by their bare names (`planning_overview`), and each agent prefixes them its own way.
-- For **`decide-rank`**, also register **`coach-mcp`** (`apps/coach-mcp-server/dist/main.js serve --vault <vault>`, shown in `examples/.mcp.example.json`). It exposes `rank_decisions` over MCP to prioritize options and obeys the same loopback-only vault-context privacy policy as `coach decide rank`.
+- For **`decide-rank`**, also register **`coach-mcp`** (`apps/coach-mcp-server/dist/main.js serve --vault <vault>`, shown in `docs/examples/.mcp.example.json`). It exposes `rank_decisions` over MCP to prioritize options and obeys the same loopback-only vault-context privacy policy as `coach decide rank`.
 - Use **absolute paths**. `~` is not expanded.
 - Use the same vault as `vault` in your `coach.config.json`.
 - Keep `--vault` explicit. Without it the server falls back to `DOCS_MCP_VAULT` or `~/.config/docs-mcp/config.json`, which may name another vault.

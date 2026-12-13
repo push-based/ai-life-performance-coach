@@ -51,7 +51,7 @@ You need [Node.js 24+](https://nodejs.org), an [Obsidian](https://obsidian.md) v
 
 ```sh
 npm install && npx nx run-many -t build
-cp examples/coach.config.example.json coach.config.json   # set vault and ollama.model
+cp docs/examples/coach.config.example.json coach.config.json   # set vault and ollama.model
 npm run coach -- init                            # preview and set up the PARA folders
 npm run coach -- due                             # see what to study today
 npm run coach -- view                            # open your vault in the browser
@@ -85,8 +85,7 @@ All of these pages are built from Markdown in this repository and published to t
 apps/       Product apps: coach CLI, vault MCP server, vault view, coach MCP server, docs site
 libs/       Product libraries: coach domain/adapters, vault domain/adapters, vault view UI
 skills/     Product agent skills grouped by domain: planning/, organizing/, deciding/
-docs/       User guides, architecture map, and assets
-examples/   Starter config files for coach.config.json and .mcp.json
+docs/       User guides, architecture map, starter config examples, and assets
 reasonry/   Development: architecture decision records kept with Reasonry (not the product)
 .agents/    Development: contributor skills (repo/, nx/) and Antigravity agent definitions
 .claude/    Development: Claude Code skill links and generated agent files

@@ -44,7 +44,7 @@ Optionally pull a larger one too, such as `gemma3:12b`, and set it as [`ollama.c
 
 ## 3. Create `coach.config.json`
 
-Create it in the repository root. Git ignores it, so your paths stay private. [`examples/coach.config.example.json`](../../examples/coach.config.example.json) is a starting point; the minimum is:
+Create it in the repository root. Git ignores it, so your paths stay private. [`docs/examples/coach.config.example.json`](../examples/coach.config.example.json) is a starting point; the minimum is:
 
 ```json
 {
@@ -80,7 +80,7 @@ The agent reaches your vault through the same vault server, registered as an MCP
 | Agent                     | Register `life-vault` in                                                       |
 | ------------------------- | ------------------------------------------------------------------------------ |
 | Antigravity               | `~/.gemini/config/mcp_config.json` (or `.agents/mcp_config.json`, git-ignored) |
-| Claude Code               | `.mcp.json` (git-ignored), copied from `examples/.mcp.example.json`            |
+| Claude Code               | `.mcp.json` (git-ignored), copied from `docs/examples/.mcp.example.json`       |
 | Cursor                    | `~/.cursor/mcp.json`, in the same `mcpServers` shape                           |
 | Gemini CLI                | `~/.gemini/settings.json`, in the same `mcpServers` shape                      |
 | GitHub Copilot in VS Code | `.vscode/mcp.json` (git-ignored)                                               |
@@ -90,7 +90,7 @@ The agent reaches your vault through the same vault server, registered as an MCP
 **Claude Code, Cursor and Gemini CLI** share one shape. For Claude Code, copy the example and replace the two placeholders:
 
 ```sh
-cp examples/.mcp.example.json .mcp.json
+cp docs/examples/.mcp.example.json .mcp.json
 ```
 
 ```json
@@ -156,9 +156,9 @@ codex mcp add life-vault -- node /absolute/path/to/ai-coach/apps/vault-mcp-serve
 
 The [planning skills guide](../../skills/README.md#set-it-up) has the rest of the set-up.
 
-To let your AI agent prioritize candidate options with Basal via the `decide-rank` skill, also register `coach-mcp` (`apps/coach-mcp-server/dist/main.js serve --vault /absolute/path/to/your-vault`) as shown in `examples/.mcp.example.json`.
+To let your AI agent prioritize candidate options with Basal via the `decide-rank` skill, also register `coach-mcp` (`apps/coach-mcp-server/dist/main.js serve --vault /absolute/path/to/your-vault`) as shown in `docs/examples/.mcp.example.json`.
 
-`examples/.mcp.example.json` also has a third server, `reasonry-keeper`, which serves the project's [decision records](../../CONTRIBUTING.md#decision-records) to agents using `@push-based/reasonry`. If you only plan, you can remove that entry from your `.mcp.json`.
+`docs/examples/.mcp.example.json` also has a third server, `reasonry-keeper`, which serves the project's [decision records](../../CONTRIBUTING.md#decision-records) to agents using `@push-based/reasonry`. If you only plan, you can remove that entry from your `.mcp.json`.
 
 ### Choose a privacy mode
 

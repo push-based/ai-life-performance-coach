@@ -53,7 +53,7 @@ Why each part is the way it is lives in the decisions in [`reasonry/`](../reason
 
 The ports are the interfaces in `libs/coach/application/src/lib/ports/`: the vault ports in `vault.ts` and `library.ts`, the model ports in `models.ts` and `library.ts`, and the local state in `state.ts`. Each group has one adapter. `McpVault` implements all four vault ports, each local model port has its own `Ollama…` class, `GeminiJudge` is the judge, and `FilePendingJudgements` and `SystemClock` keep the local state. Only `cli` knows the adapters: `composeCoach` plugs them into the use cases.
 
-All executable code lives in `apps/` and `libs/<domain>/<lib>` (DEC-AIC-0051). Non-code repository content lives in `skills/`, `docs/`, `examples/`, `reasonry/`, `README.md`, and `CONTRIBUTING.md`. Two architectural styles coexist under `@nx/enforce-module-boundaries`:
+All executable code lives in `apps/` and `libs/<domain>/<lib>` (DEC-AIC-0051). Non-code repository content lives in `skills/`, `docs/`, `reasonry/`, `README.md`, and `CONTRIBUTING.md`. Two architectural styles coexist under `@nx/enforce-module-boundaries`:
 
 - **`architecture:hexagonal`** for backend domains (`scope:coach`, `scope:vault`): `type:domain`, `type:application`, `type:adapter`, and `type:app`.
 - **`architecture:layered`** for frontend applications (`scope:vault-view`, `scope:docs`, and future UIs): `type:app`, `type:feat`, `type:ui`, `type:data-access`, `type:util`.

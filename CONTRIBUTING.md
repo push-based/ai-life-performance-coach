@@ -87,7 +87,7 @@ The `ai-coach` initiative follows Reasonry v2's **Decision – Question – Evid
 
 **Writing** uses `@push-based/reasonry` (installed by `npm install`):
 
-1. Connect the `reasonry-keeper` server from [`examples/.mcp.example.json`](examples/.mcp.example.json) in your `.mcp.json` (or install the Reasonry plugin / `npx -y @push-based/reasonry-skills install`).
+1. Connect the `reasonry-keeper` server from [`docs/examples/.mcp.example.json`](docs/examples/.mcp.example.json) in your `.mcp.json` (or install the Reasonry plugin / `npx -y @push-based/reasonry-skills install`).
 2. Have your agent write the record with the `upsert_document` tool, or run `npx reasonry upsert --spec=<file> --execute`. The engine gives the record its ID and file name. Don't copy an existing file.
 3. Run `npm run kb:check` (`npx reasonry check --strict`). CI runs it on every push and pull request and fails on warnings as well as errors — checking fields, owners, tags, IDs, cross-references, and wiki pages.
 4. A new record is a `draft`. When the change is committed, accept it with the `transition_status` tool.
