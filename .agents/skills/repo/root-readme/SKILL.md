@@ -27,7 +27,7 @@ Never duplicate full prerequisite tables, Obsidian plugin tables, CLI command ca
 
 Never guess commands, links, or capabilities. Verify against the repository first:
 
-1. **Verify CLI and npm commands**: check root `package.json` scripts (`npm run coach -- ...`) and `examples/coach.config.example.json` so every quick-start command runs as written.
+1. **Verify CLI and npm commands**: check root `package.json` scripts (`npm run coach -- ...`) and `docs/examples/coach.config.example.json` so every quick-start command runs as written.
 2. **Verify Docusaurus targets**: check `apps/docs/src/sources.mjs` and `docs/guide/*.md` so every guide link and anchor resolves cleanly.
 3. **Check assets and badges**: confirm `docs/assets/banner.png`, `LICENSE`, and workflow badge URLs exist.
 4. **Preserve single-home boundaries**: if a detail belongs in `docs/guide/setup.md` or `docs/architecture.md`, confirm it is already documented there before trimming it from `README.md`.
@@ -67,7 +67,7 @@ The root `README.md` must include all seven sections in this exact order:
 
 - Give the **minimal copy-pasteable happy path** to install, build, configure, and run `ai-coach` against a copy of a vault:
   - One short note naming the prerequisites at a glance (Node.js 24+, Obsidian, Ollama with a Gemma model; optional Gemini key & AI coding agent) with a link to [Setup](../../../../docs/guide/setup.md) for installation, model pulls, `.env`, and Obsidian plugins (`Tasks`, `Periodic Notes`).
-  - A compact 4–5 line shell block (`npm install && npx nx run-many -t build`, `cp examples/coach.config.example.json coach.config.json`, `init`, `due`, `view`).
+  - A compact 4–5 line shell block (`npm install && npx nx run-many -t build`, `cp docs/examples/coach.config.example.json coach.config.json`, `init`, `due`, `view`).
 - No multi-step prerequisite tables or plugin tables here. Those live in `docs/guide/setup.md`.
 
 ### 6. Where to go next
@@ -135,7 +135,7 @@ You need [Node.js 24+](https://nodejs.org), an [Obsidian](https://obsidian.md) v
 
 ```sh
 npm install && npx nx run-many -t build
-cp examples/coach.config.example.json coach.config.json   # set vault and ollama.model
+cp docs/examples/coach.config.example.json coach.config.json   # set vault and ollama.model
 npm run coach -- init                            # preview & set up PARA folders
 npm run coach -- due                             # see what to study today
 npm run coach -- view                            # open your vault in the browser
