@@ -9,12 +9,19 @@ export {
 
 export {
   PACKET_TYPE,
+  workstreamPrefix,
   resetChecklist,
   harvestWorkstream,
   executeHarvest,
   isPacket,
   type Candidate,
-  type PacketInput,
+  type HarvestMode,
+  type HarvestAssetDoc,
+  type HarvestTimelineStep,
+  type HarvestFilesInput,
+  type HarvestTasksInput,
+  type HarvestPostsInput,
+  type HarvestPacketInput,
   type HarvestPlan,
 } from './harvest.js';
 

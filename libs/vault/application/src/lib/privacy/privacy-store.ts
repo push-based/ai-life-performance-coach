@@ -55,6 +55,10 @@ export function guardPrivacySetting(store: NoteStore): NoteStore {
       refuseSetting(to);
       return store.copyFile(from, to);
     },
+    async deleteFile(path) {
+      refuseSetting(path);
+      return store.deleteFile(path);
+    },
     removeEmptyDirs: (path) => store.removeEmptyDirs(path),
   };
 }

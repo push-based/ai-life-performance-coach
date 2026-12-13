@@ -93,6 +93,10 @@ export function createMemoryNoteStore(
     },
     copyFile: async (from, to) =>
       put(to, store.get(from) ?? text(from), { create: true }),
+    deleteFile: async (path) => {
+      if (!store.has(path)) throw new Error(`no such file: ${path}`);
+      store.delete(path);
+    },
     removeEmptyDirs: async (path) => {
       const empty = (d: string): boolean =>
         children(d).every(

@@ -92,6 +92,17 @@ Fix what the user agrees to: `set_frontmatter` for a missing `status`, `deadline
 ## Finish a workstream
 
 1. Show its open tasks first; each is done (`update_task` `state: "done"`), dropped (`state: "cancelled"`) or moved elsewhere. Then `set_frontmatter {note, set: {status: "finished"}}` (optionally with `kind: "repeatable"` for ongoing activities that can later be automated, or `kind: "milestone"` for periodic milestone deliverables). Setting `status: "finished"` moves the workstream from `1.Projects/<P>/Workstreams/` into `1.Projects/<P>/Completed/` and rewrites links to it across the vault.
-2. `harvest_workstream {project, workstream}` finds the workstream in `Completed/` and lists candidates. Go through them with the user: which would another project start from (a checklist, a template, a message, a design)? Name each packet for its reuse ("Speaker announcement checklist") and describe it in the user's words.
-3. Preview with `packets`, show, **ask**, execute. Each becomes a note in `1.Projects/<P>/Intermediate Packets/`, and the workstream's status becomes `migrated`.
-4. When the whole project is done, archiving it (`archive_project`, DEC-AIC-0022 for which knowledge notes to keep) moves the packets to `3.Resources/Intermediate Packets/<P>/`.
+2. Call `harvest_workstream {project, workstream}` (without `packet`) to list candidates (notes, checklists, and files) and `existingPackets` already in `1.Projects/<P>/Intermediate Packets/`.
+3. Check whether this workstream was created from an existing Intermediate Packet (or matches one in `existingPackets`).
+   - **Creating a new Intermediate Packet (`mode: "create"`, default):** run a short five-question interview so the harvested folder makes sense six months later without the original workstream:
+     - **Name and purpose**: what should the packet folder be named (e.g. `Meetup`), and in one paragraph what is it for and when should it be reused (plus ordered reuse steps)?
+     - **Lessons for next time**: what was missing or would be done differently next time? Add those items to the `tasks.md` checklist (`tasks.lessons`).
+     - **How assets were made**: for each kind of asset (banners, graphics, slides, etc.), which tools, URLs, or workflows produced them, and when to use which (`assets`)?
+     - **File placement**: which candidate files should be copied into `banners/`, `photos/event/`, `photos/speakers/`, or `assets/` (`files`), and which notes/sections belong in `tasks.md` (`tasks.from`) vs `posts.md` (`posts.from`)?
+     - **Timeline**: when does each step happen relative to the event or deadline (e.g. `T-3 weeks`, `T-1 week`, `Day of`, `T+1 day`) (`timeline`)?
+   - **Updating an existing Intermediate Packet (`mode: "update"`):** read the existing packet folder first, then ask:
+     - **New lessons & findings**: what new checklist items, lessons (`tasks.lessons`), reuse steps (`reuseSteps`), timeline entries (`timeline`), or asset notes (`assets`) came out of this run?
+     - **Extensions**: which new notes/sections (`tasks.from`, `posts.from`) or prefixed example files (`files`) should be added?
+     - **Removals**: which outdated checklist/post lines (`tasks.remove`, `posts.remove`), obsolete files (`removeFiles`), or unused notes (`removeNotes`) should be deleted?
+4. Preview `harvest_workstream` with `packet`, show the whole folder (`1.Projects/<P>/Intermediate Packets/<name>/`, including added/updated notes, copied files, and any deletions), **ask**, then execute. Executing writes or updates the folder, disambiguates any bare links in both the packet and source workstream, and sets the workstream's status to `migrated`.
+5. When the whole project is done, archiving it (`archive_project`, DEC-AIC-0022 for which knowledge notes to keep) moves `Intermediate Packets/<name>/` whole to `3.Resources/Intermediate Packets/<P>/<name>/`.

@@ -35,6 +35,8 @@ A workstream that collects more than tasks, such as posts, banners and photos, i
 
 When you mark a workstream `finished`, the vault server moves it into a sibling `1.Projects/<Project>/Completed/` folder (keeping `Workstreams/` for active work) and rewrites links to it across the vault. Inside `Completed/`, workstreams stay flat and can carry an optional `kind` frontmatter field: `repeatable` for ongoing activities that can later be automated, or `milestone` for periodic deliverables that mark project milestones. A completed workstream still belongs to its project for reviews and harvesting.
 
+When you harvest a finished workstream into an Intermediate Packet, `harvest_workstream` writes a named, self-explaining folder at `1.Projects/<Project>/Intermediate Packets/<Name>/` with the same structure as a workstream: a front note `<Name>.md` (description, source workstream link, reuse steps, timeline, how assets were made, table of contents, and embedded banners), `tasks.md` for reset checklists and lessons, `posts.md` for reusable texts, and workstream-prefixed file copies under `banners/`, `photos/event/`, and `photos/speakers/`. When you later finish another workstream that was created from that Intermediate Packet, you can update the existing folder (`mode: "update"`) to add new lessons, extend it with new checklists/texts/files, or remove outdated items and files. When you later archive the project, the folder moves whole to `3.Resources/Intermediate Packets/<Project>/<Name>/`.
+
 The skill `organize-projects` creates projects, workstreams and areas for you: say "new project" or "start a workstream for the talks".
 
 ## Goals chain upward

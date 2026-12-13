@@ -28,5 +28,6 @@ export interface NoteStore {
   moveFile(from: string, to: string): Promise<void>;
   moveDir(from: string, to: string): Promise<void>;
   copyFile(from: string, to: string): Promise<void>;
+  deleteFile(path: string): Promise<void>;
   removeEmptyDirs(path: string): Promise<void>;
 }
