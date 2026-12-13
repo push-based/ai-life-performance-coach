@@ -1,6 +1,11 @@
 import type { HabitDefinition } from './habits.js';
 import type { Task } from './parse-tasks.js';
-import type { PlanRef, Status, WorkstreamStatus } from './plan-paths.js';
+import type {
+  PlanRef,
+  Status,
+  WorkstreamKind,
+  WorkstreamStatus,
+} from './plan-paths.js';
 
 export interface Workstream {
   name: string;
@@ -8,6 +13,7 @@ export interface Workstream {
   path: string;
   note: string | null;
   status: WorkstreamStatus | null;
+  kind?: WorkstreamKind;
   notes: string[];
 }
 

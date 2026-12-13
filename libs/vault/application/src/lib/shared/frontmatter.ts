@@ -1,8 +1,11 @@
 import {
+  completedWorkstreamMove,
   isWorkstreamPath,
+  noteResolver,
   STATUSES,
   type VaultNote,
   VaultTree,
+  WORKSTREAM_KINDS,
   WORKSTREAM_STATUSES,
 } from '@ai-coach/vault-domain';
 import {
@@ -17,6 +20,7 @@ import {
   hunk,
   read,
 } from './note-edits.js';
+import { rewriteLinksForMoves } from './rewrite-links.js';
 
 export type FrontmatterValue = string | number | boolean | string[] | null;
 
@@ -48,7 +52,8 @@ export function setFrontmatter(
   set: Record<string, FrontmatterValue>,
 ): EditPlan {
   const out = emptyEditPlan();
-  const note = findNote(byPathOf(notes), path);
+  const byPath = byPathOf(notes);
+  const note = findNote(byPath, path);
   if (!note) {
     out.errors.push(`no note ${path}`);
     return out;
@@ -80,6 +85,15 @@ export function setFrontmatter(
         `status "${String(v)}" is not one of ${allowedStatuses.join(', ')}`,
       );
     if (
+      isWorkstreamPath(note.path) &&
+      k === 'kind' &&
+      v !== null &&
+      !(WORKSTREAM_KINDS as readonly string[]).includes(String(v))
+    )
+      out.errors.push(
+        `kind "${String(v)}" is not one of ${WORKSTREAM_KINDS.join(', ')}`,
+      );
+    if (
       k === 'deadline' &&
       v !== null &&
       !(typeof v === 'string' && DAY.test(v))
@@ -95,6 +109,13 @@ export function setFrontmatter(
       );
   }
   if (out.errors.length) return out;
+
+  const move =
+    set.status === 'finished' ? completedWorkstreamMove(note.path) : null;
+  if (move && tree.exists(move.to)) {
+    out.errors.push(`${move.to} already exists; cannot move ${move.from}`);
+    return out;
+  }
 
   const original = read(tree, note.path);
   out.originals[note.path] = original;
@@ -117,6 +138,51 @@ export function setFrontmatter(
   const block = fm.length ? `---${nl}${fm.join(nl)}${nl}---${nl}` : '';
   const content = m ? block + original.slice(m[0].length) : block + original;
   if (content !== original) out.writes[note.path] = content;
-  out.edits = hunk(note.path, original, content, bodyStartOf(original, note));
+
+  if (move) {
+    out.moves = [move];
+    const movedPaths = new Map<string, string>();
+    if (move.dir) {
+      for (const n of notes)
+        if (n.path.startsWith(`${move.from}/`))
+          movedPaths.set(
+            n.path,
+            `${move.to}/${n.path.slice(move.from.length + 1)}`,
+          );
+    } else {
+      movedPaths.set(move.from, move.to);
+    }
+    const beforeResolver = noteResolver(notes);
+    const afterResolver = noteResolver(
+      notes.map((n) =>
+        movedPaths.has(n.path) ? { ...n, path: movedPaths.get(n.path)! } : n,
+      ),
+    );
+    for (const n of notes) {
+      if (editableError(n.path)) continue;
+      const base = out.writes[n.path] ?? read(tree, n.path);
+      const rewritten = rewriteLinksForMoves(
+        base,
+        n.path,
+        movedPaths.get(n.path) ?? n.path,
+        beforeResolver,
+        afterResolver,
+        movedPaths,
+      );
+      if (rewritten !== base) {
+        if (!(n.path in out.originals))
+          out.originals[n.path] = read(tree, n.path);
+        out.writes[n.path] = rewritten;
+      }
+    }
+  }
+
+  for (const [p, after] of Object.entries(out.writes)) {
+    const before = out.originals[p];
+    const target = byPath.get(p);
+    out.edits.push(
+      ...hunk(p, before, after, target ? bodyStartOf(before, target) : 0),
+    );
+  }
   return out;
 }

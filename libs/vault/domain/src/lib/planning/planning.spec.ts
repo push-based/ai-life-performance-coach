@@ -4,11 +4,13 @@ import { classify } from '../note/para.js';
 import type { VaultListing } from '../vault/listing.js';
 import { planning } from './build-planning.js';
 import {
+  completedWorkstreamMove,
   folderWorkstreamOf,
   isPlanPath,
   isPlanTemplatePath,
   isProjectNotePath,
   isWorkstreamPath,
+  parseWorkstreamKind,
   workstreamMainNotePath,
 } from './plan-paths.js';
 
@@ -61,7 +63,7 @@ describe('classify', () => {
 });
 
 describe('isWorkstreamPath', () => {
-  it('matches notes inside a project or archived project Workstreams folder', () => {
+  it('matches notes inside a project or archived project Workstreams or Completed folder', () => {
     expect(isWorkstreamPath('1.Projects/Expo/Workstreams/Talks.md')).toBe(true);
     expect(
       isWorkstreamPath('1.Projects/Expo/Workstreams/Marketing/tasks.md'),
@@ -69,7 +71,12 @@ describe('isWorkstreamPath', () => {
     expect(
       isWorkstreamPath('1.Projects/Expo/Workstreams/Marketing/Merch/Badges.md'),
     ).toBe(true);
+    expect(isWorkstreamPath('1.Projects/Expo/Completed/Talks.md')).toBe(true);
+    expect(
+      isWorkstreamPath('1.Projects/Expo/Completed/Marketing/tasks.md'),
+    ).toBe(true);
     expect(isWorkstreamPath('4.Archive/Old/Workstreams/Task.md')).toBe(true);
+    expect(isWorkstreamPath('4.Archive/Old/Completed/Task.md')).toBe(true);
     expect(isWorkstreamPath('1.Projects/Expo/Expo.md')).toBe(false);
     expect(
       isWorkstreamPath('1.Projects/Expo/Intermediate Packets/Packet.md'),
@@ -83,6 +90,9 @@ describe('workstreamMainNotePath', () => {
     expect(
       workstreamMainNotePath('1.Projects/Expo/Workstreams/Marketing/posts.md'),
     ).toBe('1.Projects/Expo/Workstreams/Marketing/tasks.md');
+    expect(
+      workstreamMainNotePath('1.Projects/Expo/Completed/Marketing/posts.md'),
+    ).toBe('1.Projects/Expo/Completed/Marketing/tasks.md');
     expect(workstreamMainNotePath('1.Projects/Expo/Workstreams/Talks.md')).toBe(
       '1.Projects/Expo/Workstreams/Talks.md',
     );
@@ -96,6 +106,9 @@ describe('folderWorkstreamOf', () => {
       folderWorkstreamOf('1.Projects/Expo/Workstreams/Marketing/tasks.md'),
     ).toBe('Marketing');
     expect(
+      folderWorkstreamOf('1.Projects/Expo/Completed/Marketing/tasks.md'),
+    ).toBe('Marketing');
+    expect(
       folderWorkstreamOf('1.Projects/Expo/Workstreams/Marketing/Marketing.md'),
     ).toBeNull();
     expect(
@@ -106,6 +119,95 @@ describe('folderWorkstreamOf', () => {
     expect(
       folderWorkstreamOf('1.Projects/Expo/Workstreams/tasks.md'),
     ).toBeNull();
+  });
+});
+
+describe('completedWorkstreamMove and parseWorkstreamKind', () => {
+  it('computes the sibling Completed target for active workstreams only', () => {
+    expect(
+      completedWorkstreamMove('1.Projects/Expo/Workstreams/Talks.md'),
+    ).toEqual({
+      from: '1.Projects/Expo/Workstreams/Talks.md',
+      to: '1.Projects/Expo/Completed/Talks.md',
+      dir: false,
+    });
+    expect(
+      completedWorkstreamMove('1.Projects/Expo/Workstreams/Marketing/tasks.md'),
+    ).toEqual({
+      from: '1.Projects/Expo/Workstreams/Marketing',
+      to: '1.Projects/Expo/Completed/Marketing',
+      dir: true,
+    });
+    expect(
+      completedWorkstreamMove('1.Projects/Expo/Workstreams/Marketing/posts.md'),
+    ).toBeNull();
+    expect(
+      completedWorkstreamMove('1.Projects/Expo/Completed/Talks.md'),
+    ).toBeNull();
+    expect(
+      completedWorkstreamMove('4.Archive/Old/Workstreams/Talks.md'),
+    ).toBeNull();
+  });
+
+  it('parses repeatable and milestone workstream kinds', () => {
+    expect(parseWorkstreamKind('repeatable')).toBe('repeatable');
+    expect(parseWorkstreamKind('milestone')).toBe('milestone');
+    expect(parseWorkstreamKind('other')).toBeNull();
+  });
+
+  it('loads completed workstreams with kind and ownership alongside active ones', () => {
+    const notes = [
+      note(
+        '1.Projects/Expo/Expo.md',
+        '---\nstatus: in-progress\n---\n# Expo\n',
+      ),
+      note(
+        '1.Projects/Expo/Workstreams/Venue.md',
+        '---\nstatus: in-progress\n---\n- [ ] Book hall #M\n',
+      ),
+      note(
+        '1.Projects/Expo/Completed/Bielsko/tasks.md',
+        '---\nstatus: finished\nkind: milestone\n---\n- [x] Hold meetup #L ✅ 2026-12-03\n',
+      ),
+      note(
+        '1.Projects/Expo/Completed/Newsletter.md',
+        '---\nstatus: migrated\nkind: repeatable\n---\n- [x] Send issue #S ✅ 2026-12-01\n',
+      ),
+    ];
+    const p = planning(listingOf(notes.map((n) => n.path)), notes);
+    expect(p.warnings).toEqual([]);
+    expect(
+      p.projects[0].workstreams.map((w) => ({
+        name: w.name,
+        path: w.path,
+        status: w.status,
+        kind: w.kind,
+      })),
+    ).toEqual([
+      {
+        name: 'Bielsko',
+        path: '1.Projects/Expo/Completed/Bielsko',
+        status: 'finished',
+        kind: 'milestone',
+      },
+      {
+        name: 'Newsletter',
+        path: '1.Projects/Expo/Completed/Newsletter.md',
+        status: 'migrated',
+        kind: 'repeatable',
+      },
+      {
+        name: 'Venue',
+        path: '1.Projects/Expo/Workstreams/Venue.md',
+        status: 'in-progress',
+        kind: undefined,
+      },
+    ]);
+    expect(p.tasks.find((t) => t.text === 'Hold meetup')?.owner).toEqual({
+      project: 'Expo',
+      workstream: 'Bielsko',
+      area: null,
+    });
   });
 });
 

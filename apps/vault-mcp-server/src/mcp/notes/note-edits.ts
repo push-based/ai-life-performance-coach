@@ -13,7 +13,7 @@ export function setFrontmatterTool(vault: Vault): ToolDef {
   return defineTool({
     name: 'set_frontmatter',
     description:
-      "Set or remove frontmatter keys of a note under the PARA folders or Plans/ (ADR-KI-0064), changing only those keys' lines: a project's status, deadline or done_when, a workstream's or area's status. Project and area status must be todo, in-progress, blocked or done; workstream status must be draft, ready, in-progress, finished or migrated; deadline is YYYY-MM-DD; null removes a key. Refuses keys the vault tools own (coach_id, converted_from, raw_role, pages, climb, group, groups) and raw text. Preview, then execute: true with the preview's versions.",
+      "Set or remove frontmatter keys of a note under the PARA folders or Plans/ (ADR-KI-0064), changing only those keys' lines: a project's status, deadline or done_when, a workstream's status or kind, or an area's status. Project and area status must be todo, in-progress, blocked or done; workstream status must be draft, ready, in-progress, finished or migrated; workstream kind must be repeatable or milestone; deadline is YYYY-MM-DD; null removes a key. Setting an active workstream's status to finished also previews and executes moving it into 1.Projects/<Project>/Completed/ and rewriting links to it across the vault. Refuses keys the vault tools own (coach_id, converted_from, raw_role, pages, climb, group, groups) and raw text. Preview, then execute: true with the preview's versions.",
     annotations: WRITES_IDEMPOTENT,
     schema: {
       note: z.string().describe('e.g. 1.Projects/AI-Coach/AI-Coach.md'),

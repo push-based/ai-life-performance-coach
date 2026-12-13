@@ -92,7 +92,7 @@ export async function applyNoteWrites<
   };
   if (shown.errors.length) return { ...shown, executed: false };
   if (!execute)
-    return Object.keys(plan.writes).length
+    return Object.keys(plan.writes).length || (plan.moves?.length ?? 0) > 0
       ? { ...shown, executed: false, notice: PREVIEW_NOTICE }
       : { ...shown, executed: false };
   if (versions) {

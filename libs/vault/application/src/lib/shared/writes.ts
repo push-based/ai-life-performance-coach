@@ -2,11 +2,18 @@ import type { NoteStore } from '../ports/note-store.js';
 
 export type Digest = (text: string) => string;
 
+export interface NoteMove {
+  from: string;
+  to: string;
+  dir: boolean;
+}
+
 export interface NoteWrites {
   errors: string[];
   originals: Record<string, string>;
   writes: Record<string, string>;
   created: string[];
+  moves?: NoteMove[];
 }
 
 export const versionOf = (text: string, digest: Digest) =>
@@ -46,6 +53,13 @@ export async function executeWrites(
   for (const note of w.created)
     if (await store.exists(note))
       throw new Error(`${note} appeared since the preview`);
+  for (const m of w.moves ?? [])
+    if (await store.exists(m.to))
+      throw new Error(`${m.to} appeared since the preview`);
   for (const [note, text] of Object.entries(w.writes))
     await store.writeText(note, text, { create: w.created.includes(note) });
+  for (const m of w.moves ?? []) {
+    if (m.dir) await store.moveDir(m.from, m.to);
+    else await store.moveFile(m.from, m.to);
+  }
 }

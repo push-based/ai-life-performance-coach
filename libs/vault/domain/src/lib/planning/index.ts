@@ -39,11 +39,13 @@ export {
 
 export {
   WORKSTREAMS_FOLDER,
+  COMPLETED_FOLDER,
   PACKETS_FOLDER,
   WORKSTREAM_MAIN_NOTE,
   isWorkstreamPath,
   workstreamMainNotePath,
   folderWorkstreamOf,
+  completedWorkstreamMove,
   isProjectNotePath,
   isPlanPath,
   isPlanTemplatePath,
@@ -51,6 +53,8 @@ export {
   STATUSES,
   WORKSTREAM_STATUSES,
   parseWorkstreamStatus,
+  WORKSTREAM_KINDS,
+  parseWorkstreamKind,
   SIZE_WEIGHTS,
   monthFolder,
   planPathOf,
@@ -61,6 +65,7 @@ export {
   type PlanLevel,
   type Status,
   type WorkstreamStatus,
+  type WorkstreamKind,
   type Size,
   type PlanRef,
 } from './plan-paths.js';
