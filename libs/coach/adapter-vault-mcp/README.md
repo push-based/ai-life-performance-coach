@@ -25,8 +25,8 @@
 
 ## Internal architecture & rules
 
-- **One folder per port** under `src/lib/`: `notes/` (`NotesRepository`), `sessions/` (`SessionLog`), `filing/` (`VaultFiling`) and `library/` (`Library`). Each holds the reply schemas for its tools (`schemas.ts`), a typed wrapper per server tool (`tools.ts`) and the port adapter (`mcp-*.ts`). A port folder never imports another port folder.
-- **`client/`** starts the server (`node <docsMcpBin> serve --vault <vault>`), keeps the end of its stderr for start-up errors, and offers one generic `call(tool, args, schema)`.
+- **One folder per port** under `src/lib/`: `notes/` (`NotesRepository`), `sessions/` (`SessionLog`), `filing/` (`VaultFiling`), `library/` (`Library`), and `agent/` (`McpAgentToolbox`, implementing `AgentToolbox` for any MCP tool profile, with `planning/` delegating `McpPlanningToolbox` to the `planning` profile). Typed port folders hold reply schemas (`schemas.ts`), tool wrappers (`tools.ts`), and their port adapter (`mcp-*.ts`), and never import another port folder.
+- **`client/`** starts the server (`node <docsMcpBin> serve --vault <vault>`, with optional `--profile <profile>`), keeps the end of its stderr for start-up errors, and offers typed `call(tool, args, schema)` plus raw `listTools()` and `callRaw(tool, args)` for `McpAgentToolbox`.
 - **`shared/`** holds the schemas every port uses (PARA buckets, mastery, verdicts, dates, the climb write result) and `translate`, which turns client errors into application errors.
 - **`McpVault` only composes.** It connects once, builds the four port adapters on the same client and delegates each port method to them.
 - **Every reply is validated.** A reply that doesn't match its schema throws `VaultContractError`, surfaced as `UnusableReplyError`; a server refusal comes through as `VaultRefusedError` with the server's own words.
@@ -36,6 +36,7 @@
 ## Public surface
 
 - `McpVault` — what the coach uses: `connect`, `close`, and every method of `NotesRepository`, `SessionLog`, `VaultFiling` and `Library`.
+- `McpAgentToolbox`, `McpPlanningToolbox` — `AgentToolbox` adapter connecting to `vault-mcp-server` with any tool profile (`planning`, `organizing`, …) for local CLI agent sessions.
 - `McpNotesRepository`, `McpSessionLog`, `McpVaultFiling`, `McpLibrary` — the same ports one at a time, built on a `VaultClient`.
 - `NotesTools`, `SessionTools`, `FilingTools`, `LibraryTools` — typed wrappers around each server tool, including `search` and `vault_graph`, which the coach doesn't use yet.
 - `VaultClient`, `vaultOptionsFromEnv`, `VaultToolError`, `VaultContractError` — the connection and its errors.
@@ -68,3 +69,4 @@ The specs replace `VaultClient` with a fake that validates canned replies, so th
 - [DEC-AIC-0004](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0004-only-the-tier2-payload-leaves-the-machine.md) — only the Tier 2 payload leaves the machine.
 - [DEC-AIC-0009](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0009-a-terminal-cli-with-previews-before-every-write.md) — every write is previewed before it runs.
 - [DEC-AIC-0010](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0010-test-each-layer-and-drop-server-dependent-tests-for-now.md) — each layer is tested without depending on a running server.
+- [DEC-AIC-0083](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0083-built-in-local-planning-agent-with-code-enforced-write-gate.md) — connects local CLI agents to profile-scoped MCP toolboxes with code-enforced previews.
