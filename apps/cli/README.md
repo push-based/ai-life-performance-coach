@@ -28,7 +28,8 @@
 ## Internal architecture & rules
 
 - **Domain-grouped registry:** `DOMAINS` in `src/lib/cli.ts` is the single source of truth for command dispatch, domain-scoped help (`coach help <domain>`), and full `--help` output. Flat short aliases (such as `coach spar`, `coach read`, `coach climb`) resolve through the same registry. Commands declare whether they require a composed `Coach` instance (`needsCoach: false` for `vault view`).
-- **One module per command, grouped by domain:** Commands live under `src/lib/commands/<domain>/<command>.ts` across seven domains (`progress`, `source`, `learn`, `exam`, `teach`, `decide`, `vault`) with colocated `*.spec.ts` tests.
+- **One module per command, grouped by domain:** Commands live under `src/lib/commands/<domain>/<command>.ts` across eight domains (`progress`, `source`, `learn`, `exam`, `teach`, `decide`, `plan`, `vault`) with colocated `*.spec.ts` tests.
+- **Shared local agent runner (`src/lib/agent/`):** `loadAgentDefinition`, `loadAgentSkills`, and `runLocalAgent` run any local vault agent declared in `.agents/definitions/<name>.json` over a profile-scoped `McpAgentToolbox`, `LocalAgentSession`, and loopback-only Ollama `ToolModel`. `coach plan` delegates to this runner with `agentName: 'planning'`.
 - **Shared terminal helpers (`src/lib/terminal/`):** Pure terminal primitives with zero dependency on `Coach` — raw I/O and colors (`io.ts`), interactive prompts and `UsageError` (`prompts.ts`), and pure string formatters (`format.ts`).
 - **App wiring (`src/lib/`):** `config.ts` loads and validates configuration, and `composition.ts` wires adapters into use cases with `AdapterOverrides` so tests can inject fakes. Vault filing previews (`previewThenApply`, `showFilingPlan`) live with the vault commands in `src/lib/commands/vault/filing.ts`.
 - **Preview before write & exit codes:** Every vault or session write previews its plan and asks for confirmation. CLI argument errors exit `2`; known domain, application, usage, config, or offline errors print cleanly and exit `1`. Source code carries no comments (DEC-AIC-0011).
@@ -41,6 +42,7 @@
 - **Exam (`coach exam`):** `due`, `list`, `spar`, `judge` — inspect due notes, run offline [Tier 1](../../docs/guide/glossary.md) sparring, and run online [Tier 2](../../docs/guide/glossary.md) judging.
 - **Teach (`coach teach`):** `teach <note>` — prove mastery by teaching a naive student and optionally saving a guideline.
 - **Decide (`coach decide`):** `rank <option> <option> [...]` — rank generic candidate options using the configured decision model (Basal by default), grounded in live vault context on loopback endpoints, with optional preview-then-confirm saving into any PARA folder.
+- **Plan (`coach plan`):** built-in local planning conversation powered by the shared local agent runner (`runLocalAgent`) over loopback-only Ollama and the `planning` MCP profile, with code-enforced preview → confirm → execute before every vault write.
 - **Vault (`coach vault`):** `capture`, `file`, `archive`, `init`, `view` — organize PARA folders and open the browser graph view.
 - **Programmatic entry points:** `run`, `DOMAINS`, `COMMANDS`, `USAGE`, `formatDomainUsage`, `composeCoach`, `loadConfig`, `Terminal`, `ProcessTerminal`, `UsageError`.
 
@@ -83,3 +85,4 @@ Tests drive commands with a scripted `Terminal` and stubbed use cases, so they n
 - [DEC-AIC-0009](../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0009-a-terminal-cli-with-previews-before-every-write.md) — Establishes the terminal interface and the preview-before-write rule for all mutations.
 - [DEC-AIC-0051](../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0051-organize-workspace-into-apps-and-libs-with-hexagonal-and-layered-boundaries.md) — Places `@ai-coach/cli` in `apps/` with `scope:coach`, `architecture:hexagonal`, and `type:app` tags.
 - [DEC-AIC-0060](../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0060-standardize-documentation-roles-and-package-readmes-with-an-eight-section-blueprint-and-agent-skill.md) — Defines the eight-section architectural README format and Docusaurus link rules.
+- [DEC-AIC-0083](../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0083-built-in-local-planning-agent-with-code-enforced-write-gate.md) — Establishes the built-in local agent runtime with code-enforced preview → confirm → execute and loopback-only Ollama.

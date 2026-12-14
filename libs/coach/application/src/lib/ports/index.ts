@@ -83,6 +83,7 @@ export type {
   ToolModelReply,
   ToolModel,
   RawToolResult,
+  AgentToolbox,
   PlanningToolbox,
   SkillSummary,
   SkillStore,
