@@ -56,8 +56,7 @@ function formatEditEntry(entry: unknown): string[] {
   if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return [];
   const e = entry as Record<string, unknown>;
   const note = typeof e['note'] === 'string' ? e['note'] : 'note';
-  const fileLine =
-    typeof e['fileLine'] === 'number' ? `:${e['fileLine']}` : '';
+  const fileLine = typeof e['fileLine'] === 'number' ? `:${e['fileLine']}` : '';
   const under = typeof e['under'] === 'string' ? ` (${e['under']})` : '';
   const out: string[] = [`${note}${fileLine}${under}`];
   const before = typeof e['before'] === 'string' ? e['before'] : '';
@@ -157,7 +156,9 @@ export function parseWritePayload(text: string): ParsedWritePayload {
     return {
       executed: false,
       versions: {},
-      errors: [`Vault server returned non-JSON response: ${text.slice(0, 200)}`],
+      errors: [
+        `Vault server returned non-JSON response: ${text.slice(0, 200)}`,
+      ],
       warnings: [],
       hasChanges: false,
       lines: [],
@@ -182,7 +183,10 @@ export function parseWritePayload(text: string): ParsedWritePayload {
   const hasNotice =
     typeof data['notice'] === 'string' && data['notice'].length > 0;
   const hasChanges =
-    executed || hasNotice || lines.length > 0 || Object.keys(versions).length > 0;
+    executed ||
+    hasNotice ||
+    lines.length > 0 ||
+    Object.keys(versions).length > 0;
 
   return {
     executed,

@@ -69,7 +69,12 @@ export async function plan(
       language: config.sparring.language,
       skills: skills.list(),
       ...(coreSkillContent
-        ? { preloadedSkill: { name: 'vault-planning', content: coreSkillContent } }
+        ? {
+            preloadedSkill: {
+              name: 'vault-planning',
+              content: coreSkillContent,
+            },
+          }
         : {}),
     });
 

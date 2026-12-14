@@ -117,7 +117,10 @@ describe('coach plan', () => {
 
     const code = await run(['plan'], {
       term,
-      env: { OLLAMA_MODEL: 'qwen2.5:7b', OLLAMA_HOST: 'http://127.0.0.1:11434' },
+      env: {
+        OLLAMA_MODEL: 'qwen2.5:7b',
+        OLLAMA_HOST: 'http://127.0.0.1:11434',
+      },
       planningModel: (config) =>
         new OllamaToolModel({
           model: config.ollama.model!,
@@ -352,10 +355,7 @@ describe('coach plan', () => {
 
   it('US-06: opens a private vault with the planning profile via vault-mcp-server', async () => {
     const serverBin = fileURLToPath(
-      new URL(
-        '../../../../../vault-mcp-server/dist/main.js',
-        import.meta.url,
-      ),
+      new URL('../../../../../vault-mcp-server/dist/main.js', import.meta.url),
     );
     if (!existsSync(serverBin)) return;
 
