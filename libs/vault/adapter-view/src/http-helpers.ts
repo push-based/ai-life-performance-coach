@@ -1,6 +1,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { DrawnStructure } from '@ai-coach/vault-domain';
 import { MAX_SKETCH_BYTES, type Vault } from '@ai-coach/vault-application';
+import type { ObsidianUriLauncher } from './routes/obsidian-route.js';
 
 export const HEADERS = {
   'Content-Security-Policy':
@@ -31,6 +32,7 @@ export interface RouteContext {
   token: string;
   clock: () => Date;
   pending: Map<string, PendingAttempt>;
+  openObsidian: ObsidianUriLauncher;
   send: (status: number, type: string, body: string | Uint8Array) => void;
   json: (status: number, value: unknown) => void;
 }

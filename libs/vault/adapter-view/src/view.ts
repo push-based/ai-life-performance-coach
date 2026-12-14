@@ -23,12 +23,18 @@ import {
   handleClimbWriteRoute,
 } from './routes/climb-routes.js';
 import { handleDistillWriteRoute } from './routes/distill-routes.js';
+import {
+  handleObsidianWriteRoute,
+  launchObsidianUri,
+  type ObsidianUriLauncher,
+} from './routes/obsidian-route.js';
 
 export { bookPage, noteBody, type BookPage, type NoteBody };
 
 export interface ViewServerOptions {
   token?: string;
   now?: () => Date;
+  openObsidian?: ObsidianUriLauncher;
 }
 
 const WRITES = new Set([
@@ -38,6 +44,7 @@ const WRITES = new Set([
   '/api/reveal',
   '/api/generate',
   '/api/sketch',
+  '/api/open-obsidian',
 ]);
 
 export function createVaultViewServer(
@@ -46,6 +53,7 @@ export function createVaultViewServer(
 ): Server {
   const token = opts.token ?? randomBytes(24).toString('hex');
   const clock = opts.now ?? (() => new Date());
+  const openObsidian = opts.openObsidian ?? launchObsidianUri;
   const pending = new Map<string, PendingAttempt>();
 
   const server = createServer(async (req, res) => {
@@ -67,6 +75,7 @@ export function createVaultViewServer(
       token,
       clock,
       pending,
+      openObsidian,
       send,
       json,
     };
@@ -93,6 +102,7 @@ export function createVaultViewServer(
         );
         if (!body) return json(400, { error: 'a JSON object is required' });
         const execute = body.execute === true;
+        if (await handleObsidianWriteRoute(ctx, body)) return;
         if (await handleClimbWriteRoute(ctx, body, execute)) return;
         if (await handleDistillWriteRoute(ctx, body)) return;
         return send(404, 'text/plain; charset=utf-8', 'Not found');
