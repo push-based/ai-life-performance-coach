@@ -26,6 +26,10 @@ Relative paths in the file are resolved from the file's folder, and `~` means yo
     "contextWindow": 16384
   },
 
+  "planning": {
+    "model": "qwen2.5:7b"
+  },
+
   "judge": {
     "model": "gemini-4-argon",
     "fallbackModel": "gemini-3.8-flash",
@@ -70,6 +74,7 @@ Relative paths in the file are resolved from the file's folder, and `~` means yo
 | `ollama.checkModel`             | none                                                       | A larger Gemma model, e.g. `gemma3:12b`, that checks your answers against each core assertion of a concept note at the end of a round. Slower, but much fairer. Without it, `model` decides the round.                                  |
 | `ollama.host`                   | `http://127.0.0.1:11434`                                   | Must be loopback.                                                                                                                                                                                                                       |
 | `ollama.contextWindow`          | `16384`                                                    | How many tokens Gemma reads at once (at least 2048). Raise it if a long chapter is refused.                                                                                                                                             |
+| `planning.model`                | `ollama.model`                                             | Optional local Ollama model override for `coach plan`. Falls back to `ollama.model` when unset.                                                                                                                                         |
 | `judge.model`                   | `gemini-4-argon`                                           | The judge model.                                                                                                                                                                                                                        |
 | `judge.fallbackModel`           | none                                                       | Tried once when the main judge model is rate-limited or failing.                                                                                                                                                                        |
 | `judge.thinkingLevel`           | `MEDIUM`                                                   | `MEDIUM` or `HIGH`: how hard the judge thinks.                                                                                                                                                                                          |
@@ -100,6 +105,7 @@ Environment variables override the file. Put them in `.env` in the repository ro
 | `DOCS_MCP_VAULT`                     | `vault`                             |
 | `DOCS_MCP_BIN`                       | `docsMcpBin`                        |
 | `OLLAMA_MODEL`                       | `ollama.model`                      |
+| `OLLAMA_PLAN_MODEL`                  | `planning.model`                    |
 | `OLLAMA_CHECK_MODEL`                 | `ollama.checkModel`                 |
 | `OLLAMA_HOST`                        | `ollama.host`                       |
 | `OLLAMA_NUM_CTX`                     | `ollama.contextWindow`              |

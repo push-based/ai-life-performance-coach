@@ -47,6 +47,11 @@ const ConfigFile = z.strictObject({
       contextWindow: z.number().int().min(2048).optional(),
     })
     .optional(),
+  planning: z
+    .strictObject({
+      model: z.string().min(1).optional(),
+    })
+    .optional(),
   judge: z
     .strictObject({
       model: z.string().min(1).optional(),
@@ -97,6 +102,9 @@ export interface CoachConfig {
     checkModel: string | undefined;
     host: string;
     contextWindow: number;
+  };
+  planning: {
+    model: string | undefined;
   };
   judge: {
     model: string | undefined;
@@ -222,6 +230,9 @@ export function loadConfig(options: LoadConfigOptions = {}): CoachConfig {
         file.ollama?.contextWindow ??
         DEFAULT_CONTEXT_WINDOW,
     },
+    planning: {
+      model: fromEnv('OLLAMA_PLAN_MODEL') ?? file.planning?.model,
+    },
     judge: {
       model: fromEnv('GEMINI_JUDGE_MODEL') ?? file.judge?.model,
       fallbackModel:
@@ -277,6 +288,20 @@ export function ollamaOptions(config: CoachConfig): OllamaOptions {
   }
   return {
     model: config.ollama.model,
+    host: config.ollama.host,
+    contextWindow: config.ollama.contextWindow,
+  };
+}
+
+export function planningOllamaOptions(config: CoachConfig): OllamaOptions {
+  const model = config.planning.model ?? config.ollama.model;
+  if (!model) {
+    throw new ConfigError(
+      'No local model configured for planning: set OLLAMA_PLAN_MODEL / planning.model or OLLAMA_MODEL / ollama.model in coach.config.json to a model from `ollama list`',
+    );
+  }
+  return {
+    model,
     host: config.ollama.host,
     contextWindow: config.ollama.contextWindow,
   };

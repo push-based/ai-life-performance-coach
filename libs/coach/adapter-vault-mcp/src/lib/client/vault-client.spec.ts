@@ -18,4 +18,22 @@ describe('serverArgs', () => {
       '/v',
     ]);
   });
+
+  it('passes the tool profile when one is given', () => {
+    expect(
+      serverArgs({
+        serverBin: '/srv/main.js',
+        profile: 'planning',
+        vault: '/v',
+      }),
+    ).toEqual([
+      '/srv/main.js',
+      'serve',
+      '--local-agent',
+      '--profile',
+      'planning',
+      '--vault',
+      '/v',
+    ]);
+  });
 });

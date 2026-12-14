@@ -32,12 +32,14 @@ import {
   type DecisionModel,
   type ElaborationPartner,
   type Judge,
+  type PlanningToolbox,
   type SparringPartner,
   type StructurePartner,
   type StudyPartner,
   type StyleClassifier,
   type SynthesisPartner,
   type TeachPartner,
+  type ToolModel,
 } from '@ai-coach/application';
 import { basalOptions, ollamaOptions, type CoachConfig } from './config.js';
 
@@ -69,6 +71,8 @@ export interface AdapterOverrides {
   structurePartner?: (config: CoachConfig) => StructurePartner;
   teachPartner?: (config: CoachConfig) => TeachPartner;
   decisionModel?: (config: CoachConfig) => DecisionModel;
+  planningModel?: (config: CoachConfig) => ToolModel;
+  planningToolbox?: (config: CoachConfig) => Promise<PlanningToolbox>;
 }
 
 export async function composeCoach(
