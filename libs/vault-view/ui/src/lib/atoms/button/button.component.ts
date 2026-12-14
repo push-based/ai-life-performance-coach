@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -10,8 +11,10 @@ export type ButtonSize = 'md' | 'sm';
 
 @Component({
   selector: 'vault-button',
+  imports: [NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
+    <ng-template #content><ng-content /></ng-template>
     @if (href(); as url) {
       <a
         class="vault-btn"
@@ -20,8 +23,9 @@ export type ButtonSize = 'md' | 'sm';
         [href]="url"
         [attr.title]="title() || null"
         [attr.aria-label]="ariaLabel() || null"
+        (click)="onClick($event)"
       >
-        <ng-content />
+        <ng-container [ngTemplateOutlet]="content" />
       </a>
     } @else {
       <button
@@ -35,7 +39,7 @@ export type ButtonSize = 'md' | 'sm';
         [attr.aria-label]="ariaLabel() || null"
         (click)="onClick($event)"
       >
-        <ng-content />
+        <ng-container [ngTemplateOutlet]="content" />
       </button>
     }
   `,

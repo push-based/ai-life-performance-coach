@@ -30,7 +30,11 @@ import { StatusPillAtomComponent } from './atoms/status-pill/status-pill.compone
 import { TagAtomComponent } from './atoms/tag/tag.component.js';
 import { DetailDrawerMoleculeComponent } from './molecules/detail-drawer/detail-drawer.component.js';
 import { MetricTilesMoleculeComponent } from './molecules/metric-tiles/metric-tiles.component.js';
-import { NoteLinksMoleculeComponent } from './molecules/note-links/note-links.component.js';
+import {
+  NoteLinksMoleculeComponent,
+  OBSIDIAN_OPENER,
+  type ObsidianOpener,
+} from './molecules/note-links/note-links.component.js';
 import { PagerMoleculeComponent } from './molecules/pager/pager.component.js';
 import { SegmentedGroupMoleculeComponent } from './molecules/segmented-group/segmented-group.component.js';
 import { StepperMoleculeComponent } from './molecules/stepper/stepper.component.js';
@@ -160,6 +164,11 @@ describe('vault-view UI atoms, molecules, and shell', () => {
     expect(cmp.ariaLabel()).toBe('Page navigation');
   });
 
+  it('ButtonAtomComponent declares a single ng-content slot so link-mode projects content', () => {
+    const mirror = reflectComponentType(ButtonAtomComponent);
+    expect(mirror?.ngContentSelectors).toEqual(['*']);
+  });
+
   it('NoteLinksMoleculeComponent exposes Obsidian and Graph link defaults and computed signals', () => {
     const cmp = createInContext(NoteLinksMoleculeComponent);
     expect(typeof cmp.vaultName).toBe('function');
@@ -170,6 +179,73 @@ describe('vault-view UI atoms, molecules, and shell', () => {
     expect(cmp.graphLabel()).toBe('Show in graph');
     expect(cmp.showGraph()).toBe(false);
     expect(cmp.variant()).toBe('link');
+    expect(cmp.openError()).toBeNull();
+  });
+
+  it('NoteLinksMoleculeComponent intercepts plain clicks when OBSIDIAN_OPENER is provided and surfaces errors', async () => {
+    const opener = vi
+      .fn<ObsidianOpener>()
+      .mockResolvedValueOnce({ ok: true })
+      .mockResolvedValueOnce({
+        ok: false,
+        error: 'No obsidian:// handler registered.',
+      });
+
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        provideZonelessChangeDetection(),
+        { provide: DOCUMENT, useValue: createMinimalDocument() },
+        { provide: OBSIDIAN_OPENER, useValue: opener },
+      ],
+    });
+
+    const cmp = createInContext(NoteLinksMoleculeComponent);
+    Object.defineProperty(cmp, 'vaultName', { value: () => 'Obsidian Vault' });
+    Object.defineProperty(cmp, 'notePath', {
+      value: () => '3.Resources/Book/Chapter 1#Page 5',
+    });
+
+    const modPrevent = vi.fn();
+    await cmp.onObsidianClick({
+      button: 0,
+      metaKey: true,
+      ctrlKey: false,
+      shiftKey: false,
+      altKey: false,
+      defaultPrevented: false,
+      preventDefault: modPrevent,
+    } as unknown as MouseEvent);
+    expect(modPrevent).not.toHaveBeenCalled();
+    expect(opener).not.toHaveBeenCalled();
+
+    const preventDefault = vi.fn();
+    await cmp.onObsidianClick({
+      button: 0,
+      metaKey: false,
+      ctrlKey: false,
+      shiftKey: false,
+      altKey: false,
+      defaultPrevented: false,
+      preventDefault,
+    } as unknown as MouseEvent);
+    expect(preventDefault).toHaveBeenCalledTimes(1);
+    expect(opener).toHaveBeenCalledWith(
+      '3.Resources/Book/Chapter 1#Page 5',
+      'obsidian://open?vault=Obsidian%20Vault&file=3.Resources%2FBook%2FChapter%201%23Page%205',
+    );
+    expect(cmp.openError()).toBeNull();
+
+    await cmp.onObsidianClick({
+      button: 0,
+      metaKey: false,
+      ctrlKey: false,
+      shiftKey: false,
+      altKey: false,
+      defaultPrevented: false,
+      preventDefault: vi.fn(),
+    } as unknown as MouseEvent);
+    expect(cmp.openError()).toBe('No obsidian:// handler registered.');
   });
 
   it('TagAtomComponent and ResultPanelAtomComponent expose expected default tones', () => {
