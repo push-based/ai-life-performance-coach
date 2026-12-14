@@ -28,6 +28,7 @@ import {
   Studying,
   Synthesizing,
   Teaching,
+  type AgentToolbox,
   type Clock,
   type DecisionModel,
   type ElaborationPartner,
@@ -73,6 +74,8 @@ export interface AdapterOverrides {
   decisionModel?: (config: CoachConfig) => DecisionModel;
   planningModel?: (config: CoachConfig) => ToolModel;
   planningToolbox?: (config: CoachConfig) => Promise<PlanningToolbox>;
+  organizeModel?: (config: CoachConfig) => ToolModel;
+  organizeToolbox?: (config: CoachConfig) => Promise<AgentToolbox>;
 }
 
 export async function composeCoach(
