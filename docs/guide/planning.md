@@ -2,7 +2,7 @@
 
 This page is for you if you want to plan your work and your days in the same vault as your notes. It explains the planning model (projects, areas, goals, tasks and habits) and what a planning session with an AI agent looks like. When you're done, you can plan a week, keep daily habits and review how a period went.
 
-You plan by talking to an AI coding agent, such as Antigravity or Claude Code. The [planning skills](../../skills/README.md) teach it how, and the [vault server](glossary.md#vault-server) does the bookkeeping. Both harnesses also ship dedicated **`planning`** and **`organize-projects`** agents (`.agents/agents/` and `.claude/agents/`) scoped to their own vault tool profiles so coding requests stay with the main agent. There is no `coach` command for planning.
+You plan by talking to an AI coding agent, such as Antigravity or Claude Code. The [planning skills](../../skills/README.md) teach it how, and the [vault server](glossary.md#vault-server) does the bookkeeping. Both harnesses also ship dedicated **`planning`** and **`organize-projects`** agents (`.agents/agents/` and `.claude/agents/`) scoped to their own vault tool profiles so coding requests stay with the main agent. To keep planning on your machine, use the built-in `coach plan` command instead (see [Plan from the terminal](#plan-from-the-terminal)).
 
 ## Set it up
 
@@ -137,6 +137,22 @@ A week plan goes like this:
 
 A day never slips: its open tasks stay on your list until the week is closed. A year never rolls over: you decide on each open year goal by hand.
 
+## Plan from the terminal
+
+`coach plan` is a planning agent built into ai-coach. It runs on a local model through Ollama and talks to nothing else, so your notes never leave your machine. It works on a [private](glossary.md#privacy-mode) vault, because it counts as a [local agent](glossary.md#local-agent).
+
+1. Pick a local model that can call tools, for example `qwen2.5:7b`, and set it as `planning.model` in your [configuration](configuration.md) (or `OLLAMA_PLAN_MODEL` in `.env`). Without it, `coach plan` uses `ollama.model`.
+2. Start a session. Anything after `plan` is your first message:
+
+   ```bash
+   npm run coach -- plan
+   npm run coach -- plan plan my week
+   ```
+
+3. Talk to it as in the table above, in English or Polish. It loads the planning skills it needs and shows what it reads.
+4. Before each write, it shows a preview and asks `Apply these changes?`. Nothing is written until you say yes. After each turn it tells you what was written, or that nothing was.
+5. Type `/quit` to leave. Each run starts fresh and remembers nothing from the last one.
+
 ## Reviews
 
 Ask "how did October go" or "where did my time go this week". A review reads a period back without changing anything:
@@ -156,7 +172,7 @@ Say "this workstream is done". The agent lists what in it could be reused: notes
 
 - **Preview first.** Every change is previewed, and written only after your yes.
 - **Your edits win.** If you change a note in Obsidian after the preview, the write is refused and the agent previews again.
-- **The agent sees what it reads.** Planning runs on the model your agent uses, so the notes it reads go to that model. To keep planning on your machine, set your vault to private mode and plan from a [local agent](glossary.md#local-agent). See [Privacy](privacy.md#two-privacy-modes).
+- **The agent sees what it reads.** Planning runs on the model your agent uses, so the notes it reads go to that model. To keep planning on your machine, set your vault to private mode and plan with [`coach plan`](#plan-from-the-terminal) or another [local agent](glossary.md#local-agent). See [Privacy](privacy.md#two-privacy-modes).
 
 ## Where to go next
 
