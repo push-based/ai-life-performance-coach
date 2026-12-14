@@ -4,6 +4,7 @@ import type {
   PdfReader,
 } from '@ai-coach/vault-application';
 import { encodePng } from './png-encode.js';
+import { isEpubZip, readEpub } from './epub-reader.js';
 import {
   extractVectorDiagramSvg,
   type PageTextItem,
@@ -52,6 +53,7 @@ function resolvePageObj(
 }
 
 export const readPdf: PdfReader = async (bytes) => {
+  if (isEpubZip(bytes)) return readEpub(bytes);
   const { getDocument, OPS } = await import('pdfjs-dist/legacy/build/pdf.mjs');
   const task = getDocument({
     data: bytes,

@@ -2,7 +2,6 @@ import { posix } from '@ai-coach/util-path';
 import {
   RAW_ASSETS,
   RAW_CHAPTERS,
-  RAW_PDF,
   RAW_TEXT,
   yamlString,
 } from '@ai-coach/vault-domain';
@@ -123,7 +122,7 @@ export function renderIndex(
     `aliases: [${yamlString(book.title)}]`,
     `raw_role: "index"`,
     ...(book.author ? [`author: ${yamlString(book.author)}`] : []),
-    `converted_from: ${yamlString(RAW_PDF)}`,
+    `converted_from: ${yamlString(posix.basename(book.pdfPath))}`,
     `pages: ${pdf.pages.length}`,
     `chapters: ${plan.units.length}`,
     `converted_at: ${yamlString(book.date)}`,

@@ -24,6 +24,7 @@
     ]
   },
   "dependencies": {
+    "@ai-coach/util-path": "*",
     "@ai-coach/vault-application": "*",
     "pdfjs-dist": "6.4.299",
     "tslib": "^2.3.0"

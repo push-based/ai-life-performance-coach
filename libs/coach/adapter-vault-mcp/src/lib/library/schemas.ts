@@ -85,3 +85,43 @@ export const SaveGuidelineResult = z.object({
 });
 
 export type SaveGuidelineResult = z.infer<typeof SaveGuidelineResult>;
+
+export const ListRawResult = z.array(
+  z.object({
+    path: z.string(),
+    kind: z.string().nullable(),
+    author: z.string().nullable(),
+    work: z.string().nullable(),
+    note: z.string().nullable(),
+    convertible: z.boolean(),
+  }),
+);
+
+export type ListRawResult = z.infer<typeof ListRawResult>;
+
+export const ConvertRawResult = z.object({
+  source: z.string(),
+  move: z.object({ from: z.string(), to: z.string() }).nullable(),
+  to: z.string().nullable(),
+  chapters: z.array(
+    z.object({
+      path: z.string(),
+      title: z.string(),
+      pages: z.string(),
+      chars: z.number(),
+    }),
+  ),
+  assets: z.array(z.string()).optional().default([]),
+  skipped: z
+    .array(z.object({ title: z.string(), page: z.number() }))
+    .optional()
+    .default([]),
+  byPages: z.boolean().optional().default(false),
+  collisions: z.array(z.string()).optional().default([]),
+  errors: z.array(z.string()).optional().default([]),
+  pages: z.number(),
+  chars: z.number(),
+  executed: z.boolean(),
+});
+
+export type ConvertRawResult = z.infer<typeof ConvertRawResult>;

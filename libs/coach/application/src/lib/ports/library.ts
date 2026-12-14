@@ -92,7 +92,43 @@ export interface GuidelineCheck {
   executed: boolean;
 }
 
+export interface RawSource {
+  path: string;
+  kind: string | null;
+  author: string | null;
+  work: string | null;
+  note: string | null;
+  convertible: boolean;
+}
+
+export interface ConvertSourceInput {
+  path: string;
+  author?: string;
+  title?: string;
+  maxChars?: number;
+}
+
+export interface ConvertSourceResult {
+  source: string;
+  move: { from: string; to: string } | null;
+  to: string | null;
+  chapters: { path: string; title: string; pages: string; chars: number }[];
+  assets: string[];
+  skipped: { title: string; page: number }[];
+  byPages: boolean;
+  collisions: string[];
+  errors: string[];
+  pages: number;
+  chars: number;
+  executed: boolean;
+}
+
 export interface Library {
+  listRaw(): Promise<RawSource[]>;
+  convertRaw(
+    input: ConvertSourceInput,
+    execute: boolean,
+  ): Promise<ConvertSourceResult>;
   readingProgress(book?: string): Promise<BookProgress[]>;
   addReadingNotes(
     input: ReadingNotesInput,

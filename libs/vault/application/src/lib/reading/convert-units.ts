@@ -8,7 +8,7 @@ import {
 } from '@ai-coach/vault-domain';
 
 export const MAX_UNIT_CHARS = 20_000;
-export const CONVERTIBLE = /\.pdf$/i;
+export const CONVERTIBLE = /\.(pdf|epub)$/i;
 
 const NOT_A_CHAPTER =
   /^(cover|title page|half title|dedication|epigraph|(table of )?contents|copyright|acknowledg\w*|about the author|also by|praise for|notes|endnotes|index|bibliography)\b/i;
