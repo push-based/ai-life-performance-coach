@@ -1,6 +1,9 @@
 .summary-edit {
   margin-bottom: 14px;
 }
+.summary-edit.spacious {
+  margin-bottom: 0;
+}
 .summary-box {
   padding: 12px 14px;
   border-radius: 12px;
@@ -18,8 +21,15 @@
 }
 .summary-text {
   white-space: pre-wrap;
-  font-size: 13.5px;
-  line-height: 1.55;
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+.summary-edit.spacious .summary-box {
+  padding: 16px 18px;
+}
+.summary-edit.spacious .summary-text {
+  font-size: 16px;
+  line-height: 1.65;
 }
 .link-btn {
   margin-top: 8px;
@@ -28,9 +38,13 @@
   background: none;
   color: var(--accent);
   font: inherit;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
+}
+.summary-edit.spacious .link-btn {
+  margin-top: 10px;
+  font-size: 14px;
 }
 .link-btn:hover {
   text-decoration: underline;
@@ -46,9 +60,13 @@
   background: transparent;
   color: var(--muted);
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
   cursor: pointer;
   text-align: left;
+}
+.summary-edit.spacious .add-summary {
+  padding: 12px 14px;
+  font-size: 15px;
 }
 .add-summary:hover {
   border-color: var(--accent);
@@ -60,17 +78,28 @@
   color: var(--accent);
 }
 textarea {
+  field-sizing: content;
   width: 100%;
+  height: auto;
+  min-block-size: 6lh;
+  max-block-size: 40vh;
   padding: 10px 12px;
   border-radius: 10px;
   border: 1px solid var(--line-strong);
   background: var(--panel-solid);
   color: var(--text);
   font: inherit;
-  font-size: 13.5px;
-  line-height: 1.5;
+  font-size: 14.5px;
+  line-height: 1.6;
   resize: vertical;
   outline: none;
+}
+.summary-edit.spacious textarea {
+  min-block-size: 10lh;
+  max-block-size: 48vh;
+  padding: 14px 16px;
+  font-size: 16px;
+  line-height: 1.65;
 }
 textarea:focus {
   border-color: var(--accent);

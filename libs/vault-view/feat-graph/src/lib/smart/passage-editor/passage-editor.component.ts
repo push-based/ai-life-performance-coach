@@ -41,6 +41,7 @@ export class PassageEditorSmartComponent {
   public readonly chapterId = input.required<string>();
   public readonly page = input.required<number>();
   public readonly large = input(false);
+  public readonly showSummary = input(true);
 
   public readonly loading = signal(false);
   public readonly selection = signal<SelectionBox | null>(null);

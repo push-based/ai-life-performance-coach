@@ -1,10 +1,10 @@
-<div class="summary-edit">
+<div class="summary-edit" [class.spacious]="spacious()">
   @if (editing()) {
     <div class="summary-box editing">
       <b>{{ title() }}</b>
       <textarea
         #areaEl
-        rows="4"
+        [attr.rows]="spacious() ? 8 : 4"
         [placeholder]="hint()"
         [value]="draft()"
         [disabled]="saving()"

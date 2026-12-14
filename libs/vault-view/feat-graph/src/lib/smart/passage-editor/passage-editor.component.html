@@ -6,14 +6,6 @@
       }
     </div>
   } @else if (pageData(); as data) {
-    <vault-summary-editor
-      title="My page summary"
-      hint="This page in your own words (optional)"
-      emptyLabel="Add a page summary (optional)"
-      [value]="pageSummary()"
-      [saveFn]="saveSummaryFn"
-    />
-
     <div #readerEl class="reader">
       @for (block of blocks(); track $index) {
         @if (block.kind === 'empty') {
@@ -51,6 +43,19 @@
         }
       }
     </div>
+
+    @if (showSummary()) {
+      <div class="inline-summary">
+        <vault-summary-editor
+          title="My page summary"
+          hint="This page in your own words (optional)"
+          emptyLabel="Add a page summary (optional)"
+          [value]="pageSummary()"
+          [contextKey]="chapterId() + '#' + page()"
+          [saveFn]="saveSummaryFn"
+        />
+      </div>
+    }
   } @else {
     <p class="muted">Could not load the page.</p>
   }
