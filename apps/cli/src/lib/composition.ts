@@ -76,6 +76,8 @@ export interface AdapterOverrides {
   planningToolbox?: (config: CoachConfig) => Promise<PlanningToolbox>;
   organizeModel?: (config: CoachConfig) => ToolModel;
   organizeToolbox?: (config: CoachConfig) => Promise<AgentToolbox>;
+  sourceModel?: (config: CoachConfig) => ToolModel;
+  sourceToolbox?: (config: CoachConfig) => Promise<AgentToolbox>;
 }
 
 export async function composeCoach(

@@ -32,6 +32,9 @@ They are instructions, not code. All the bookkeeping (plans, goal links, roll-ov
 | `add-task`          | "remind me to…", "add these to the conference", a list             | shapes each task (text, owner, size, day, dependencies) and writes it into its owner's note                     |
 | `set-goal`          | "set a goal", "link my goals", "make gym a goal"                   | writes outcome goals, links each to its owner and to the goal it serves, repairs broken chains                  |
 | `organize-projects` | "new project", "start a workstream", "this workstream is done"     | creates projects, workstreams and areas, checks the structure for gaps, harvests a finished workstream          |
+| `ingest`            | "ingest a book", "convert this ebook", "what raw books do I have?" | lists raw files, converts PDF/EPUB sources into chapter markdown, and checks reading progress                   |
+| `synthesize`        | "synthesize this book", "turn my highlights into concept notes"    | turns marked passages and reading notes into new or extended concept notes                                      |
+| `group`             | "group concepts for this book", "build a structure note"           | sorts a book's concept notes into 2–7 named groups with `builds_on` links and writes its structure note         |
 | `review-period`     | "how did my week go", "where did my time go"                       | reads any period back: goals met or missed, effort per project and area, what keeps slipping, habit streaks     |
 | `vault-planning`    | "help me plan", "what should I work on"                            | the shared model, tool reference and your rules; every other skill reads it first                               |
 | `decide-rank`       | "prioritize these tasks", "rank these options", "which book next?" | brainstorms or takes candidate options and prioritizes them with Basal via `coach-mcp` (`rank_decisions`)       |
@@ -46,11 +49,12 @@ Instead of running vault skills inside a general coding agent with all 38 vault 
 
 - **`planning`** (`--profile planning`): runs `vault-planning`, `plan-*`, `add-task`, `set-goal`, and `review-period` without filing/project-structuring tools (`capture`, `file_note`, `create_workstream`, `harvest_workstream`, `archive_project`).
 - **`organize-projects`** (`--profile organizing`): runs `organize-projects` to create projects, workstreams, and areas, audit vault structure, harvest finished workstreams into Intermediate Packets, and archive completed projects.
+- **`source`** (`--profile source`): runs `ingest`, `synthesize`, and `group` to convert raw ebooks, turn marked passages into concept notes, and group concepts into book structure notes.
 
-| Harness         | Agent files                                                         | Toolbox enforcement                                                                                                 | How it connects                                                                                                               |
-| --------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| **Antigravity** | `.agents/agents/planning.md`, `.agents/agents/organize-projects.md` | Scoped `tools` list (`read_file` + profile tools)                                                                   | Uses your registered `life-vault` MCP server; pass `--profile planning` or `--profile organizing` for server-side enforcement |
-| **Claude Code** | `.claude/agents/planning.md`, `.claude/agents/organize-projects.md` | Enforced via `tools` allowlist (`Read` + `mcp__life-vault__<tool>` for each profile) and `mcpServers: [life-vault]` | Uses your git-ignored `.mcp.json` registration (`life-vault`); no personal paths in git                                       |
+| Harness         | Agent files                                                                                     | Toolbox enforcement                                                                                                 | How it connects                                                                                                                                    |
+| --------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Antigravity** | `.agents/agents/planning.md`, `.agents/agents/organize-projects.md`, `.agents/agents/source.md` | Scoped `tools` list (`read_file` + profile tools)                                                                   | Uses your registered `life-vault` MCP server; pass `--profile planning`, `--profile organizing`, or `--profile source` for server-side enforcement |
+| **Claude Code** | `.claude/agents/planning.md`, `.claude/agents/organize-projects.md`, `.claude/agents/source.md` | Enforced via `tools` allowlist (`Read` + `mcp__life-vault__<tool>` for each profile) and `mcpServers: [life-vault]` | Uses your git-ignored `.mcp.json` registration (`life-vault`); no personal paths in git                                                            |
 
 Where your harness supports hand-off, period planning requests ("plan my week", "what's on today") route to `planning`, project/workstream structuring requests ("new project", "start a workstream") route to `organize-projects`, and coding requests ("plan the refactor", "create a new Nx library") stay with the main agent. All skills in `skills/` still work directly without the agents.
 
@@ -153,10 +157,14 @@ skills/
 │   ├── add-task/  set-goal/   review-period/
 ├── organizing/                # `organize-projects` agent (--profile organizing)
 │   └── organize-projects/
+├── source/                    # `source` agent (--profile source)
+│   ├── ingest/
+│   ├── synthesize/
+│   └── group/
 └── deciding/                  # `coach-mcp` (rank_decisions)
     └── decide-rank/
 
-.agents/skills.json            registers skills/{planning,organizing,deciding} and .agents/skills/{repo,nx} for Antigravity
+.agents/skills.json            registers skills/{planning,organizing,source,deciding} and .agents/skills/{repo,nx} for Antigravity
 .claude/skills/<skill>      →  ../../skills/<category>/<skill>   links for Claude Code
 ```
 

@@ -9,6 +9,7 @@ export { climb, stairs } from './progress/climb.js';
 export { elaborate } from './learn/elaborate.js';
 export { generate } from './learn/generate.js';
 export { study } from './learn/study.js';
+export { sourceAgent } from './source/agent.js';
 export { group } from './source/group.js';
 export { read } from './source/read.js';
 export { synthesize } from './source/synthesize.js';

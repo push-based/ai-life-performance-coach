@@ -23,6 +23,7 @@ import {
   plan,
   rank,
   read,
+  sourceAgent,
   spar,
   study,
   synthesize,
@@ -149,6 +150,16 @@ export const DOMAINS: readonly DomainSpec[] = [
         summary:
           "sort a book's concepts into your own groups and say what builds on what",
         run: group,
+      },
+      {
+        name: 'agent',
+        domain: 'source',
+        usage: 'coach source agent [prompt ...]',
+        summary:
+          'start a local source intake and distillation conversation with Ollama and the source profile',
+        needsCoach: false,
+        run: (config, term, args, context) =>
+          sourceAgent(config, term, args, context),
       },
     ],
   },
