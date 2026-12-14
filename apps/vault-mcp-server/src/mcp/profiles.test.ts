@@ -28,6 +28,7 @@ const PLANNING_SKILLS = [
   'review-period',
 ];
 const ORGANIZING_SKILLS = ['organize-projects'];
+const SOURCE_SKILLS = ['ingest', 'synthesize', 'group'];
 
 let dir: string;
 let vault: Vault;
@@ -143,10 +144,36 @@ describe('tool profiles', () => {
     expect(missing).toEqual([]);
   });
 
-  it('let planning and organizing skills name tools only by their bare names', () => {
-    const prefixed = [...PLANNING_SKILLS, ...ORGANIZING_SKILLS].filter(
-      (skill) => /mcp__|allowed-tools/.test(skillText(skill)),
-    );
+  it('give the source profile every tool the source skills name and no planning/climb tools', () => {
+    const tools = allTools();
+    const missing: string[] = [];
+    for (const skill of SOURCE_SKILLS) {
+      const text = skillText(skill);
+      for (const tool of tools)
+        if (
+          text.includes(`\`${tool}\``) &&
+          !(TOOL_PROFILES.source as readonly string[]).includes(tool)
+        )
+          missing.push(`${skill}: ${tool}`);
+    }
+    expect(missing).toEqual([]);
+    for (const forbidden of [
+      'planning_overview',
+      'plan_period',
+      'tier2_payload',
+      'record_session',
+      'archive_project',
+    ]) {
+      expect(TOOL_PROFILES.source).not.toContain(forbidden);
+    }
+  });
+
+  it('let planning, organizing, and source skills name tools only by their bare names', () => {
+    const prefixed = [
+      ...PLANNING_SKILLS,
+      ...ORGANIZING_SKILLS,
+      ...SOURCE_SKILLS,
+    ].filter((skill) => /mcp__|allowed-tools/.test(skillText(skill)));
     expect(prefixed).toEqual([]);
   });
 });
@@ -165,7 +192,7 @@ describe('profileFlag', () => {
       'unknown tool profile "coding"',
     );
     expect(profileFlag(['--profile']).error).toContain(
-      'use planning, organizing, filing, reading',
+      'use planning, organizing, filing, source, reading',
     );
   });
 });
