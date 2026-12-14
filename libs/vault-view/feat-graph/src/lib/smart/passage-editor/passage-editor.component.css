@@ -46,6 +46,9 @@
 .muted {
   color: var(--muted);
 }
+.inline-summary {
+  margin-top: 18px;
+}
 .skeleton {
   height: 12px;
   border-radius: 6px;

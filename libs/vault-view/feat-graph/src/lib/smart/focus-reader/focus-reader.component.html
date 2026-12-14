@@ -1,12 +1,6 @@
 @if (focusInfo(); as info) {
   <div
-    class="focus-backdrop"
-    tabindex="-1"
-    (click)="store.closeFocus()"
-    (keydown.escape)="store.closeFocus()"
-  ></div>
-  <div
-    class="focus-panel glass"
+    class="focus-panel"
     role="dialog"
     aria-modal="true"
     [attr.aria-label]="info.chapter.title + ', page ' + info.page.page"
@@ -17,6 +11,44 @@
         <h2>{{ info.chapter.title }}</h2>
       </div>
       <div class="spacer"></div>
+      <button
+        type="button"
+        class="icon-btn hint-btn"
+        popovertarget="focus-distil-hint"
+        title="How to distil"
+        aria-label="How to distil"
+        [attr.aria-expanded]="hintOpen()"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path
+            d="M9.5 9.25a2.5 2.5 0 1 1 3.7 2.2c-.8.45-1.2 1.05-1.2 1.8v.5"
+          />
+          <path d="M12 17h.01" />
+        </svg>
+      </button>
+      <div
+        id="focus-distil-hint"
+        popover="auto"
+        class="distil-hint-popover glass"
+        role="region"
+        aria-label="How to distil"
+        (toggle)="onHintToggle($event)"
+      >
+        <h3>How to distil</h3>
+        <ol class="how">
+          <li>
+            Select a passage that matters and
+            <span class="mk-b">bold</span> it (B).
+          </li>
+          <li>
+            Of the bold, <span class="mk-h">highlight</span> the best (H).
+          </li>
+          <li>
+            Write the chapter summary in your own words to complete the chapter.
+          </li>
+        </ol>
+      </div>
       <vault-note-links
         variant="button"
         [vaultName]="info.vaultName"
@@ -49,6 +81,7 @@
           [chapterId]="info.chapter.id"
           [page]="info.page.page"
           [large]="true"
+          [showSummary]="false"
         />
       </main>
 
@@ -101,31 +134,77 @@
           </dl>
         </section>
 
-        <section>
-          <vault-summary-editor
-            title="Chapter summary"
-            hint="The whole chapter in your own words. Writing it completes the chapter."
-            emptyLabel="Write the chapter summary to complete it"
-            [value]="info.chapterSummary"
-            [saveFn]="saveChapterSummaryFn(info.chapter.id)"
-          />
-        </section>
+        <section class="summary-workspace">
+          <div class="summary-tabs" role="tablist" aria-label="Summaries">
+            <button
+              #pageTabEl
+              type="button"
+              id="focus-tab-page"
+              role="tab"
+              class="summary-tab"
+              [attr.aria-selected]="activeSummaryTab() === 'page'"
+              [tabindex]="activeSummaryTab() === 'page' ? 0 : -1"
+              (click)="selectSummaryTab('page')"
+              (keydown)="onTabKeydown($event)"
+            >
+              <span>Page summary</span>
+              @if (info.hasPageSummary) {
+                <span class="tab-dot" aria-hidden="true"></span>
+              }
+            </button>
+            <button
+              #chapterTabEl
+              type="button"
+              id="focus-tab-chapter"
+              role="tab"
+              class="summary-tab"
+              [attr.aria-selected]="activeSummaryTab() === 'chapter'"
+              [tabindex]="activeSummaryTab() === 'chapter' ? 0 : -1"
+              (click)="selectSummaryTab('chapter')"
+              (keydown)="onTabKeydown($event)"
+            >
+              <span>Chapter summary</span>
+              @if (info.hasChapterSummary) {
+                <span class="tab-dot" aria-hidden="true"></span>
+              }
+            </button>
+          </div>
 
-        <section>
-          <h3>How to distil</h3>
-          <ol class="how">
-            <li>
-              Select a passage that matters and
-              <span class="mk-b">bold</span> it (B).
-            </li>
-            <li>
-              Of the bold, <span class="mk-h">highlight</span> the best (H).
-            </li>
-            <li>
-              Write the chapter summary in your own words to complete the
-              chapter.
-            </li>
-          </ol>
+          <div
+            role="tabpanel"
+            aria-labelledby="focus-tab-page"
+            [hidden]="activeSummaryTab() !== 'page'"
+          >
+            <div class="summary-panel-inner">
+              <vault-summary-editor
+                [title]="'Page ' + info.page.page + ' summary'"
+                hint="This page in your own words (optional)"
+                emptyLabel="Add a page summary (optional)"
+                [value]="info.pageSummary"
+                [contextKey]="info.pageContextKey"
+                [spacious]="true"
+                [saveFn]="savePageSummary"
+              />
+            </div>
+          </div>
+
+          <div
+            role="tabpanel"
+            aria-labelledby="focus-tab-chapter"
+            [hidden]="activeSummaryTab() !== 'chapter'"
+          >
+            <div class="summary-panel-inner">
+              <vault-summary-editor
+                title="Chapter summary"
+                hint="The whole chapter in your own words. Writing it completes the chapter."
+                emptyLabel="Write the chapter summary to complete it"
+                [value]="info.chapterSummary"
+                [contextKey]="info.chapter.id"
+                [spacious]="true"
+                [saveFn]="saveChapterSummary"
+              />
+            </div>
+          </div>
         </section>
       </aside>
     </div>

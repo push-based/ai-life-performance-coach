@@ -55,6 +55,7 @@ export class GraphFeatureComponent {
 
     if (this.store.focusPage()) {
       if (ev.key === 'Escape') {
+        if (this.hasOpenPopover()) return;
         ev.preventDefault();
         this.store.closeFocus();
       } else if (ev.key === 'ArrowRight') {
@@ -135,6 +136,15 @@ export class GraphFeatureComponent {
       if (sel) {
         this.store.select(null);
       }
+    }
+  }
+
+  private hasOpenPopover(): boolean {
+    if (typeof document === 'undefined') return false;
+    try {
+      return Boolean(document.querySelector(':popover-open'));
+    } catch {
+      return false;
     }
   }
 }
