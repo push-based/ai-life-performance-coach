@@ -1,4 +1,5 @@
 export { due } from './exam/due.js';
+export { organize } from './organize/organize.js';
 export { plan } from './plan/plan.js';
 export { rank } from './decide/rank.js';
 export { judge } from './exam/judge.js';

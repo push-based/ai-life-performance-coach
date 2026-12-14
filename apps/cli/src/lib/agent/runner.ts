@@ -21,6 +21,7 @@ export interface LocalAgentRunOptions {
   modelName: string;
   toolbox?: () => Promise<AgentToolbox>;
   preloadedSkillName?: string;
+  extraSkills?: readonly string[];
   today?: string;
   startDir?: string;
 }
@@ -57,7 +58,10 @@ export async function runLocalAgent(
     options.agentName,
     options.startDir,
   );
-  const skills = loadAgentSkills(repoRoot, definition.skills);
+  const skillNames = [
+    ...new Set([...definition.skills, ...(options.extraSkills ?? [])]),
+  ];
+  const skills = loadAgentSkills(repoRoot, skillNames);
   const toolbox = options.toolbox
     ? await options.toolbox()
     : await McpAgentToolbox.connect({

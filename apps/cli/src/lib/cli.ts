@@ -19,6 +19,7 @@ import {
   init,
   judge,
   list,
+  organize,
   plan,
   rank,
   read,
@@ -59,6 +60,7 @@ export type DomainName =
   | 'teach'
   | 'decide'
   | 'plan'
+  | 'organize'
   | 'vault';
 
 type CommandBase = {
@@ -263,6 +265,25 @@ export const DOMAINS: readonly DomainSpec[] = [
           'start a local planning conversation with Ollama and the planning profile',
         needsCoach: false,
         run: (config, term, args, context) => plan(config, term, args, context),
+      },
+    ],
+  },
+  {
+    name: 'organize',
+    title: 'Organize',
+    summary:
+      'shape projects, workstreams, and areas locally with confirmation before every write',
+    direct: true,
+    commands: [
+      {
+        name: 'organize',
+        domain: 'organize',
+        usage: 'coach organize [prompt ...]',
+        summary:
+          'start a local project-organizing conversation with Ollama and the organizing profile',
+        needsCoach: false,
+        run: (config, term, args, context) =>
+          organize(config, term, args, context),
       },
     ],
   },
