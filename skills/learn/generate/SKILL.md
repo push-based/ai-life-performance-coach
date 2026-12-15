@@ -6,13 +6,13 @@ argument-hint: '<note>'
 
 # Generate before revealing
 
-Build stronger encoding by asking the learner to generate an answer in their own words *before* revealing the note's core assertions, then grading each assertion honestly (`got it`, `wrong`, or `missed`) and recording the session.
+Build stronger encoding by asking the learner to generate an answer in their own words _before_ revealing the note's core assertions, then grading each assertion honestly (`got it`, `wrong`, or `missed`) and recording the session.
 
 ## Flow
 
 1. **Locate the target note.** Use `climb`, `list_notes`, `search`, or `list_topics` to resolve the concept note (or raw chapter) the user named, then call `read_note` to inspect its title and core assertions internally.
 2. **Prompt without leaking.** Present only the concept title (or chapter framing) and ask the learner to attempt an explanation in their own words (at least 10 words, or `/idk` if they truly do not know). Record the ISO timestamp (`attempted_at`) when they submit their attempt.
-3. **Reveal and mark assertions.** Only *after* the learner attempts (or says `/idk`), record `revealed_at` and show the note's core assertions. Walk through each assertion with the learner and mark it `got it`, `wrong` (with a short correction in their own words), or `missed`.
+3. **Reveal and mark assertions.** Only _after_ the learner attempts (or says `/idk`), record `revealed_at` and show the note's core assertions. Walk through each assertion with the learner and mark it `got it`, `wrong` (with a short correction in their own words), or `missed`.
 4. **Preview, confirm, execute.** Call `record_session` with `kind: "generate"`, `tier: 1`, `challenge`, `answer`, and the `generate` payload (`attempted_at`, `revealed_at`, `idk`, `marks`), with `execute: false` first. Show the preview, **ask** for confirmation, and only then call `record_session` with `execute: true`.
 
 ## Rules

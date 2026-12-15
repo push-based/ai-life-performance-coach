@@ -104,10 +104,7 @@ interface DomainCase {
   expectedSkills: readonly string[];
   modelKey: 'progressModel' | 'learnModel' | 'examModel' | 'teachModel';
   toolboxKey:
-    | 'progressToolbox'
-    | 'learnToolbox'
-    | 'examToolbox'
-    | 'teachToolbox';
+    'progressToolbox' | 'learnToolbox' | 'examToolbox' | 'teachToolbox';
 }
 
 const DOMAIN_CASES: readonly DomainCase[] = [
