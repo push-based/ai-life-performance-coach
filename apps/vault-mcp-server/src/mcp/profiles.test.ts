@@ -29,6 +29,10 @@ const PLANNING_SKILLS = [
 ];
 const ORGANIZING_SKILLS = ['organize-projects'];
 const SOURCE_SKILLS = ['ingest', 'synthesize', 'group'];
+const PROGRESS_SKILLS = ['progress'];
+const LEARN_SKILLS = ['generate', 'elaborate', 'study'];
+const EXAM_SKILLS = ['spar'];
+const TEACH_SKILLS = ['teach'];
 
 let dir: string;
 let vault: Vault;
@@ -168,11 +172,82 @@ describe('tool profiles', () => {
     }
   });
 
-  it('let planning, organizing, and source skills name tools only by their bare names', () => {
+  it('give each climb domain profile every tool its skills name and enforce profile boundaries', () => {
+    const tools = allTools();
+    const cases: ReadonlyArray<{
+      profile: 'progress' | 'learn' | 'exam' | 'teach';
+      skills: readonly string[];
+      forbidden: readonly string[];
+    }> = [
+      {
+        profile: 'progress',
+        skills: PROGRESS_SKILLS,
+        forbidden: [
+          'record_session',
+          'save_guideline',
+          'tier2_payload',
+          'plan_period',
+        ],
+      },
+      {
+        profile: 'learn',
+        skills: LEARN_SKILLS,
+        forbidden: [
+          'tier2_payload',
+          'save_guideline',
+          'rebuild_climb',
+          'plan_period',
+        ],
+      },
+      {
+        profile: 'exam',
+        skills: EXAM_SKILLS,
+        forbidden: [
+          'save_guideline',
+          'rebuild_climb',
+          'plan_period',
+          'archive_project',
+        ],
+      },
+      {
+        profile: 'teach',
+        skills: TEACH_SKILLS,
+        forbidden: [
+          'tier2_payload',
+          'due_for_review',
+          'rebuild_climb',
+          'plan_period',
+        ],
+      },
+    ];
+
+    for (const c of cases) {
+      const missing: string[] = [];
+      for (const skill of c.skills) {
+        const text = skillText(skill);
+        for (const tool of tools)
+          if (
+            text.includes(`\`${tool}\``) &&
+            !(TOOL_PROFILES[c.profile] as readonly string[]).includes(tool)
+          )
+            missing.push(`${c.profile}/${skill}: ${tool}`);
+      }
+      expect(missing).toEqual([]);
+      for (const forbidden of c.forbidden) {
+        expect(TOOL_PROFILES[c.profile]).not.toContain(forbidden);
+      }
+    }
+  });
+
+  it('let all domain skills name tools only by their bare names', () => {
     const prefixed = [
       ...PLANNING_SKILLS,
       ...ORGANIZING_SKILLS,
       ...SOURCE_SKILLS,
+      ...PROGRESS_SKILLS,
+      ...LEARN_SKILLS,
+      ...EXAM_SKILLS,
+      ...TEACH_SKILLS,
     ].filter((skill) => /mcp__|allowed-tools/.test(skillText(skill)));
     expect(prefixed).toEqual([]);
   });
@@ -192,7 +267,7 @@ describe('profileFlag', () => {
       'unknown tool profile "coding"',
     );
     expect(profileFlag(['--profile']).error).toContain(
-      'use planning, organizing, filing, source, reading',
+      'use planning, organizing, filing, source, progress, learn, exam, teach, reading',
     );
   });
 });

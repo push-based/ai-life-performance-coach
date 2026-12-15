@@ -80,6 +80,14 @@ export interface AdapterOverrides {
   organizeToolbox?: (config: CoachConfig) => Promise<AgentToolbox>;
   sourceModel?: (config: CoachConfig) => ToolModel;
   sourceToolbox?: (config: CoachConfig) => Promise<AgentToolbox>;
+  progressModel?: (config: CoachConfig) => ToolModel;
+  progressToolbox?: (config: CoachConfig) => Promise<AgentToolbox>;
+  learnModel?: (config: CoachConfig) => ToolModel;
+  learnToolbox?: (config: CoachConfig) => Promise<AgentToolbox>;
+  examModel?: (config: CoachConfig) => ToolModel;
+  examToolbox?: (config: CoachConfig) => Promise<AgentToolbox>;
+  teachModel?: (config: CoachConfig) => ToolModel;
+  teachToolbox?: (config: CoachConfig) => Promise<AgentToolbox>;
 }
 
 export async function composeCoach(

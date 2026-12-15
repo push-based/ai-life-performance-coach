@@ -29,16 +29,16 @@ The mode doesn't change the coach. Sparring is local and the judge sends only qu
 | Your words in a planning session | Your agent's model                         | Nothing                                                                                                       |
 | Sparring, studying, synthesizing | Nothing                                    | Nothing                                                                                                       |
 | `coach judge`                    | Questions, answers and optional assertions | The same                                                                                                      |
-| The agent program itself         | Whatever your agent sends                  | Zero outbound traffic with `coach plan` / `coach organize` / `coach source agent`; otherwise check your agent |
+| The agent program itself         | Whatever your agent sends                  | Zero outbound traffic with built-in local CLI agents (`coach plan`, `coach organize`, `coach source agent`, `coach progress agent`, `coach learn agent`, `coach exam agent`, `coach teach agent`); otherwise check your agent |
 
-The last row matters. A local model doesn't make every program around it quiet. OpenCode, for example, contacts `opencode.ai` on each run, even though your notes stay with the model (observed: OpenCode 1.19.6 @ 2026-12-06). That call doesn't carry your notes, but it isn't zero traffic either. Use `coach plan`, `coach organize`, or `coach source agent` for zero outbound traffic: they talk only to Ollama on loopback and enforce write confirmation and result reporting in application code.
+The last row matters. A local model doesn't make every program around it quiet. OpenCode, for example, contacts `opencode.ai` on each run, even though your notes stay with the model (observed: OpenCode 1.19.6 @ 2026-12-06). That call doesn't carry your notes, but it isn't zero traffic either. Use the built-in local CLI agents (`coach plan`, `coach organize`, `coach source agent`, `coach progress agent`, `coach learn agent`, `coach exam agent`, `coach teach agent`) for zero outbound traffic: they talk only to Ollama on loopback and enforce write confirmation and result reporting in application code. Online Tier 2 grading stays exclusively in `coach exam judge`.
 
 ### How private mode is enforced
 
 - **The setting lives in your vault**, in `.ai-coach.json` at its root. Set it with the vault server's `privacy` command (see [Setup](setup.md#choose-a-privacy-mode)).
 - **The server checks it on every start.** In private mode it starts only when launched with `--local-agent`. Any other launch exits with a message that the vault is private. A broken setting refuses every agent until you fix it.
 - **No agent can change the setting through the server.** The vault tools refuse to read, write, move or copy `.ai-coach.json`.
-- **The coach CLI counts as a local agent.** Its prompts go to Ollama on your machine, so `coach` commands — including `coach plan`, `coach organize`, and `coach source agent` — keep working on a private vault.
+- **The coach CLI counts as a local agent.** Its prompts go to Ollama on your machine, so `coach` commands — including the built-in local agents (`coach plan`, `coach organize`, `coach source agent`, `coach progress agent`, `coach learn agent`, `coach exam agent`, and `coach teach agent`) — keep working on a private vault.
 
 **What it doesn't protect against.** `--local-agent` is a promise you make in your agent's config, not a check of the model. It stops a cloud agent from opening your vault by accident. It doesn't stop you from giving a cloud agent the flag, and it doesn't stop an agent from reading the vault's files with its own file tools. For that, deny your cloud agents access to the vault folder (see [Setup](setup.md#keep-cloud-agents-out-of-a-private-vault)).
 

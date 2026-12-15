@@ -13,21 +13,25 @@ import {
   climb,
   due,
   elaborate,
+  examAgent,
   file,
   generate,
   group,
   ingest,
   init,
   judge,
+  learnAgent,
   list,
   organize,
   plan,
+  progressAgent,
   rank,
   sourceAgent,
   spar,
   study,
   synthesize,
   teach,
+  teachAgent,
   view,
 } from './commands/index.js';
 import {
@@ -120,6 +124,16 @@ export const DOMAINS: readonly DomainSpec[] = [
           '(--rebuild sets every climb: summary back to what the evidence shows)',
         run: climb,
       },
+      {
+        name: 'agent',
+        domain: 'progress',
+        usage: 'coach progress agent [prompt ...]',
+        summary:
+          'start a local learning-progress conversation with Ollama and the progress profile',
+        needsCoach: false,
+        run: (config, term, args, context) =>
+          progressAgent(config, term, args, context),
+      },
     ],
   },
   {
@@ -191,6 +205,16 @@ export const DOMAINS: readonly DomainSpec[] = [
         summary: "work through the gaps of a chapter's latest failed session",
         run: study,
       },
+      {
+        name: 'agent',
+        domain: 'learn',
+        usage: 'coach learn agent [prompt ...]',
+        summary:
+          'start a local active-learning conversation with Ollama and the learn profile',
+        needsCoach: false,
+        run: (config, term, args, context) =>
+          learnAgent(config, term, args, context),
+      },
     ],
   },
   {
@@ -227,6 +251,16 @@ export const DOMAINS: readonly DomainSpec[] = [
         summary: 'Tier 2, online: judge the Tier 1 sessions waiting for it',
         run: judge,
       },
+      {
+        name: 'agent',
+        domain: 'exam',
+        usage: 'coach exam agent [prompt ...]',
+        summary:
+          'start a local Tier 1 retrieval-sparring conversation with Ollama and the exam profile',
+        needsCoach: false,
+        run: (config, term, args, context) =>
+          examAgent(config, term, args, context),
+      },
     ],
   },
   {
@@ -242,6 +276,16 @@ export const DOMAINS: readonly DomainSpec[] = [
         summary:
           'teach a concept to a student who knows only its title, after a passed spaced review',
         run: teach,
+      },
+      {
+        name: 'agent',
+        domain: 'teach',
+        usage: 'coach teach agent [prompt ...]',
+        summary:
+          'start a local teaching-mastery conversation with Ollama and the teach profile',
+        needsCoach: false,
+        run: (config, term, args, context) =>
+          teachAgent(config, term, args, context),
       },
     ],
   },
@@ -480,8 +524,19 @@ export async function run(argv: string[], deps: CliDeps): Promise<number> {
       }
       args = rest;
     } else {
-      spec = FLAT_COMMAND_MAP.get(first);
-      args = parsed.positionals.slice(1);
+      const flat = FLAT_COMMAND_MAP.get(first);
+      const flatDomain = flat ? DOMAIN_MAP.get(flat.domain) : undefined;
+      const directSub =
+        flatDomain?.direct && second
+          ? findInDomain(flatDomain, second)
+          : undefined;
+      if (directSub && directSub.name !== flatDomain?.name) {
+        spec = directSub;
+        args = rest;
+      } else {
+        spec = flat;
+        args = parsed.positionals.slice(1);
+      }
     }
   }
 
