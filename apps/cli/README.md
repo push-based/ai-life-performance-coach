@@ -27,7 +27,7 @@
 
 ## Internal architecture & rules
 
-- **Domain-grouped registry:** `DOMAINS` in `src/lib/cli.ts` is the single source of truth for command dispatch, domain-scoped help (`coach help <domain>`), and full `--help` output. Flat short aliases (such as `coach spar`, `coach read`, `coach climb`) resolve through the same registry. Commands declare whether they require a composed `Coach` instance (`needsCoach: false` for `vault view`).
+- **Domain-grouped registry:** `DOMAINS` in `src/lib/cli.ts` is the single source of truth for command dispatch, domain-scoped help (`coach help <domain>`), and full `--help` output. Flat short aliases (such as `coach spar`, `coach ingest`, `coach climb`) resolve through the same registry. Commands declare whether they require a composed `Coach` instance (`needsCoach: false` for `vault view`).
 - **One module per command, grouped by domain:** Commands live under `src/lib/commands/<domain>/<command>.ts` across nine domains (`progress`, `source`, `learn`, `exam`, `teach`, `decide`, `plan`, `organize`, `vault`) with colocated `*.spec.ts` tests.
 - **Shared local agent runner (`src/lib/agent/`):** `loadAgentDefinition`, `loadAgentSkills`, and `runLocalAgent` run any local vault agent declared in `.agents/definitions/<name>.json` over a profile-scoped `McpAgentToolbox`, `LocalAgentSession`, and loopback-only Ollama `ToolModel`. `coach plan`, `coach organize`, and `coach source agent` delegate to this runner with `planning`, `organize-projects`, and `source`.
 - **Shared terminal helpers (`src/lib/terminal/`):** Pure terminal primitives with zero dependency on `Coach` — raw I/O and colors (`io.ts`), interactive prompts and `UsageError` (`prompts.ts`), and pure string formatters (`format.ts`).
@@ -37,7 +37,7 @@
 ## Public surface
 
 - **Progress (`coach progress` / `coach climb`):** cross-stage overview tracking the seven-step [climb](../../docs/guide/the-climb.md) across `source`, `learn`, `exam`, and `teach`.
-- **Source (`coach source`):** `read`, `synthesize`, `group`, `agent` — take in books or articles, distill [concept notes](../../docs/guide/glossary.md), group concepts, or run the built-in local `source` agent over Ollama and the `source` MCP profile.
+- **Source (`coach source`):** `ingest`, `synthesize`, `group`, `agent` — convert raw PDF/EPUB books into chapter Markdown notes, distill [concept notes](../../docs/guide/glossary.md), group concepts, or run the built-in local `source` agent over Ollama and the `source` MCP profile (read and mark chapters in Obsidian or `coach vault view`).
 - **Learn (`coach learn`):** `generate`, `elaborate`, `study` — actively encode concepts and close failed gaps.
 - **Exam (`coach exam`):** `due`, `list`, `spar`, `judge` — inspect due notes, run offline [Tier 1](../../docs/guide/glossary.md) sparring, and run online [Tier 2](../../docs/guide/glossary.md) judging.
 - **Teach (`coach teach`):** `teach <note>` — prove mastery by teaching a naive student and optionally saving a guideline.
@@ -64,7 +64,7 @@ From the repository root, after building (`npm run coach` loads `.env` from the 
 npm run coach -- <domain> <command> [options]
 
 npm run coach                              # show what is due today (coach exam due)
-npm run coach -- source read               # read a chapter and take notes
+npm run coach -- source ingest             # convert a raw PDF or EPUB into chapter notes
 npm run coach -- exam spar --style devil   # spar due notes in devil's-advocate style
 npm run coach -- progress                  # inspect the seven-step climb across all stages
 ```

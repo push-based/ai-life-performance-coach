@@ -94,6 +94,18 @@ export class McpVault
     return this.filing.plan(...args);
   }
 
+  listRaw(
+    ...args: Parameters<Library['listRaw']>
+  ): ReturnType<Library['listRaw']> {
+    return this.library.listRaw(...args);
+  }
+
+  convertRaw(
+    ...args: Parameters<Library['convertRaw']>
+  ): ReturnType<Library['convertRaw']> {
+    return this.library.convertRaw(...args);
+  }
+
   readingProgress(
     ...args: Parameters<Library['readingProgress']>
   ): ReturnType<Library['readingProgress']> {

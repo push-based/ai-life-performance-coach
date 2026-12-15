@@ -7,6 +7,8 @@ export {
   type StructurePlan,
 } from './grouping.js';
 
+export { Ingesting, type IngestingDeps } from './ingesting.js';
+
 export {
   ReadSession,
   Reading,

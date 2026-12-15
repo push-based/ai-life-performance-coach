@@ -31,6 +31,10 @@ function coachWith(
     {
       notes: {} as never,
       library: {
+        listRaw: async () => [],
+        convertRaw: async () => {
+          throw new Error('not used');
+        },
         readingProgress: async () => [],
         findPassages: async () => [],
         createConcept: async () => {

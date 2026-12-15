@@ -12,6 +12,9 @@
   "references": [
     {
       "path": "../application/tsconfig.lib.json"
+    },
+    {
+      "path": "../../shared/util-path/tsconfig.lib.json"
     }
   ],
   "exclude": [

@@ -11,7 +11,7 @@ export { generate } from './learn/generate.js';
 export { study } from './learn/study.js';
 export { sourceAgent } from './source/agent.js';
 export { group } from './source/group.js';
-export { read } from './source/read.js';
+export { ingest } from './source/ingest.js';
 export { synthesize } from './source/synthesize.js';
 export { teach } from './teach/teach.js';
 export { archive } from './vault/archive.js';

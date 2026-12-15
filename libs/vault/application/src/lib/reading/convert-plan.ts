@@ -71,7 +71,9 @@ export async function planConvert(
     return plan;
   }
   if (!CONVERTIBLE.test(path)) {
-    plan.errors.push(`${path} is not a PDF; only PDFs can be converted`);
+    plan.errors.push(
+      `${path} is not a PDF or EPUB; only PDF and EPUB files can be converted`,
+    );
     return plan;
   }
   if (!tree.exists(path)) {
@@ -93,8 +95,9 @@ export async function planConvert(
   try {
     pdf = await loadPdf(path);
   } catch (err) {
+    const format = /\.epub$/i.test(path) ? 'an EPUB' : 'a PDF';
     plan.errors.push(
-      `${path} could not be read as a PDF: ${err instanceof Error ? err.message : String(err)}`,
+      `${path} could not be read as ${format}: ${err instanceof Error ? err.message : String(err)}`,
     );
     return plan;
   }
@@ -125,7 +128,8 @@ export async function planConvert(
     }
     folder = posix.join(RAW_ROOT, parts[2], author, work);
   }
-  const pdfPath = posix.join(folder, RAW_PDF);
+  const rawFilename = /\.epub$/i.test(path) ? 'e-book.epub' : RAW_PDF;
+  const pdfPath = posix.join(folder, rawFilename);
   if (pdfPath !== path) plan.move = { from: path, to: pdfPath };
   plan.to = posix.join(folder, RAW_TEXT);
 

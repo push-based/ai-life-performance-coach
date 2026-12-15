@@ -1,10 +1,13 @@
 import {
   type BookProgress,
   type ConceptCheck,
+  type ConvertSourceInput,
+  type ConvertSourceResult,
   type GuidelineCheck,
   type GuidelineInput,
   type Library,
   type PassageHit,
+  type RawSource,
   type ReadingNotesCheck,
   type ReadingNotesInput,
   type StructureCheck,
@@ -21,6 +24,25 @@ export class McpLibrary implements Library {
 
   constructor(client: VaultClient) {
     this.tools = new LibraryTools(client);
+  }
+
+  async listRaw(): Promise<RawSource[]> {
+    return this.tools.listRaw().catch(translate);
+  }
+
+  async convertRaw(
+    input: ConvertSourceInput,
+    execute: boolean,
+  ): Promise<ConvertSourceResult> {
+    return this.tools
+      .convertRaw({
+        path: input.path,
+        ...(input.author ? { author: input.author } : {}),
+        ...(input.title ? { title: input.title } : {}),
+        ...(input.maxChars !== undefined ? { max_chars: input.maxChars } : {}),
+        execute,
+      })
+      .catch(translate);
   }
 
   async readingProgress(book?: string): Promise<BookProgress[]> {

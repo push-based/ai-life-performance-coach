@@ -1,8 +1,10 @@
 import type { VaultClient } from '../client/vault-client.js';
 import { WriteStructureResult } from '../shared/schemas.js';
 import {
+  ConvertRawResult,
   CreateConceptResult,
   FindPassagesResult,
+  ListRawResult,
   ReadingNotesResult,
   ReadingProgressResult,
   SaveGuidelineResult,
@@ -49,6 +51,20 @@ export class LibraryTools {
     versions?: Record<string, string>;
   }): Promise<WriteStructureResult> {
     return this.client.call('write_structure', args, WriteStructureResult);
+  }
+
+  listRaw(): Promise<ListRawResult> {
+    return this.client.call('list_raw', {}, ListRawResult);
+  }
+
+  convertRaw(args: {
+    path: string;
+    author?: string;
+    title?: string;
+    max_chars?: number;
+    execute?: boolean;
+  }): Promise<ConvertRawResult> {
+    return this.client.call('convert_raw', args, ConvertRawResult);
   }
 
   readingProgress(

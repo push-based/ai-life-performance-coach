@@ -3,8 +3,11 @@ import { VaultRefusedError } from '../lib/shared/errors.js';
 import type {
   BookProgress,
   ConceptCheck,
+  ConvertSourceInput,
+  ConvertSourceResult,
   Library,
   PassageHit,
+  RawSource,
   GuidelineCheck,
   GuidelineInput,
   ReadingNotesCheck,
@@ -30,6 +33,41 @@ export class InMemoryLibrary implements Library {
     [];
   readonly structures: { input: StructureInput; execute: boolean }[] = [];
   readonly structureWarnings: string[] = [];
+  readonly rawSources: RawSource[] = [];
+  readonly conversions: { input: ConvertSourceInput; execute: boolean }[] = [];
+
+  async listRaw(): Promise<RawSource[]> {
+    return this.rawSources;
+  }
+
+  async convertRaw(
+    input: ConvertSourceInput,
+    execute: boolean,
+  ): Promise<ConvertSourceResult> {
+    this.conversions.push({ input: structuredClone(input), execute });
+    const base = input.path.replace(/\.[^.]+$/, '');
+    return {
+      source: input.path,
+      move: null,
+      to: `${base}/text.md`,
+      chapters: [
+        {
+          path: `${base}/chapters/01 Intro.md`,
+          title: 'Chapter 1: Intro',
+          pages: '1-5',
+          chars: 4200,
+        },
+      ],
+      assets: [],
+      skipped: [],
+      byPages: false,
+      collisions: [],
+      errors: [],
+      pages: 5,
+      chars: 4200,
+      executed: execute,
+    };
+  }
 
   async readingProgress(book?: string): Promise<BookProgress[]> {
     return this.books.filter((b) => !book || b.folder === book);
