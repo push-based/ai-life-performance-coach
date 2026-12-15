@@ -145,6 +145,33 @@ export function formatWriteLines(data: Record<string, unknown>): string[] {
     }
   }
 
+  if (typeof data['session_file'] === 'string' && data['session_file']) {
+    const kind = typeof data['kind'] === 'string' ? ` (${data['kind']})` : '';
+    lines.push(`create ${data['session_file']}${kind}`);
+    if (Array.isArray(data['items'])) {
+      for (const item of data['items']) {
+        if (!item || typeof item !== 'object' || Array.isArray(item)) continue;
+        const entry = item as Record<string, unknown>;
+        const note = typeof entry['note'] === 'string' ? entry['note'] : '';
+        const verdict =
+          typeof entry['verdict'] === 'string' ? `: ${entry['verdict']}` : '';
+        const nextReview =
+          typeof entry['next_review'] === 'string'
+            ? ` (next review ${entry['next_review']})`
+            : '';
+        if (note) lines.push(`  ${note}${verdict}${nextReview}`);
+      }
+    }
+  }
+
+  if (
+    lines.length === 0 &&
+    typeof data['path'] === 'string' &&
+    data['path'].length > 0
+  ) {
+    lines.push(`create ${data['path']}`);
+  }
+
   return lines;
 }
 

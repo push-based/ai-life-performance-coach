@@ -35,9 +35,13 @@ describe('dedicated harness agents', () => {
   it('loads valid agent definitions from .agents/definitions/', () => {
     const defs = loadAgentDefinitions(REPO_ROOT);
     expect(defs.map((d) => d.name)).toEqual([
+      'exam',
+      'learn',
       'organize-projects',
       'planning',
+      'progress',
       'source',
+      'teach',
     ]);
   });
 
@@ -146,6 +150,73 @@ describe('dedicated harness agents', () => {
     ]) {
       expect(srcClaude?.content).not.toContain(`mcp__life-vault__${forbidden}`);
       expect(srcAgy?.content).not.toContain(`  - ${forbidden}`);
+    }
+
+    const domainChecks: ReadonlyArray<{
+      name: 'progress' | 'learn' | 'exam' | 'teach';
+      forbidden: readonly string[];
+    }> = [
+      {
+        name: 'progress',
+        forbidden: [
+          'record_session',
+          'save_guideline',
+          'tier2_payload',
+          'plan_period',
+        ],
+      },
+      {
+        name: 'learn',
+        forbidden: [
+          'tier2_payload',
+          'save_guideline',
+          'rebuild_climb',
+          'plan_period',
+        ],
+      },
+      {
+        name: 'exam',
+        forbidden: [
+          'save_guideline',
+          'rebuild_climb',
+          'plan_period',
+          'archive_project',
+        ],
+      },
+      {
+        name: 'teach',
+        forbidden: [
+          'tier2_payload',
+          'due_for_review',
+          'rebuild_climb',
+          'plan_period',
+        ],
+      },
+    ];
+
+    for (const check of domainChecks) {
+      const def = loadAgentDefinitions(REPO_ROOT).find(
+        (d) => d.name === check.name,
+      );
+      expect(def).toBeDefined();
+      if (!def) continue;
+      const domFiles = expectedHarnessFiles(def);
+      const domAgy = domFiles.find(
+        (f) => f.relativePath === `.agents/agents/${check.name}.md`,
+      );
+      const domClaude = domFiles.find(
+        (f) => f.relativePath === `.claude/agents/${check.name}.md`,
+      );
+      for (const tool of TOOL_PROFILES[check.name]) {
+        expect(domAgy?.content).toContain(`  - ${tool}`);
+        expect(domClaude?.content).toContain(`  - mcp__life-vault__${tool}`);
+      }
+      for (const forbidden of check.forbidden) {
+        expect(domClaude?.content).not.toContain(
+          `mcp__life-vault__${forbidden}`,
+        );
+        expect(domAgy?.content).not.toContain(`  - ${forbidden}`);
+      }
     }
   });
 
