@@ -12,6 +12,7 @@ import {
 import type { CoachConfig } from '../config.js';
 import { confirm, paint, type Terminal } from '../terminal/index.js';
 import { loadAgentDefinition } from './definition.js';
+import { withExtraTools, type LocalAgentTool } from './rank-decisions-tool.js';
 import { loadAgentSkills } from './skills.js';
 
 export interface LocalAgentRunOptions {
@@ -20,6 +21,7 @@ export interface LocalAgentRunOptions {
   model: ToolModel;
   modelName: string;
   toolbox?: () => Promise<AgentToolbox>;
+  extraTools?: (baseToolbox: AgentToolbox) => readonly LocalAgentTool[];
   preloadedSkillName?: string;
   extraSkills?: readonly string[];
   today?: string;
@@ -62,13 +64,16 @@ export async function runLocalAgent(
     ...new Set([...definition.skills, ...(options.extraSkills ?? [])]),
   ];
   const skills = loadAgentSkills(repoRoot, skillNames);
-  const toolbox = options.toolbox
+  const baseToolbox = options.toolbox
     ? await options.toolbox()
     : await McpAgentToolbox.connect({
         serverBin: config.docsMcpBin,
         vault: config.vault,
         profile: definition.profile,
       });
+  const toolbox = options.extraTools
+    ? withExtraTools(baseToolbox, options.extraTools(baseToolbox))
+    : baseToolbox;
 
   try {
     const clock = new SystemClock(options.today);

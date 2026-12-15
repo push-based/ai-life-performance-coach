@@ -53,7 +53,7 @@ When a request spans periods, the skills run from the largest down: a year befor
 
 Instead of running vault skills inside a general coding agent with all 38 vault tools, use the dedicated agents shipped for **Antigravity** (`.agents/agents/`) and **Claude Code** (`.claude/agents/`), generated from canonical definitions in `.agents/definitions/` (`npm run agents:sync` / `npm run agents:check`):
 
-- **`planning`** (`--profile planning`): runs `vault-planning`, `plan-*`, `add-task`, `set-goal`, and `review-period` without filing/project-structuring tools (`capture`, `file_note`, `create_workstream`, `harvest_workstream`, `archive_project`).
+- **`planning`** (`--profile planning`, plus `coach-mcp` `rank_decisions`): runs `vault-planning`, `plan-*`, `add-task`, `set-goal`, `review-period`, and `decide-rank` without filing/project-structuring tools (`capture`, `file_note`, `create_workstream`, `harvest_workstream`, `archive_project`).
 - **`organize-projects`** (`--profile organizing`): runs `organize-projects` to create projects, workstreams, and areas, audit vault structure, harvest finished workstreams into Intermediate Packets, and archive completed projects.
 - **`source`** (`--profile source`): runs `ingest`, `synthesize`, and `group` to convert raw ebooks, turn marked passages into concept notes, and group concepts into book structure notes.
 - **`progress`** (`--profile progress`): runs `progress` to inspect concept notes across the seven-step learning climb, check due reviews and topics, and rebuild drifted `climb:` summaries.

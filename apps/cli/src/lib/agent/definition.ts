@@ -12,6 +12,14 @@ const LocalAgentDefinitionSchema = z.object({
   description: z.string().min(1),
   mcpServer: z.string().min(1).optional(),
   profile: z.string().min(1),
+  extraMcpServers: z
+    .array(
+      z.object({
+        name: z.string().min(1),
+        tools: z.array(z.string().min(1)).min(1),
+      }),
+    )
+    .optional(),
   skills: z.array(z.string().min(1)).min(1),
   instructions: z.array(z.string().min(1)).min(1),
 });

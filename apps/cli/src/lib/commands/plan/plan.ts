@@ -1,5 +1,5 @@
 import { OllamaToolModel } from '@ai-coach/adapter-ollama';
-import { runLocalAgent } from '../../agent/index.js';
+import { createRankDecisionsTool, runLocalAgent } from '../../agent/index.js';
 import type { AdapterOverrides } from '../../composition.js';
 import { planningOllamaOptions, type CoachConfig } from '../../config.js';
 import type { Terminal } from '../../terminal/index.js';
@@ -31,5 +31,13 @@ export async function plan(
     ...(context.overrides?.planningToolbox
       ? { toolbox: () => context.overrides!.planningToolbox!(config) }
       : {}),
+    extraTools: (baseToolbox) => [
+      createRankDecisionsTool({
+        config,
+        toolbox: baseToolbox,
+        today: context.today,
+        decisionModel: context.overrides?.decisionModel?.(config),
+      }),
+    ],
   });
 }
