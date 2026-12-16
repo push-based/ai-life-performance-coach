@@ -5,6 +5,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { OllamaToolModel } from '@ai-coach/adapter-ollama';
 import type {
+  DecisionModel,
+  DecisionRankRequest,
   PlanningToolbox,
   RawToolResult,
   ToolDefinition,
@@ -392,10 +394,183 @@ describe('coach plan', () => {
       expect(out.join('\n')).toContain('Private vault opened.');
       expect(seenToolNames).toContain('planning_overview');
       expect(seenToolNames).toContain('update_task');
+      expect(seenToolNames).toContain('rank_decisions');
       expect(seenToolNames).not.toContain('record_session');
       expect(seenToolNames).not.toContain('archive_project');
     } finally {
       await rm(vaultDir, { recursive: true, force: true });
     }
+  });
+
+  it('US-01: loads decide-rank and invokes rank_decisions in-process with loopback vault context', async () => {
+    const rankRequests: DecisionRankRequest[] = [];
+    const decisionModel: DecisionModel = {
+      provider: 'basal',
+      endpoint: 'http://127.0.0.1:8080',
+      async rank(req) {
+        rankRequests.push(req);
+        return {
+          model: 'basal-3.0.3',
+          ranked: req.candidates.map((c, idx) => ({
+            id: c.id,
+            label: c.label,
+            rank: idx + 1,
+            score: idx === 0 ? 0.82 : 0.18,
+          })),
+        };
+      },
+    };
+
+    const seenToolMessages: string[] = [];
+    const replies: ToolModelReply[] = [
+      {
+        content: '',
+        toolCalls: [
+          { name: 'read_skill', arguments: { skill: 'decide-rank' } },
+        ],
+      },
+      {
+        content: '',
+        toolCalls: [
+          {
+            name: 'rank_decisions',
+            arguments: {
+              candidates: ['Ship auth refactor', 'Write meetup slides'],
+              criteria: 'highest leverage this week',
+            },
+          },
+        ],
+      },
+      {
+        content: '1. Ship auth refactor (0.82)\n2. Write meetup slides (0.18)',
+        toolCalls: [],
+      },
+    ];
+    let step = 0;
+    const model: ToolModel = {
+      async chat(messages) {
+        for (const msg of messages) {
+          if (msg.role === 'tool' && !seenToolMessages.includes(msg.content)) {
+            seenToolMessages.push(msg.content);
+          }
+        }
+        return replies[step++] ?? { content: '', toolCalls: [] };
+      },
+    };
+
+    const { toolbox, calls } = scriptedToolbox((name) => {
+      if (name === 'list_notes') {
+        return {
+          isError: false,
+          text: JSON.stringify({
+            notes: [
+              {
+                path: '1.Projects/Meetups 2027/Meetups 2027.md',
+                title: 'Meetups 2027',
+                bucket: 'projects',
+                container: 'Meetups 2027',
+              },
+            ],
+          }),
+        };
+      }
+      return { isError: false, text: '{}' };
+    });
+    const { term, out } = fakeTerm(['/quit']);
+
+    const code = await run(['plan', 'Prioritize', 'these', 'tasks'], {
+      term,
+      env: { OLLAMA_MODEL: 'qwen2.5:7b' },
+      planningModel: () => model,
+      planningToolbox: async () => toolbox,
+      decisionModel: () => decisionModel,
+    });
+
+    expect(code).toBe(0);
+    expect(calls.some((c) => c.name === 'list_notes')).toBe(true);
+    expect(rankRequests).toHaveLength(1);
+    expect(rankRequests[0]?.vaultContext).toContain('Meetups 2027');
+    expect(seenToolMessages[0]).toContain('Rank decisions with Basal');
+    expect(seenToolMessages[1]).toContain('"usedVaultContext": true');
+    expect(out.join('\n')).toContain('Ship auth refactor');
+  });
+
+  it('US-02: strictly omits vault context and refuses include_vault_context: true on remote decision hosts', async () => {
+    const rankRequests: DecisionRankRequest[] = [];
+    const decisionModel: DecisionModel = {
+      provider: 'basal',
+      endpoint: 'https://basal.fabryka.example',
+      async rank(req) {
+        rankRequests.push(req);
+        return {
+          model: 'basal-3.0.3',
+          ranked: req.candidates.map((c, idx) => ({
+            id: c.id,
+            label: c.label,
+            rank: idx + 1,
+            score: idx === 0 ? 0.75 : 0.25,
+          })),
+        };
+      },
+    };
+
+    const toolReplies: string[] = [];
+    const replies: ToolModelReply[] = [
+      {
+        content: '',
+        toolCalls: [
+          {
+            name: 'rank_decisions',
+            arguments: {
+              candidates: ['Task A', 'Task B'],
+              criteria: 'impact',
+            },
+          },
+        ],
+      },
+      {
+        content: '',
+        toolCalls: [
+          {
+            name: 'rank_decisions',
+            arguments: {
+              candidates: ['Task A', 'Task B'],
+              include_vault_context: true,
+            },
+          },
+        ],
+      },
+      { content: 'Ranked without vault context.', toolCalls: [] },
+    ];
+    let step = 0;
+    const model: ToolModel = {
+      async chat(messages) {
+        const last = messages[messages.length - 1];
+        if (last?.role === 'tool') toolReplies.push(last.content);
+        return replies[step++] ?? { content: '', toolCalls: [] };
+      },
+    };
+
+    const { toolbox, calls } = scriptedToolbox(() => ({
+      isError: false,
+      text: '{}',
+    }));
+    const { term } = fakeTerm(['/quit']);
+
+    const code = await run(['plan', 'Rank', 'Task A', 'vs', 'Task B'], {
+      term,
+      env: { OLLAMA_MODEL: 'qwen2.5:7b' },
+      planningModel: () => model,
+      planningToolbox: async () => toolbox,
+      decisionModel: () => decisionModel,
+    });
+
+    expect(code).toBe(0);
+    expect(calls).toHaveLength(0);
+    expect(rankRequests).toHaveLength(1);
+    expect(rankRequests[0]?.vaultContext).toBeUndefined();
+    expect(toolReplies[0]).toContain('"locality": "remote"');
+    expect(toolReplies[0]).toContain('"usedVaultContext": false');
+    expect(toolReplies[1]).toMatch(/remote|loopback/i);
   });
 });

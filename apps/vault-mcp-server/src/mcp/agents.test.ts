@@ -90,7 +90,13 @@ describe('dedicated harness agents', () => {
       (f) => f.relativePath === '.claude/agents/planning.md',
     );
     expect(agy?.content).toContain('subagent: true');
-    expect(claude?.content).toContain('mcpServers:\n  - life-vault');
+    expect(agy?.content).toContain('  - decide-rank');
+    expect(agy?.content).toContain('  - rank_decisions');
+    expect(claude?.content).toContain(
+      'mcpServers:\n  - life-vault\n  - coach-mcp',
+    );
+    expect(claude?.content).toContain('  - decide-rank');
+    expect(claude?.content).toContain('  - mcp__coach-mcp__rank_decisions');
     for (const tool of TOOL_PROFILES.planning) {
       expect(agy?.content).toContain(`  - ${tool}`);
       expect(claude?.content).toContain(`  - mcp__life-vault__${tool}`);

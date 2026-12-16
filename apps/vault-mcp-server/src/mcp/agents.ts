@@ -8,11 +8,17 @@ import {
 import { dirname, join } from 'node:path';
 import { isToolProfile, TOOL_PROFILES, type ToolProfile } from './profiles.js';
 
+export interface ExtraMcpServer {
+  name: string;
+  tools: string[];
+}
+
 export interface AgentDefinition {
   name: string;
   description: string;
   mcpServer: string;
   profile: ToolProfile;
+  extraMcpServers?: ExtraMcpServer[];
   skills: string[];
   instructions: string[];
 }
@@ -49,6 +55,25 @@ function assertStringArray(value: unknown, field: string): string[] {
   );
 }
 
+function parseExtraMcpServers(value: unknown): ExtraMcpServer[] | undefined {
+  if (value === undefined) return undefined;
+  if (!Array.isArray(value)) {
+    throw new Error(
+      'agent definition field "extraMcpServers" must be an array',
+    );
+  }
+  return value.map((item, idx) => {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) {
+      throw new Error(`extraMcpServers[${idx}] must be an object`);
+    }
+    const obj = item as Record<string, unknown>;
+    return {
+      name: assertNonEmptyString(obj.name, `extraMcpServers[${idx}].name`),
+      tools: assertStringArray(obj.tools, `extraMcpServers[${idx}].tools`),
+    };
+  });
+}
+
 export function parseAgentDefinition(raw: unknown): AgentDefinition {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
     throw new Error('agent definition must be a JSON object');
@@ -64,6 +89,7 @@ export function parseAgentDefinition(raw: unknown): AgentDefinition {
   if (!isToolProfile(profileRaw)) {
     throw new Error(`unknown tool profile "${profileRaw}" in agent "${name}"`);
   }
+  const extraMcpServers = parseExtraMcpServers(obj.extraMcpServers);
   const skills = assertStringArray(obj.skills, 'skills');
   const instructions = assertStringArray(obj.instructions, 'instructions');
   return {
@@ -71,6 +97,9 @@ export function parseAgentDefinition(raw: unknown): AgentDefinition {
     description,
     mcpServer,
     profile: profileRaw,
+    ...(extraMcpServers && extraMcpServers.length > 0
+      ? { extraMcpServers }
+      : {}),
     skills,
     instructions,
   };
@@ -85,7 +114,8 @@ function yamlList(items: readonly string[]): string[] {
 }
 
 export function renderAntigravityAgent(def: AgentDefinition): string {
-  const tools = ['read_file', ...TOOL_PROFILES[def.profile]];
+  const extraTools = (def.extraMcpServers ?? []).flatMap((s) => s.tools);
+  const tools = ['read_file', ...TOOL_PROFILES[def.profile], ...extraTools];
   return [
     '---',
     `name: ${def.name}`,
@@ -104,10 +134,15 @@ export function renderAntigravityAgent(def: AgentDefinition): string {
 }
 
 export function renderClaudeAgent(def: AgentDefinition): string {
+  const extraServers = def.extraMcpServers ?? [];
+  const mcpServers = [def.mcpServer, ...extraServers.map((s) => s.name)];
   const tools = [
     'Read',
     ...TOOL_PROFILES[def.profile].map(
       (tool) => `mcp__${def.mcpServer}__${tool}`,
+    ),
+    ...extraServers.flatMap((s) =>
+      s.tools.map((tool) => `mcp__${s.name}__${tool}`),
     ),
   ];
   return [
@@ -115,7 +150,7 @@ export function renderClaudeAgent(def: AgentDefinition): string {
     `name: ${def.name}`,
     `description: ${yamlQuoted(def.description)}`,
     'mcpServers:',
-    ...yamlList([def.mcpServer]),
+    ...yamlList(mcpServers),
     'skills:',
     ...yamlList(def.skills),
     'tools:',
