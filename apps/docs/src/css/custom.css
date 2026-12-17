@@ -76,3 +76,238 @@ pre code {
 .adr-status--superseded > .menu__link {
   opacity: 0.75;
 }
+
+.series-hub {
+  margin-bottom: 2.5rem;
+}
+
+.series-hub__header {
+  margin-bottom: 1.75rem;
+}
+
+.series-hub__title {
+  margin-bottom: 0.4rem;
+}
+
+.series-hub__subtitle {
+  margin-bottom: 0;
+  color: var(--ifm-color-emphasis-700);
+}
+
+.series-hub__category {
+  margin-bottom: 2rem;
+}
+
+.series-hub__category-header {
+  margin-bottom: 0.85rem;
+}
+
+.series-hub__category-title {
+  margin-bottom: 0.25rem;
+  font-size: 1.25rem;
+}
+
+.series-hub__category-description {
+  margin-bottom: 0;
+  font-size: 0.92rem;
+  color: var(--ifm-color-emphasis-700);
+}
+
+.series-hub__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
+}
+
+.series-card {
+  display: flex;
+  flex-direction: column;
+  padding: 1.1rem 1.25rem;
+  border: 1px solid var(--ifm-color-emphasis-200);
+  border-radius: var(--ifm-card-border-radius);
+  background: var(--ifm-card-background-color);
+}
+
+.series-card__top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.4rem;
+}
+
+.series-card__title {
+  margin: 0;
+  font-size: 1.08rem;
+}
+
+.series-card__count {
+  flex: none;
+  padding: 0.1rem 0.55rem;
+  border: 1px solid var(--ifm-color-primary);
+  border-radius: 999px;
+  color: var(--ifm-color-primary);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.series-card__description {
+  margin-bottom: 0.85rem;
+  font-size: 0.9rem;
+  color: var(--ifm-color-emphasis-700);
+}
+
+.series-card__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.series-card__item {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: 0.92rem;
+}
+
+.series-card__part {
+  flex: none;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ifm-color-emphasis-600);
+  min-width: 3.2rem;
+}
+
+.series-card__empty {
+  margin: 0;
+  font-size: 0.88rem;
+  font-style: italic;
+  color: var(--ifm-color-emphasis-600);
+}
+
+.series-hub__recent-heading {
+  margin-top: 2rem;
+  margin-bottom: 1rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--ifm-color-emphasis-200);
+  font-size: 1.25rem;
+}
+
+.series-nav {
+  margin: 1.5rem 0;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--ifm-color-emphasis-200);
+  border-left: 4px solid var(--ifm-color-primary);
+  border-radius: var(--ifm-card-border-radius);
+  background: var(--ifm-card-background-color);
+}
+
+.series-nav--compact {
+  margin-top: 2rem;
+  padding: 0.85rem 1.1rem;
+  border-left-width: 1px;
+}
+
+.series-nav__header {
+  margin-bottom: 0.75rem;
+}
+
+.series-nav__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.3rem;
+}
+
+.series-nav__category {
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: var(--ifm-color-emphasis-100);
+  color: var(--ifm-color-emphasis-800);
+  font-size: 0.74rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.series-nav__progress {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ifm-color-primary);
+}
+
+.series-nav__title {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.series-nav__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.series-nav__item {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.92rem;
+}
+
+.series-nav__item--current {
+  background: var(--ifm-color-emphasis-100);
+  font-weight: 600;
+}
+
+.series-nav__part {
+  flex: none;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ifm-color-emphasis-600);
+  min-width: 3.2rem;
+}
+
+.series-nav__pager {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.85rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--ifm-color-emphasis-200);
+}
+
+.series-nav--compact .series-nav__pager {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+
+.series-nav__pager-slot--next {
+  text-align: right;
+}
+
+.series-nav__pager-link {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  text-decoration: none;
+}
+
+.series-nav__pager-label {
+  font-size: 0.78rem;
+  color: var(--ifm-color-emphasis-600);
+}
+
+.series-nav__pager-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+}

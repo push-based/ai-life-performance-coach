@@ -2,6 +2,9 @@
 
 This page is for you if you want to plan your work and your days in the same vault as your notes. It explains the planning model (projects, areas, goals, tasks and habits) and what a planning session with an AI agent looks like. When you're done, you can plan a week, keep daily habits and review how a period went.
 
+> [!TIP] Deep dive
+> Looking for the mental models and reasoning behind planning and vault workflows? Browse the [Blog & Series hub](/blog).
+
 You plan by talking to an AI coding agent, such as Antigravity or Claude Code. The [planning skills](../../skills/README.md) teach it how, and the [vault server](glossary.md#vault-server) does the bookkeeping. Both harnesses also ship dedicated **`planning`** and **`organize-projects`** agents (`.agents/agents/` and `.claude/agents/`) scoped to their own vault tool profiles so coding requests stay with the main agent. To keep planning on your machine, use the built-in `coach plan` command instead (see [Plan from the terminal](#plan-from-the-terminal)).
 
 ## Set it up

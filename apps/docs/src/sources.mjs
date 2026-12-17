@@ -21,7 +21,7 @@ export const INCLUDE = [
   `${ADR_DIR}/*.md`,
 ];
 
-export const EXCLUDE = ['**/node_modules/**'];
+export const EXCLUDE = ['**/node_modules/**', 'docs/blog/**'];
 
 export const GUIDE = [
   'setup',

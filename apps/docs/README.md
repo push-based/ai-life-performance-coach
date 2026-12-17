@@ -1,6 +1,6 @@
 # @ai-coach/docs
 
-**The Docusaurus documentation site for `ai-coach`.** It ingests the repository's existing Markdown files—the root `README.md`, user guides in `docs/guide/`, `docs/architecture.md`, `CONTRIBUTING.md`, package READMEs across `apps/*` and `libs/*/*`, planning skill docs, and `reasonry/` decision records—and publishes them as a single static site with local search and strict broken-link checks.
+**The Docusaurus documentation site for `ai-coach`.** It ingests the repository's existing Markdown files—the root `README.md`, user guides in `docs/guide/`, long-form blog posts in `docs/blog/`, `docs/architecture.md`, `CONTRIBUTING.md`, package READMEs across `apps/*` and `libs/*/*`, planning skill docs, and `reasonry/` decision records—and publishes them as a single static site with local search and strict broken-link checks.
 
 ## What it does not do
 
@@ -35,6 +35,7 @@
   - `obsidian-callouts.mjs` — converts Obsidian/GitHub callout syntax into Docusaurus admonitions.
   - `repo-links.mjs` — resolves relative links to site pages internally and rewrites links to non-site repository files (such as `src/...`) into GitHub URLs.
   - `adr-status.mjs` — injects ADR status badges and superseding cross-links into decision pages.
+- **Series-aware blog plugin (`src/plugins/blog-series.mjs`):** Reads `docs/blog/series.json` and post frontmatter (`series`, `series_order`) to build the grouped Series Hub (**Feature Series** and **Beginner Guides**) on `/blog` and the in-post **Part X of Y** navigation block (`src/components/SeriesHub/`, `src/components/SeriesNav/`).
 - **Explicit sidebar (`sidebars.mjs`):** Builds the navigation tree from `GUIDE`, `packages()`, planning skills, and `adrFiles()`.
 - **No comments in source code:** Configuration and remark plugin modules follow DEC-AIC-0011.
 
@@ -44,6 +45,7 @@
 - `/guide/*` — User guides (`docs/guide/*.md`), including setup, commands, vault view, planning, privacy, troubleshooting, and [glossary](../../docs/guide/glossary.md).
 - `/architecture` and `/apps/*`, `/libs/*/*` — System map ([`docs/architecture.md`](../../docs/architecture.md)) and every package README in `PACKAGE_ORDER`.
 - `/planning` and `/planning/conventions` — Agent planning skills documentation.
+- `/blog` and `/blog/*` — Series-aware long-form blog sourced from `docs/blog/` (mental models and deep dives, distinct from operational `docs/guide/`).
 - `/decisions` and `/decisions/*` — Knowledge base ADRs from `reasonry/source/initiatives/ai-coach/decisions/`.
 
 ## How to extend it

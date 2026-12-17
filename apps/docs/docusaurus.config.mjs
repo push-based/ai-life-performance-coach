@@ -1,4 +1,6 @@
+import { join } from 'node:path';
 import { themes } from 'prism-react-renderer';
+import blogSeriesPlugin from './src/plugins/blog-series.mjs';
 import adrStatus from './src/remark/adr-status.mjs';
 import obsidianCallouts from './src/remark/obsidian-callouts.mjs';
 import repoLinks from './src/remark/repo-links.mjs';
@@ -52,21 +54,36 @@ export default {
           editUrl: ({ docPath }) => `${github}/edit/${BRANCH}/${docPath}`,
           beforeDefaultRemarkPlugins: [obsidianCallouts, repoLinks, adrStatus],
         },
-        blog: false,
+        blog: {
+          path: join(repoRoot, 'docs/blog'),
+          routeBasePath: 'blog',
+          blogTitle: 'ai-coach Blog',
+          blogDescription:
+            'Deep dives, mental models, and curated series behind ai-coach.',
+          showReadingTime: true,
+          postsPerPage: 10,
+          blogSidebarTitle: 'Recent posts',
+          blogSidebarCount: 'ALL',
+          editUrl: ({ blogPath }) => `${github}/edit/${BRANCH}/docs/blog/${blogPath}`,
+          beforeDefaultRemarkPlugins: [obsidianCallouts, repoLinks],
+        },
         pages: false,
         theme: { customCss: './src/css/custom.css' },
       },
     ],
   ],
+  plugins: [blogSeriesPlugin],
   themes: [
     [
       '@easyops-cn/docusaurus-search-local',
       {
         hashed: true,
-        indexBlog: false,
+        indexBlog: true,
         indexPages: false,
         docsRouteBasePath: '/',
+        blogRouteBasePath: '/blog',
         docsDir: searchDirs(),
+        blogDir: join(repoRoot, 'docs/blog'),
         language: ['en'],
         highlightSearchTermsOnTargetPage: true,
         explicitSearchResultPath: true,
@@ -95,6 +112,7 @@ export default {
         },
         { to: '/architecture', label: 'Architecture', position: 'left' },
         { to: '/planning', label: 'Planning', position: 'left' },
+        { to: '/blog', label: 'Blog', position: 'left' },
         { to: '/decisions', label: 'Decisions', position: 'left' },
         { href: github, label: 'GitHub', position: 'right' },
       ],
@@ -110,6 +128,7 @@ export default {
             { label: 'Configuration', to: '/guide/configuration' },
             { label: 'Architecture', to: '/architecture' },
             { label: 'Planning with an AI agent', to: '/planning' },
+            { label: 'Blog', to: '/blog' },
             { label: 'Decisions', to: '/decisions' },
           ],
         },
