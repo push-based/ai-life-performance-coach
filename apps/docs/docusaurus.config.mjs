@@ -64,7 +64,8 @@ export default {
           postsPerPage: 10,
           blogSidebarTitle: 'Recent posts',
           blogSidebarCount: 'ALL',
-          editUrl: ({ blogPath }) => `${github}/edit/${BRANCH}/docs/blog/${blogPath}`,
+          editUrl: ({ blogPath }) =>
+            `${github}/edit/${BRANCH}/docs/blog/${blogPath}`,
           beforeDefaultRemarkPlugins: [obsidianCallouts, repoLinks],
         },
         pages: false,

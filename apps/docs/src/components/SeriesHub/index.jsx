@@ -49,10 +49,7 @@ export default function SeriesHub() {
                         <span className="series-card__part">
                           Part {post.part}
                         </span>
-                        <Link
-                          to={post.permalink}
-                          className="series-card__link"
-                        >
+                        <Link to={post.permalink} className="series-card__link">
                           {post.title}
                         </Link>
                       </li>
