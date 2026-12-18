@@ -33,6 +33,7 @@ import {
   teach,
   teachAgent,
   view,
+  write,
 } from './commands/index.js';
 import {
   composeCoach,
@@ -66,6 +67,7 @@ export type DomainName =
   | 'decide'
   | 'plan'
   | 'organize'
+  | 'write'
   | 'vault';
 
 type CommandBase = {
@@ -339,6 +341,25 @@ export const DOMAINS: readonly DomainSpec[] = [
         needsCoach: false,
         run: (config, term, args, context) =>
           organize(config, term, args, context),
+      },
+    ],
+  },
+  {
+    name: 'write',
+    title: 'Write',
+    summary:
+      'draft long-form content and manage writing personas locally with confirmation before every write',
+    direct: true,
+    commands: [
+      {
+        name: 'write',
+        domain: 'write',
+        usage: 'coach write [prompt ...]',
+        summary:
+          'start a local writing conversation with Ollama and the writing profile',
+        needsCoach: false,
+        run: (config, term, args, context) =>
+          write(config, term, args, context),
       },
     ],
   },

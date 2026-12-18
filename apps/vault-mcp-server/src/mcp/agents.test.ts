@@ -42,6 +42,7 @@ describe('dedicated harness agents', () => {
       'progress',
       'source',
       'teach',
+      'writing',
     ]);
   });
 
@@ -103,6 +104,10 @@ describe('dedicated harness agents', () => {
     }
     expect(claude?.content).not.toContain('mcp__life-vault__create_concept');
     expect(agy?.content).not.toContain('  - create_concept');
+    expect(agy?.content).not.toContain('  - write_file');
+    expect(agy?.content).not.toContain('  - edit_file');
+    expect(claude?.content).not.toContain('  - Write');
+    expect(claude?.content).not.toContain('  - Edit');
     for (const forbidden of [
       'capture',
       'file_note',
@@ -223,6 +228,41 @@ describe('dedicated harness agents', () => {
         );
         expect(domAgy?.content).not.toContain(`  - ${forbidden}`);
       }
+    }
+
+    const writing = loadAgentDefinitions(REPO_ROOT).find(
+      (d) => d.name === 'writing',
+    );
+    expect(writing).toBeDefined();
+    if (!writing) return;
+    const writeFiles = expectedHarnessFiles(writing);
+    const writeAgy = writeFiles.find(
+      (f) => f.relativePath === '.agents/agents/writing.md',
+    );
+    const writeClaude = writeFiles.find(
+      (f) => f.relativePath === '.claude/agents/writing.md',
+    );
+    expect(writeAgy?.content).toContain('  - read_file');
+    expect(writeAgy?.content).toContain('  - write_file');
+    expect(writeAgy?.content).toContain('  - edit_file');
+    expect(writeClaude?.content).toContain('  - Read');
+    expect(writeClaude?.content).toContain('  - Write');
+    expect(writeClaude?.content).toContain('  - Edit');
+    for (const tool of TOOL_PROFILES.writing) {
+      expect(writeAgy?.content).toContain(`  - ${tool}`);
+      expect(writeClaude?.content).toContain(`  - mcp__life-vault__${tool}`);
+    }
+    for (const forbidden of [
+      'plan_period',
+      'tier2_payload',
+      'record_session',
+      'archive_project',
+      'create_concept',
+    ]) {
+      expect(writeClaude?.content).not.toContain(
+        `mcp__life-vault__${forbidden}`,
+      );
+      expect(writeAgy?.content).not.toContain(`  - ${forbidden}`);
     }
   });
 

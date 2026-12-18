@@ -88,6 +88,8 @@ export interface AdapterOverrides {
   examToolbox?: (config: CoachConfig) => Promise<AgentToolbox>;
   teachModel?: (config: CoachConfig) => ToolModel;
   teachToolbox?: (config: CoachConfig) => Promise<AgentToolbox>;
+  writingModel?: (config: CoachConfig) => ToolModel;
+  writingToolbox?: (config: CoachConfig) => Promise<AgentToolbox>;
 }
 
 export async function composeCoach(
