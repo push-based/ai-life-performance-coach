@@ -22,28 +22,29 @@ They are instructions, not code. All the bookkeeping (plans, goal links, roll-ov
 
 ## The skills
 
-| Skill               | Say                                                                 | It                                                                                                              |
-| ------------------- | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `plan-day`          | "plan my day", "what's on today", "close the day"                   | shows today's tasks, overdue work, habits and fixed times; adds and moves tasks; in the evening, closes the day |
-| `plan-week`         | "plan my week", "weekly review"                                     | reviews and rolls over last week, sets 3–7 week goals, lays the work out day by day, creates the day plans      |
-| `plan-month`        | "plan the month", "monthly review"                                  | reviews and rolls over last month, sets 3–6 goals, places deadlines and sketches which week carries what        |
-| `plan-quarter`      | "plan the quarter", "plan Q1"                                       | reviews the quarter, sorts projects into move / keep alive / pause, sets 3–5 goals, checks every deadline       |
-| `plan-year`         | "plan 2027", "yearly review"                                        | keeps, drops or rewrites each year goal, asks what should change in every area, sets 3–7 year goals             |
-| `add-task`          | "remind me to…", "add these to the conference", a list              | shapes each task (text, owner, size, day, dependencies) and writes it into its owner's note                     |
-| `set-goal`          | "set a goal", "link my goals", "make gym a goal"                    | writes outcome goals, links each to its owner and to the goal it serves, repairs broken chains                  |
-| `organize-projects` | "new project", "start a workstream", "this workstream is done"      | creates projects, workstreams and areas, checks the structure for gaps, harvests a finished workstream          |
-| `ingest`            | "ingest a book", "convert this ebook", "what raw books do I have?"  | lists raw files, converts PDF/EPUB sources into chapter markdown, and checks reading progress                   |
-| `synthesize`        | "synthesize this book", "turn my highlights into concept notes"     | turns marked passages and reading notes into new or extended concept notes                                      |
-| `group`             | "group concepts for this book", "build a structure note"            | sorts a book's concept notes into 2–7 named groups with `builds_on` links and writes its structure note         |
-| `progress`          | "check my learning progress", "show my climb", "rebuild climb"      | inspects concept notes on the seven-step climb, due reviews, and topics; rebuilds drifted `climb:` summaries    |
-| `generate`          | "generate on this concept", "test my guess before reading"          | runs a pre-reveal generation attempt, marks each core assertion, and records a `generate` session               |
-| `elaborate`         | "elaborate on this concept", "why does this concept matter"         | asks own-words why, connect, and apply questions and records an `elaborate` session                             |
-| `study`             | "study this concept", "walk me through my gaps"                     | runs a read-only local study conversation to close mental-model gaps before sparring                            |
-| `spar`              | "spar with me", "what is due for review", "check my tier 2 payload" | runs offline Tier 1 retrieval sparring, records the session, and hands off to `coach exam judge` for Tier 2     |
-| `teach`             | "let me teach this concept", "save this teach session as guideline" | role-plays a student with one misconception, records the `teach` session, and optionally saves a guideline note |
-| `review-period`     | "how did my week go", "where did my time go"                        | reads any period back: goals met or missed, effort per project and area, what keeps slipping, habit streaks     |
-| `vault-planning`    | "help me plan", "what should I work on"                             | the shared model, tool reference and your rules; every other skill reads it first                               |
-| `decide-rank`       | "prioritize these tasks", "rank these options", "which book next?"  | brainstorms or takes candidate options and prioritizes them with Basal via `coach-mcp` (`rank_decisions`)       |
+| Skill               | Say                                                                                 | It                                                                                                                          |
+| ------------------- | ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `plan-day`          | "plan my day", "what's on today", "close the day"                                   | shows today's tasks, overdue work, habits and fixed times; adds and moves tasks; in the evening, closes the day             |
+| `plan-week`         | "plan my week", "weekly review"                                                     | reviews and rolls over last week, sets 3–7 week goals, lays the work out day by day, creates the day plans                  |
+| `plan-month`        | "plan the month", "monthly review"                                                  | reviews and rolls over last month, sets 3–6 goals, places deadlines and sketches which week carries what                    |
+| `plan-quarter`      | "plan the quarter", "plan Q1"                                                       | reviews the quarter, sorts projects into move / keep alive / pause, sets 3–5 goals, checks every deadline                   |
+| `plan-year`         | "plan 2027", "yearly review"                                                        | keeps, drops or rewrites each year goal, asks what should change in every area, sets 3–7 year goals                         |
+| `add-task`          | "remind me to…", "add these to the conference", a list                              | shapes each task (text, owner, size, day, dependencies) and writes it into its owner's note                                 |
+| `set-goal`          | "set a goal", "link my goals", "make gym a goal"                                    | writes outcome goals, links each to its owner and to the goal it serves, repairs broken chains                              |
+| `organize-projects` | "new project", "start a workstream", "this workstream is done"                      | creates projects, workstreams and areas, checks the structure for gaps, harvests a finished workstream                      |
+| `ingest`            | "ingest a book", "convert this ebook", "what raw books do I have?"                  | lists raw files, converts PDF/EPUB sources into chapter markdown, and checks reading progress                               |
+| `synthesize`        | "synthesize this book", "turn my highlights into concept notes"                     | turns marked passages and reading notes into new or extended concept notes                                                  |
+| `group`             | "group concepts for this book", "build a structure note"                            | sorts a book's concept notes into 2–7 named groups with `builds_on` links and writes its structure note                     |
+| `progress`          | "check my learning progress", "show my climb", "rebuild climb"                      | inspects concept notes on the seven-step climb, due reviews, and topics; rebuilds drifted `climb:` summaries                |
+| `generate`          | "generate on this concept", "test my guess before reading"                          | runs a pre-reveal generation attempt, marks each core assertion, and records a `generate` session                           |
+| `elaborate`         | "elaborate on this concept", "why does this concept matter"                         | asks own-words why, connect, and apply questions and records an `elaborate` session                                         |
+| `study`             | "study this concept", "walk me through my gaps"                                     | runs a read-only local study conversation to close mental-model gaps before sparring                                        |
+| `spar`              | "spar with me", "what is due for review", "check my tier 2 payload"                 | runs offline Tier 1 retrieval sparring, records the session, and hands off to `coach exam judge` for Tier 2                 |
+| `teach`             | "let me teach this concept", "save this teach session as guideline"                 | role-plays a student with one misconception, records the `teach` session, and optionally saves a guideline note             |
+| `review-period`     | "how did my week go", "where did my time go"                                        | reads any period back: goals met or missed, effort per project and area, what keeps slipping, habit streaks                 |
+| `vault-planning`    | "help me plan", "what should I work on"                                             | the shared model, tool reference and your rules; every other skill reads it first                                           |
+| `decide-rank`       | "prioritize these tasks", "rank these options", "which book next?"                  | brainstorms or takes candidate options and prioritizes them with Basal via `coach-mcp` (`rank_decisions`)                   |
+| `writing-persona`   | "create a writing persona", "update my writing persona", "audit my writing persona" | creates, evolves (including from draft-vs-edited diffs), and maintains writing persona notes in `2.Areas/Writing/Personas/` |
 
 Just ask in plain words. Agents that run skills as commands also take them by name, such as `/plan-week` or `/plan-day tomorrow` in Claude Code.
 
@@ -171,10 +172,12 @@ skills/
 │   ├── ingest/
 │   ├── synthesize/
 │   └── group/
-└── deciding/                  # `coach-mcp` (rank_decisions)
-    └── decide-rank/
+├── deciding/                  # `coach-mcp` (rank_decisions)
+│   └── decide-rank/
+└── writing/                   # writing persona & long-form writing skills
+    └── writing-persona/
 
-.agents/skills.json            registers skills/{planning,organizing,source,deciding} and .agents/skills/{repo,nx} for Antigravity
+.agents/skills.json            registers skills/{planning,organizing,source,progress,learn,exam,teach,deciding,writing} and .agents/skills/{repo,nx} for Antigravity
 .claude/skills/<skill>      →  ../../skills/<category>/<skill>   links for Claude Code
 ```
 
