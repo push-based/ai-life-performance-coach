@@ -1,0 +1,14 @@
+[
+  {
+    "id": "planning",
+    "title": "Planning",
+    "category": "feature-series",
+    "description": "Deep dives into goal chains, weekly reviews, habits, and AI-assisted planning inside your Obsidian vault."
+  },
+  {
+    "id": "foundations",
+    "title": "Foundations",
+    "category": "beginner-guides",
+    "description": "Curated starting path covering the mental models, vault workflows, and ideas behind ai-coach."
+  }
+]

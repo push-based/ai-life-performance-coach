@@ -24,6 +24,7 @@
           "{workspaceRoot}/docs/architecture.md",
           "{workspaceRoot}/CONTRIBUTING.md",
           "{workspaceRoot}/docs/guide/*.md",
+          "{workspaceRoot}/docs/blog/**/*",
           "{workspaceRoot}/LICENSE",
           "{workspaceRoot}/apps/*/README.md",
           "{workspaceRoot}/libs/*/*/README.md",
