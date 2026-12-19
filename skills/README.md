@@ -35,6 +35,7 @@ They are instructions, not code. All the bookkeeping (plans, goal links, roll-ov
 | `ingest`            | "ingest a book", "convert this ebook", "what raw books do I have?"                  | lists raw files, converts PDF/EPUB sources into chapter markdown, and checks reading progress                               |
 | `synthesize`        | "synthesize this book", "turn my highlights into concept notes"                     | turns marked passages and reading notes into new or extended concept notes                                                  |
 | `group`             | "group concepts for this book", "build a structure note"                            | sorts a book's concept notes into 2–7 named groups with `builds_on` links and writes its structure note                     |
+| `process-notes`     | "process my notes", "process my inbox", "categorize raw notes"                      | files raw personal notes into projects, workstreams, areas, or resources and distills ideas into new or extended concepts   |
 | `progress`          | "check my learning progress", "show my climb", "rebuild climb"                      | inspects concept notes on the seven-step climb, due reviews, and topics; rebuilds drifted `climb:` summaries                |
 | `generate`          | "generate on this concept", "test my guess before reading"                          | runs a pre-reveal generation attempt, marks each core assertion, and records a `generate` session                           |
 | `elaborate`         | "elaborate on this concept", "why does this concept matter"                         | asks own-words why, connect, and apply questions and records an `elaborate` session                                         |
@@ -56,7 +57,7 @@ Instead of running vault skills inside a general coding agent with all 38 vault 
 
 - **`planning`** (`--profile planning`, plus `coach-mcp` `rank_decisions`): runs `vault-planning`, `plan-*`, `add-task`, `set-goal`, `review-period`, and `decide-rank` without filing/project-structuring tools (`capture`, `file_note`, `create_workstream`, `harvest_workstream`, `archive_project`).
 - **`organize-projects`** (`--profile organizing`): runs `organize-projects` to create projects, workstreams, and areas, audit vault structure, harvest finished workstreams into Intermediate Packets, and archive completed projects.
-- **`source`** (`--profile source`): runs `ingest`, `synthesize`, and `group` to convert raw ebooks, turn marked passages into concept notes, and group concepts into book structure notes.
+- **`source`** (`--profile source`): runs `ingest`, `synthesize`, `group`, and `process-notes` to convert raw ebooks, turn marked passages into concept notes, group concepts into book structure notes, and process raw personal notes into projects, workstreams, areas, resources, or concept notes.
 - **`progress`** (`--profile progress`): runs `progress` to inspect concept notes across the seven-step learning climb, check due reviews and topics, and rebuild drifted `climb:` summaries.
 - **`learn`** (`--profile learn`): runs `generate`, `elaborate`, and `study` to actively encode concepts and close gaps.
 - **`exam`** (`--profile exam`): runs `spar` for local Tier 1 retrieval sparring, inspecting sanitized Tier 2 payloads, and handing off to `coach exam judge` for online Tier 2 grading.

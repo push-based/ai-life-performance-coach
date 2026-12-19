@@ -8,7 +8,7 @@ export interface ConceptInput {
   summary: string;
   core_assertions: string[];
   forbidden_buzzwords?: string[];
-  passages: Passage[];
+  passages?: Passage[];
   from_notes?: string[];
   folder?: string;
 }
@@ -55,6 +55,7 @@ export function conceptListLines(
 }
 
 export function passagesLines(passages: Passage[]): string[] {
+  if (!passages.length) return ['source_passages: []'];
   return [
     'source_passages:',
     ...passages.flatMap((p) => [
@@ -86,10 +87,11 @@ export function renderConcept(
     `# ${input.title}`,
     '',
     input.summary.trim(),
-    '',
-    '## Source passages',
   ];
-  for (const p of passages) lines.push('', ...passageLines(p, byPath));
+  if (passages.length) {
+    lines.push('', '## Source passages');
+    for (const p of passages) lines.push('', ...passageLines(p, byPath));
+  }
   if (input.from_notes?.length) {
     lines.push('', '## From my reading notes', '');
     for (const n of input.from_notes) lines.push(fromNoteLine(n, byPath));

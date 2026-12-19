@@ -89,7 +89,7 @@ export function markedPassagesTool(vault: Vault): ToolDef {
 export function createConceptTool(vault: Vault): ToolDef {
   return defineTool({
     name: 'create_concept',
-    description: `Write a concept note: one idea the user chose to keep, distilled from their own reading notes and grounded in a raw resource. Concept notes, not raw chapters, are what is sparred and judged. The note goes to 3.Resources/Concepts/<title>.md (or another folder under 3.Resources outside 0.Raw) and carries, in frontmatter, type: "concept", core_assertions (1-${MAX_ASSERTIONS} claims a judge checks an explanation against), forbidden_buzzwords (0-${MAX_BUZZWORDS} terms a Feynman drill bans), source_passages and from_notes; the summary in the user's words is its body. Every passage (1-${MAX_PASSAGES}) must be a verbatim quote from a raw note: it is checked against that note's text, ignoring case, whitespace, typographic quotes and dashes, with "…" marking an elision; without pages it is looked up and the pages found are stored. A quote that is not found refuses the whole note. Refuses to replace an existing note. Previews by default with every passage's check and warnings: fragment quotes (take whole sentences from marked_passages), assertions about the learner rather than the idea, near-duplicate assertions, no banned words, a title word that looks misspelled against the source. Warnings never refuse; show them to the user before writing. Pass execute: true to write.`,
+    description: `Write a concept note: one idea the user chose to keep, distilled from their own notes or reading notes and optionally grounded in a raw resource. Concept notes, not raw chapters, are what is sparred and judged. The note goes to 3.Resources/Concepts/<title>.md (or another folder under 3.Resources outside 0.Raw) and carries, in frontmatter, type: "concept", core_assertions (1-${MAX_ASSERTIONS} claims a judge checks an explanation against), forbidden_buzzwords (0-${MAX_BUZZWORDS} terms a Feynman drill bans), source_passages and from_notes; the summary in the user's words is its body. Supply at least one passage from 3.Resources/0.Raw (1-${MAX_PASSAGES}) or at least one personal note in from_notes. Every supplied passage must be a verbatim quote from a raw note: it is checked against that note's text, ignoring case, whitespace, typographic quotes and dashes, with "…" marking an elision; without pages it is looked up and the pages found are stored. A quote that is not found refuses the whole note. Refuses to replace an existing note. Previews by default with every passage's check and warnings: fragment quotes (take whole sentences from marked_passages), assertions about the learner rather than the idea, near-duplicate assertions, no banned words, a title word that looks misspelled against the source. Warnings never refuse; show them to the user before writing. Pass execute: true to write.`,
     annotations: WRITES,
     schema: {
       title: z
@@ -132,8 +132,11 @@ export function createConceptTool(vault: Vault): ToolDef {
               ),
           }),
         )
-        .min(1)
-        .max(MAX_PASSAGES),
+        .max(MAX_PASSAGES)
+        .optional()
+        .describe(
+          'Verbatim quotes from 3.Resources/0.Raw chapters; optional when from_notes names at least one personal vault note',
+        ),
       from_notes: z
         .array(z.string())
         .optional()
@@ -149,10 +152,13 @@ export function createConceptTool(vault: Vault): ToolDef {
       execute: executeFlag('Write the note (default: preview only)'),
     },
     handler: async (args) => {
-      const { execute, ...input } = args;
+      const { execute, passages, ...rest } = args;
       return writeOutcome(
         'create_concept',
-        await vault.createConcept(input, execute === true),
+        await vault.createConcept(
+          { ...rest, passages: passages ?? [] },
+          execute === true,
+        ),
       );
     },
   });
