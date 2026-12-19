@@ -61,11 +61,12 @@ Instead of running vault skills inside a general coding agent with all 38 vault 
 - **`learn`** (`--profile learn`): runs `generate`, `elaborate`, and `study` to actively encode concepts and close gaps.
 - **`exam`** (`--profile exam`): runs `spar` for local Tier 1 retrieval sparring, inspecting sanitized Tier 2 payloads, and handing off to `coach exam judge` for online Tier 2 grading.
 - **`teach`** (`--profile teach`): runs `teach` to prove mastery by teaching a simulated student and optionally save a passed lesson as a guideline note.
+- **`writing`** (`--profile writing`, plus local file write/edit tools for workspace outputs such as `docs/blog/`): runs `skills/writing/` skills (starting with `writing-persona`) to draft long-form content and create, evolve, or maintain writing persona notes in `2.Areas/Writing/Personas/`.
 
-| Harness         | Agent files                                                                       | Toolbox enforcement                                                                                                 | How it connects                                                                                                                                                              |
-| --------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Antigravity** | `.agents/agents/{planning,organize-projects,source,progress,learn,exam,teach}.md` | Scoped `tools` list (`read_file` + profile tools)                                                                   | Uses your registered `life-vault` MCP server; pass `--profile <name>` (`planning`, `organizing`, `source`, `progress`, `learn`, `exam`, `teach`) for server-side enforcement |
-| **Claude Code** | `.claude/agents/{planning,organize-projects,source,progress,learn,exam,teach}.md` | Enforced via `tools` allowlist (`Read` + `mcp__life-vault__<tool>` for each profile) and `mcpServers: [life-vault]` | Uses your git-ignored `.mcp.json` registration (`life-vault`); no personal paths in git                                                                                      |
+| Harness         | Agent files                                                                               | Toolbox enforcement                                                                                                                           | How it connects                                                                                                                                                                         |
+| --------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Antigravity** | `.agents/agents/{planning,organize-projects,source,progress,learn,exam,teach,writing}.md` | Scoped `tools` list (`read_file` + profile tools; `writing` also adds `write_file` and `edit_file` for workspace outputs)                     | Uses your registered `life-vault` MCP server; pass `--profile <name>` (`planning`, `organizing`, `source`, `progress`, `learn`, `exam`, `teach`, `writing`) for server-side enforcement |
+| **Claude Code** | `.claude/agents/{planning,organize-projects,source,progress,learn,exam,teach,writing}.md` | Enforced via `tools` allowlist (`Read` + `mcp__life-vault__<tool>` for each profile; `writing` also adds `Write` and `Edit`) and `mcpServers` | Uses your git-ignored `.mcp.json` registration (`life-vault`); no personal paths in git                                                                                                 |
 
 Where your harness supports hand-off, period planning requests ("plan my week", "what's on today") route to `planning`, project/workstream structuring requests ("new project", "start a workstream") route to `organize-projects`, and coding requests ("plan the refactor", "create a new Nx library") stay with the main agent. All skills in `skills/` still work directly without the agents.
 
@@ -174,7 +175,7 @@ skills/
 │   └── group/
 ├── deciding/                  # `coach-mcp` (rank_decisions)
 │   └── decide-rank/
-└── writing/                   # writing persona & long-form writing skills
+└── writing/                   # `writing` agent (--profile writing)
     └── writing-persona/
 
 .agents/skills.json            registers skills/{planning,organizing,source,progress,learn,exam,teach,deciding,writing} and .agents/skills/{repo,nx} for Antigravity

@@ -18,6 +18,7 @@ export interface AgentDefinition {
   description: string;
   mcpServer: string;
   profile: ToolProfile;
+  localFileWrite?: boolean;
   extraMcpServers?: ExtraMcpServer[];
   skills: string[];
   instructions: string[];
@@ -90,6 +91,15 @@ export function parseAgentDefinition(raw: unknown): AgentDefinition {
     throw new Error(`unknown tool profile "${profileRaw}" in agent "${name}"`);
   }
   const extraMcpServers = parseExtraMcpServers(obj.extraMcpServers);
+  if (
+    obj.localFileWrite !== undefined &&
+    typeof obj.localFileWrite !== 'boolean'
+  ) {
+    throw new Error(
+      'agent definition field "localFileWrite" must be a boolean',
+    );
+  }
+  const localFileWrite = obj.localFileWrite === true;
   const skills = assertStringArray(obj.skills, 'skills');
   const instructions = assertStringArray(obj.instructions, 'instructions');
   return {
@@ -97,6 +107,7 @@ export function parseAgentDefinition(raw: unknown): AgentDefinition {
     description,
     mcpServer,
     profile: profileRaw,
+    ...(localFileWrite ? { localFileWrite: true } : {}),
     ...(extraMcpServers && extraMcpServers.length > 0
       ? { extraMcpServers }
       : {}),
@@ -114,8 +125,11 @@ function yamlList(items: readonly string[]): string[] {
 }
 
 export function renderAntigravityAgent(def: AgentDefinition): string {
+  const localTools = def.localFileWrite
+    ? ['read_file', 'write_file', 'edit_file']
+    : ['read_file'];
   const extraTools = (def.extraMcpServers ?? []).flatMap((s) => s.tools);
-  const tools = ['read_file', ...TOOL_PROFILES[def.profile], ...extraTools];
+  const tools = [...localTools, ...TOOL_PROFILES[def.profile], ...extraTools];
   return [
     '---',
     `name: ${def.name}`,
@@ -134,10 +148,11 @@ export function renderAntigravityAgent(def: AgentDefinition): string {
 }
 
 export function renderClaudeAgent(def: AgentDefinition): string {
+  const localTools = def.localFileWrite ? ['Read', 'Write', 'Edit'] : ['Read'];
   const extraServers = def.extraMcpServers ?? [];
   const mcpServers = [def.mcpServer, ...extraServers.map((s) => s.name)];
   const tools = [
-    'Read',
+    ...localTools,
     ...TOOL_PROFILES[def.profile].map(
       (tool) => `mcp__${def.mcpServer}__${tool}`,
     ),

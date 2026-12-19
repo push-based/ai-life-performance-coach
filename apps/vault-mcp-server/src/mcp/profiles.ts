@@ -90,6 +90,14 @@ export const TOOL_PROFILES = {
     'record_session',
     'save_guideline',
   ],
+  writing: [
+    'list_notes',
+    'read_note',
+    'search',
+    'capture',
+    'edit_note',
+    'set_frontmatter',
+  ],
   reading: [
     'list_notes',
     'read_note',

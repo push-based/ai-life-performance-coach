@@ -33,6 +33,7 @@ const PROGRESS_SKILLS = ['progress'];
 const LEARN_SKILLS = ['generate', 'elaborate', 'study'];
 const EXAM_SKILLS = ['spar'];
 const TEACH_SKILLS = ['teach'];
+const WRITING_SKILLS = ['writing-persona'];
 
 let dir: string;
 let vault: Vault;
@@ -239,6 +240,30 @@ describe('tool profiles', () => {
     }
   });
 
+  it('give the writing profile every tool the writing skills name and enforce profile boundaries', () => {
+    const tools = allTools();
+    const missing: string[] = [];
+    for (const skill of WRITING_SKILLS) {
+      const text = skillText(skill);
+      for (const tool of tools)
+        if (
+          text.includes(`\`${tool}\``) &&
+          !(TOOL_PROFILES.writing as readonly string[]).includes(tool)
+        )
+          missing.push(`${skill}: ${tool}`);
+    }
+    expect(missing).toEqual([]);
+    for (const forbidden of [
+      'plan_period',
+      'tier2_payload',
+      'record_session',
+      'archive_project',
+      'create_concept',
+    ]) {
+      expect(TOOL_PROFILES.writing).not.toContain(forbidden);
+    }
+  });
+
   it('let all domain skills name tools only by their bare names', () => {
     const prefixed = [
       ...PLANNING_SKILLS,
@@ -248,6 +273,7 @@ describe('tool profiles', () => {
       ...LEARN_SKILLS,
       ...EXAM_SKILLS,
       ...TEACH_SKILLS,
+      ...WRITING_SKILLS,
     ].filter((skill) => /mcp__|allowed-tools/.test(skillText(skill)));
     expect(prefixed).toEqual([]);
   });
@@ -267,7 +293,7 @@ describe('profileFlag', () => {
       'unknown tool profile "coding"',
     );
     expect(profileFlag(['--profile']).error).toContain(
-      'use planning, organizing, filing, source, progress, learn, exam, teach, reading',
+      'use planning, organizing, filing, source, progress, learn, exam, teach, writing, reading',
     );
   });
 });
