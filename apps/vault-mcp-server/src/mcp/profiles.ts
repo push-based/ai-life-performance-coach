@@ -44,6 +44,7 @@ export const TOOL_PROFILES = {
     'list_notes',
     'read_note',
     'search',
+    'file_note',
     'list_raw',
     'convert_raw',
     'reading_progress',

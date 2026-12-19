@@ -366,6 +366,50 @@ describe('sparring concept notes, not raw text', () => {
 
     expect(conceptOf((await vault.note(path!))!)!.problems).toEqual([]);
   });
+
+  it('creates a valid concept note from personal from_notes without raw book passages, and refuses when both are empty', async () => {
+    const empty = await vault.createConcept(
+      input({
+        title: 'Ungrounded Idea',
+        passages: [],
+        from_notes: [],
+      }),
+      true,
+    );
+    expect(empty.executed).toBe(false);
+    expect(empty.errors).toEqual([
+      'a concept note needs at least one passage from a raw resource or at least one note in from_notes',
+    ]);
+
+    const done = await vault.createConcept(
+      input({
+        title: 'Inbox Synthesis',
+        passages: [],
+        from_notes: [READING],
+      }),
+      true,
+    );
+    expect(done.executed).toBe(true);
+    expect(done.errors).toEqual([]);
+    const text = readFileSync(join(dir, done.path!), 'utf-8');
+    expect(text).toContain('source_passages: []');
+    expect(text).not.toContain('## Source passages');
+    expect(text).toContain(
+      '## From my reading notes\n\n- [[0.Inbox/NTW reading notes|NTW reading notes]]',
+    );
+
+    const note = (await vault.note(done.path!))!;
+    expect(note.concept).toBe(true);
+    expect(conceptOf(note)).toEqual({
+      fields: {
+        coreAssertions: input().core_assertions,
+        forbiddenBuzzwords: ['PKM'],
+        fromNotes: [READING],
+        passages: [],
+      },
+      problems: [],
+    });
+  });
 });
 
 describe('find_passages', () => {

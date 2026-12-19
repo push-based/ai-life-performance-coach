@@ -28,7 +28,7 @@ const PLANNING_SKILLS = [
   'review-period',
 ];
 const ORGANIZING_SKILLS = ['organize-projects'];
-const SOURCE_SKILLS = ['ingest', 'synthesize', 'group'];
+const SOURCE_SKILLS = ['ingest', 'synthesize', 'group', 'process-notes'];
 const PROGRESS_SKILLS = ['progress'];
 const LEARN_SKILLS = ['generate', 'elaborate', 'study'];
 const EXAM_SKILLS = ['spar'];
