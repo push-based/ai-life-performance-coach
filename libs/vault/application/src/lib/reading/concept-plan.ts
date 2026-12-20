@@ -158,12 +158,9 @@ export function planConcept(
   );
   const rawPassages = input.passages ?? [];
   const rawFromNotes = input.from_notes ?? [];
-  if (!Array.isArray(rawPassages))
-    errors.push('passages must be a list');
+  if (!Array.isArray(rawPassages)) errors.push('passages must be a list');
   else if (rawPassages.length > MAX_PASSAGES)
-    errors.push(
-      `at most ${MAX_PASSAGES} passages, got ${rawPassages.length}`,
-    );
+    errors.push(`at most ${MAX_PASSAGES} passages, got ${rawPassages.length}`);
   else if (rawPassages.length === 0 && rawFromNotes.length === 0)
     errors.push(
       'a concept note needs at least one passage from a raw resource or at least one note in from_notes',
