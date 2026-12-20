@@ -74,7 +74,8 @@ export function conceptWarnings(
   notes: VaultNote[],
 ): string[] {
   const warnings: string[] = [];
-  input.passages.forEach((p, i) => {
+  const inputPassages = input.passages ?? [];
+  inputPassages.forEach((p, i) => {
     const quote = p.quote.trim();
     const words = fold(quote).split(' ').filter(Boolean).length;
     const ends = /[.!?]["'”’)\]]*$|(?:\.\.\.|…)\]?$/.test(quote);
@@ -110,7 +111,7 @@ export function conceptWarnings(
       "forbidden_buzzwords is empty, so an explanation may lean on the author's own terms; ban the coined labels and the words of the title",
     );
   }
-  const cited = new Set(input.passages.map((p) => p.note));
+  const cited = new Set(inputPassages.map((p) => p.note));
   const source = new Set(
     notes
       .filter((n) => cited.has(n.path))
@@ -155,13 +156,14 @@ export function planConcept(
     0,
     errors,
   );
-  if (!Array.isArray(input.passages) || input.passages.length === 0)
+  const rawPassages = input.passages ?? [];
+  const rawFromNotes = input.from_notes ?? [];
+  if (!Array.isArray(rawPassages)) errors.push('passages must be a list');
+  else if (rawPassages.length > MAX_PASSAGES)
+    errors.push(`at most ${MAX_PASSAGES} passages, got ${rawPassages.length}`);
+  else if (rawPassages.length === 0 && rawFromNotes.length === 0)
     errors.push(
-      'a concept note quotes at least one passage from a raw resource',
-    );
-  else if (input.passages.length > MAX_PASSAGES)
-    errors.push(
-      `at most ${MAX_PASSAGES} passages, got ${input.passages.length}`,
+      'a concept note needs at least one passage from a raw resource or at least one note in from_notes',
     );
 
   const folder = posix.normalize(
@@ -181,8 +183,8 @@ export function planConcept(
       );
   }
 
-  const passages = Array.isArray(input.passages)
-    ? checkPassages(notes, input.passages)
+  const passages = Array.isArray(rawPassages)
+    ? checkPassages(notes, rawPassages)
     : [];
   passages.forEach((p, i) => {
     if (!p.found) errors.push(`passages[${i}]: ${p.problem}`);
