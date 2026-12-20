@@ -6,7 +6,8 @@
     "coach": "node --env-file-if-exists=.env apps/cli/dist/main.js",
     "kb:check": "reasonry check --strict",
     "agents:sync": "node apps/vault-mcp-server/dist/main.js sync-agents",
-    "agents:check": "node apps/vault-mcp-server/dist/main.js sync-agents --check"
+    "agents:check": "node apps/vault-mcp-server/dist/main.js sync-agents --check",
+    "prepare": "husky"
   },
   "private": true,
   "devDependencies": {
@@ -26,6 +27,7 @@
     "angular-eslint": "^21.4.0",
     "eslint": "^9.8.0",
     "eslint-config-prettier": "^10.0.0",
+    "husky": "^9.1.7",
     "jsonc-eslint-parser": "^2.1.0",
     "nx": "24.0.0",
     "prettier": "^3.8.1",

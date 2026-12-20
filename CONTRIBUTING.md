@@ -43,7 +43,17 @@ npm run build:board -w @ai-coach/climb-board   # rebuild the climb page's drawin
 
 Tests don't need Ollama, Gemini or a real vault: each layer is tested with fakes, a local stub server or a temporary vault. The vault adapter has no automated tests yet ([DEC-AIC-0010](reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0010-test-each-layer-and-drop-server-dependent-tests-for-now.md)), so try changes to it against a copy of a vault.
 
-CI runs format, lint, test, build and typecheck on every push to `main` and every pull request.
+CI runs format, knowledge-base, lint, test, build and typecheck checks on every push to `main` and every pull request.
+
+### Pre-push hook
+
+Running `npm install` installs the [Husky](https://typicode.github.io/husky/) git hooks automatically via the `prepare` script ([DEC-AIC-0085](reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0085-run-ci-verification-checks-locally-via-husky-pre-push-hook.md)). Before every `git push`, `.husky/pre-push` runs the same verification checks as CI:
+
+1. `npx nx format:check --base="remotes/origin/main"`
+2. `npm run kb:check`
+3. `npx nx run-many -t lint test build typecheck`
+
+If any check fails, the push is blocked locally so you can fix the issue before it reaches remote.
 
 ## Documentation
 
