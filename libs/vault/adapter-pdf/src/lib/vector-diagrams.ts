@@ -18,6 +18,7 @@ interface VectorShape {
   maxX: number;
   maxY: number;
   segments: number;
+  hasCurve: boolean;
 }
 
 interface TextLabel {
@@ -59,6 +60,12 @@ export interface PdfOpsSubset {
 }
 
 const IDENTITY: Matrix = [1, 0, 0, 1, 0, 0];
+const MAX_TINY_GLYPH_DIM = 10;
+const MAX_THIN_RULE_DIM = 3;
+const MAX_BORDER_BAR_DIM = 12;
+const MIN_BORDER_BAR_ASPECT_RATIO = 20;
+const MIN_FIGURE_DIM = 12;
+const ATTACH_MARGIN = 24;
 
 function multiplyMatrix(a: Matrix, b: Matrix): Matrix {
   return [
@@ -122,6 +129,7 @@ function decodeConstructPath(
   maxX: number;
   maxY: number;
   segments: number;
+  hasCurve: boolean;
 } | null {
   const cmds: string[] = [];
   let minX = Number.POSITIVE_INFINITY;
@@ -129,6 +137,7 @@ function decodeConstructPath(
   let maxX = Number.NEGATIVE_INFINITY;
   let maxY = Number.NEGATIVE_INFINITY;
   let segments = 0;
+  let hasCurve = false;
 
   const pt = (x: number, y: number): [number, number] => {
     const [tx, ty] = applyMatrix(ctm, x, y);
@@ -158,11 +167,13 @@ function decodeConstructPath(
         `C${fmt(x1)} ${fmt(y1)} ${fmt(x2)} ${fmt(y2)} ${fmt(x3)} ${fmt(y3)}`,
       );
       segments++;
+      hasCurve = true;
     } else if (op === 3) {
       const [x1, y1] = pt(buffer[i++], buffer[i++]);
       const [x2, y2] = pt(buffer[i++], buffer[i++]);
       cmds.push(`Q${fmt(x1)} ${fmt(y1)} ${fmt(x2)} ${fmt(y2)}`);
       segments++;
+      hasCurve = true;
     } else if (op === 4) {
       cmds.push('Z');
     } else {
@@ -171,7 +182,18 @@ function decodeConstructPath(
   }
 
   if (!cmds.length || !Number.isFinite(minX)) return null;
-  return { d: cmds.join(' '), minX, minY, maxX, maxY, segments };
+  return { d: cmds.join(' '), minX, minY, maxX, maxY, segments, hasCurve };
+}
+
+function shapeDims(shape: VectorShape): {
+  w: number;
+  h: number;
+  minDim: number;
+  maxDim: number;
+} {
+  const w = shape.maxX - shape.minX;
+  const h = shape.maxY - shape.minY;
+  return { w, h, minDim: Math.min(w, h), maxDim: Math.max(w, h) };
 }
 
 function isPageBackground(
@@ -179,9 +201,73 @@ function isPageBackground(
   pageWidth: number,
   pageHeight: number,
 ): boolean {
-  const w = shape.maxX - shape.minX;
-  const h = shape.maxY - shape.minY;
+  const { w, h } = shapeDims(shape);
   return w >= pageWidth * 0.9 && h >= pageHeight * 0.9;
+}
+
+function isLinkBlue(color: string | null): boolean {
+  if (!color) return false;
+  const normalized = color.toLowerCase().replace(/\s+/g, '');
+  return normalized === '#0000ee' || normalized === 'rgb(0,0,238)';
+}
+
+function isHyperlinkDecoration(shape: VectorShape): boolean {
+  if (!isLinkBlue(shape.stroke) && !isLinkBlue(shape.fill)) return false;
+  const { w, h } = shapeDims(shape);
+  return (
+    h <= MAX_THIN_RULE_DIM ||
+    (w <= MAX_TINY_GLYPH_DIM && h <= MAX_TINY_GLYPH_DIM)
+  );
+}
+
+function isTinyGlyph(shape: VectorShape): boolean {
+  const { w, h } = shapeDims(shape);
+  return w <= MAX_TINY_GLYPH_DIM && h <= MAX_TINY_GLYPH_DIM;
+}
+
+function isThinRule(shape: VectorShape): boolean {
+  const { minDim, maxDim } = shapeDims(shape);
+  if (minDim <= MAX_THIN_RULE_DIM) return true;
+  return (
+    minDim <= MAX_BORDER_BAR_DIM &&
+    maxDim / minDim >= MIN_BORDER_BAR_ASPECT_RATIO
+  );
+}
+
+function isSubstantiveShape(shape: VectorShape): boolean {
+  return !isTinyGlyph(shape) && !isThinRule(shape);
+}
+
+function computeBounds(shapes: readonly VectorShape[]): {
+  minX: number;
+  minY: number;
+  maxX: number;
+  maxY: number;
+} {
+  let minX = Number.POSITIVE_INFINITY;
+  let minY = Number.POSITIVE_INFINITY;
+  let maxX = Number.NEGATIVE_INFINITY;
+  let maxY = Number.NEGATIVE_INFINITY;
+  for (const s of shapes) {
+    if (s.minX < minX) minX = s.minX;
+    if (s.minY < minY) minY = s.minY;
+    if (s.maxX > maxX) maxX = s.maxX;
+    if (s.maxY > maxY) maxY = s.maxY;
+  }
+  return { minX, minY, maxX, maxY };
+}
+
+function intersectsBox(
+  shape: VectorShape,
+  box: { minX: number; minY: number; maxX: number; maxY: number },
+  margin: number,
+): boolean {
+  return (
+    shape.maxX >= box.minX - margin &&
+    shape.minX <= box.maxX + margin &&
+    shape.maxY >= box.minY - margin &&
+    shape.minY <= box.maxY + margin
+  );
 }
 
 export function extractVectorDiagramSvg(
@@ -270,25 +356,43 @@ export function extractVectorDiagramSvg(
         fillRule: eoOps.has(paintOp) ? 'evenodd' : null,
         lineWidth: state.lineWidth,
       };
-      if (!isPageBackground(shape, pageWidth, pageHeight)) {
+      if (
+        !isPageBackground(shape, pageWidth, pageHeight) &&
+        !isHyperlinkDecoration(shape)
+      ) {
         shapes.push(shape);
       }
     }
   }
 
-  const totalSegments = shapes.reduce((n, s) => n + s.segments, 0);
-  if (shapes.length < 2 || totalSegments < 4) return null;
+  const substantive = shapes.filter(isSubstantiveShape);
+  if (substantive.length === 0) return null;
 
-  let minX = Number.POSITIVE_INFINITY;
-  let minY = Number.POSITIVE_INFINITY;
-  let maxX = Number.NEGATIVE_INFINITY;
-  let maxY = Number.NEGATIVE_INFINITY;
-  for (const s of shapes) {
-    if (s.minX < minX) minX = s.minX;
-    if (s.minY < minY) minY = s.minY;
-    if (s.maxX > maxX) maxX = s.maxX;
-    if (s.maxY > maxY) maxY = s.maxY;
-  }
+  const auxiliary = shapes.filter((s) => !isSubstantiveShape(s));
+  const subBox = computeBounds(substantive);
+  const attachedAux = auxiliary.filter((s) =>
+    intersectsBox(s, subBox, ATTACH_MARGIN),
+  );
+
+  const hasMajorFigure = substantive.some(
+    (s) => s.hasCurve || shapeDims(s).minDim >= MIN_FIGURE_DIM,
+  );
+  const attachedRuleCount = attachedAux.filter(isThinRule).length;
+  const isMultiShapeDiagram =
+    substantive.length >= 3 || (substantive.length >= 2 && hasMajorFigure);
+  const isPlottedChart =
+    substantive.length === 1 &&
+    hasMajorFigure &&
+    substantive[0].segments >= 3 &&
+    attachedRuleCount >= 2;
+
+  if (!isMultiShapeDiagram && !isPlottedChart) return null;
+
+  const diagramShapes = [...substantive, ...attachedAux];
+  const totalSegments = diagramShapes.reduce((n, s) => n + s.segments, 0);
+  if (totalSegments < 4) return null;
+
+  const { minX, minY, maxX, maxY } = computeBounds(diagramShapes);
 
   const boxW = maxX - minX;
   const boxH = maxY - minY;
@@ -321,7 +425,7 @@ export function extractVectorDiagramSvg(
   const elements: string[] = [
     `<rect x="${fmt(vx)}" y="${fmt(vy)}" width="${fmt(vw)}" height="${fmt(vh)}" fill="#ffffff"/>`,
   ];
-  for (const s of shapes) {
+  for (const s of diagramShapes) {
     const attrs = [
       `d="${s.d}"`,
       `fill="${s.fill ?? 'none'}"`,

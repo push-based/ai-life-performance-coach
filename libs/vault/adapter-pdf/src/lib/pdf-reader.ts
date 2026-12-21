@@ -18,6 +18,24 @@ interface PdfImageObj {
 }
 
 const MIN_IMAGE_DIM = 24;
+const MAX_IMAGE_ASPECT_RATIO = 10;
+const MIN_NON_STRIP_DIM = 48;
+const MAX_THIN_STRIP_ASPECT_RATIO = 6;
+
+export function isExtractableRasterImage(
+  width: number,
+  height: number,
+): boolean {
+  if (width < MIN_IMAGE_DIM || height < MIN_IMAGE_DIM) return false;
+  const minDim = Math.min(width, height);
+  const maxDim = Math.max(width, height);
+  const aspectRatio = maxDim / minDim;
+  if (aspectRatio > MAX_IMAGE_ASPECT_RATIO) return false;
+  if (minDim < MIN_NON_STRIP_DIM && aspectRatio > MAX_THIN_STRIP_ASPECT_RATIO) {
+    return false;
+  }
+  return true;
+}
 
 function resolvePageObj(
   pool: {
@@ -102,8 +120,7 @@ export const readPdf: PdfReader = async (bytes) => {
             !imgObj.data ||
             typeof imgObj.width !== 'number' ||
             typeof imgObj.height !== 'number' ||
-            imgObj.width < MIN_IMAGE_DIM ||
-            imgObj.height < MIN_IMAGE_DIM
+            !isExtractableRasterImage(imgObj.width, imgObj.height)
           ) {
             continue;
           }
