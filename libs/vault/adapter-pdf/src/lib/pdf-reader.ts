@@ -6,6 +6,11 @@ import type {
 import { encodePng } from './png-encode.js';
 import { isEpubZip, readEpub } from './epub-reader.js';
 import {
+  extractPdfFootnotes,
+  type PdfInternalLink,
+  type PdfRawTextItem,
+} from './footnotes.js';
+import {
   extractVectorDiagramSvg,
   type PageTextItem,
 } from './vector-diagrams.js';
@@ -80,17 +85,72 @@ export const readPdf: PdfReader = async (bytes) => {
   });
   try {
     const doc = await task.promise;
-    const pages: string[] = [];
+    const rawPageItems: PdfRawTextItem[][] = [];
+    const internalLinks: PdfInternalLink[] = [];
     const images: PdfImage[] = [];
+
+    const resolveDest = async (
+      dest: unknown,
+    ): Promise<{ page: number; y: number | null } | null> => {
+      try {
+        const d =
+          typeof dest === 'string' ? await doc.getDestination(dest) : dest;
+        if (!Array.isArray(d) || !d[0] || typeof d[0] !== 'object') return null;
+        const pageNum =
+          (await doc.getPageIndex(d[0] as { num: number; gen: number })) + 1;
+        const y = typeof d[3] === 'number' ? d[3] : null;
+        return { page: pageNum, y };
+      } catch {
+        return null;
+      }
+    };
 
     for (let p = 1; p <= doc.numPages; p++) {
       const page = await doc.getPage(p);
       const content = await page.getTextContent();
-      pages.push(
-        content.items
-          .map((i) => ('str' in i ? i.str + (i.hasEOL ? '\n' : '') : ''))
-          .join(''),
-      );
+      const pageRaw: PdfRawTextItem[] = [];
+      for (const i of content.items) {
+        if (!('str' in i)) continue;
+        const transform = Array.isArray(i.transform) ? i.transform : [];
+        pageRaw.push({
+          str: i.str,
+          hasEOL: Boolean(i.hasEOL),
+          x: typeof transform[4] === 'number' ? transform[4] : 0,
+          y: typeof transform[5] === 'number' ? transform[5] : 0,
+          width: typeof i.width === 'number' ? i.width : 0,
+          height:
+            typeof i.height === 'number' && i.height > 0
+              ? i.height
+              : typeof transform[3] === 'number'
+                ? Math.abs(transform[3])
+                : 0,
+        });
+      }
+      rawPageItems.push(pageRaw);
+
+      const annots = (await page.getAnnotations().catch(() => [])) as Array<{
+        subtype?: string;
+        dest?: unknown;
+        rect?: number[];
+      }>;
+      for (const annot of annots) {
+        if (
+          annot.subtype !== 'Link' ||
+          !annot.dest ||
+          !Array.isArray(annot.rect) ||
+          annot.rect.length < 4
+        ) {
+          continue;
+        }
+        const resolved = await resolveDest(annot.dest);
+        if (!resolved) continue;
+        internalLinks.push({
+          sourcePage: p,
+          rect: [annot.rect[0], annot.rect[1], annot.rect[2], annot.rect[3]],
+          destPage: resolved.page,
+          destY: resolved.y,
+        });
+      }
 
       let pageAssetIndex = 0;
       const opList = await page.getOperatorList().catch(() => null);
@@ -173,6 +233,11 @@ export const readPdf: PdfReader = async (bytes) => {
       }
     }
 
+    const { pages, footnotes } = extractPdfFootnotes(
+      rawPageItems,
+      internalLinks,
+    );
+
     const info = ((await doc.getMetadata().catch(() => null))?.info ?? {}) as {
       Title?: unknown;
       Author?: unknown;
@@ -181,18 +246,8 @@ export const readPdf: PdfReader = async (bytes) => {
       typeof v === 'string' && v.trim() ? v.trim() : null;
 
     type Item = { title: string; dest: unknown; items?: Item[] };
-    const pageOf = async (dest: unknown): Promise<number | null> => {
-      try {
-        const d =
-          typeof dest === 'string' ? await doc.getDestination(dest) : dest;
-        if (!Array.isArray(d) || !d[0] || typeof d[0] !== 'object') return null;
-        return (
-          (await doc.getPageIndex(d[0] as { num: number; gen: number })) + 1
-        );
-      } catch {
-        return null;
-      }
-    };
+    const pageOf = async (dest: unknown): Promise<number | null> =>
+      (await resolveDest(dest))?.page ?? null;
     const outline: OutlineEntry[] = [];
     for (const top of ((await doc.getOutline().catch(() => null)) ??
       []) as Item[]) {
@@ -223,6 +278,7 @@ export const readPdf: PdfReader = async (bytes) => {
       pages,
       outline,
       images,
+      ...(footnotes.length ? { footnotes } : {}),
     };
   } finally {
     await task.destroy();

@@ -21,23 +21,55 @@
         } @else if (block.kind === 'head') {
           <div class="head">
             @for (s of block.spans; track $index) {
-              <span
-                [attr.data-s]="s.src"
-                [class.mk-b]="s.bold"
-                [class.mk-h]="s.highlight"
-                >{{ s.text }}</span
-              >
+              @if (s.footnoteId; as fnId) {
+                <sup class="fn-wrap">
+                  <button
+                    type="button"
+                    class="fn-ref"
+                    [attr.aria-label]="'Footnote ' + s.text"
+                    (mouseenter)="showFootnote(fnId, s.text, $event)"
+                    (focus)="showFootnote(fnId, s.text, $event)"
+                    (mouseleave)="hideFootnote(fnId)"
+                    (blur)="hideFootnote(fnId)"
+                  >
+                    {{ s.text }}
+                  </button>
+                </sup>
+              } @else {
+                <span
+                  [attr.data-s]="s.src"
+                  [class.mk-b]="s.bold"
+                  [class.mk-h]="s.highlight"
+                  >{{ s.text }}</span
+                >
+              }
             }
           </div>
         } @else {
           <p>
             @for (s of block.spans; track $index) {
-              <span
-                [attr.data-s]="s.src"
-                [class.mk-b]="s.bold"
-                [class.mk-h]="s.highlight"
-                >{{ s.text }}</span
-              >
+              @if (s.footnoteId; as fnId) {
+                <sup class="fn-wrap">
+                  <button
+                    type="button"
+                    class="fn-ref"
+                    [attr.aria-label]="'Footnote ' + s.text"
+                    (mouseenter)="showFootnote(fnId, s.text, $event)"
+                    (focus)="showFootnote(fnId, s.text, $event)"
+                    (mouseleave)="hideFootnote(fnId)"
+                    (blur)="hideFootnote(fnId)"
+                  >
+                    {{ s.text }}
+                  </button>
+                </sup>
+              } @else {
+                <span
+                  [attr.data-s]="s.src"
+                  [class.mk-b]="s.bold"
+                  [class.mk-h]="s.highlight"
+                  >{{ s.text }}</span
+                >
+              }
             }
           </p>
         }
@@ -60,6 +92,18 @@
     <p class="muted">Could not load the page.</p>
   }
 </div>
+
+@if (activeFootnote(); as fn) {
+  <div
+    class="fn-tooltip glass"
+    role="tooltip"
+    [style.left.px]="fn.left"
+    [style.top.px]="fn.top"
+  >
+    <span class="fn-tooltip-badge">{{ fn.label }}</span>
+    <span class="fn-tooltip-body">{{ fn.text }}</span>
+  </div>
+}
 
 @if (selection(); as sel) {
   <div

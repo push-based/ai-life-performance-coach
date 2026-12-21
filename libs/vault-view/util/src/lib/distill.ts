@@ -5,6 +5,7 @@ export interface PageSpan {
   src: number;
   bold: boolean;
   highlight: boolean;
+  footnoteId?: string;
 }
 
 export type PageBlock =
@@ -15,6 +16,31 @@ export type PageBlock =
 
 const WIKI_IMAGE = /^!\[\[([^\]|]+?)(?:\|([^\]]*))?\]\]$/;
 const MD_IMAGE = /^!\[([^\]]*)\]\(([^)]+)\)$/;
+const FOOTNOTE_REF = /^\[\^([A-Za-z0-9_-]+)\]/;
+const FOOTNOTE_DEF = /^\[\^([A-Za-z0-9_-]+)\]:[ \t]*(.*)$/;
+
+export function footnoteLabel(id: string): string {
+  const m = /^fn-\d+-([A-Za-z0-9]+)(?:-\d+)?$/.exec(id);
+  return m ? m[1] : id;
+}
+
+export function parsePageFootnotes(text: string): Record<string, string> {
+  const out: Record<string, string> = {};
+  const lines = text.replace(/\r\n?/g, '\n').split('\n');
+  for (let i = 0; i < lines.length; i++) {
+    const m = FOOTNOTE_DEF.exec(lines[i]);
+    if (!m) continue;
+    const id = m[1];
+    const parts = [m[2].trim()];
+    while (i + 1 < lines.length && /^(?: {2,}|\t)\S/.test(lines[i + 1])) {
+      i++;
+      parts.push(lines[i].trim());
+    }
+    const body = parts.filter(Boolean).join(' ').trim();
+    if (body) out[id] = body;
+  }
+  return out;
+}
 
 function parseImageLine(line: string): { path: string; alt: string } | null {
   const trimmed = line.trim();
@@ -67,7 +93,18 @@ export function parsePageBlocks(text: string): PageBlock[] {
 
   const blocks: { text: string; src: number }[][] = [];
   let cur: { text: string; src: number }[] = [];
+  let inFootnoteDef = false;
   for (const l of lines) {
+    if (FOOTNOTE_DEF.test(l.text)) {
+      if (cur.length) blocks.push(cur);
+      cur = [];
+      inFootnoteDef = true;
+      continue;
+    }
+    if (inFootnoteDef && /^(?: {2,}|\t)\S/.test(l.text)) {
+      continue;
+    }
+    inFootnoteDef = false;
     if (!l.text.trim() || /^>/.test(l.text)) {
       if (cur.length) blocks.push(cur);
       cur = [];
@@ -118,12 +155,30 @@ export function parsePageBlocks(text: string): PageBlock[] {
           start = i;
           continue;
         }
+        const fn = FOOTNOTE_REF.exec(l.text.slice(i));
+        if (fn) {
+          flush();
+          const id = fn[1];
+          list.push({
+            text: footnoteLabel(id),
+            src: l.src + i,
+            bold,
+            highlight,
+            footnoteId: id,
+          });
+          i += fn[0].length;
+          start = i;
+          continue;
+        }
         buf += l.text[i];
         i++;
       }
       flush();
       return {
-        raw: l.text.replace(/^\\/, '').replace(/\*\*|__|==/g, ''),
+        raw: l.text
+          .replace(/^\\/, '')
+          .replace(/\*\*|__|==/g, '')
+          .replace(/\[\^[A-Za-z0-9_-]+\]/g, ''),
         list,
       };
     });

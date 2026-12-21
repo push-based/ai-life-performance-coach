@@ -1,6 +1,7 @@
 import {
   applyMark,
   bookProgress,
+  chapterFootnotesOf,
   chapterSummaryOf,
   citations,
   editPageContent,
@@ -120,15 +121,21 @@ export function createReadingSlice(
       const at = await rt.chapterAt(path);
       if (!at || !Number.isInteger(page) || page < 1) return null;
       const section = pageSection(at.content, page);
-      return section
-        ? {
-            note: at.path,
-            title: at.title,
-            page,
-            text: section.text,
-            chapterSummary: chapterSummaryOf(at.content),
-          }
-        : null;
+      if (!section) return null;
+      const allFootnotes = chapterFootnotesOf(at.content);
+      const footnotes: Record<string, string> = {};
+      for (const m of section.text.matchAll(/\[\^([A-Za-z0-9_-]+)\]/g)) {
+        const id = m[1];
+        if (id in allFootnotes) footnotes[id] = allFootnotes[id];
+      }
+      return {
+        note: at.path,
+        title: at.title,
+        page,
+        text: section.text,
+        chapterSummary: chapterSummaryOf(at.content),
+        ...(Object.keys(footnotes).length ? { footnotes } : {}),
+      };
     },
     async markPage(path, page, start, end, op, base) {
       if (!['bold', 'highlight', 'clear'].includes(op))

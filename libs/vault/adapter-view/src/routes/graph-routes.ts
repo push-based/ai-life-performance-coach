@@ -7,6 +7,7 @@ export interface BookPage {
   page: number;
   text: string;
   chapterSummary: string | null;
+  footnotes?: Record<string, string>;
 }
 
 export async function bookPage(

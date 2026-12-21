@@ -14,12 +14,37 @@ export function callout(text: string): string {
   ].join('\n');
 }
 
+const FOOTNOTE_DEF = /^\[\^([A-Za-z0-9_-]+)\]:[ \t]*(.*)$/;
+
+export function chapterFootnotesOf(content: string): Record<string, string> {
+  const out: Record<string, string> = {};
+  const lines = content.replace(/\r\n?/g, '\n').split('\n');
+  for (let i = 0; i < lines.length; i++) {
+    const m = FOOTNOTE_DEF.exec(lines[i]);
+    if (!m) continue;
+    const id = m[1];
+    const parts = [m[2].trim()];
+    while (i + 1 < lines.length && /^(?: {2,}|\t)\S/.test(lines[i + 1])) {
+      i++;
+      parts.push(lines[i].trim());
+    }
+    const text = parts.filter(Boolean).join(' ').trim();
+    if (text) out[id] = text;
+  }
+  return out;
+}
+
 export function pageSection(content: string, page: number): Section | null {
   const heading = new RegExp(`^## Page ${page}[ \\t]*\\r?$`, 'm').exec(content);
   if (!heading) return null;
   const from = heading.index + heading[0].length;
-  const next = content.slice(from).search(/^## Page \d+[ \t]*\r?$/m);
-  const stop = next < 0 ? content.length : from + next;
+  const rest = content.slice(from);
+  const next = rest.search(/^## Page \d+[ \t]*\r?$/m);
+  const regionEnd = next < 0 ? rest.length : next;
+  const fnBlock = rest
+    .slice(0, regionEnd)
+    .search(/\r?\n\r?\n\[\^[A-Za-z0-9_-]+\]:/);
+  const stop = from + (fnBlock >= 0 ? fnBlock : regionEnd);
   const raw = content.slice(from, stop);
   const lead = (raw.match(/^(?:\r?\n)*/) as RegExpMatchArray)[0].length;
   const text = raw.slice(lead).replace(/\s+$/, '');
@@ -48,7 +73,7 @@ export function parseMarks(text: string): MarkLine[] {
   for (const line of text.split('\n')) {
     const start = at;
     at += line.length + 1;
-    if (/^>/.test(line) || !line.trim()) {
+    if (/^>/.test(line) || FOOTNOTE_DEF.test(line) || !line.trim()) {
       out.push({ verbatim: line });
       b = h = false;
       continue;

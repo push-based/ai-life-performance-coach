@@ -107,6 +107,18 @@ export function renderChapter(
       parts.length ? parts.join('\n\n') : '_(no text on this page)_',
     );
   }
+  const chapterFootnotes = (pdf.footnotes ?? []).filter(
+    (f) => f.page >= unit.from && f.page <= unit.to,
+  );
+  if (chapterFootnotes.length) {
+    const seen = new Set<string>();
+    for (const fn of chapterFootnotes) {
+      if (seen.has(fn.id)) continue;
+      seen.add(fn.id);
+      const clean = fn.text.replace(/\s+/g, ' ').trim();
+      if (clean) lines.push('', `[^${fn.id}]: ${clean}`);
+    }
+  }
   return `${lines.join('\n')}\n`;
 }
 

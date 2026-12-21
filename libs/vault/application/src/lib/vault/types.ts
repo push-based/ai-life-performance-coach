@@ -224,6 +224,7 @@ export interface Vault {
     page: number;
     text: string;
     chapterSummary: string | null;
+    footnotes?: Record<string, string>;
   } | null>;
   markPage(
     path: string,
