@@ -9,6 +9,7 @@ export {
 
 export {
   callout,
+  chapterFootnotesOf,
   pageSection,
   parseMarks,
   applyMark,

@@ -78,12 +78,20 @@ export interface PdfImage {
   bytes: Uint8Array;
 }
 
+export interface PdfFootnote {
+  id: string;
+  page: number;
+  marker: string;
+  text: string;
+}
+
 export interface PdfText {
   title: string | null;
   author: string | null;
   pages: string[];
   outline: OutlineEntry[];
   images?: PdfImage[];
+  footnotes?: PdfFootnote[];
 }
 
 export type PdfReader = (bytes: Uint8Array) => Promise<PdfText>;

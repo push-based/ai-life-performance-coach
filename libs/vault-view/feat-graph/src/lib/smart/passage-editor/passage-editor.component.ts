@@ -12,6 +12,7 @@ import {
 import { GraphStore } from '@ai-coach/vault-view-data-access';
 import {
   parsePageBlocks,
+  parsePageFootnotes,
   splitPageSummary,
   type DistillMarkOp,
 } from '@ai-coach/vault-view-util';
@@ -20,6 +21,14 @@ import { SummaryEditorCompositeComponent } from '../../composite/summary-editor/
 interface SelectionBox {
   start: number;
   end: number;
+  left: number;
+  top: number;
+}
+
+interface FootnoteTooltip {
+  id: string;
+  label: string;
+  text: string;
   left: number;
   top: number;
 }
@@ -45,6 +54,7 @@ export class PassageEditorSmartComponent {
 
   public readonly loading = signal(false);
   public readonly selection = signal<SelectionBox | null>(null);
+  public readonly activeFootnote = signal<FootnoteTooltip | null>(null);
   public readonly skeletonWidths = [100, 92, 96, 70, 98, 88, 60];
 
   private readonly readerRef = viewChild<ElementRef<HTMLElement>>('readerEl');
@@ -56,6 +66,15 @@ export class PassageEditorSmartComponent {
   public readonly pageSummary = computed(() => {
     const data = this.pageData();
     return data ? splitPageSummary(data.text) : null;
+  });
+
+  public readonly footnotes = computed<Record<string, string>>(() => {
+    const data = this.pageData();
+    if (!data) return {};
+    return {
+      ...parsePageFootnotes(data.text),
+      ...(data.footnotes ?? {}),
+    };
   });
 
   public readonly blocks = computed(() => {
@@ -75,6 +94,7 @@ export class PassageEditorSmartComponent {
       const id = this.chapterId();
       const p = this.page();
       this.selection.set(null);
+      this.activeFootnote.set(null);
       if (this.store.cachedPage(id, p)) {
         this.loading.set(false);
         return;
@@ -142,7 +162,37 @@ export class PassageEditorSmartComponent {
     });
   }
 
+  public showFootnote(id: string, label: string, ev: Event): void {
+    const text = this.footnotes()[id];
+    if (!text) return;
+    const el = ev.currentTarget as HTMLElement | null;
+    const rect = el?.getBoundingClientRect();
+    const tooltipWidth = 340;
+    const winW = globalThis.innerWidth || 1280;
+    const left = rect
+      ? Math.max(
+          12,
+          Math.min(
+            winW - tooltipWidth - 12,
+            rect.left + rect.width / 2 - tooltipWidth / 2,
+          ),
+        )
+      : 12;
+    const top = rect ? rect.bottom + 8 : 48;
+    this.activeFootnote.set({ id, label, text, left, top });
+  }
+
+  public hideFootnote(id: string): void {
+    if (this.activeFootnote()?.id === id) {
+      this.activeFootnote.set(null);
+    }
+  }
+
   public onKeydown(ev: KeyboardEvent): void {
+    if (ev.key === 'Escape' && this.activeFootnote()) {
+      this.activeFootnote.set(null);
+      return;
+    }
     if (!this.selection()) return;
     if (
       ev.target instanceof HTMLInputElement ||

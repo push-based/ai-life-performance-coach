@@ -103,3 +103,60 @@
   background: var(--raised);
   color: var(--muted);
 }
+.fn-wrap {
+  vertical-align: super;
+  line-height: 0;
+  margin-left: 1px;
+  user-select: none;
+}
+.fn-ref {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 4px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--raised);
+  color: var(--accent, var(--text));
+  font: 600 10px/1 var(--font);
+  cursor: help;
+  vertical-align: baseline;
+}
+.fn-ref:hover,
+.fn-ref:focus-visible {
+  background: var(--raised-2);
+  border-color: var(--accent, var(--text));
+  outline: none;
+}
+.fn-tooltip {
+  position: fixed;
+  z-index: 40;
+  max-width: 340px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font: 400 13px/1.5 var(--font);
+  color: var(--text);
+  pointer-events: none;
+}
+.fn-tooltip-badge {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--raised-2);
+  border: 1px solid var(--line-strong);
+  font: 600 11px/1 var(--font);
+  color: var(--muted);
+}
+.fn-tooltip-body {
+  word-break: break-word;
+}

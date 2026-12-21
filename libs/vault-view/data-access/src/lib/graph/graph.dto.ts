@@ -70,6 +70,7 @@ export interface BookPageDto {
   page: number;
   text: string;
   chapterSummary: string | null;
+  footnotes?: Record<string, string>;
 }
 
 export interface MarkPassageRequestDto {

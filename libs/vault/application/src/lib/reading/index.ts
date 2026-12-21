@@ -28,6 +28,7 @@ export {
   pagesOf,
   type RawItem,
   type OutlineEntry,
+  type PdfFootnote,
   type PdfImage,
   type PdfText,
   type PdfReader,

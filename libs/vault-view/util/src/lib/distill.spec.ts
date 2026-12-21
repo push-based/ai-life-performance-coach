@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   distillMarkLabel,
+  footnoteLabel,
   parsePageBlocks,
+  parsePageFootnotes,
   splitPageSummary,
 } from './distill.js';
 
@@ -64,6 +66,46 @@ describe('distill utilities', () => {
       path: '3.Resources/0.Raw/Books/Ada/Visual Book/assets/page-02-1.svg',
       alt: 'Diagram',
     });
+  });
+
+  it('parses inline footnote references while preserving exact source offsets', () => {
+    const text =
+      'Personal ==knowledge== management.[^fn-6-I] Next **bold** word.';
+    const blocks = parsePageBlocks(text);
+    expect(blocks).toHaveLength(1);
+    const block = blocks[0];
+    expect(block.kind).toBe('para');
+    if (block.kind === 'para') {
+      const fnSpan = block.spans.find((s) => s.footnoteId);
+      expect(fnSpan).toEqual({
+        text: 'I',
+        src: 34,
+        bold: false,
+        highlight: false,
+        footnoteId: 'fn-6-I',
+      });
+      for (const s of block.spans) {
+        if (s.footnoteId) continue;
+        expect(text.slice(s.src, s.src + s.text.length)).toBe(s.text);
+      }
+    }
+  });
+
+  it('extracts inline footnote definitions and omits them from rendered page blocks', () => {
+    const text = [
+      'Body sentence.[^fn-14-1]',
+      '',
+      '[^fn-14-1]: Source citation.',
+    ].join('\n');
+    expect(parsePageFootnotes(text)).toEqual({
+      'fn-14-1': 'Source citation.',
+    });
+    const blocks = parsePageBlocks(text);
+    expect(blocks).toHaveLength(1);
+    expect(blocks[0]?.kind).toBe('para');
+    expect(footnoteLabel('fn-14-1')).toBe('1');
+    expect(footnoteLabel('fn-6-I')).toBe('I');
+    expect(footnoteLabel('custom-note')).toBe('custom-note');
   });
 
   it('formats distill mark labels', () => {
