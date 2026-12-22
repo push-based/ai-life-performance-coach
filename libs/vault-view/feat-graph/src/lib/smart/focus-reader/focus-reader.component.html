@@ -134,73 +134,27 @@
           </dl>
         </section>
 
-        <section class="summary-workspace">
-          <div class="summary-tabs" role="tablist" aria-label="Summaries">
-            <button
-              #pageTabEl
-              type="button"
-              id="focus-tab-page"
-              role="tab"
-              class="summary-tab"
-              [attr.aria-selected]="activeSummaryTab() === 'page'"
-              [tabindex]="activeSummaryTab() === 'page' ? 0 : -1"
-              (click)="selectSummaryTab('page')"
-              (keydown)="onTabKeydown($event)"
-            >
-              <span>Page summary</span>
-              @if (info.hasPageSummary) {
-                <span class="tab-dot" aria-hidden="true"></span>
-              }
-            </button>
-            <button
-              #chapterTabEl
-              type="button"
-              id="focus-tab-chapter"
-              role="tab"
-              class="summary-tab"
-              [attr.aria-selected]="activeSummaryTab() === 'chapter'"
-              [tabindex]="activeSummaryTab() === 'chapter' ? 0 : -1"
-              (click)="selectSummaryTab('chapter')"
-              (keydown)="onTabKeydown($event)"
-            >
-              <span>Chapter summary</span>
-              @if (info.hasChapterSummary) {
-                <span class="tab-dot" aria-hidden="true"></span>
-              }
-            </button>
-          </div>
-
-          <div
-            role="tabpanel"
-            aria-labelledby="focus-tab-page"
-            [hidden]="activeSummaryTab() !== 'page'"
-          >
-            <div class="summary-panel-inner">
+        <section class="summary-workspace" aria-label="Summaries">
+          <h3>Summaries</h3>
+          <div class="summary-stack">
+            <div class="summary-slot" data-summary-slot="page">
               <vault-summary-editor
                 [title]="'Page ' + info.page.page + ' summary'"
                 hint="This page in your own words (optional)"
                 emptyLabel="Add a page summary (optional)"
                 [value]="info.pageSummary"
                 [contextKey]="info.pageContextKey"
-                [spacious]="true"
                 [saveFn]="savePageSummary"
               />
             </div>
-          </div>
 
-          <div
-            role="tabpanel"
-            aria-labelledby="focus-tab-chapter"
-            [hidden]="activeSummaryTab() !== 'chapter'"
-          >
-            <div class="summary-panel-inner">
+            <div class="summary-slot" data-summary-slot="chapter">
               <vault-summary-editor
                 title="Chapter summary"
                 hint="The whole chapter in your own words. Writing it completes the chapter."
                 emptyLabel="Write the chapter summary to complete it"
                 [value]="info.chapterSummary"
                 [contextKey]="info.chapter.id"
-                [spacious]="true"
                 [saveFn]="saveChapterSummary"
               />
             </div>
