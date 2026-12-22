@@ -34,6 +34,166 @@ export interface Book {
   date: string;
 }
 
+const TRAILING_CLOSERS_RE = /(?:\[\^[^\]]+\]|["'”’»›)\]}*_¹²³⁴⁵⁶⁷⁸⁹⁰†‡§])+$/;
+const TERMINAL_PUNCT_RE = /[.!?:…]$/;
+const STRUCTURAL_LINE_RE =
+  /^(?:\\?(?:#|>|```|~~~|---\s*$|===\s*$)|[-*+•‣◦▪▫–—]\s+|(?:\d+|[a-z])[.)]\s+|[A-Z]\)\s+)/;
+const SENTENCE_END_RE =
+  /(\.+|[!?…:])(?:\s*\[\^[^\]]+\]|["'”’»›)\]}*_¹²³⁴⁵⁶⁷⁸⁹⁰†‡§])*/g;
+const ABBREVIATIONS = new Set([
+  'mr',
+  'mrs',
+  'ms',
+  'dr',
+  'prof',
+  'sr',
+  'jr',
+  'st',
+  'vs',
+  'etc',
+  'fig',
+  'no',
+  'vol',
+  'ch',
+  'p',
+  'pp',
+  'e.g',
+  'i.e',
+]);
+const MINOR_TITLE_WORDS = new Set([
+  'a',
+  'an',
+  'and',
+  'as',
+  'at',
+  'by',
+  'for',
+  'from',
+  'in',
+  'into',
+  'nor',
+  'of',
+  'on',
+  'or',
+  'per',
+  'the',
+  'to',
+  'via',
+  'vs',
+  'with',
+]);
+
+function isAllCapsLine(line: string): boolean {
+  return /(?:\p{Lu}.*){2}/u.test(line) && !/\p{Ll}/u.test(line);
+}
+
+function isStructuralOrAllCaps(line: string): boolean {
+  const trimmed = line.trim();
+  return STRUCTURAL_LINE_RE.test(trimmed) || isAllCapsLine(trimmed);
+}
+
+function isTitleCaseHeading(line: string, isStandalone: boolean): boolean {
+  if (!isStandalone || line.length > 80 || /[,;]/.test(line)) return false;
+  const words = line
+    .trim()
+    .split(/\s+/)
+    .map((w) => w.replace(/^[^\p{L}\d]+|[^\p{L}\d]+$/gu, ''))
+    .filter(Boolean);
+  if (words.length === 0 || words.length > 10) return false;
+  const first = words[0];
+  const last = words[words.length - 1];
+  if (!/^[\p{Lu}\d]/u.test(first) || !/^[\p{Lu}\d]/u.test(last)) return false;
+  return words.every(
+    (w, idx) =>
+      /^[\p{Lu}\d]/u.test(w) ||
+      (idx > 0 &&
+        idx < words.length - 1 &&
+        MINOR_TITLE_WORDS.has(w.toLowerCase())),
+  );
+}
+
+function endsWithTerminalPunctuation(text: string): boolean {
+  let s = text.trimEnd();
+  for (;;) {
+    const next = s.replace(TRAILING_CLOSERS_RE, '').trimEnd();
+    if (next === s) break;
+    s = next;
+  }
+  return TERMINAL_PUNCT_RE.test(s);
+}
+
+function splitFirstSentence(
+  text: string,
+): { fragment: string; rest: string } | null {
+  const paraEnd = text.indexOf('\n\n');
+  const firstPara = paraEnd === -1 ? text : text.slice(0, paraEnd);
+  SENTENCE_END_RE.lastIndex = 0;
+  let m: RegExpExecArray | null;
+  while ((m = SENTENCE_END_RE.exec(firstPara))) {
+    const punct = m[1];
+    const matchEnd = m.index + m[0].length;
+    const after = firstPara[matchEnd];
+    if (after !== undefined && !/\s/.test(after)) continue;
+    if (punct === ':' && after !== undefined && after !== '\n') continue;
+    if (punct === '.') {
+      const before = firstPara.slice(0, m.index);
+      const abbrevMatch = /(?:^|[\s(["'“‘])([A-Za-z]+(?:\.[A-Za-z]+)*)$/.exec(
+        before,
+      );
+      if (abbrevMatch && ABBREVIATIONS.has(abbrevMatch[1].toLowerCase())) {
+        continue;
+      }
+    }
+    return {
+      fragment: text.slice(0, matchEnd).trimEnd(),
+      rest: text.slice(matchEnd).replace(/^\s+/, ''),
+    };
+  }
+  return null;
+}
+
+function joinAcrossPage(prev: string, fragment: string): string {
+  if (/\p{L}[-\u00AD]$/u.test(prev) && /^\p{Ll}/u.test(fragment)) {
+    return prev.slice(0, -1) + fragment;
+  }
+  return `${prev} ${fragment}`;
+}
+
+function rebalancePageSentences(pages: string[]): string[] {
+  const result = [...pages];
+  for (let i = 0; i < result.length - 1; i++) {
+    const prev = result[i];
+    const next = result[i + 1];
+    if (!prev || !next) continue;
+    if (endsWithTerminalPunctuation(prev)) continue;
+
+    const prevLines = prev.split('\n');
+    const lastLine = prevLines[prevLines.length - 1];
+    const prevStandalone =
+      prevLines.length === 1 || prevLines[prevLines.length - 2] === '';
+    if (isStructuralOrAllCaps(lastLine)) continue;
+    if (
+      isTitleCaseHeading(lastLine, prevStandalone) &&
+      !/^\p{Ll}/u.test(next)
+    ) {
+      continue;
+    }
+
+    const nextLines = next.split('\n');
+    const firstLine = nextLines[0];
+    const nextStandalone = nextLines.length === 1 || nextLines[1] === '';
+    if (isStructuralOrAllCaps(firstLine)) continue;
+    if (isTitleCaseHeading(firstLine, nextStandalone)) continue;
+
+    const split = splitFirstSentence(next);
+    if (!split) continue;
+
+    result[i] = joinAcrossPage(prev, split.fragment);
+    result[i + 1] = split.rest;
+  }
+  return result;
+}
+
 function pageMarkdown(text: string): string {
   return text
     .replace(/\r\n?/g, '\n')
@@ -92,8 +252,14 @@ export function renderChapter(
     '',
     `From [[${noExt(posix.join(book.folder, RAW_TEXT))}|${book.title}]], pages ${unit.from}–${unit.to}. The PDF opens at [[${book.pdfPath}#page=${unit.from}]].`,
   ];
-  for (let p = unit.from; p <= unit.to; p++) {
-    const md = pageMarkdown(pdf.pages[p - 1]);
+  const chapterPages = rebalancePageSentences(
+    Array.from({ length: unit.to - unit.from + 1 }, (_, i) =>
+      pageMarkdown(pdf.pages[unit.from + i - 1]),
+    ),
+  );
+  for (let i = 0; i < chapterPages.length; i++) {
+    const p = unit.from + i;
+    const md = chapterPages[i];
     const pageAssets = byPage.get(p) ?? [];
     const parts: string[] = [];
     if (md) parts.push(md);
