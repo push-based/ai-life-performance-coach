@@ -878,3 +878,157 @@ describe('update_task', () => {
     );
   });
 });
+
+describe('versions key normalization over MCP', () => {
+  const conceptPath =
+    '3.Resources/Concepts/Second Brain as a Tool for Thinking.md';
+  const chapterPath =
+    '3.Resources/0.Raw/Books/Tiago Forte/Second Brain/chapters/01 Intro.md';
+
+  function seedConcept() {
+    put(
+      chapterPath,
+      [
+        '---',
+        'title: "Intro"',
+        'raw_role: "chapter"',
+        'book: "Second Brain"',
+        'chapter: 1',
+        'pages: "1-2"',
+        '---',
+        '# Intro',
+        '',
+        '## Page 1',
+        '',
+        'Your mind is for having ideas, not holding them.',
+        '',
+        '## Page 2',
+        '',
+        'A Second Brain frees your mind for creative thinking.',
+        '',
+      ].join('\n'),
+    );
+  }
+
+  it('accepts quoted path keys and array-formatted versions on extend_concept over MCP, and reports received keys on mismatch', async () => {
+    seedConcept();
+    const created = await call('create_concept', {
+      title: 'Second Brain as a Tool for Thinking',
+      summary: 'Externalizing notes frees working memory for thinking.',
+      passages: [
+        {
+          note: chapterPath,
+          pages: '1',
+          quote: 'Your mind is for having ideas, not holding them.',
+        },
+      ],
+      core_assertions: [
+        'Externalizing notes frees working memory for thinking.',
+      ],
+      execute: true,
+    });
+    expect(created.res.isError).toBeFalsy();
+    const server = createVaultServer({
+      vault,
+      pkg: { name: 'docs-mcp', version: '0.0.0' },
+    });
+    const client = new Client({ name: 'test', version: '0.0.1' });
+    const [clientTransport, serverTransport] =
+      InMemoryTransport.createLinkedPair();
+    await server.connect(serverTransport);
+    await client.connect(clientTransport);
+    try {
+      const previewRes = await client.callTool({
+        name: 'extend_concept',
+        arguments: {
+          note: conceptPath,
+          passages: [
+            {
+              note: chapterPath,
+              pages: '2',
+              quote: 'A Second Brain frees your mind for creative thinking.',
+            },
+          ],
+          execute: false,
+        },
+      });
+      const preview = JSON.parse(
+        (previewRes.content as { text: string }[])[0].text,
+      );
+      const version = preview.versions[conceptPath] as string;
+      expect(version).toBeTruthy();
+
+      const mismatchRes = await client.callTool({
+        name: 'extend_concept',
+        arguments: {
+          note: conceptPath,
+          passages: [
+            {
+              note: chapterPath,
+              pages: '2',
+              quote: 'A Second Brain frees your mind for creative thinking.',
+            },
+          ],
+          execute: true,
+          versions: { '3.Resources/Concepts/Wrong.md': version },
+        },
+      });
+      expect(mismatchRes.isError).toBe(true);
+      expect((mismatchRes.content as { text: string }[])[0].text).toContain(
+        'received keys: "3.Resources/Concepts/Wrong.md"',
+      );
+
+      const quotedRes = await client.callTool({
+        name: 'extend_concept',
+        arguments: {
+          note: conceptPath,
+          passages: [
+            {
+              note: chapterPath,
+              pages: '2',
+              quote: 'A Second Brain frees your mind for creative thinking.',
+            },
+          ],
+          execute: true,
+          versions: { [`"${conceptPath}"`]: version },
+        },
+      });
+      expect(quotedRes.isError).toBeFalsy();
+      const quoted = JSON.parse(
+        (quotedRes.content as { text: string }[])[0].text,
+      );
+      expect(quoted.executed).toBe(true);
+
+      const preview2Res = await client.callTool({
+        name: 'extend_concept',
+        arguments: {
+          note: conceptPath,
+          core_assertions: ['A Second Brain supports creative synthesis.'],
+          execute: false,
+        },
+      });
+      const preview2 = JSON.parse(
+        (preview2Res.content as { text: string }[])[0].text,
+      );
+      const version2 = preview2.versions[conceptPath] as string;
+
+      const arrayRes = await client.callTool({
+        name: 'extend_concept',
+        arguments: {
+          note: conceptPath,
+          core_assertions: ['A Second Brain supports creative synthesis.'],
+          execute: true,
+          versions: [{ path: conceptPath, version: version2 }],
+        },
+      });
+      expect(arrayRes.isError).toBeFalsy();
+      const arrayData = JSON.parse(
+        (arrayRes.content as { text: string }[])[0].text,
+      );
+      expect(arrayData.executed).toBe(true);
+    } finally {
+      await client.close();
+      await server.close();
+    }
+  });
+});

@@ -19,6 +19,8 @@ export {
 export {
   versionOf,
   versionsOf,
+  normalizeVersionKey,
+  normalizeVersions,
   staleNotes,
   executeWrites,
   type Digest,
