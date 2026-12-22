@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { normalizeVersions } from '@ai-coach/vault-application';
 import type { ToolResult } from '../tool-types.js';
 import { fail, json } from './json.js';
 
@@ -71,11 +72,17 @@ export const EXECUTE = z
 export const executeFlag = (description: string) =>
   z.boolean().optional().describe(description);
 
+const VERSION_ENTRY = z.object({
+  path: z.string().min(1),
+  version: z.string().min(1),
+});
+
 export const VERSIONS = z
-  .record(z.string(), z.string())
+  .union([z.record(z.string(), z.string()), z.array(VERSION_ENTRY)])
+  .transform((v) => normalizeVersions(v))
   .optional()
   .describe(
-    "The 'versions' the preview returned; with execute: true a note that changed since is refused. Always pass them back",
+    "The 'versions' the preview returned (as a { [path]: version } map or [{ path, version }] list); with execute: true a note that changed since is refused. Always pass them back",
   );
 
 export const AD_HOC = z
