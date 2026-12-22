@@ -46,6 +46,7 @@ They are instructions, not code. All the bookkeeping (plans, goal links, roll-ov
 | `vault-planning`    | "help me plan", "what should I work on"                                             | the shared model, tool reference and your rules; every other skill reads it first                                           |
 | `decide-rank`       | "prioritize these tasks", "rank these options", "which book next?"                  | brainstorms or takes candidate options and prioritizes them with Basal via `coach-mcp` (`rank_decisions`)                   |
 | `writing-persona`   | "create a writing persona", "update my writing persona", "audit my writing persona" | creates, evolves (including from draft-vs-edited diffs), and maintains writing persona notes in `2.Areas/Writing/Personas/` |
+| `write-blog-post`   | "write a blog post", "draft a blog post", "turn these notes into a blog post"       | drafts Docusaurus blog posts (`docs/blog/`) from vault notes, concepts, distilled sources, and code using your persona      |
 
 Just ask in plain words. Agents that run skills as commands also take them by name, such as `/plan-week` or `/plan-day tomorrow` in Claude Code.
 
@@ -62,7 +63,7 @@ Instead of running vault skills inside a general coding agent with all 38 vault 
 - **`learn`** (`--profile learn`): runs `generate`, `elaborate`, and `study` to actively encode concepts and close gaps.
 - **`exam`** (`--profile exam`): runs `spar` for local Tier 1 retrieval sparring, inspecting sanitized Tier 2 payloads, and handing off to `coach exam judge` for online Tier 2 grading.
 - **`teach`** (`--profile teach`): runs `teach` to prove mastery by teaching a simulated student and optionally save a passed lesson as a guideline note.
-- **`writing`** (`--profile writing`, plus local file write/edit tools for workspace outputs such as `docs/blog/`): runs `skills/writing/` skills (starting with `writing-persona`) to draft long-form content and create, evolve, or maintain writing persona notes in `2.Areas/Writing/Personas/`.
+- **`writing`** (`--profile writing`, plus local file write/edit tools for workspace outputs such as `docs/blog/`): runs `write-blog-post` and `writing-persona` to draft Docusaurus blog posts from vault knowledge and create, evolve, or maintain writing persona notes in `2.Areas/Writing/Personas/`.
 
 | Harness         | Agent files                                                                               | Toolbox enforcement                                                                                                                           | How it connects                                                                                                                                                                         |
 | --------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -177,6 +178,7 @@ skills/
 ├── deciding/                  # `coach-mcp` (rank_decisions)
 │   └── decide-rank/
 └── writing/                   # `writing` agent (--profile writing)
+    ├── write-blog-post/
     └── writing-persona/
 
 .agents/skills.json            registers skills/{planning,organizing,source,progress,learn,exam,teach,deciding,writing} and .agents/skills/{repo,nx} for Antigravity
