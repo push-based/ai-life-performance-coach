@@ -200,42 +200,104 @@ describe('FocusReaderSmartComponent and SummaryEditorCompositeComponent', () => 
       expect(info2?.hasPageSummary).toBe(false);
     });
 
-    it('switches summary tabs via click and arrow keys without propagating to page navigation', () => {
+    it('edits and saves both page summary and chapter summary editors concurrently', async () => {
       const cmp = TestBed.runInInjectionContext(
         () => new FocusReaderSmartComponent(),
       );
+      const pageEditor = TestBed.runInInjectionContext(
+        () => new SummaryEditorCompositeComponent(),
+      );
+      const chapterEditor = TestBed.runInInjectionContext(
+        () => new SummaryEditorCompositeComponent(),
+      );
 
-      expect(cmp.activeSummaryTab()).toBe('page');
-      const preventDefault = vi.fn();
-      const stopPropagation = vi.fn();
+      Object.assign(pageEditor, {
+        value: signal(cmp.focusInfo()?.pageSummary ?? null),
+        saveFn: signal(cmp.savePageSummary),
+      });
+      Object.assign(chapterEditor, {
+        value: signal(cmp.focusInfo()?.chapterSummary ?? null),
+        saveFn: signal(cmp.saveChapterSummary),
+      });
 
-      cmp.onTabKeydown({
-        key: 'ArrowRight',
-        preventDefault,
-        stopPropagation,
-      } as unknown as KeyboardEvent);
+      const page1 = cmp.focusInfo()!;
+      pageEditor.syncContext(page1.pageContextKey);
+      chapterEditor.syncContext(page1.chapter.id);
 
-      expect(cmp.activeSummaryTab()).toBe('chapter');
-      expect(preventDefault).toHaveBeenCalledTimes(1);
-      expect(stopPropagation).toHaveBeenCalledTimes(1);
+      pageEditor.startEdit();
+      chapterEditor.startEdit();
+      pageEditor.draft.set('Updated page 1 summary');
+      chapterEditor.draft.set('Updated chapter 1 summary');
 
-      cmp.selectSummaryTab('page');
-      expect(cmp.activeSummaryTab()).toBe('page');
+      expect(pageEditor.editing()).toBe(true);
+      expect(chapterEditor.editing()).toBe(true);
+
+      await Promise.all([
+        pageEditor.commit(pageEditor.draft()),
+        chapterEditor.commit(chapterEditor.draft()),
+      ]);
+
+      expect(pageEditor.editing()).toBe(false);
+      expect(chapterEditor.editing()).toBe(false);
+      expect(savePageSummarySpy).toHaveBeenCalledWith(
+        'book/ch-1.md',
+        1,
+        'Updated page 1 summary',
+      );
+      expect(saveChapterSummarySpy).toHaveBeenCalledWith(
+        'book/ch-1.md',
+        'Updated chapter 1 summary',
+      );
     });
 
-    it('delegates savePageSummary and saveChapterSummary to GraphStore and tracks hint toggle state', async () => {
+    it('keeps chapter summary draft across page navigation while resetting page summary editor', () => {
+      const cmp = TestBed.runInInjectionContext(
+        () => new FocusReaderSmartComponent(),
+      );
+      const pageEditor = TestBed.runInInjectionContext(
+        () => new SummaryEditorCompositeComponent(),
+      );
+      const chapterEditor = TestBed.runInInjectionContext(
+        () => new SummaryEditorCompositeComponent(),
+      );
+
+      const page1 = cmp.focusInfo()!;
+      pageEditor.syncContext(page1.pageContextKey);
+      chapterEditor.syncContext(page1.chapter.id);
+
+      pageEditor.startEdit();
+      pageEditor.draft.set('Draft for page 1');
+      chapterEditor.startEdit();
+      chapterEditor.draft.set('Ongoing chapter draft');
+
+      focusPage.set({ chapterId: 'book/ch-1.md', page: 2 });
+      const page2 = cmp.focusInfo()!;
+      pageEditor.syncContext(page2.pageContextKey);
+      chapterEditor.syncContext(page2.chapter.id);
+
+      expect(pageEditor.editing()).toBe(false);
+      expect(pageEditor.draft()).toBe('');
+      expect(chapterEditor.editing()).toBe(true);
+      expect(chapterEditor.draft()).toBe('Ongoing chapter draft');
+    });
+
+    it('delegates savePageSummary and saveChapterSummary concurrently to GraphStore and tracks hint toggle state', async () => {
       const cmp = TestBed.runInInjectionContext(
         () => new FocusReaderSmartComponent(),
       );
 
-      await cmp.savePageSummary('New page note');
+      const [pageOk, chapterOk] = await Promise.all([
+        cmp.savePageSummary('New page note'),
+        cmp.saveChapterSummary('New chapter summary'),
+      ]);
+
+      expect(pageOk).toBe(true);
+      expect(chapterOk).toBe(true);
       expect(savePageSummarySpy).toHaveBeenCalledWith(
         'book/ch-1.md',
         1,
         'New page note',
       );
-
-      await cmp.saveChapterSummary('New chapter summary');
       expect(saveChapterSummarySpy).toHaveBeenCalledWith(
         'book/ch-1.md',
         'New chapter summary',

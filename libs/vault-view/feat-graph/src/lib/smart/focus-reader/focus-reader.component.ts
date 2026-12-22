@@ -3,10 +3,8 @@ import {
   Component,
   computed,
   effect,
-  type ElementRef,
   inject,
   signal,
-  viewChild,
 } from '@angular/core';
 import { GraphStore } from '@ai-coach/vault-view-data-access';
 import {
@@ -26,8 +24,6 @@ import {
 import { PassageEditorSmartComponent } from '../passage-editor/passage-editor.component.js';
 import { SummaryEditorCompositeComponent } from '../../composite/summary-editor/summary-editor.component.js';
 
-export type FocusSummaryTab = 'page' | 'chapter';
-
 @Component({
   selector: 'vault-focus-reader-smart',
   imports: [
@@ -44,13 +40,7 @@ export type FocusSummaryTab = 'page' | 'chapter';
 })
 export class FocusReaderSmartComponent {
   public readonly store = inject(GraphStore);
-  public readonly activeSummaryTab = signal<FocusSummaryTab>('page');
   public readonly hintOpen = signal(false);
-
-  private readonly pageTabRef =
-    viewChild<ElementRef<HTMLButtonElement>>('pageTabEl');
-  private readonly chapterTabRef =
-    viewChild<ElementRef<HTMLButtonElement>>('chapterTabEl');
 
   constructor() {
     effect(() => {
@@ -120,30 +110,6 @@ export class FocusReaderSmartComponent {
 
   public selectFocusPage(chapterId: string, page: number): void {
     this.store.openFocus(chapterId, page);
-  }
-
-  public selectSummaryTab(tab: FocusSummaryTab): void {
-    this.activeSummaryTab.set(tab);
-  }
-
-  public onTabKeydown(ev: KeyboardEvent): void {
-    let next: FocusSummaryTab | null = null;
-    if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') {
-      next = this.activeSummaryTab() === 'page' ? 'chapter' : 'page';
-    } else if (ev.key === 'Home') {
-      next = 'page';
-    } else if (ev.key === 'End') {
-      next = 'chapter';
-    }
-    if (!next) return;
-    ev.preventDefault();
-    ev.stopPropagation();
-    this.activeSummaryTab.set(next);
-    const target =
-      next === 'page'
-        ? this.pageTabRef()?.nativeElement
-        : this.chapterTabRef()?.nativeElement;
-    target?.focus();
   }
 
   public onHintToggle(ev: Event): void {

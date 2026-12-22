@@ -104,47 +104,12 @@ h2 {
   text-transform: uppercase;
   color: var(--faint);
 }
-.summary-tabs {
+.summary-stack {
   display: flex;
-  gap: 4px;
-  margin-bottom: 14px;
-  border-bottom: 1px solid var(--line);
-  overflow-x: auto;
+  flex-direction: column;
 }
-.summary-tab {
-  position: relative;
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 8px 12px 10px;
-  border: 0;
-  background: transparent;
-  color: var(--muted);
-  font: 600 13px var(--font);
-  cursor: pointer;
-  white-space: nowrap;
-}
-.summary-tab:hover {
-  color: var(--text);
-}
-.summary-tab[aria-selected='true'] {
-  color: var(--accent);
-}
-.summary-tab[aria-selected='true']::after {
-  content: '';
-  position: absolute;
-  inset: auto 0 0;
-  border-block-end: 2px solid var(--accent);
-}
-.tab-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--complete);
-}
-.summary-panel-inner {
-  padding-top: 2px;
+.summary-slot {
+  min-width: 0;
 }
 .cells.pages {
   display: grid;
