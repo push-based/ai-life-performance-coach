@@ -364,6 +364,7 @@ describe('dedicated harness agents', () => {
       );
       expect(agy?.content).toContain('  - ui-design-research');
       expect(agy?.content).toContain('  - ui-audit');
+      expect(agy?.content).toContain('  - call_mcp_tool');
       expect(agy?.content).not.toContain('  - run_command');
       expect(claude?.content).toContain('  - chrome-devtools-mcp');
       expect(claude?.content).toContain(

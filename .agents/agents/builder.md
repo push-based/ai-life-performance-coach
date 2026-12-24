@@ -15,11 +15,7 @@ tools:
   - write_file
   - edit_file
   - run_command
-  - get_skill
-  - search
-  - read_document
-  - upsert_document
-  - transition_status
+  - call_mcp_tool
 ---
 
 You are the dedicated contributor implementation agent for ai-coach.

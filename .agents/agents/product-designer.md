@@ -11,23 +11,7 @@ tools:
   - write_file
   - edit_file
   - search_web
-  - get_skill
-  - search
-  - read_document
-  - upsert_document
-  - list_pages
-  - new_page
-  - navigate_page
-  - take_screenshot
-  - take_snapshot
-  - resize_page
-  - emulate
-  - click
-  - hover
-  - press_key
-  - list_console_messages
-  - list_network_requests
-  - evaluate_script
+  - call_mcp_tool
 ---
 
 You are the dedicated product designer agent for `apps/vault-view` and `apps/docs` in ai-coach.

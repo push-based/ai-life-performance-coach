@@ -15,16 +15,7 @@ tools:
   - edit_file
   - run_command
   - search_web
-  - get_skill
-  - search
-  - read_document
-  - upsert_document
-  - list_pages
-  - new_page
-  - navigate_page
-  - take_screenshot
-  - list_console_messages
-  - list_network_requests
+  - call_mcp_tool
 ---
 
 You are the dedicated contributor planning agent for ai-coach.
