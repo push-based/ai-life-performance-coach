@@ -46,6 +46,15 @@ describe('shared local agent runtime', () => {
     expect(() => loadAgentDefinition('does-not-exist')).toThrow(ConfigError);
   });
 
+  it('rejects contributor agent definitions in the local coach CLI runner', () => {
+    for (const name of ['planner', 'builder', 'reviewer', 'product-designer']) {
+      expect(() => loadAgentDefinition(name)).toThrow(ConfigError);
+      expect(() => loadAgentDefinition(name)).toThrow(
+        /contributor agent and cannot be run via the local coach CLI/,
+      );
+    }
+  });
+
   it('loads declared skills for non-planning agents', () => {
     const { definition, repoRoot } = loadAgentDefinition('organize-projects');
     const skills = loadAgentSkills(repoRoot, definition.skills);

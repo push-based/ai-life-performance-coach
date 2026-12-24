@@ -27,6 +27,19 @@ Bugs and enhancements are quick to scope directly in a GitHub issue. New feature
 3. **Keep gaps and evidence in their right homes**: unresolved questions stay verbatim in `## Open Questions` rather than being guessed; major cross-cutting architectural unknowns can be promoted into `reasonry/source/initiatives/ai-coach/questions/` (`Q-AIC-*`). Spikes, benchmarks, model evaluations, and PoCs belong in `reasonry/source/initiatives/ai-coach/evidence/` (`EVID-AIC-*`) and are cited from the PRD (`_Source: EVID-AIC-NNNN §Result (evidence, active)_`) rather than embedded inline.
 4. **Record durable decisions when you build**: the PRD captures what to build; once you implement the feature, the lasting architectural choices ship as an accepted `DEC-AIC-*` record in `reasonry/source/initiatives/ai-coach/decisions/` that settles any promoted `Q-AIC-*` via `resolves:` (plus transitioning the question to `resolved` with `succeeded_by:`) and cites supporting `EVID-AIC-*` via `links:` (see [Decision records](#decision-records)).
 
+### Contributor agents and delivery skills
+
+For the post-issue engineering loop, the repository provides four dedicated contributor agents defined in `.agents/definitions/*.json` and synchronized into `.agents/agents/` (Antigravity) and `.claude/agents/` (Claude Code) via `npm run agents:sync` (`npm run agents:check` verifies zero drift):
+
+| Agent              | Skills                                                                                                 | Scope                                                                                                                                   |
+| ------------------ | ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `planner`          | `create-issue`, `frame`, `research`, `plan`, `nx-workspace`                                            | Shape issues/PRDs, challenge framing, run source-backed codebase/`reasonry/` research, and draft phased plans.                          |
+| `product-designer` | `ui-design-research`, `ui-audit`                                                                       | Proactive UX/visual research (`EVID-AIC-*` + specs in `reasonry/output/documents/`) and contract-first UI audits; never edits app code. |
+| `reviewer`         | `plan-review`, `impl-review`, `rule-review`                                                            | Read-only pre-coding plan critiques, post-implementation diff audits, and agent-rule health scoring.                                    |
+| `builder`          | `implement`, `nx-generate`, `nx-run-tasks`, `link-workspace-packages`, `package-readme`, `root-readme` | Execute approved plans phase by phase with Nx verification gates and implementing `DEC-AIC-*` records.                                  |
+
+Contributor agents never bind `life-vault` MCP tools and are rejected by the local `coach <agent>` CLI runner. All contributor skills live under `.agents/skills/repo/` and `.agents/skills/nx/`, registered in `.agents/skills.json` and symlinked in `.claude/skills/`.
+
 ## Build and test
 
 The workspace is an [Nx](https://nx.dev) monorepo. After `npm install`:

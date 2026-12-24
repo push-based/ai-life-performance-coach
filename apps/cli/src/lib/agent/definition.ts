@@ -8,6 +8,7 @@ import { ConfigError } from '../config.js';
 const AGENT_NAME_RE = /^[a-z0-9-]+$/;
 
 const LocalAgentDefinitionSchema = z.object({
+  kind: z.literal('product').optional(),
   name: z.string().min(1),
   description: z.string().min(1),
   mcpServer: z.string().min(1).optional(),
@@ -61,6 +62,16 @@ export function loadAgentDefinition(
   } catch (err) {
     throw new ConfigError(
       `Invalid agent definition at ${path}: ${(err as Error).message}`,
+    );
+  }
+  if (
+    raw &&
+    typeof raw === 'object' &&
+    !Array.isArray(raw) &&
+    (raw as Record<string, unknown>)['kind'] === 'contributor'
+  ) {
+    throw new ConfigError(
+      `Agent definition "${name}" is a contributor agent and cannot be run via the local coach CLI.`,
     );
   }
   const parsed = LocalAgentDefinitionSchema.safeParse(raw);
