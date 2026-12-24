@@ -221,14 +221,10 @@ function yamlList(items: readonly string[]): string[] {
 }
 
 export function renderAntigravityAgent(def: AgentDefinition): string {
-  const extraServers = def.extraMcpServers ?? [];
-  const extraTools = extraServers.flatMap((s) => s.tools);
+  const extraTools = (def.extraMcpServers ?? []).flatMap((s) => s.tools);
   const tools =
     def.kind === 'contributor'
-      ? [
-          ...def.workspaceTools.flatMap((t) => ANTIGRAVITY_WORKSPACE_TOOLS[t]),
-          ...(extraServers.length > 0 ? ['call_mcp_tool'] : []),
-        ]
+      ? def.workspaceTools.flatMap((t) => ANTIGRAVITY_WORKSPACE_TOOLS[t])
       : [
           ...(def.localFileWrite
             ? ['read_file', 'write_file', 'edit_file']

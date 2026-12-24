@@ -364,13 +364,14 @@ describe('dedicated harness agents', () => {
       );
       expect(agy?.content).toContain('  - ui-design-research');
       expect(agy?.content).toContain('  - ui-audit');
-      expect(agy?.content).toContain('  - call_mcp_tool');
-      expect(agy?.content).not.toContain('  - run_command');
+      expect(agy?.content).toContain('  - read_file');
+      expect(agy?.content).toContain('  - search_web');
+      expect(agy?.content).not.toContain('  - call_mcp_tool');
       expect(claude?.content).toContain('  - chrome-devtools-mcp');
       expect(claude?.content).toContain(
         '  - mcp__chrome-devtools-mcp__take_screenshot',
       );
-      expect(claude?.content).not.toContain('  - Bash');
+      expect(claude?.content).toContain('  - Bash');
     }
   });
 

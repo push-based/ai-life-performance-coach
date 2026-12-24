@@ -10,8 +10,8 @@ tools:
   - read_file
   - write_file
   - edit_file
+  - run_command
   - search_web
-  - call_mcp_tool
 ---
 
 You are the dedicated product designer agent for `apps/vault-view` and `apps/docs` in ai-coach.

@@ -13,6 +13,7 @@ tools:
   - Grep
   - Write
   - Edit
+  - Bash
   - WebSearch
   - WebFetch
   - mcp__reasonry-keeper__get_skill

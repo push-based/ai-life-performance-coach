@@ -2,7 +2,7 @@
   "kind": "contributor",
   "name": "product-designer",
   "description": "Run proactive UI/UX and visual craft research and contract-first UI audits for apps/vault-view and apps/docs — saving reusable UX/visual findings as EVID-AIC-* in reasonry/ and design specs in reasonry/output/documents/, and auditing rendered screens into 3 to 5 contract charges with a 7-state matrix and screenshot gate. Use for requests like \"design this view\", \"research UI patterns\", \"audit this UI\", or \"review vault-view visual craft\". Do NOT use for editing application source code (hand off to builder), general engineering planning (use planner), or Obsidian life vault workflows.",
-  "workspaceTools": ["read", "write", "edit", "web"],
+  "workspaceTools": ["read", "write", "edit", "shell", "web"],
   "extraMcpServers": [
     {
       "name": "reasonry-keeper",

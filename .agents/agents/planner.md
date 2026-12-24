@@ -15,7 +15,6 @@ tools:
   - edit_file
   - run_command
   - search_web
-  - call_mcp_tool
 ---
 
 You are the dedicated contributor planning agent for ai-coach.

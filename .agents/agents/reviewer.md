@@ -10,7 +10,6 @@ skills:
 tools:
   - read_file
   - run_command
-  - call_mcp_tool
 ---
 
 You are the dedicated contributor review agent for ai-coach.
