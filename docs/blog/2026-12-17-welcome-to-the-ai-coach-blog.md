@@ -3,8 +3,6 @@ slug: welcome-to-the-ai-coach-blog
 title: Welcome to the ai-coach Blog
 authors: [adrian]
 tags: [foundations]
-series: foundations
-series_order: 1
 description: How the ai-coach blog is organized into Feature Series and Beginner Guides alongside the operational docs.
 ---
 
