@@ -3,9 +3,12 @@ import {
   type ConceptCheck,
   type ConvertSourceInput,
   type ConvertSourceResult,
+  type ExtendConceptCheck,
+  type ExtendConceptInput,
   type GuidelineCheck,
   type GuidelineInput,
   type Library,
+  type MarkedPassagesCheck,
   type PassageHit,
   type RawSource,
   type ReadingNotesCheck,
@@ -57,11 +60,12 @@ export class McpLibrary implements Library {
       stage: b.stage,
       notes: b.steps.notes,
       concepts: b.steps.concepts,
-      chapters: b.chapters.map(({ path, title, summary, state }) => ({
+      chapters: b.chapters.map(({ path, title, summary, state, concepts }) => ({
         path,
         title,
         summary,
         state,
+        concepts,
       })),
     }));
   }
@@ -159,6 +163,15 @@ export class McpLibrary implements Library {
     }));
   }
 
+  async markedPassages(
+    target: string,
+    depth?: 'bold' | 'highlight',
+  ): Promise<MarkedPassagesCheck> {
+    return this.tools
+      .markedPassages({ note: target, ...(depth ? { depth } : {}) })
+      .catch(translate);
+  }
+
   async createConcept(
     draft: ConceptDraft,
     execute: boolean,
@@ -179,6 +192,7 @@ export class McpLibrary implements Library {
     return {
       path: result.path,
       collisions: result.collisions,
+      warnings: result.warnings,
       passages: result.passages.map((p) => ({
         note: p.note,
         quote: p.quote,
@@ -186,6 +200,32 @@ export class McpLibrary implements Library {
         found: p.found,
         problem: p.problem ?? null,
       })),
+      executed: result.executed,
+    };
+  }
+
+  async extendConcept(
+    input: ExtendConceptInput,
+    execute: boolean,
+    versions?: Record<string, string>,
+  ): Promise<ExtendConceptCheck> {
+    const result = await this.tools
+      .extendConcept({
+        note: input.note,
+        ...(input.passages?.length ? { passages: input.passages } : {}),
+        ...(input.fromNotes?.length ? { from_notes: input.fromNotes } : {}),
+        ...(input.coreAssertions?.length
+          ? { core_assertions: input.coreAssertions }
+          : {}),
+        execute,
+        ...(versions ? { versions } : {}),
+      })
+      .catch(translate);
+    return {
+      path: result.path,
+      warnings: result.warnings,
+      climbs: result.climbs.map((c) => c.path),
+      versions: result.versions,
       executed: result.executed,
     };
   }

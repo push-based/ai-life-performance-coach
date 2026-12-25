@@ -1,17 +1,22 @@
-import type { ConceptDraft } from '@ai-coach/domain';
+import { extractMarks, type ConceptDraft } from '@ai-coach/domain';
 import { VaultRefusedError } from '../lib/shared/errors.js';
 import type {
   BookProgress,
   ConceptCheck,
   ConvertSourceInput,
   ConvertSourceResult,
+  ExtendConceptCheck,
+  ExtendConceptInput,
   Library,
+  MarkedPassageItem,
+  MarkedPassagesCheck,
   PassageHit,
   RawSource,
   GuidelineCheck,
   GuidelineInput,
   ReadingNotesCheck,
   ReadingNotesInput,
+  SkippedMarkItem,
   StructureCheck,
   StructureInput,
   SummaryCheck,
@@ -35,6 +40,9 @@ export class InMemoryLibrary implements Library {
   readonly structureWarnings: string[] = [];
   readonly rawSources: RawSource[] = [];
   readonly conversions: { input: ConvertSourceInput; execute: boolean }[] = [];
+  readonly extended: { input: ExtendConceptInput; execute: boolean }[] = [];
+  readonly skippedMarks: SkippedMarkItem[] = [];
+  readonly conceptWarnings: string[] = [];
 
   async listRaw(): Promise<RawSource[]> {
     return this.rawSources;
@@ -145,6 +153,36 @@ export class InMemoryLibrary implements Library {
       .slice(0, options.limit ?? 10);
   }
 
+  async markedPassages(
+    target: string,
+    depth?: 'bold' | 'highlight',
+  ): Promise<MarkedPassagesCheck> {
+    const clean = target.replace(/\/+$/, '');
+    const chapters = this.books.flatMap((b) =>
+      b.folder === clean || b.index === clean
+        ? b.chapters.filter((c) => c.state !== 'untouched')
+        : b.chapters.filter((c) => c.path === clean),
+    );
+    const passages: MarkedPassageItem[] = [];
+    for (const ch of chapters) {
+      const note = this.vault.notes.get(ch.path);
+      if (!note) continue;
+      for (const m of extractMarks(note.body)) {
+        if (m.kind !== 'bold' && m.kind !== 'highlight') continue;
+        if (depth === 'highlight' && m.kind !== 'highlight') continue;
+        passages.push({
+          note: ch.path,
+          chapter: ch.title,
+          page: m.page ?? 1,
+          quote: m.within ?? m.text,
+          depth: m.kind,
+          marked: [{ mark: m.kind, text: m.text }],
+        });
+      }
+    }
+    return { passages, skipped: [...this.skippedMarks] };
+  }
+
   async createConcept(
     draft: ConceptDraft,
     execute: boolean,
@@ -190,6 +228,29 @@ export class InMemoryLibrary implements Library {
         },
       });
     }
-    return { path, collisions, passages, executed };
+    return {
+      path,
+      collisions,
+      warnings: [...this.conceptWarnings],
+      passages,
+      executed,
+    };
+  }
+
+  async extendConcept(
+    input: ExtendConceptInput,
+    execute: boolean,
+    versions?: Record<string, string>,
+  ): Promise<ExtendConceptCheck> {
+    this.extended.push({ input: structuredClone(input), execute });
+    if (execute && !versions)
+      throw new VaultRefusedError('extend_concept: versions missing');
+    return {
+      path: input.note,
+      warnings: [],
+      climbs: [],
+      versions: { [input.note]: `v${this.extended.length}` },
+      executed: execute,
+    };
   }
 }

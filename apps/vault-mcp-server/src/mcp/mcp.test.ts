@@ -64,6 +64,7 @@ describe('vault tool registry', () => {
       'create_concept',
       'extend_concept',
       'reading_progress',
+      'check_reading_integrity',
       'mark_read',
       'write_summary',
       'add_reading_notes',
@@ -239,6 +240,7 @@ describe('vault server over MCP', () => {
         'add_tasks',
         'archive_project',
         'capture',
+        'check_reading_integrity',
         'climb',
         'convert_raw',
         'create_concept',
@@ -637,20 +639,23 @@ describe('reading tools', () => {
   });
 
   it("marked_passages gives the user's marks as whole sentences, and refuses a path that is not a chapter or book", async () => {
-    const passages = (await call('marked_passages', { note: WORK })).data;
-    expect(passages).toEqual([
-      {
-        note: CH,
-        chapter: 'Chapter 1: One',
-        page: 4,
-        quote: 'Some bold text.',
-        depth: 'bold',
-        marked: [{ mark: 'bold', text: 'bold' }],
-      },
-    ]);
+    const result = (await call('marked_passages', { note: WORK })).data;
+    expect(result).toEqual({
+      passages: [
+        {
+          note: CH,
+          chapter: 'Chapter 1: One',
+          page: 4,
+          quote: 'Some bold text.',
+          depth: 'bold',
+          marked: [{ mark: 'bold', text: 'bold' }],
+        },
+      ],
+      skipped: [],
+    });
     expect(
       (await call('marked_passages', { note: CH, depth: 'highlight' })).data,
-    ).toEqual([]);
+    ).toEqual({ passages: [], skipped: [] });
     expect(
       (await call('marked_passages', { note: '0.Inbox/x.md' })).res.isError,
     ).toBe(true);

@@ -162,12 +162,45 @@ function splitIntoPages(text: string): string[] {
   return pages;
 }
 
-function imageExt(path: string): 'png' | 'jpg' | 'svg' | null {
+function imageExt(path: string): 'png' | 'jpg' | 'svg' | 'webp' | 'gif' | null {
   const lower = path.toLowerCase();
   if (lower.endsWith('.png')) return 'png';
   if (lower.endsWith('.jpg') || lower.endsWith('.jpeg')) return 'jpg';
   if (lower.endsWith('.svg')) return 'svg';
+  if (lower.endsWith('.webp')) return 'webp';
+  if (lower.endsWith('.gif')) return 'gif';
   return null;
+}
+
+const IMG_PLACEHOLDER_RE = /\uE000EPUBIMG:(\d+)\uE000/g;
+
+interface ExtractedImg {
+  ext: 'png' | 'jpg' | 'svg' | 'webp' | 'gif';
+  alt: string | null;
+  bytes: Uint8Array;
+}
+
+function replaceImagesWithPlaceholders(
+  html: string,
+  itemDir: string,
+  entries: Map<string, Uint8Array>,
+): { html: string; found: ExtractedImg[] } {
+  const found: ExtractedImg[] = [];
+  const replaced = html.replace(/<img\b([^>]*)\/?>/gi, (_, attrs: string) => {
+    const src = attrOf(attrs, 'src');
+    if (!src) return '';
+    const imgPath =
+      itemDir === '.'
+        ? posix.normalize(decodeURIComponent(src))
+        : posix.normalize(posix.join(itemDir, decodeURIComponent(src)));
+    const ext = imageExt(imgPath);
+    const data = ext ? entries.get(imgPath) : undefined;
+    if (!ext || !data) return '';
+    const idx = found.length;
+    found.push({ ext, alt: attrOf(attrs, 'alt'), bytes: data });
+    return `\n\n\uE000EPUBIMG:${idx}\uE000\n\n`;
+  });
+  return { html: replaced, found };
 }
 
 function parseNavToc(navHtml: string, navDir: string): Map<string, string> {
@@ -290,12 +323,42 @@ export async function readEpub(bytes: Uint8Array): Promise<PdfText> {
     if (navPath && item.href === navPath) continue;
     const html = readText(item.href);
     if (!html) continue;
-    const text = xhtmlToText(html);
-    if (!text) continue;
+
+    const itemDir = posix.dirname(item.href);
+    const { html: htmlWithTokens, found: chapterImages } =
+      replaceImagesWithPlaceholders(html, itemDir, entries);
+    const textWithTokens = xhtmlToText(htmlWithTokens);
+    if (!textWithTokens) continue;
 
     const startPage = pages.length + 1;
-    const chapterPages = splitIntoPages(text);
-    pages.push(...chapterPages);
+    const rawPages = splitIntoPages(textWithTokens);
+    const cleanedPages: string[] = [];
+
+    for (let k = 0; k < rawPages.length; k++) {
+      const pageNum = startPage + k;
+      let pageImgIndex = 1;
+      const cleaned = rawPages[k]!.replace(
+        IMG_PLACEHOLDER_RE,
+        (_, idxStr: string) => {
+          const img = chapterImages[Number(idxStr)];
+          if (img) {
+            images.push({
+              page: pageNum,
+              index: pageImgIndex++,
+              ext: img.ext,
+              alt: img.alt || `Page ${pageNum} image`,
+              bytes: img.bytes,
+            });
+          }
+          return '';
+        },
+      )
+        .replace(/\n{3,}/g, '\n\n')
+        .trim();
+      cleanedPages.push(cleaned);
+    }
+
+    pages.push(...cleanedPages);
 
     const chapterTitle =
       tocTitles.get(item.href) ??
@@ -307,29 +370,6 @@ export async function readEpub(bytes: Uint8Array): Promise<PdfText> {
       part: null,
       isPart: false,
     });
-
-    const itemDir = posix.dirname(item.href);
-    const imgRe = /<img\b([^>]*)\/?>/gi;
-    let imgMatch: RegExpExecArray | null;
-    let imgIndex = 1;
-    while ((imgMatch = imgRe.exec(html))) {
-      const src = attrOf(imgMatch[1]!, 'src');
-      if (!src) continue;
-      const imgPath =
-        itemDir === '.'
-          ? posix.normalize(decodeURIComponent(src))
-          : posix.normalize(posix.join(itemDir, decodeURIComponent(src)));
-      const ext = imageExt(imgPath);
-      const data = ext ? entries.get(imgPath) : undefined;
-      if (!ext || !data) continue;
-      images.push({
-        page: startPage,
-        index: imgIndex++,
-        ext,
-        alt: attrOf(imgMatch[1]!, 'alt') || `Page ${startPage} image`,
-        bytes: data,
-      });
-    }
   }
 
   return {

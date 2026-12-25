@@ -18,7 +18,7 @@ const TITLE_WIDTH = 24;
 
 function command(step: ClimbStep, path: string): string | null {
   if (step === 'retrieve' || step === 'space')
-    return `coach spar ${JSON.stringify(path)}`;
+    return `coach exam spar ${JSON.stringify(path)}`;
   return null;
 }
 
@@ -50,7 +50,7 @@ export function stairs(c: ClimbStatus, width = TITLE_WIDTH): string[] {
     ...(c.current
       ? []
       : [
-          `${indent}${paint('yellow', 'the climb: summary in the note does not match its evidence; coach climb --rebuild fixes it')}`,
+          `${indent}${paint('yellow', 'the climb: summary in the note does not match its evidence; coach progress --rebuild fixes it')}`,
         ]),
   ];
 }
@@ -85,7 +85,7 @@ export async function climb(
     : await climbing.concepts();
   if (!climbs.length) {
     term.print(
-      'No concept notes yet. Make them from a book with coach synthesize.',
+      'No concept notes yet. Make them from a book with coach source synthesize.',
     );
     return;
   }

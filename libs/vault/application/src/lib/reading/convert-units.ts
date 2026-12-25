@@ -73,7 +73,7 @@ export interface OutlineEntry {
 export interface PdfImage {
   page: number;
   index: number;
-  ext: 'png' | 'jpg' | 'svg';
+  ext: 'png' | 'jpg' | 'svg' | 'webp' | 'gif';
   alt: string;
   bytes: Uint8Array;
 }

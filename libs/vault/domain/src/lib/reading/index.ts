@@ -1,3 +1,12 @@
+export { READING_NOTES_TYPE, chaptersOf } from './book-concepts.js';
+
+export {
+  checkReadingIntegrity,
+  type ReadingIntegrityKind,
+  type ReadingIntegrityIssue,
+  type ReadingIntegrityReport,
+} from './integrity.js';
+
 export {
   passageLines,
   fromNoteLine,

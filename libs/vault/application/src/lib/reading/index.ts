@@ -46,6 +46,10 @@ export {
 export {
   MAX_PASSAGE_CHARS,
   chapterPassages,
+  chapterPassagesReport,
   markedPassages,
+  markedPassagesReport,
   type MarkedPassage,
+  type MarkedPassagesResult,
+  type SkippedMark,
 } from './marked-passages.js';

@@ -166,4 +166,60 @@ describe('readEpub', () => {
     expect(parsed.title).toBe('Deep Work');
     expect(parsed.pages).toHaveLength(2);
   });
+
+  it('places images on their exact synthetic page and supports webp and gif', async () => {
+    const webp = new Uint8Array([82, 73, 70, 70]);
+    const gif = new Uint8Array([71, 73, 70, 56, 57, 97]);
+    const longPara = 'A'.repeat(1600);
+    const epub = buildZip({
+      'META-INF/container.xml': `<?xml version="1.0"?>
+        <container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">
+          <rootfiles>
+            <rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/>
+          </rootfiles>
+        </container>`,
+      'OEBPS/content.opf': `<?xml version="1.0"?>
+        <package version="3.0" xmlns="http://www.idpf.org/2007/opf">
+          <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <dc:title>Visual Book</dc:title>
+            <dc:creator>Ada</dc:creator>
+          </metadata>
+          <manifest>
+            <item id="ch1" href="ch1.xhtml" media-type="application/xhtml+xml"/>
+            <item id="img1" href="images/early.webp" media-type="image/webp"/>
+            <item id="img2" href="images/late.gif" media-type="image/gif"/>
+          </manifest>
+          <spine>
+            <itemref idref="ch1"/>
+          </spine>
+        </package>`,
+      'OEBPS/ch1.xhtml': `<html><body>
+        <h1>Long Chapter</h1>
+        <p>${longPara}</p>
+        <img src="images/early.webp" alt="Early diagram"/>
+        <p>${longPara}</p>
+        <p>${longPara}</p>
+        <img src="images/late.gif" alt="Late chart"/>
+      </body></html>`,
+      'OEBPS/images/early.webp': webp,
+      'OEBPS/images/late.gif': gif,
+    });
+
+    const parsed = await readEpub(epub);
+    expect(parsed.pages.length).toBeGreaterThanOrEqual(2);
+    expect(parsed.pages.join('\n')).not.toContain('EPUBIMG');
+    expect(parsed.images).toHaveLength(2);
+    expect(parsed.images?.[0]).toMatchObject({
+      page: 1,
+      index: 1,
+      ext: 'webp',
+      alt: 'Early diagram',
+    });
+    expect(parsed.images?.[1]).toMatchObject({
+      page: parsed.pages.length,
+      index: 1,
+      ext: 'gif',
+      alt: 'Late chart',
+    });
+  });
 });

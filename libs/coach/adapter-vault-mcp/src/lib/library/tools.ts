@@ -3,8 +3,10 @@ import { WriteStructureResult } from '../shared/schemas.js';
 import {
   ConvertRawResult,
   CreateConceptResult,
+  ExtendConceptResult,
   FindPassagesResult,
   ListRawResult,
+  MarkedPassagesResult,
   ReadingNotesResult,
   ReadingProgressResult,
   SaveGuidelineResult,
@@ -81,6 +83,13 @@ export class LibraryTools {
     return this.client.call('find_passages', args, FindPassagesResult);
   }
 
+  markedPassages(args: {
+    note: string;
+    depth?: 'bold' | 'highlight';
+  }): Promise<MarkedPassagesResult> {
+    return this.client.call('marked_passages', args, MarkedPassagesResult);
+  }
+
   createConcept(args: {
     title: string;
     summary: string;
@@ -92,5 +101,16 @@ export class LibraryTools {
     execute?: boolean;
   }): Promise<CreateConceptResult> {
     return this.client.call('create_concept', args, CreateConceptResult);
+  }
+
+  extendConcept(args: {
+    note: string;
+    passages?: { note: string; quote: string; pages?: string }[];
+    from_notes?: string[];
+    core_assertions?: string[];
+    execute?: boolean;
+    versions?: Record<string, string>;
+  }): Promise<ExtendConceptResult> {
+    return this.client.call('extend_concept', args, ExtendConceptResult);
   }
 }

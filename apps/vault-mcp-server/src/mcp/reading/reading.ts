@@ -65,7 +65,7 @@ export function writeSummaryTool(vault: Vault): ToolDef {
   return defineTool({
     name: 'write_summary',
     description:
-      "Add the user's summary to a book's chapter, as a > [!summary] callout: before its first page for the chapter summary, which completes the chapter, or under ## Page N for an optional page summary. Write the user's own words, not the author's. Never replaces an existing summary (edit that in Obsidian) and changes nothing else. Summaries are not matched as quotes. Previews by default.",
+      "Add or update the user's summary on a book's chapter, as a > [!summary] callout: before its first page for the chapter summary, which completes the chapter and refreshes climb: frontmatter on citing concept notes, or under ## Page N for an optional page summary. Write the user's own words, not the author's. Summaries are not matched as quotes. Previews by default.",
     annotations: WRITES,
     schema: {
       path: z.string().describe('Vault-relative path of the chapter note'),
@@ -90,5 +90,16 @@ export function writeSummaryTool(vault: Vault): ToolDef {
           args.execute === true,
         ),
       ),
+  });
+}
+
+export function checkReadingIntegrityTool(vault: Vault): ToolDef {
+  return defineTool({
+    name: 'check_reading_integrity',
+    description:
+      'Audit reading and distillation linkage across the vault: detects broken source_passages[].note references, broken from_notes[] references, reading-notes with broken chapter links, structure notes referencing missing or non-concept notes, and ungrouped book concepts.',
+    annotations: READ_ONLY,
+    schema: {},
+    handler: async () => json(await vault.readingIntegrity()),
   });
 }

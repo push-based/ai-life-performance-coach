@@ -3,6 +3,7 @@ import {
   bookProgress,
   chapterFootnotesOf,
   chapterSummaryOf,
+  checkReadingIntegrity,
   citations,
   editPageContent,
   pageSection,
@@ -10,6 +11,12 @@ import {
   setChapterSummary,
   setPageSummary,
 } from '@ai-coach/vault-domain';
+import {
+  conceptsQuoting,
+  emptyClimbPlan,
+  put,
+  refreshClimbs,
+} from '../climb/climb-plan.js';
 import { conceptWithClimb } from '../climb/climb-view.js';
 import { localDate } from '../climb/record-types.js';
 import { loadTree, scanVault } from '../notes/scan.js';
@@ -19,7 +26,10 @@ import { executeConcept, planConcept } from '../reading/concept-plan.js';
 import { executeConvert, planConvert } from '../reading/convert-plan.js';
 import { listRaw } from '../reading/convert-units.js';
 import { planMarkRead, planSummary } from '../reading/distill-writes.js';
-import { markedPassages } from '../reading/marked-passages.js';
+import {
+  markedPassages,
+  markedPassagesReport,
+} from '../reading/marked-passages.js';
 import { applyWrite, vaultPathOf, type VaultRuntime } from './helpers.js';
 import type { Vault } from './types.js';
 
@@ -40,7 +50,9 @@ export function createReadingSlice(
   | 'convertRaw'
   | 'readAsset'
   | 'readingProgress'
+  | 'readingIntegrity'
   | 'markedPassages'
+  | 'markedPassagesReport'
   | 'markRead'
   | 'writeSummary'
   | 'pageText'
@@ -94,8 +106,15 @@ export function createReadingSlice(
       }
     },
     readingProgress: async () => bookProgress(await scanVault(store, parse)),
+    readingIntegrity: async () =>
+      checkReadingIntegrity(await scanVault(store, parse)),
     markedPassages: async (target) =>
       markedPassages(
+        await scanVault(store, parse),
+        rt.pathOf(target) ?? target,
+      ),
+    markedPassagesReport: async (target) =>
+      markedPassagesReport(
         await scanVault(store, parse),
         rt.pathOf(target) ?? target,
       ),
@@ -111,11 +130,33 @@ export function createReadingSlice(
       ),
     async writeSummary(path, text, page, execute) {
       const rel = rt.pathOf(path) ?? path;
-      return applyWrite(
-        store,
-        planSummary(...(await rt.snapshot()), rel, text, page),
-        execute,
+      const [tree, notes] = await rt.snapshot();
+      const plan = planSummary(tree, notes, rel, text, page);
+      const outcome = await applyWrite(store, plan, execute);
+      if (
+        page !== undefined ||
+        plan.errors.length ||
+        !plan.path ||
+        plan.content === null
+      ) {
+        return { ...outcome, climbs: [] };
+      }
+      const climbPlan = emptyClimbPlan();
+      put(tree, climbPlan, plan.path, plan.content);
+      refreshClimbs(
+        tree,
+        notes,
+        (await loadSessions(store)).sessions,
+        climbPlan,
+        conceptsQuoting(notes, rel),
       );
+      if (execute && outcome.executed) {
+        for (const [notePath, content] of Object.entries(climbPlan.writes)) {
+          if (notePath === plan.path) continue;
+          await store.writeText(notePath, content);
+        }
+      }
+      return { ...outcome, climbs: climbPlan.climbs };
     },
     async pageText(path, page) {
       const at = await rt.chapterAt(path);

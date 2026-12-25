@@ -7,6 +7,7 @@ import type {
   MarkOp,
   NoteHistory,
   Planning,
+  ReadingIntegrityReport,
   SessionRecord,
   Tier2Payload,
   VaultNote,
@@ -71,7 +72,10 @@ import type { ConceptPlan } from '../reading/concept-plan.js';
 import type { ConvertOptions, ConvertPlan } from '../reading/convert-plan.js';
 import type { PdfReader, RawItem } from '../reading/convert-units.js';
 import type { WritePlan } from '../reading/distill-writes.js';
-import type { MarkedPassage } from '../reading/marked-passages.js';
+import type {
+  MarkedPassage,
+  MarkedPassagesResult,
+} from '../reading/marked-passages.js';
 import {
   type FrontmatterValue,
   setFrontmatter,
@@ -203,7 +207,9 @@ export interface Vault {
     execute: boolean,
   ): Promise<Omit<ConceptPlan, 'content'> & { executed: boolean }>;
   readingProgress(): Promise<BookProgress[]>;
+  readingIntegrity(): Promise<ReadingIntegrityReport>;
   markedPassages(target: string): Promise<MarkedPassage[] | null>;
+  markedPassagesReport(target: string): Promise<MarkedPassagesResult | null>;
   markRead(
     book: string,
     date: string | undefined,
@@ -214,7 +220,11 @@ export interface Vault {
     text: string,
     page: number | undefined,
     execute: boolean,
-  ): Promise<WriteResult>;
+  ): Promise<
+    WriteResult & {
+      climbs: { path: string; climb: Record<string, string | null> }[];
+    }
+  >;
   pageText(
     path: string,
     page: number,

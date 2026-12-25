@@ -23,6 +23,19 @@ export interface MarkedPassage {
   marked: { mark: 'bold' | 'highlight'; text: string }[];
 }
 
+export interface SkippedMark {
+  note: string;
+  chapter: string;
+  page: number;
+  quote: string;
+  reason: string;
+}
+
+export interface MarkedPassagesResult {
+  passages: MarkedPassage[];
+  skipped: SkippedMark[];
+}
+
 type Ch = Pick<MarkChar, 'ch' | 'b' | 'h'>;
 
 function readable(chars: Ch[]): string {
@@ -61,6 +74,35 @@ function runsOf(
 
 const SENTENCE_END = /[.!?]/;
 const CLOSER = /["'”’)\]]/;
+const ABBREVIATIONS = new Set([
+  'mr',
+  'mrs',
+  'ms',
+  'dr',
+  'prof',
+  'sr',
+  'jr',
+  'st',
+  'vs',
+  'etc',
+  'fig',
+  'no',
+  'vol',
+  'ch',
+  'p',
+  'pp',
+  'e.g',
+  'i.e',
+]);
+
+function endsWithAbbreviation(cur: Ch[]): boolean {
+  const before = cur
+    .slice(0, -1)
+    .map((c) => c.ch)
+    .join('');
+  const m = /(?:^|[\s(["'“‘])([A-Za-z]+(?:\.[A-Za-z]+)*)$/.exec(before);
+  return !!m && ABBREVIATIONS.has(m[1].toLowerCase());
+}
 
 function sentences(text: string): Ch[][] {
   const lines = parseMarks(withoutSummaries(text));
@@ -88,6 +130,7 @@ function sentences(text: string): Ch[][] {
       const c = l.chars[i];
       cur.push(c);
       if (!SENTENCE_END.test(c.ch)) continue;
+      if (c.ch === '.' && endsWithAbbreviation(cur)) continue;
       let j = i + 1;
       while (j < l.chars.length && CLOSER.test(l.chars[j].ch))
         cur.push(l.chars[j++]);
@@ -107,8 +150,9 @@ const edge = (s: Ch[], from: 'start' | 'end') => {
   return from === 'start' ? xs[0] : xs[xs.length - 1];
 };
 
-export function chapterPassages(note: VaultNote): MarkedPassage[] {
-  const out: MarkedPassage[] = [];
+export function chapterPassagesReport(note: VaultNote): MarkedPassagesResult {
+  const passages: MarkedPassage[] = [];
+  const skipped: SkippedMark[] = [];
   for (const part of note.body.split(/^(?=## Page \d+[ \t]*$)/m)) {
     const m = /^## Page (\d+)[ \t]*\n?/.exec(part);
     if (!m) continue;
@@ -138,8 +182,18 @@ export function chapterPassages(note: VaultNote): MarkedPassage[] {
           last = group.length - 1 - [...group].reverse().findIndex(marked);
         quote = readable(group.slice(first, last + 1));
       }
-      if (!locateQuote(note, quote, String(page)).found) continue;
-      out.push({
+      const located = locateQuote(note, quote, String(page));
+      if (!located.found) {
+        skipped.push({
+          note: note.path,
+          chapter: note.title,
+          page,
+          quote,
+          reason: located.problem ?? 'could not locate quote on page',
+        });
+        continue;
+      }
+      passages.push({
         note: note.path,
         chapter: note.title,
         page,
@@ -151,23 +205,41 @@ export function chapterPassages(note: VaultNote): MarkedPassage[] {
       });
     }
   }
-  return out;
+  return { passages, skipped };
+}
+
+export function chapterPassages(note: VaultNote): MarkedPassage[] {
+  return chapterPassagesReport(note).passages;
+}
+
+export function markedPassagesReport(
+  notes: VaultNote[],
+  target: string,
+): MarkedPassagesResult | null {
+  const want = target.replace(/\/+$/, '');
+  const chapter = notes.find((n) => n.path === want && n.rawRole === 'chapter');
+  if (chapter) return chapterPassagesReport(chapter);
+  const index = want.endsWith(`/${RAW_TEXT}`)
+    ? want
+    : posix.join(want, RAW_TEXT);
+  if (!notes.some((n) => n.path === index && n.rawRole === 'index'))
+    return null;
+  const chapters = notes
+    .filter((n) => n.rawRole === 'chapter' && sourceOf(n) === index)
+    .sort((a, b) => a.path.localeCompare(b.path));
+  const passages: MarkedPassage[] = [];
+  const skipped: SkippedMark[] = [];
+  for (const ch of chapters) {
+    const r = chapterPassagesReport(ch);
+    passages.push(...r.passages);
+    skipped.push(...r.skipped);
+  }
+  return { passages, skipped };
 }
 
 export function markedPassages(
   notes: VaultNote[],
   target: string,
 ): MarkedPassage[] | null {
-  const want = target.replace(/\/+$/, '');
-  const chapter = notes.find((n) => n.path === want && n.rawRole === 'chapter');
-  if (chapter) return chapterPassages(chapter);
-  const index = want.endsWith(`/${RAW_TEXT}`)
-    ? want
-    : posix.join(want, RAW_TEXT);
-  if (!notes.some((n) => n.path === index && n.rawRole === 'index'))
-    return null;
-  return notes
-    .filter((n) => n.rawRole === 'chapter' && sourceOf(n) === index)
-    .sort((a, b) => a.path.localeCompare(b.path))
-    .flatMap(chapterPassages);
+  return markedPassagesReport(notes, target)?.passages ?? null;
 }

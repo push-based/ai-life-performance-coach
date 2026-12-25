@@ -71,6 +71,10 @@ const INSTRUCTIONS: InstructionLine[][] = [
       text: `- 'reading_progress', 'mark_read', 'write_summary' — a book's stages: read, the user's own notes, distilling each chapter (the user bolds and highlights in Obsidian; a chapter summary completes it), then concepts`,
     },
     {
+      tools: ['check_reading_integrity'],
+      text: `- 'check_reading_integrity' — audit reading and distillation linkage across the vault for broken source_passages, from_notes, reading-notes chapters, structure concepts, and ungrouped book concepts`,
+    },
+    {
       tools: ['find_passages', 'marked_passages', 'create_concept'],
       text: `- 'find_passages', 'marked_passages', 'create_concept' — find the pages of raw text a reading note came from, take the user's bold and highlights as whole sentences to quote, and write a concept note (the unit that is sparred) whose quotes are checked against that text; preview first and show the user its warnings, execute: true writes`,
     },

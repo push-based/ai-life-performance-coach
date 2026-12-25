@@ -1,6 +1,7 @@
 import { posix } from '@ai-coach/util-path';
 import type { VaultNote } from '../note/note.js';
 import { noteResolver } from '../vault/graph.js';
+import { chaptersOf, READING_NOTES_TYPE } from './book-concepts.js';
 import { RAW_TEXT } from './raw-paths.js';
 
 export const READ_KEY = 'read_on';
@@ -59,6 +60,7 @@ export interface ChapterProgress {
   summary: boolean;
   state: ChapterState;
   pages: PageProgress[];
+  concepts?: string[];
 }
 
 function sections(body: string): {
@@ -143,18 +145,35 @@ export function citations(notes: VaultNote[]): Map<string, Citations> {
     string,
     { notes: Set<string>; concepts: Set<string> }
   >();
+  const record = (source: string, path: string, isConcept: boolean) => {
+    const entry = found.get(source) ?? {
+      notes: new Set<string>(),
+      concepts: new Set<string>(),
+    };
+    (isConcept ? entry.concepts : entry.notes).add(path);
+    found.set(source, entry);
+  };
   for (const n of notes) {
     if (n.raw) continue;
+    if (n.concept) {
+      for (const raw of chaptersOf(n, notes, resolver)) {
+        const source = sourceOf(raw);
+        if (source) record(source, n.path, true);
+      }
+      continue;
+    }
+    if (
+      n.frontmatter.type === READING_NOTES_TYPE &&
+      typeof n.frontmatter.chapter === 'string'
+    ) {
+      const ch = byPath.get(n.frontmatter.chapter);
+      const source = ch ? sourceOf(ch) : null;
+      if (source) record(source, n.path, false);
+    }
     for (const l of n.links) {
       const target = resolver.resolve(n.path, l);
       const source = target ? sourceOf(byPath.get(target)!) : null;
-      if (!source) continue;
-      const entry = found.get(source) ?? {
-        notes: new Set<string>(),
-        concepts: new Set<string>(),
-      };
-      (n.concept ? entry.concepts : entry.notes).add(n.path);
-      found.set(source, entry);
+      if (source) record(source, n.path, false);
     }
   }
   return new Map(
@@ -167,16 +186,30 @@ export function citations(notes: VaultNote[]): Map<string, Citations> {
 
 export function bookProgress(notes: VaultNote[]): BookProgress[] {
   const indexes = notes.filter((n) => n.rawRole === 'index');
+  const resolver = noteResolver(notes);
   const bookOf = new Map<string, string>();
   for (const n of notes)
     if (n.rawRole === 'chapter') bookOf.set(n.path, sourceOf(n)!);
   const cited = citations(notes);
+  const chapterConcepts = new Map<string, Set<string>>();
+  for (const n of notes) {
+    if (n.raw || !n.concept) continue;
+    for (const raw of chaptersOf(n, notes, resolver)) {
+      if (raw.rawRole !== 'chapter') continue;
+      const set = chapterConcepts.get(raw.path) ?? new Set<string>();
+      set.add(n.path);
+      chapterConcepts.set(raw.path, set);
+    }
+  }
   return indexes.map((index) => {
     const chapters = notes
       .filter(
         (n) => n.rawRole === 'chapter' && bookOf.get(n.path) === index.path,
       )
-      .map(chapterProgress);
+      .map((ch) => ({
+        ...chapterProgress(ch),
+        concepts: [...(chapterConcepts.get(ch.path) ?? [])].sort(),
+      }));
     const readOn =
       typeof index.frontmatter[READ_KEY] === 'string'
         ? (index.frontmatter[READ_KEY] as string)
@@ -187,17 +220,19 @@ export function bookProgress(notes: VaultNote[]): BookProgress[] {
     };
     const complete = chapters.filter((c) => c.state === 'complete').length;
     const inProgress = chapters.filter((c) => c.state === 'in_progress').length;
-    const stage: ReadingStage = concepts.length
-      ? 'concepts'
-      : chapters.length && complete === chapters.length
-        ? 'distilled'
-        : complete + inProgress
-          ? 'distilling'
-          : own.length
-            ? 'notes'
-            : readOn
-              ? 'read'
-              : 'unread';
+    const allComplete = chapters.length > 0 && complete === chapters.length;
+    const stage: ReadingStage =
+      concepts.length && (allComplete || chapters.length === 0)
+        ? 'concepts'
+        : allComplete
+          ? 'distilled'
+          : complete + inProgress || concepts.length
+            ? 'distilling'
+            : own.length
+              ? 'notes'
+              : readOn
+                ? 'read'
+                : 'unread';
     return {
       index: index.path,
       title: index.title,

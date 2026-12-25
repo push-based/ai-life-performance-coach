@@ -3,7 +3,7 @@ doc_type: decision
 id: DEC-AIC-0043
 title: "Read a chapter page by page in the terminal, and write down what resonates"
 summary: "Adds coach read to step through a book chapter page by page in the terminal while capturing resonant notes."
-status: accepted
+status: superseded
 initiative: "ai-coach"
 owners: ["PushBased"]
 reviewers: ["Maintainers"]
@@ -11,9 +11,12 @@ date: 2026-11-09
 aliases: ["ADR-0043"]
 tags: ["kind/decision", "topic/coach-sparring", "topic/cli"]
 links: ["DEC-AIC-0023", "DEC-AIC-0028", "DEC-AIC-0037"]
+succeeded_by: ["DEC-AIC-0087"]
 ---
 
 # DEC-AIC-0043: Read a chapter page by page in the terminal, and write down what resonates
+
+> ⚠️ **Superseded by DEC-AIC-0087** on 2026-12-25.
 
 ## Context
 

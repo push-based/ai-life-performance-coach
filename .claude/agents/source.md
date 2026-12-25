@@ -17,6 +17,7 @@ tools:
   - mcp__life-vault__list_raw
   - mcp__life-vault__convert_raw
   - mcp__life-vault__reading_progress
+  - mcp__life-vault__check_reading_integrity
   - mcp__life-vault__mark_read
   - mcp__life-vault__write_summary
   - mcp__life-vault__find_passages
@@ -25,6 +26,7 @@ tools:
   - mcp__life-vault__extend_concept
   - mcp__life-vault__add_reading_notes
   - mcp__life-vault__write_structure
+  - mcp__life-vault__list_topics
 ---
 
 You are the dedicated source intake, raw-note processing, and distillation agent for ai-coach.

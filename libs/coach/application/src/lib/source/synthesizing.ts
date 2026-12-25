@@ -17,19 +17,28 @@ import {
   type SparringRules,
 } from '@ai-coach/domain';
 import { findBook } from '../shared/books.js';
-import { UnusableReplyError } from '../shared/errors.js';
+import { NotFoundError, UnusableReplyError } from '../shared/errors.js';
 import type {
   BookProgress,
   ConceptCheck,
+  ExtendConceptCheck,
+  ExtendConceptInput,
   SynthesisPartner,
   IdeaProposal,
   Library,
+  SkippedMarkItem,
 } from '../ports/library.js';
 import type { NoteDetails, NotesRepository } from '../ports/vault.js';
 
 export interface Idea {
   title: string;
   items: MaterialItem[];
+}
+
+export interface GatherReport {
+  items: MaterialItem[];
+  skippedMarks: SkippedMarkItem[];
+  alreadyQuoted: number;
 }
 
 export interface SynthesizingDeps {
@@ -78,42 +87,161 @@ export class Synthesizing {
     return findBook(this.deps.library, ref);
   }
 
-  async gather(book: BookProgress): Promise<MaterialItem[]> {
+  resolveChapter(
+    book: BookProgress,
+    query: string,
+  ): BookProgress['chapters'][number] {
+    const trimmed = query.trim();
+    const lower = trimmed.toLowerCase();
+    const num = /^\d+$/.test(trimmed) ? Number(trimmed) : null;
+    const exact = book.chapters.find(
+      (c, i) =>
+        c.path === trimmed ||
+        c.title.toLowerCase() === lower ||
+        (num !== null && i + 1 === num),
+    );
+    if (exact) return exact;
+    const matches = book.chapters.filter(
+      (c) =>
+        c.title.toLowerCase().includes(lower) ||
+        c.path.toLowerCase().includes(lower),
+    );
+    if (matches.length === 1) return matches[0]!;
+    if (matches.length > 1) {
+      throw new NotFoundError(
+        `Multiple chapters in "${book.title}" match "${trimmed}": ${matches.map((m) => m.title).join(', ')}`,
+      );
+    }
+    throw new NotFoundError(
+      `No chapter in "${book.title}" matches "${trimmed}"; chapters: ${book.chapters.map((c) => c.title).join(', ')}`,
+    );
+  }
+
+  async gather(
+    book: BookProgress,
+    chapterQuery?: string,
+  ): Promise<MaterialItem[]> {
+    return (await this.gatherReport(book, chapterQuery)).items;
+  }
+
+  async gatherReport(
+    book: BookProgress,
+    chapterQuery?: string,
+  ): Promise<GatherReport> {
+    const scopedChapter = chapterQuery
+      ? this.resolveChapter(book, chapterQuery)
+      : null;
+    const chapters = scopedChapter
+      ? [scopedChapter]
+      : book.chapters.filter((c) => c.state !== 'untouched');
+
+    const quotedQuotes: string[] = [];
+    for (const conceptPath of book.concepts ?? []) {
+      try {
+        const note = await this.deps.notes.readNote(conceptPath);
+        for (const p of note.concept?.passages ?? []) {
+          const q = fold(p.quote);
+          if (q) quotedQuotes.push(q);
+        }
+      } catch {
+        continue;
+      }
+    }
+    const isAlreadyQuoted = (quote: string): boolean => {
+      const f = fold(quote);
+      return (
+        !!f &&
+        quotedQuotes.some((q) => q === f || q.includes(f) || f.includes(q))
+      );
+    };
+
     const read = new Map<string, Promise<NoteDetails>>();
     const chapter = (path: string) => {
       if (!read.has(path)) read.set(path, this.deps.notes.readNote(path));
       return read.get(path)!;
     };
     const items: Item[] = [];
-    for (const c of book.chapters.filter((c) => c.state !== 'untouched')) {
-      for (const mark of extractMarks((await chapter(c.path)).body))
-        items.push({ ...mark, note: c.path, chapter: c.title });
-    }
-    for (const path of book.notes) {
-      const note = await this.deps.notes.readNote(path);
-      for (const { source, ...item } of extractNoteItems(note.body)) {
-        const own = { note: path, chapter: note.title };
-        if (item.kind !== 'highlight' && item.kind !== 'bold') {
-          items.push({ ...item, ...own });
-          continue;
+    const skippedMarks: SkippedMarkItem[] = [];
+    let alreadyQuoted = 0;
+
+    for (const c of chapters) {
+      const body = (await chapter(c.path)).body;
+      for (const mark of extractMarks(body)) {
+        if (mark.kind === 'summary') {
+          items.push({ ...mark, note: c.path, chapter: c.title });
         }
-        const quote = item.within ?? item.text;
-        const found = quotable(quote)
-          ? await this.locate(quote, book, chapter, source)
-          : null;
-        items.push(
-          found
-            ? {
-                ...item,
-                page: found.page ?? item.page,
-                note: found.path,
-                chapter: found.title,
-              }
-            : { kind: 'note', text: item.text, page: item.page, ...own },
-        );
       }
     }
-    return unique(items).map((item, i) => ({ ...item, id: i + 1 }));
+
+    if (this.deps.library.markedPassages) {
+      const allowed = new Set(chapters.map((c) => c.path));
+      const target = scopedChapter ? scopedChapter.path : book.folder;
+      const report = await this.deps.library.markedPassages(target);
+      skippedMarks.push(...report.skipped.filter((s) => allowed.has(s.note)));
+      for (const p of report.passages) {
+        if (!allowed.has(p.note)) continue;
+        if (isAlreadyQuoted(p.quote)) {
+          alreadyQuoted++;
+          continue;
+        }
+        const primary =
+          p.marked.find((m) => m.mark === p.depth)?.text ??
+          p.marked[0]?.text ??
+          p.quote;
+        items.push({
+          kind: p.depth,
+          text: primary,
+          within: p.quote,
+          note: p.note,
+          chapter: p.chapter,
+          page: p.page,
+        });
+      }
+    } else {
+      for (const c of chapters) {
+        for (const mark of extractMarks((await chapter(c.path)).body)) {
+          if (mark.kind === 'summary') continue;
+          const quote = mark.within ?? mark.text;
+          if (isAlreadyQuoted(quote)) {
+            alreadyQuoted++;
+            continue;
+          }
+          items.push({ ...mark, note: c.path, chapter: c.title });
+        }
+      }
+    }
+
+    if (!scopedChapter) {
+      for (const path of book.notes) {
+        const note = await this.deps.notes.readNote(path);
+        for (const { source, ...item } of extractNoteItems(note.body)) {
+          const own = { note: path, chapter: note.title };
+          if (item.kind !== 'highlight' && item.kind !== 'bold') {
+            items.push({ ...item, ...own });
+            continue;
+          }
+          const quote = item.within ?? item.text;
+          const found = quotable(quote)
+            ? await this.locate(quote, book, chapter, source)
+            : null;
+          items.push(
+            found
+              ? {
+                  ...item,
+                  page: found.page ?? item.page,
+                  note: found.path,
+                  chapter: found.title,
+                }
+              : { kind: 'note', text: item.text, page: item.page, ...own },
+          );
+        }
+      }
+    }
+    return {
+      items: unique(items).map((item, i) => ({ ...item, id: i + 1 })),
+      skippedMarks,
+      alreadyQuoted,
+    };
   }
 
   private async locate(
@@ -270,5 +398,22 @@ export class Synthesizing {
 
   async create(draft: ConceptDraft): Promise<ConceptCheck> {
     return this.deps.library.createConcept(conceptDraft(draft), true);
+  }
+
+  async previewExtend(input: ExtendConceptInput): Promise<ExtendConceptCheck> {
+    if (!this.deps.library.extendConcept) {
+      throw new NotFoundError('extend_concept is not available on this vault');
+    }
+    return this.deps.library.extendConcept(input, false);
+  }
+
+  async extend(
+    input: ExtendConceptInput,
+    versions: Record<string, string>,
+  ): Promise<ExtendConceptCheck> {
+    if (!this.deps.library.extendConcept) {
+      throw new NotFoundError('extend_concept is not available on this vault');
+    }
+    return this.deps.library.extendConcept(input, true, versions);
   }
 }

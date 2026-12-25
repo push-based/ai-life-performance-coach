@@ -146,7 +146,7 @@ describe('coach synthesize', () => {
     expect(text).toContain('Why bold before you highlight?');
     expect(text).toContain('found');
     expect(text).toContain(
-      '1 concept note(s) written. Next: group them with coach group "Building a Second Brain", or spar them with coach spar.',
+      '1 concept note(s) written. Next: group them with coach source group "Building a Second Brain", or spar them with coach exam spar.',
     );
   });
 
@@ -179,5 +179,91 @@ describe('coach synthesize', () => {
     await synthesize(coachWith(created, []), term, []);
     expect(created).toEqual([]);
     expect(term.text()).toContain('No concept note written.');
+  });
+
+  it('supports chapter scoping, displays warnings/skipped/already-quoted diagnostics, and offers extend_concept on collision', async () => {
+    const extended: unknown[] = [];
+    const gatheredWith: (string | undefined)[] = [];
+    const synthesizing = {
+      books: async () => [BOOK],
+      book: async () => BOOK,
+      gatherReport: async (_b: BookProgress, ch?: string) => {
+        gatheredWith.push(ch);
+        return {
+          items: IDEA.items,
+          skippedMarks: [
+            {
+              note: CH5,
+              chapter: 'Distill',
+              page: 98,
+              quote: 'Short.',
+              reason: 'the quote is shorter than 12 characters',
+            },
+          ],
+          alreadyQuoted: 2,
+        };
+      },
+      ideas: async () => [IDEA],
+      questions: async () => [],
+      assertions: async () => ['Each layer is smaller.'],
+      buzzwords: async () => ['layers'],
+      passages: async () => [
+        {
+          note: CH5,
+          quote: 'highlight the best of what is bolded',
+          pages: '98',
+        },
+      ],
+      draft: conceptDraft,
+      preview: async (draft: ConceptDraft) => ({
+        path: `3.Resources/Concepts/${draft.title}.md`,
+        collisions: [`3.Resources/Concepts/${draft.title}.md`],
+        warnings: ['forbidden_buzzwords is empty'],
+        passages: draft.passages.map((p) => ({
+          ...p,
+          pages: p.pages ?? null,
+          found: true,
+          problem: null,
+        })),
+        executed: false,
+      }),
+      previewExtend: async (input: unknown) => ({
+        path: '3.Resources/Concepts/Layers.md',
+        warnings: ['new assertions change past sessions'],
+        climbs: [],
+        versions: { '3.Resources/Concepts/Layers.md': 'v1' },
+        executed: false,
+      }),
+      extend: async (input: unknown, versions: Record<string, string>) => {
+        extended.push({ input, versions });
+        return {
+          path: '3.Resources/Concepts/Layers.md',
+          warnings: [],
+          climbs: [],
+          versions,
+          executed: true,
+        };
+      },
+    } as unknown as Synthesizing;
+    const coach = { synthesizing: () => synthesizing } as unknown as Coach;
+    const term = new ScriptedTerminal([
+      '1',
+      '',
+      'My summary.',
+      '',
+      '',
+      '',
+      '',
+      'y',
+      'y',
+    ]);
+    await synthesize(coach, term, ['Building a Second Brain', 'Distill']);
+    expect(gatheredWith).toEqual(['Distill']);
+    expect(extended).toHaveLength(1);
+    const text = term.text();
+    expect(text).toContain('Skipped mark (Distill p. 98)');
+    expect(text).toContain('Filtered 2 already-quoted passage(s).');
+    expect(text).toContain('warning: forbidden_buzzwords is empty');
+    expect(text).toContain('Extended: 3.Resources/Concepts/Layers.md');
   });
 });

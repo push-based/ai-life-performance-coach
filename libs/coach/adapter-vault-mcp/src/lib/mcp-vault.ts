@@ -142,9 +142,21 @@ export class McpVault
     return this.library.findPassages(...args);
   }
 
+  markedPassages(
+    ...args: Parameters<NonNullable<Library['markedPassages']>>
+  ): ReturnType<NonNullable<Library['markedPassages']>> {
+    return this.library.markedPassages(...args);
+  }
+
   createConcept(
     ...args: Parameters<Library['createConcept']>
   ): ReturnType<Library['createConcept']> {
     return this.library.createConcept(...args);
+  }
+
+  extendConcept(
+    ...args: Parameters<NonNullable<Library['extendConcept']>>
+  ): ReturnType<NonNullable<Library['extendConcept']>> {
+    return this.library.extendConcept(...args);
   }
 }

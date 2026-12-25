@@ -17,6 +17,7 @@ tools:
   - list_raw
   - convert_raw
   - reading_progress
+  - check_reading_integrity
   - mark_read
   - write_summary
   - find_passages
@@ -25,6 +26,7 @@ tools:
   - extend_concept
   - add_reading_notes
   - write_structure
+  - list_topics
 ---
 
 You are the dedicated source intake, raw-note processing, and distillation agent for ai-coach.

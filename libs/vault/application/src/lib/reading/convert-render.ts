@@ -308,7 +308,7 @@ export function renderIndex(
     '',
     `# ${book.title}`,
     '',
-    `Converted from [[${book.pdfPath}]] by docs-mcp. The text is in the chapter notes below, the reference concept notes quote and are checked against. A link to a page of the PDF, such as [[${book.pdfPath}#page=12]], resolves to the chapter holding that page.`,
+    `Converted from [[${book.pdfPath}]] by ai-coach. The text is in the chapter notes below, the reference concept notes quote and are checked against. A link to a page of the PDF, such as [[${book.pdfPath}#page=12]], resolves to the chapter holding that page.`,
   ];
   let part: string | null | undefined;
   plan.units.forEach((u, i) => {
