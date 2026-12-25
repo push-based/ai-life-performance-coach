@@ -15,6 +15,7 @@ import {
   findPersonalPathLeaks,
   findSkillToolViolations,
   loadAgentDefinitions,
+  parseAgentDefinition,
   syncAgentFiles,
 } from './agents.js';
 import { TOOL_PROFILES } from './profiles.js';
@@ -35,11 +36,15 @@ describe('dedicated harness agents', () => {
   it('loads valid agent definitions from .agents/definitions/', () => {
     const defs = loadAgentDefinitions(REPO_ROOT);
     expect(defs.map((d) => d.name)).toEqual([
+      'builder',
       'exam',
       'learn',
       'organize-projects',
+      'planner',
       'planning',
+      'product-designer',
       'progress',
+      'reviewer',
       'source',
       'teach',
       'writing',
@@ -293,6 +298,7 @@ describe('dedicated harness agents', () => {
       const violations = findSkillToolViolations(
         scratch,
         {
+          kind: 'product',
           name: 'planning',
           description: 'Plan vault.',
           mcpServer: 'life-vault',
@@ -306,5 +312,92 @@ describe('dedicated harness agents', () => {
     } finally {
       rmSync(scratch, { recursive: true, force: true });
     }
+  });
+
+  it('generates contributor agents without life-vault access and with scoped tools', () => {
+    const defs = loadAgentDefinitions(REPO_ROOT);
+    const contributors = defs.filter((d) => d.kind === 'contributor');
+    expect(contributors.map((d) => d.name)).toEqual([
+      'builder',
+      'planner',
+      'product-designer',
+      'reviewer',
+    ]);
+
+    for (const def of contributors) {
+      for (const file of expectedHarnessFiles(def)) {
+        expect(file.content).not.toContain('mcp__life-vault__');
+        expect(file.content).not.toContain('  - life-vault');
+        expect(findPersonalPathLeaks(file.content)).toEqual([]);
+      }
+    }
+
+    const reviewer = contributors.find((d) => d.name === 'reviewer');
+    expect(reviewer).toBeDefined();
+    if (reviewer) {
+      const files = expectedHarnessFiles(reviewer);
+      const agy = files.find(
+        (f) => f.relativePath === '.agents/agents/reviewer.md',
+      );
+      const claude = files.find(
+        (f) => f.relativePath === '.claude/agents/reviewer.md',
+      );
+      expect(agy?.content).toContain('  - read_file');
+      expect(agy?.content).toContain('  - run_command');
+      expect(agy?.content).not.toContain('  - write_file');
+      expect(agy?.content).not.toContain('  - edit_file');
+      expect(claude?.content).toContain('  - Read');
+      expect(claude?.content).toContain('  - Bash');
+      expect(claude?.content).not.toContain('  - Write');
+      expect(claude?.content).not.toContain('  - Edit');
+    }
+
+    const designer = contributors.find((d) => d.name === 'product-designer');
+    expect(designer).toBeDefined();
+    if (designer) {
+      const files = expectedHarnessFiles(designer);
+      const agy = files.find(
+        (f) => f.relativePath === '.agents/agents/product-designer.md',
+      );
+      const claude = files.find(
+        (f) => f.relativePath === '.claude/agents/product-designer.md',
+      );
+      expect(agy?.content).toContain('  - ui-design-research');
+      expect(agy?.content).toContain('  - ui-audit');
+      expect(agy?.content).toContain('  - read_file');
+      expect(agy?.content).toContain('  - search_web');
+      expect(agy?.content).not.toContain('  - call_mcp_tool');
+      expect(claude?.content).toContain('  - chrome-devtools-mcp');
+      expect(claude?.content).toContain(
+        '  - mcp__chrome-devtools-mcp__take_screenshot',
+      );
+      expect(claude?.content).toContain('  - Bash');
+    }
+  });
+
+  it('rejects invalid contributor agent definitions and life-vault bindings', () => {
+    const base = {
+      kind: 'contributor',
+      name: 'custom-contrib',
+      description: 'Contributor agent.',
+      workspaceTools: ['read'],
+      skills: ['frame'],
+      instructions: ['Work on repo only.'],
+    };
+
+    expect(() =>
+      parseAgentDefinition({ ...base, profile: 'planning' }),
+    ).toThrow(/must not declare "mcpServer" or "profile"/);
+
+    expect(() =>
+      parseAgentDefinition({
+        ...base,
+        extraMcpServers: [{ name: 'life-vault', tools: ['read_note'] }],
+      }),
+    ).toThrow(/must not bind the "life-vault" MCP server/);
+
+    expect(() =>
+      parseAgentDefinition({ ...base, workspaceTools: ['invalid-tool'] }),
+    ).toThrow(/unknown workspace tool "invalid-tool"/);
   });
 });
