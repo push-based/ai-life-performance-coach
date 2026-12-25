@@ -22,6 +22,7 @@ export interface BookProgress {
     title: string;
     summary: boolean;
     state: ChapterState;
+    concepts?: string[];
   }[];
 }
 
@@ -35,6 +36,7 @@ export interface PassageHit {
 export interface ConceptCheck {
   path: string | null;
   collisions: string[];
+  warnings?: string[];
   passages: {
     note: string;
     quote: string;
@@ -42,6 +44,43 @@ export interface ConceptCheck {
     found: boolean;
     problem: string | null;
   }[];
+  executed: boolean;
+}
+
+export interface MarkedPassageItem {
+  note: string;
+  chapter: string;
+  page: number;
+  quote: string;
+  depth: 'bold' | 'highlight';
+  marked: { mark: 'bold' | 'highlight'; text: string }[];
+}
+
+export interface SkippedMarkItem {
+  note: string;
+  chapter: string;
+  page: number;
+  quote: string;
+  reason: string;
+}
+
+export interface MarkedPassagesCheck {
+  passages: MarkedPassageItem[];
+  skipped: SkippedMarkItem[];
+}
+
+export interface ExtendConceptInput {
+  note: string;
+  passages?: { note: string; quote: string; pages?: string }[];
+  fromNotes?: string[];
+  coreAssertions?: string[];
+}
+
+export interface ExtendConceptCheck {
+  path: string | null;
+  warnings: string[];
+  climbs: string[];
+  versions: Record<string, string>;
   executed: boolean;
 }
 
@@ -153,7 +192,16 @@ export interface Library {
     query: string,
     options: { within?: string; limit?: number },
   ): Promise<PassageHit[]>;
+  markedPassages?(
+    target: string,
+    depth?: 'bold' | 'highlight',
+  ): Promise<MarkedPassagesCheck>;
   createConcept(draft: ConceptDraft, execute: boolean): Promise<ConceptCheck>;
+  extendConcept?(
+    input: ExtendConceptInput,
+    execute: boolean,
+    versions?: Record<string, string>,
+  ): Promise<ExtendConceptCheck>;
 }
 
 export interface IdeaProposal {

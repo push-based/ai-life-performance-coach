@@ -156,6 +156,28 @@ describe('marked passages', () => {
         'Nothing marked on this page at all, which is a long enough line to set the width.',
     });
   });
+
+  it('does not split sentences on common abbreviations and reports skipped unlocatable marks', async () => {
+    const CH3 = `${WORK}/chapters/09 Abbreviations.md`;
+    put(
+      CH3,
+      chapter('Chapter 9: Abbreviations', 110, [
+        'As **Dr. Smith** noted in Fig. 2, e.g. this entire sentence stays intact.\n**Too short.**',
+      ]),
+    );
+    const report = (await vault.markedPassagesReport(CH3))!;
+    expect(report.passages).toHaveLength(1);
+    expect(report.passages[0]?.quote).toBe(
+      'As Dr. Smith noted in Fig. 2, e.g. this entire sentence stays intact.',
+    );
+    expect(report.skipped).toHaveLength(1);
+    expect(report.skipped[0]).toMatchObject({
+      note: CH3,
+      page: 110,
+      quote: 'Too short.',
+    });
+    expect(report.skipped[0]?.reason).toContain('shorter than');
+  });
 });
 
 describe('concept warnings', () => {

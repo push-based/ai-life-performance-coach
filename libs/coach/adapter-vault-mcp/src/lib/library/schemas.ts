@@ -22,6 +22,7 @@ export const ReadingProgressResult = z.array(
           title: z.string(),
           summary: z.boolean(),
           state: z.enum(['untouched', 'in_progress', 'complete']),
+          concepts: z.array(z.string()).optional().default([]),
         }),
       )
       .optional()
@@ -47,6 +48,7 @@ export type FindPassagesResult = z.infer<typeof FindPassagesResult>;
 export const CreateConceptResult = z.object({
   path: z.string().nullable(),
   errors: z.array(z.string()),
+  warnings: z.array(z.string()).optional().default([]),
   collisions: z.array(z.string()),
   passages: z.array(
     z.object({
@@ -61,6 +63,42 @@ export const CreateConceptResult = z.object({
 });
 
 export type CreateConceptResult = z.infer<typeof CreateConceptResult>;
+
+export const MarkedPassagesResult = z.object({
+  passages: z.array(
+    z.object({
+      note: z.string(),
+      chapter: z.string(),
+      page: z.number(),
+      quote: z.string(),
+      depth: z.enum(['bold', 'highlight']),
+      marked: z.array(
+        z.object({
+          mark: z.enum(['bold', 'highlight']),
+          text: z.string(),
+        }),
+      ),
+    }),
+  ),
+  skipped: z
+    .array(
+      z.object({
+        note: z.string(),
+        chapter: z.string(),
+        page: z.number(),
+        quote: z.string(),
+        reason: z.string(),
+      }),
+    )
+    .optional()
+    .default([]),
+});
+
+export type MarkedPassagesResult = z.infer<typeof MarkedPassagesResult>;
+
+export const ExtendConceptResult = WriteStructureResult;
+
+export type ExtendConceptResult = z.infer<typeof ExtendConceptResult>;
 
 export const ReadingNotesResult = WriteStructureResult.extend({
   entries: z

@@ -148,6 +148,8 @@ function showCheck(
   }
   if (draft.fromNotes.length)
     term.print(paint('dim', `  from: ${draft.fromNotes.join(', ')}`));
+  for (const w of check.warnings ?? [])
+    term.print(paint('yellow', `  warning: ${w}`));
   for (const c of check.collisions)
     term.print(paint('red', `  collision: ${c}`));
 }
@@ -228,6 +230,38 @@ async function synthesizeIdea(
     const check = await synthesizing.preview(draft);
     showCheck(term, draft, check);
     if (check.collisions.length) {
+      const existing = check.collisions[0]!;
+      if (
+        typeof synthesizing.previewExtend === 'function' &&
+        (await confirm(
+          term,
+          `Extend existing concept ${existing} with these passages and assertions instead?`,
+        ))
+      ) {
+        const extendInput = {
+          note: existing,
+          passages: draft.passages,
+          fromNotes: draft.fromNotes,
+          coreAssertions: draft.assertions,
+        };
+        const extPreview = await synthesizing.previewExtend(extendInput);
+        for (const w of extPreview.warnings)
+          term.print(paint('yellow', `  warning: ${w}`));
+        if (!(await confirm(term, `Apply extension to ${existing}?`))) {
+          term.print('Nothing written.');
+          return false;
+        }
+        const extDone = await synthesizing.extend(
+          extendInput,
+          extPreview.versions,
+        );
+        term.print(
+          extDone.executed
+            ? paint('green', `Extended: ${extDone.path ?? existing}`)
+            : paint('red', 'Not extended.'),
+        );
+        return extDone.executed;
+      }
       term.print(
         paint('red', 'A note with that title exists; nothing was written.'),
       );
@@ -259,14 +293,49 @@ export async function synthesize(
   args: string[],
 ): Promise<void> {
   const synthesizing = coach.synthesizing();
-  const book = args.length
-    ? await synthesizing.book(args.join(' '))
-    : await chooseBook(synthesizing, term);
+  let book: BookProgress | null;
+  let chapterQuery: string | undefined;
+  if (!args.length) {
+    book = await chooseBook(synthesizing, term);
+  } else if (args.length === 1) {
+    book = await synthesizing.book(args[0]!);
+  } else {
+    try {
+      book = await synthesizing.book(args[0]!);
+      chapterQuery = args.slice(1).join(' ');
+    } catch {
+      book = await synthesizing.book(args.join(' '));
+    }
+  }
   if (!book) return;
-  const material = await synthesizing.gather(book);
+  const report =
+    typeof synthesizing.gatherReport === 'function'
+      ? await synthesizing.gatherReport(book, chapterQuery)
+      : {
+          items: await synthesizing.gather(book, chapterQuery),
+          skippedMarks: [],
+          alreadyQuoted: 0,
+        };
+  for (const s of report.skippedMarks) {
+    term.print(
+      paint(
+        'yellow',
+        `Skipped mark (${s.chapter} p. ${s.page}): "${s.quote}" — ${s.reason}`,
+      ),
+    );
+  }
+  if (report.alreadyQuoted > 0) {
+    term.print(
+      paint(
+        'dim',
+        `Filtered ${report.alreadyQuoted} already-quoted passage(s).`,
+      ),
+    );
+  }
+  const material = report.items;
   if (!material.length) {
     term.print(
-      `Nothing marked in ${book.title} yet: read a chapter with coach read, or bold and highlight passages in Obsidian, then come back.`,
+      `Nothing marked in ${book.title} yet: read, bold, and highlight passages in Obsidian or coach vault view, then come back.`,
     );
     return;
   }
@@ -294,7 +363,7 @@ export async function synthesize(
   }
   term.print(
     written
-      ? `${written} concept note(s) written. Next: group them with coach group ${JSON.stringify(book.title)}, or spar them with coach spar.`
+      ? `${written} concept note(s) written. Next: group them with coach source group ${JSON.stringify(book.title)}, or spar them with coach exam spar.`
       : 'No concept note written.',
   );
 }

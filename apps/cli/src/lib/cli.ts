@@ -50,6 +50,9 @@ export interface CommandOptions {
   criteria?: string;
   includeVaultContext?: boolean;
   json?: boolean;
+  author?: string;
+  title?: string;
+  maxChars?: number;
 }
 
 export interface CliDeps extends AdapterOverrides {
@@ -146,7 +149,8 @@ export const DOMAINS: readonly DomainSpec[] = [
       {
         name: 'ingest',
         domain: 'source',
-        usage: 'coach source ingest [file]',
+        usage:
+          'coach source ingest [file] [--author <name>] [--title <title>] [--max-chars <n>]',
         summary:
           'convert a raw PDF or EPUB under 3.Resources/0.Raw into chapter Markdown notes',
         run: ingest,
@@ -154,7 +158,7 @@ export const DOMAINS: readonly DomainSpec[] = [
       {
         name: 'synthesize',
         domain: 'source',
-        usage: 'coach source synthesize [book]',
+        usage: 'coach source synthesize [book] [chapter]',
         summary:
           'turn your marks and reading notes on a book into concept notes',
         run: synthesize,
@@ -506,6 +510,9 @@ export async function run(argv: string[], deps: CliDeps): Promise<number> {
         context: { type: 'boolean' },
         'no-context': { type: 'boolean' },
         json: { type: 'boolean' },
+        author: { type: 'string' },
+        title: { type: 'string' },
+        'max-chars': { type: 'string' },
         help: { type: 'boolean', short: 'h' },
       },
     });
@@ -586,6 +593,16 @@ export async function run(argv: string[], deps: CliDeps): Promise<number> {
       ? true
       : undefined;
 
+  let maxChars: number | undefined;
+  if (parsed.values['max-chars'] !== undefined) {
+    const n = Number(parsed.values['max-chars']);
+    if (!Number.isInteger(n) || n < 1000) {
+      term.print('--max-chars must be an integer >= 1000');
+      return 2;
+    }
+    maxChars = n;
+  }
+
   let coach: Coach | undefined;
   try {
     const config = loadConfig({
@@ -605,6 +622,9 @@ export async function run(argv: string[], deps: CliDeps): Promise<number> {
       criteria: parsed.values.criteria,
       includeVaultContext,
       json: parsed.values.json,
+      author: parsed.values.author,
+      title: parsed.values.title,
+      maxChars,
     });
     return 0;
   } catch (err) {

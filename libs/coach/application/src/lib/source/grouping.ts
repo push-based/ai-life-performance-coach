@@ -134,7 +134,7 @@ export class Grouping {
     }));
     if (concepts.length < 2)
       throw new StructureError(
-        `${progress.title} has ${concepts.length} concept note(s): grouping needs at least two. Make them with coach synthesize`,
+        `${progress.title} has ${concepts.length} concept note(s): grouping needs at least two. Make them with coach source synthesize`,
       );
     return new GroupSession(this.deps, progress.title, concepts);
   }

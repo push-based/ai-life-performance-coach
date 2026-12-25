@@ -1,4 +1,9 @@
-import type { ConvertSourceResult, RawSource } from '@ai-coach/application';
+import type {
+  ConvertSourceInput,
+  ConvertSourceResult,
+  RawSource,
+} from '@ai-coach/application';
+import type { CommandOptions } from '../../cli.js';
 import type { Coach } from '../../composition.js';
 import {
   confirm,
@@ -60,10 +65,11 @@ export async function ingest(
   coach: Coach,
   term: Terminal,
   args: string[],
+  options: CommandOptions = {},
 ): Promise<void> {
   if (args.length > 1) {
     throw new UsageError(
-      'coach source ingest [file]: pass one vault-relative path or book name (quote spaces)',
+      'coach source ingest [file] [--author <name>] [--title <title>] [--max-chars <n>]: pass one vault-relative path or book name (quote spaces)',
     );
   }
   const ingesting = coach.ingesting();
@@ -82,7 +88,41 @@ export async function ingest(
     return;
   }
 
-  const preview = await ingesting.preview({ path: target.path });
+  let input: ConvertSourceInput = {
+    path: target.path,
+    ...(options.author ? { author: options.author } : {}),
+    ...(options.title ? { title: options.title } : {}),
+    ...(options.maxChars !== undefined ? { maxChars: options.maxChars } : {}),
+  };
+
+  let preview = await ingesting.preview(input);
+  for (let attempt = 0; attempt < 2 && preview.errors.length; attempt++) {
+    const needsAuthor =
+      !input.author &&
+      preview.errors.some((e) => /names no author in its metadata/i.test(e));
+    const needsTitle =
+      !input.title &&
+      preview.errors.some((e) => /gives no usable title/i.test(e));
+    if (!needsAuthor && !needsTitle) break;
+    if (needsAuthor) {
+      const answer = await term.ask('Author (missing from metadata): ');
+      if (!answer?.trim()) {
+        term.print('Nothing was written.');
+        return;
+      }
+      input = { ...input, author: answer.trim() };
+    }
+    if (needsTitle) {
+      const answer = await term.ask('Title (missing from metadata): ');
+      if (!answer?.trim()) {
+        term.print('Nothing was written.');
+        return;
+      }
+      input = { ...input, title: answer.trim() };
+    }
+    preview = await ingesting.preview(input);
+  }
+
   if (preview.errors.length) {
     for (const err of preview.errors) term.print(paint('red', err));
     return;
@@ -103,7 +143,7 @@ export async function ingest(
     return;
   }
 
-  const done = await ingesting.execute({ path: target.path });
+  const done = await ingesting.execute(input);
   if (!done.executed) {
     for (const err of done.errors) term.print(paint('red', err));
     term.print('Nothing was written.');

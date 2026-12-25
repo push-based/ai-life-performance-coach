@@ -1,10 +1,11 @@
 import { posix } from '@ai-coach/util-path';
 import {
-  callout,
   chapterProgress,
   declaresKey,
   insertKey,
   READ_KEY,
+  setChapterSummary,
+  setPageSummary,
   type VaultNote,
   VaultTree,
 } from '@ai-coach/vault-domain';
@@ -77,36 +78,35 @@ export function planSummary(
   if (!text.trim()) return fail('the summary is empty');
   const content = tree.text(path);
   const eol = content.includes('\r\n') ? '\r\n' : '\n';
-  const block = callout(text).split('\n').join(eol);
   const progress = chapterProgress(note);
   if (page === undefined) {
-    if (progress.summary)
-      return fail(`${path} already has a chapter summary; edit it in Obsidian`);
-    const first = content.search(/^## Page \d+[ \t]*\r?$/m);
-    if (first < 0) return fail(`${path} has no page headings`);
+    const res = setChapterSummary(content, text);
+    if (!res.ok) return fail(res.error);
+    const next =
+      eol === '\r\n' ? res.content.replace(/\r?\n/g, '\r\n') : res.content;
     return {
       path,
       errors: [],
-      change: `add the chapter summary to ${path}`,
-      content: `${content.slice(0, first)}${block}${eol}${eol}${content.slice(first)}`,
+      change: progress.summary
+        ? `update the chapter summary in ${path}`
+        : `add the chapter summary to ${path}`,
+      content: next,
       before: content,
     };
   }
   const at = progress.pages.find((p) => p.page === page);
   if (!at) return fail(`${path} has no page ${page}`);
-  if (at.summary)
-    return fail(
-      `page ${page} of ${path} already has a summary; edit it in Obsidian`,
-    );
-  const heading = new RegExp(`^## Page ${page}[ \\t]*\\r?$`, 'm').exec(
-    content,
-  )!;
-  const end = heading.index + heading[0].length;
+  const res = setPageSummary(content, page, text);
+  if (!res.ok) return fail(res.error);
+  const next =
+    eol === '\r\n' ? res.content.replace(/\r?\n/g, '\r\n') : res.content;
   return {
     path,
     errors: [],
-    change: `add a summary to page ${page} of ${path}`,
-    content: `${content.slice(0, end)}${eol}${eol}${block}${content.slice(end)}`,
+    change: at.summary
+      ? `update the summary on page ${page} of ${path}`
+      : `add a summary to page ${page} of ${path}`,
+    content: next,
     before: content,
   };
 }

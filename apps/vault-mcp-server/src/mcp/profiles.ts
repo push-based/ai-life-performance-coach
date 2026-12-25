@@ -48,6 +48,7 @@ export const TOOL_PROFILES = {
     'list_raw',
     'convert_raw',
     'reading_progress',
+    'check_reading_integrity',
     'mark_read',
     'write_summary',
     'find_passages',
@@ -56,6 +57,7 @@ export const TOOL_PROFILES = {
     'extend_concept',
     'add_reading_notes',
     'write_structure',
+    'list_topics',
   ],
   progress: [
     'list_notes',
@@ -107,6 +109,7 @@ export const TOOL_PROFILES = {
     'list_raw',
     'convert_raw',
     'reading_progress',
+    'check_reading_integrity',
     'mark_read',
     'write_summary',
     'find_passages',

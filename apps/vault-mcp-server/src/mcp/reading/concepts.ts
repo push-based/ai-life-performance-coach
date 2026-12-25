@@ -72,16 +72,18 @@ export function markedPassagesTool(vault: Vault): ToolDef {
         ),
     },
     handler: async (args) => {
-      const passages = await vault.markedPassages(args.note);
-      if (!passages)
+      const report = await vault.markedPassagesReport(args.note);
+      if (!report)
         return fail(
           `${args.note} is not a chapter note or a converted book's text.md or work folder`,
         );
-      return json(
-        args.depth === 'highlight'
-          ? passages.filter((p) => p.depth === 'highlight')
-          : passages,
-      );
+      return json({
+        passages:
+          args.depth === 'highlight'
+            ? report.passages.filter((p) => p.depth === 'highlight')
+            : report.passages,
+        skipped: report.skipped,
+      });
     },
   });
 }

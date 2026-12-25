@@ -23,7 +23,6 @@ import {
   Grouping,
   Ingesting,
   Judging,
-  Reading,
   Review,
   Sparring,
   Studying,
@@ -58,7 +57,6 @@ export interface Coach {
   elaborating(): Elaborating;
   grouping(): Grouping;
   ingesting(): Ingesting;
-  reading(): Reading;
   teaching(): Teaching;
   deciding(): Deciding;
   close(): Promise<void>;
@@ -186,8 +184,6 @@ export async function composeCoach(
         clock,
       }),
     ingesting: () => new Ingesting({ library: vault }),
-    reading: () =>
-      new Reading({ notes: vault, library: vault, rules: config.sparring }),
     grouping: () =>
       new Grouping({
         notes: vault,

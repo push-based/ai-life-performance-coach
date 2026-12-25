@@ -16,7 +16,7 @@ Turn bolded and highlighted passages, page summaries, and reading notes from a b
    - **New concept** (`create_concept`): title, core claim in the user's own words, and grounding passages from the book.
    - **Extend existing concept** (`extend_concept`): existing note path and the new evidence/angle from this source.
    - **Optional chapter bookkeeping**: `add_reading_notes`, `write_summary`, or `mark_read` if the user wants to record chapter-level notes or mark a chapter read.
-4. **Preview, confirm, execute.** **Ask** the user which concepts to keep, merge, or drop. For each approved write, preview with `execute: false`, show the diff, get confirmation, and execute with `execute: true` and the preview's `versions`.
+4. **Preview, confirm, execute.** **Ask** the user which concepts to keep, merge, or drop. For each approved write, preview with `execute: false`, show the diff and any warnings, get confirmation, and execute with `execute: true` (passing the preview's `versions` for tools that return them, such as `extend_concept` and `add_reading_notes`).
 
 ## Rules
 

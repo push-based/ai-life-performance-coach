@@ -134,4 +134,126 @@ describe('coach source ingest', () => {
     expect(conversions).toHaveLength(0);
     expect(out.join('\n')).toContain('No unconverted PDF or EPUB files found');
   });
+
+  it('forwards --author, --title, and --max-chars options to preview and execute', async () => {
+    const { coach, conversions } = makeCoach([
+      {
+        path: '3.Resources/0.Raw/Books/Book.pdf',
+        kind: 'Books',
+        author: null,
+        work: 'Book',
+        note: null,
+        convertible: true,
+      },
+    ]);
+    const { term } = fakeTerm(['y']);
+
+    await ingest(coach, term, ['Book.pdf'], {
+      author: 'Jane Doe',
+      title: 'Custom Title',
+      maxChars: 15000,
+    });
+
+    expect(conversions).toEqual([
+      {
+        input: {
+          path: '3.Resources/0.Raw/Books/Book.pdf',
+          author: 'Jane Doe',
+          title: 'Custom Title',
+          maxChars: 15000,
+        },
+        execute: false,
+      },
+      {
+        input: {
+          path: '3.Resources/0.Raw/Books/Book.pdf',
+          author: 'Jane Doe',
+          title: 'Custom Title',
+          maxChars: 15000,
+        },
+        execute: true,
+      },
+    ]);
+  });
+
+  it('prompts for author when metadata is missing and retries preview', async () => {
+    const conversions: { input: ConvertSourceInput; execute: boolean }[] = [];
+    const library = {
+      async listRaw(): Promise<RawSource[]> {
+        return [
+          {
+            path: '3.Resources/0.Raw/Books/Scan.pdf',
+            kind: 'Books',
+            author: null,
+            work: 'Scan',
+            note: null,
+            convertible: true,
+          },
+        ];
+      },
+      async convertRaw(
+        input: ConvertSourceInput,
+        execute: boolean,
+      ): Promise<ConvertSourceResult> {
+        conversions.push({ input, execute });
+        if (!input.author) {
+          return {
+            source: input.path,
+            move: null,
+            to: null,
+            chapters: [],
+            assets: [],
+            skipped: [],
+            byPages: false,
+            collisions: [],
+            errors: [
+              '3.Resources/0.Raw/Books/Scan.pdf names no author in its metadata; pass author',
+            ],
+            pages: 5,
+            chars: 4200,
+            executed: false,
+          };
+        }
+        return {
+          source: input.path,
+          move: null,
+          to: '3.Resources/0.Raw/Books/Jane Doe/Scan/text.md',
+          chapters: [
+            {
+              path: '3.Resources/0.Raw/Books/Jane Doe/Scan/chapters/01 Intro.md',
+              title: 'Intro',
+              pages: '1-5',
+              chars: 4200,
+            },
+          ],
+          assets: [],
+          skipped: [],
+          byPages: false,
+          collisions: [],
+          errors: [],
+          pages: 5,
+          chars: 4200,
+          executed: execute,
+        };
+      },
+    } as unknown as Library;
+    const coach = {
+      ingesting: () => new Ingesting({ library }),
+    } as unknown as Coach;
+    const { term } = fakeTerm(['Jane Doe', 'y']);
+
+    await ingest(coach, term, ['Scan.pdf']);
+
+    expect(conversions).toEqual([
+      { input: { path: '3.Resources/0.Raw/Books/Scan.pdf' }, execute: false },
+      {
+        input: { path: '3.Resources/0.Raw/Books/Scan.pdf', author: 'Jane Doe' },
+        execute: false,
+      },
+      {
+        input: { path: '3.Resources/0.Raw/Books/Scan.pdf', author: 'Jane Doe' },
+        execute: true,
+      },
+    ]);
+  });
 });

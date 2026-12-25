@@ -21,6 +21,7 @@ import {
   readingProgressTool,
   markReadTool,
   writeSummaryTool,
+  checkReadingIntegrityTool,
 } from './reading/reading.js';
 import {
   findPassagesTool,
@@ -68,6 +69,7 @@ export function createVaultTools(vault: Vault): ToolDef[] {
     createConceptTool(vault),
     extendConceptTool(vault),
     readingProgressTool(vault),
+    checkReadingIntegrityTool(vault),
     markReadTool(vault),
     writeSummaryTool(vault),
     addReadingNotesTool(vault),

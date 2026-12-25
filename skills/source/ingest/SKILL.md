@@ -12,8 +12,8 @@ Convert raw books (`.pdf`, `.epub`) in `3.Resources/0.Raw/` into markdown chapte
 
 1. **List raw sources.** Call `list_raw` to see which books and articles are already converted and which still need conversion.
 2. **Pick the target.** If the user named a book or file, match it against `list_raw`. If multiple match or none was named, list the unconverted files and **ask** which one to ingest.
-3. **Preview conversion.** Call `convert_raw` with `execute: false` first. Show the book title, chapter count, and target folder (`3.Resources/0.Raw/Books/...`).
-4. **Confirm and execute.** **Ask** the user to confirm. Only after confirmation, call `convert_raw` with `execute: true` and the preview's `versions`.
+3. **Preview conversion.** Call `convert_raw` with `execute: false` first (pass `author`, `title`, or `max_chars` if metadata is missing or you want to override it). Show the book title, chapter count, and target folder (`3.Resources/0.Raw/Books/...`).
+4. **Confirm and execute.** **Ask** the user to confirm. Only after confirmation, call `convert_raw` with `execute: true` and the same parameters.
 5. **Show next step.** Call `reading_progress` on the ingested book to confirm its chapters are ready, and remind the user to read and mark passages in Obsidian or `vault-view` (the browser Focus Reader) before running `synthesize`.
 
 ## Rules

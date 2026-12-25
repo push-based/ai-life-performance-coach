@@ -66,7 +66,7 @@ async function pickBook(coach: Coach, term: Terminal): Promise<string | null> {
   const books = await coach.grouping().books();
   if (!books.length) {
     term.print(
-      'No book has two or more concept notes yet. Make them with coach synthesize.',
+      'No book has two or more concept notes yet. Make them with coach source synthesize.',
     );
     return null;
   }
@@ -139,5 +139,5 @@ export async function group(
   }
   const done = await session.record(plan);
   term.print(paint('green', `Wrote ${done.path}.`));
-  term.print(paint('dim', 'See the climb: coach climb'));
+  term.print(paint('dim', 'See the climb: coach progress'));
 }

@@ -1,9 +1,12 @@
 import type { VaultNote } from '../note/note.js';
-import { conceptOf, fold } from '../reading/passages.js';
+import { chaptersOf, READING_NOTES_TYPE } from '../reading/book-concepts.js';
+import { fold } from '../reading/passages.js';
 import {
   chapterSummaryOf,
   withoutSummaries,
 } from '../reading/reading-progress.js';
+
+export { chaptersOf, READING_NOTES_TYPE };
 
 export const CLIMB_STEPS = [
   'read',
@@ -16,7 +19,6 @@ export const CLIMB_STEPS = [
 ] as const;
 export type ClimbStep = (typeof CLIMB_STEPS)[number];
 
-export const READING_NOTES_TYPE = 'reading-notes';
 export const STRUCTURE_TYPE = 'structure';
 export const GUIDELINE_TYPE = 'guideline';
 
@@ -90,21 +92,6 @@ export function bookOf(raw: VaultNote, notes: VaultNote[]): string | null {
       n.rawAuthor === raw.rawAuthor,
   );
   return index?.title ?? raw.rawWork ?? null;
-}
-
-export function chaptersOf(
-  concept: VaultNote,
-  notes: VaultNote[],
-): VaultNote[] {
-  const c = conceptOf(concept);
-  if (!c) return [];
-  const byPath = new Map(notes.map((n) => [n.path, n]));
-  const out: VaultNote[] = [];
-  for (const p of c.fields.passages) {
-    const raw = byPath.get(p.note);
-    if (raw?.raw && !out.includes(raw)) out.push(raw);
-  }
-  return out;
 }
 
 export function conceptBook(

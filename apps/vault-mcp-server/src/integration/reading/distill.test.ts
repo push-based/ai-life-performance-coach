@@ -261,15 +261,32 @@ describe('write_summary', () => {
     });
   });
 
-  it('never replaces a summary and refuses what is not a chapter page', async () => {
+  it('revises an existing chapter or page summary and refuses what is not a chapter page', async () => {
     await vault.writeSummary(CH2, 'Mine.', undefined, true);
     await vault.writeSummary(CH2, 'Page.', 5, true);
-    expect(
-      (await vault.writeSummary(CH2, 'Again.', undefined, true)).errors,
-    ).toEqual([`${CH2} already has a chapter summary; edit it in Obsidian`]);
-    expect((await vault.writeSummary(CH2, 'Again.', 5, true)).errors).toEqual([
-      `page 5 of ${CH2} already has a summary; edit it in Obsidian`,
-    ]);
+    const updatedCh = await vault.writeSummary(
+      CH2,
+      'Revised.',
+      undefined,
+      true,
+    );
+    expect(updatedCh).toMatchObject({
+      executed: true,
+      errors: [],
+      change: `update the chapter summary in ${CH2}`,
+    });
+    expect(read(CH2)).toContain('> [!summary]\n> Revised.');
+    expect(read(CH2)).not.toContain('> Mine.');
+
+    const updatedPage = await vault.writeSummary(CH2, 'Page v2.', 5, true);
+    expect(updatedPage).toMatchObject({
+      executed: true,
+      errors: [],
+      change: `update the summary on page 5 of ${CH2}`,
+    });
+    expect(read(CH2)).toContain('> [!summary]\n> Page v2.');
+    expect(read(CH2)).not.toContain('> Page.');
+
     expect((await vault.writeSummary(CH2, 'x', 9, true)).errors).toEqual([
       `${CH2} has no page 9`,
     ]);
@@ -279,6 +296,53 @@ describe('write_summary', () => {
     expect(
       (await vault.writeSummary(CH2, '  ', undefined, true)).errors,
     ).toEqual(['the summary is empty']);
+  });
+
+  it('keeps book stage distilling when concepts exist on only one of multiple chapters, exposes per-chapter concepts, and refreshes climb.read on write_summary', async () => {
+    const rn = await vault.addReadingNotes(
+      { chapter: CH1, page: 1, notes: ['Keep only what resonates deeply.'] },
+      true,
+    );
+    expect(rn.executed).toBe(true);
+
+    const created = await vault.createConcept(
+      {
+        title: 'Resonance Filter',
+        summary: 'Save only ideas that strike a chord.',
+        core_assertions: ['Capture only what resonates.'],
+        forbidden_buzzwords: ['resonance'],
+        passages: [],
+        from_notes: [rn.path!],
+      },
+      true,
+    );
+    expect(created.executed).toBe(true);
+
+    const progress = (await vault.readingProgress())[0]!;
+    expect(progress.stage).toBe('distilling');
+    expect(progress.steps.concepts).toEqual([
+      '3.Resources/Concepts/Resonance Filter.md',
+    ]);
+    expect(progress.chapters[0]?.concepts).toEqual([
+      '3.Resources/Concepts/Resonance Filter.md',
+    ]);
+    expect(progress.chapters[1]?.concepts).toEqual([]);
+
+    const summaryRes = await vault.writeSummary(
+      CH1,
+      'Capture only what resonates in your own words.',
+      undefined,
+      true,
+    );
+    expect(summaryRes.executed).toBe(true);
+    expect(summaryRes.climbs).toHaveLength(1);
+    expect(summaryRes.climbs[0]?.path).toBe(
+      '3.Resources/Concepts/Resonance Filter.md',
+    );
+    expect(summaryRes.climbs[0]?.climb.read).toBe('2026-10-24');
+    expect(read('3.Resources/Concepts/Resonance Filter.md')).toContain(
+      'read: "2026-10-24"',
+    );
   });
 });
 

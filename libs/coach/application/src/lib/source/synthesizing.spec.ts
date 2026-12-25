@@ -316,4 +316,72 @@ describe('Synthesizing', () => {
       ['note', 'my own take on packets', READING, null],
     ]);
   });
+
+  it('scopes gatherReport to one chapter and throws NotFoundError on unknown chapter', async () => {
+    const { synthesizing } = setup();
+    const report = await synthesizing.gatherReport(BOOK, 'Express');
+    expect(report.items.map((m) => [m.kind, m.note])).toEqual([['bold', CH6]]);
+    await expect(
+      synthesizing.gatherReport(BOOK, 'Nonexistent'),
+    ).rejects.toThrow(NotFoundError);
+  });
+
+  it('filters already-quoted passages and surfaces skippedMarks in gatherReport', async () => {
+    const { vault, library, synthesizing } = setup();
+    const conceptPath = '3.Resources/Concepts/Discoverability.md';
+    vault.put(conceptPath, 'Summary.', {
+      rawRole: null,
+      concept: {
+        assertions: ['Notes must be discoverable.'],
+        buzzwords: ['discoverability'],
+        passages: [
+          {
+            note: CH5,
+            quote:
+              'Notes need discoverability for the future of every note above all.',
+            pages: '98',
+            found: true,
+          },
+        ],
+        problems: [],
+      },
+    });
+    library.skippedMarks.push({
+      note: CH5,
+      chapter: 'Distill',
+      page: 98,
+      quote: 'Too short.',
+      reason: 'the quote is shorter than 12 characters',
+    });
+    const bookWithConcepts: BookProgress = {
+      ...BOOK,
+      concepts: [conceptPath],
+    };
+    const report = await synthesizing.gatherReport(bookWithConcepts, 'Distill');
+    expect(report.alreadyQuoted).toBe(1);
+    expect(report.skippedMarks).toHaveLength(1);
+    expect(report.items.map((m) => m.text)).not.toContain(
+      'discoverability for the future of every note',
+    );
+  });
+
+  it('previews and executes extend_concept with versions', async () => {
+    const { library, synthesizing } = setup();
+    const input = {
+      note: '3.Resources/Concepts/Layers.md',
+      passages: [
+        {
+          note: CH6,
+          quote: 'Share intermediate packets with others early.',
+          pages: '120',
+        },
+      ],
+      coreAssertions: ['Share small reusable units early.'],
+    };
+    const preview = await synthesizing.previewExtend(input);
+    expect(preview.executed).toBe(false);
+    const done = await synthesizing.extend(input, preview.versions);
+    expect(done.executed).toBe(true);
+    expect(library.extended).toHaveLength(2);
+  });
 });

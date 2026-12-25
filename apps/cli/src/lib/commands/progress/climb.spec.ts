@@ -67,7 +67,7 @@ describe('coach climb', () => {
     expect(term.text()).toBe(
       [
         'Design tokens            ✓ Read  ✓ Group  ✓ Generate  ✓ Elaborate  · Retrieve  · Space  · Teach',
-        `                         next: retrieve · \`coach spar "${TOKENS}"\``,
+        `                         next: retrieve · \`coach exam spar "${TOKENS}"\``,
       ].join('\n'),
     );
   });
@@ -95,7 +95,7 @@ describe('coach climb', () => {
     expect(text).toContain(
       'next: group · Group skipped, Generate skipped, Retrieve skipped',
     );
-    expect(text).toContain(`next: retrieve · \`coach spar "${TOKENS}"\``);
+    expect(text).toContain(`next: retrieve · \`coach exam spar "${TOKENS}"\``);
   });
 
   it('explains why teach is locked, and paints a finished climb', async () => {
@@ -138,13 +138,13 @@ describe('coach climb', () => {
   it('warns when the stored summary disagrees with the evidence', async () => {
     const term = new ScriptedTerminal();
     await climb(coachWith([tokens({ current: false })]), term, []);
-    expect(term.text()).toContain('coach climb --rebuild');
+    expect(term.text()).toContain('coach progress --rebuild');
   });
 
   it('says how to get concept notes when there are none', async () => {
     const term = new ScriptedTerminal();
     await climb(coachWith([]), term, []);
-    expect(term.text()).toContain('coach synthesize');
+    expect(term.text()).toContain('coach source synthesize');
   });
 });
 
@@ -153,7 +153,7 @@ describe('coach climb and the judge', () => {
     const term = new ScriptedTerminal();
     await climb(coachWith([tokens({ waitingForJudge: true })]), term, []);
     expect(term.text()).toContain(
-      `next: retrieve · \`coach spar "${TOKENS}"\` · a round waits for the judge: \`coach judge\``,
+      `next: retrieve · \`coach exam spar "${TOKENS}"\` · a round waits for the judge: \`coach judge\``,
     );
   });
 });
