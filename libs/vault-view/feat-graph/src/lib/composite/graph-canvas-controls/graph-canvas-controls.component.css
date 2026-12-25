@@ -8,6 +8,10 @@
   gap: 8px;
   padding: 5px 10px;
   border-radius: 12px;
+  transition: left 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.layout-toggle.filters-open {
+  left: 408px;
 }
 .layout-label {
   font-size: 11px;
@@ -58,7 +62,8 @@
   color: var(--muted);
 }
 @media (max-width: 960px) {
-  .layout-toggle {
+  .layout-toggle,
+  .layout-toggle.filters-open {
     top: 92px;
     left: 120px;
     right: auto;

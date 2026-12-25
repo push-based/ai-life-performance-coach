@@ -20,6 +20,7 @@ import type { BookConceptLayoutMode } from '@ai-coach/vault-view-util';
 export class GraphCanvasControlsCompositeComponent {
   public readonly statusText = input.required<string>();
   public readonly conceptLayout = input<BookConceptLayoutMode>('side-by-side');
+  public readonly filtersOpen = input<boolean>(false);
 
   public readonly zoomIn = output<void>();
   public readonly zoomOut = output<void>();
