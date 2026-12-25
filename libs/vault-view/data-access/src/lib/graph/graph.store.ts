@@ -1,5 +1,6 @@
 import { inject, Injectable, type Provider } from '@angular/core';
 import type {
+  BookConceptLayoutMode,
   DistillMarkOp,
   GraphBucketKey,
   GraphKindKey,
@@ -40,6 +41,8 @@ export class GraphStore {
   public readonly byId = this.data.byId;
   public readonly chaptersByBook = this.data.chaptersByBook;
   public readonly readersByBook = this.data.readersByBook;
+  public readonly conceptsByBook = this.data.conceptsByBook;
+  public readonly notesByBook = this.data.notesByBook;
   public readonly readChapters = this.data.readChapters;
   public readonly adjacency = this.data.adjacency;
   public readonly books = this.data.books;
@@ -51,6 +54,7 @@ export class GraphStore {
   public readonly selectedId = this.filters.selectedId;
   public readonly query = this.filters.query;
   public readonly filtersOpen = this.filters.filtersOpen;
+  public readonly conceptLayout = this.filters.conceptLayout;
   public readonly hiddenBuckets = this.filters.hiddenBuckets;
   public readonly hiddenKinds = this.filters.hiddenKinds;
   public readonly hiddenPlanLevels = this.filters.hiddenPlanLevels;
@@ -88,6 +92,10 @@ export class GraphStore {
 
   public setQuery(value: string): void {
     this.filters.setQuery(value);
+  }
+
+  public setConceptLayout(mode: BookConceptLayoutMode): void {
+    this.filters.setConceptLayout(mode);
   }
 
   public toggleFilters(): void {
@@ -142,6 +150,10 @@ export class GraphStore {
     untouched: number;
   } {
     return this.data.bookCounts(bookId);
+  }
+
+  public conceptsForChapter(chapterId: string): GraphNodeDto[] {
+    return this.data.conceptsForChapter(chapterId);
   }
 
   public resolveTarget(target: string): GraphNodeDto | null {

@@ -32,20 +32,36 @@
     [label]="stateLabel()"
     [color]="chapterBg()"
   />
-  <div class="cells pages">
-    @for (p of pages(); track p.page) {
-      <button
-        type="button"
-        class="cell"
-        [class.empty]="p.empty"
-        [class.summ]="p.summary"
-        [style.background]="p.empty ? 'transparent' : pageFill(p.mark)"
-        (click)="selectPage.emit(p.page)"
-      >
-        {{ p.page }}
-      </button>
-    }
-  </div>
+  <vault-progress-grid
+    ariaLabel="Chapter pages"
+    [cells]="pageCells()"
+    (selectCell)="onSelectPageCell($event)"
+  />
+</vault-section-card>
+
+<vault-section-card heading="Distilled concepts">
+  @if (conceptItems().length) {
+    <vault-status-pill
+      vaultCardHeaderEnd
+      [label]="conceptItems().length + ''"
+      color="var(--accent)"
+    />
+  }
+  <vault-entity-list
+    [items]="conceptItems()"
+    [emptyText]="emptyConceptsText()"
+    (selectItem)="selectNode.emit($event)"
+  />
+  @if (
+    !conceptItems().length && bookConceptCount() > 0 && parentBook();
+    as parent
+  ) {
+    <div class="fallback-action">
+      <vault-button size="sm" (clicked)="selectNode.emit(parent.id)">
+        View book concepts
+      </vault-button>
+    </div>
+  }
 </vault-section-card>
 
 <vault-section-card>

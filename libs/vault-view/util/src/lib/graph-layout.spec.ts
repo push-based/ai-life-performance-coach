@@ -112,6 +112,55 @@ describe('graph-layout', () => {
     }
   });
 
+  it('places distilled concepts in side-by-side or orbital layout when a book is expanded', () => {
+    const book = makeNode('book.md', { raw: true, rawRole: 'index' });
+    const ch1 = makeNode('ch1.md', {
+      book: 'book.md',
+      raw: true,
+      rawRole: 'chapter',
+    });
+    const c1 = makeNode('c1.md', { concept: true });
+    const c2 = makeNode('c2.md', { concept: true });
+    const home = new Map([
+      ['book.md', { x: 500, y: 500 }],
+      ['c1.md', { x: 520, y: 510 }],
+      ['c2.md', { x: 480, y: 490 }],
+    ]);
+    const chaptersByBook = new Map([['book.md', [ch1]]]);
+    const readersByBook = new Map<string, readonly { id: string }[]>();
+    const conceptsByBook = new Map([['book.md', [c1, c2]]]);
+    const { rx, ry } = chapterRingOf(1);
+
+    const sideBySide = placeBookChaptersAndReaders(
+      [book, ch1, c1, c2],
+      home,
+      chaptersByBook,
+      readersByBook,
+      new Set(['book.md']),
+      conceptsByBook,
+      'side-by-side',
+    );
+    expect(sideBySide.get('c1.md')?.x).toBeCloseTo(500 + rx + 320, 5);
+    expect(sideBySide.get('c2.md')?.x).toBeCloseTo(500 + rx + 320, 5);
+    expect(sideBySide.get('c1.md')?.y).not.toBe(sideBySide.get('c2.md')?.y);
+
+    const orbital = placeBookChaptersAndReaders(
+      [book, ch1, c1, c2],
+      home,
+      chaptersByBook,
+      readersByBook,
+      new Set(['book.md']),
+      conceptsByBook,
+      'orbital',
+    );
+    const p1 = orbital.get('c1.md')!;
+    const dist = Math.hypot(
+      (p1.x - 500) / (rx + 260),
+      (p1.y - 500) / (ry + 150),
+    );
+    expect(dist).toBeCloseTo(1, 5);
+  });
+
   it('computes page ring coordinates around chapter anchor', () => {
     const ring = computePageRing({ x: 200, y: 100, angle: 0 }, [
       { page: 1, mark: 'none', summary: false, empty: false },

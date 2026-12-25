@@ -298,4 +298,77 @@ describe('Graph focused stores', () => {
     expect(facade.selectedId()).toBe('notes/solid.md');
     expect(facade.selectedPage()).toBeNull();
   });
+
+  it('keeps chapter-citing concepts visible when a book is expanded and switches concept layout', () => {
+    const book = makeNode({
+      id: 'books/clean.md',
+      title: 'Clean Code',
+      raw: true,
+      rawRole: 'index',
+      chapterCount: 1,
+      conceptsFrom: ['concepts/srp.md'],
+      notesFrom: ['notes/reading.md'],
+    });
+    const ch1 = makeNode({
+      id: 'books/ch1.md',
+      title: 'Chapter 1',
+      raw: true,
+      rawRole: 'chapter',
+      book: book.id,
+      conceptsFrom: ['concepts/srp.md'],
+      distill: {
+        state: 'complete',
+        summary: true,
+        pages: [{ page: 1, mark: 'highlight', summary: true, empty: false }],
+      },
+    });
+    const concept = makeNode({
+      id: 'concepts/srp.md',
+      title: 'Single Responsibility',
+      concept: true,
+      mastery: 'tier1_passed',
+    });
+    const readingNote = makeNode({
+      id: 'notes/reading.md',
+      title: 'Clean Code Notes',
+    });
+    const graph: VaultGraphDto = {
+      generatedAt: '2026-12-01T00:00:00Z',
+      vaultName: 'Test Vault',
+      nodes: [book, ch1, concept, readingNote],
+      edges: [
+        { source: concept.id, target: ch1.id, kind: 'wikilink' },
+        { source: readingNote.id, target: book.id, kind: 'wikilink' },
+        { source: book.id, target: ch1.id, kind: 'wikilink' },
+      ],
+      unresolved: 0,
+    };
+
+    const { facade, filters } = setupGraphStores({
+      api: { getGraph: vi.fn(() => of(graph)) },
+    });
+    TestBed.tick();
+
+    expect(
+      facade
+        .conceptsByBook()
+        .get(book.id)
+        ?.map((c) => c.id),
+    ).toEqual([concept.id]);
+    expect(facade.conceptsForChapter(ch1.id).map((c) => c.id)).toEqual([
+      concept.id,
+    ]);
+
+    filters.select(book.id);
+    expect(filters.canvasVisibleIds().has(concept.id)).toBe(true);
+
+    filters.toggleBook(book.id);
+    expect(filters.expandedBooks().has(book.id)).toBe(true);
+    expect(filters.canvasVisibleIds().has(ch1.id)).toBe(true);
+    expect(filters.canvasVisibleIds().has(concept.id)).toBe(true);
+
+    expect(filters.conceptLayout()).toBe('side-by-side');
+    filters.setConceptLayout('orbital');
+    expect(filters.conceptLayout()).toBe('orbital');
+  });
 });

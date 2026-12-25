@@ -18,18 +18,3 @@ h2 {
 .tiles-gap {
   margin-bottom: 12px;
 }
-.cells {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(24px, 1fr));
-  gap: 5px;
-}
-.cell {
-  display: grid;
-  place-items: center;
-  height: 26px;
-  border-radius: 6px;
-  border: 0;
-  cursor: pointer;
-  font: 600 10px var(--mono);
-  color: rgba(0, 0, 0, 0.65);
-}

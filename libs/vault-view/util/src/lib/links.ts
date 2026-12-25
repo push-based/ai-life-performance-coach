@@ -6,6 +6,14 @@ export function graphNoteHref(file: string): string {
   return `/#open=${encodeURIComponent(file)}`;
 }
 
+export function climbBookHref(book: string): string {
+  return `/climb#book=${encodeURIComponent(book)}`;
+}
+
+export function climbNoteHref(note: string): string {
+  return `/climb#note=${encodeURIComponent(note)}`;
+}
+
 export function stripWikilinks(text: string): string {
   return text.replace(/\[\[([^\]|]*\|)?([^\]]*)\]\]/g, '$2');
 }

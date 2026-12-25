@@ -200,9 +200,11 @@ export async function writeViewGraph(
             ? (cited.get(n.id)?.notes ?? [])
             : null,
         conceptsFrom:
-          n.raw && note.rawRole !== 'chapter'
-            ? (cited.get(n.id)?.concepts ?? [])
-            : null,
+          note.rawRole === 'chapter'
+            ? (chapters.get(n.id)?.concepts ?? [])
+            : n.raw
+              ? (cited.get(n.id)?.concepts ?? [])
+              : null,
         distill: ((c) =>
           c ? { state: c.state, summary: c.summary, pages: c.pages } : null)(
           chapters.get(n.id),

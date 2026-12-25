@@ -8,6 +8,7 @@ import {
   GraphStore,
   provideGraphStores,
 } from '@ai-coach/vault-view-data-access';
+import { ButtonAtomComponent } from '@ai-coach/vault-view-ui';
 import { isGlobalShortcut } from '@ai-coach/vault-view-util';
 import { FocusReaderSmartComponent } from './smart/focus-reader/focus-reader.component.js';
 import { GraphCanvasSmartComponent } from './smart/graph-canvas/graph-canvas.component.js';
@@ -17,6 +18,7 @@ import { GraphFiltersSmartComponent } from './smart/graph-filters/graph-filters.
 @Component({
   selector: 'vault-graph-feature',
   imports: [
+    ButtonAtomComponent,
     GraphCanvasSmartComponent,
     GraphFiltersSmartComponent,
     GraphDetailPanelSmartComponent,

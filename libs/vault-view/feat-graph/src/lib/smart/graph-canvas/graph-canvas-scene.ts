@@ -278,9 +278,10 @@ export function buildRenderedNodes(input: NodeBuildInput): RenderedNode[] {
       k > 1.3 ||
       (!crowded && (!n.book || input.expanded.has(n.book)));
     const reader = !n.book && readersSet.has(n.id);
-    const cos = n.book ? Math.cos(p.angle ?? 0) : reader ? -1 : 1;
-    const sin = n.book ? Math.sin(p.angle ?? 0) : 0;
-    const steep = Boolean(n.book) && Math.abs(cos) < 0.35;
+    const hasAngle = p.angle !== undefined && (Boolean(n.book) || n.concept);
+    const cos = hasAngle ? Math.cos(p.angle ?? 0) : reader ? -1 : 1;
+    const sin = hasAngle ? Math.sin(p.angle ?? 0) : 0;
+    const steep = hasAngle && Math.abs(cos) < 0.35;
     const off = isBook ? r + 16 : r + 7;
     const centred = isBook || (steep && Math.abs(cos) < 0.06);
     const labelX = centred ? 0 : cos < 0 ? -off : off;

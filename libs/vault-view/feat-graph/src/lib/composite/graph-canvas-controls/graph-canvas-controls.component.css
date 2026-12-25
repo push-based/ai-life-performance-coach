@@ -1,3 +1,22 @@
+.layout-toggle {
+  position: fixed;
+  left: 124px;
+  top: 92px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border-radius: 12px;
+}
+.layout-label {
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+}
 .controls {
   position: fixed;
   right: 424px;
@@ -39,6 +58,14 @@
   color: var(--muted);
 }
 @media (max-width: 960px) {
+  .layout-toggle {
+    top: 92px;
+    left: 120px;
+    right: auto;
+  }
+  .layout-label {
+    display: none;
+  }
   .controls {
     right: 8px;
     bottom: auto;

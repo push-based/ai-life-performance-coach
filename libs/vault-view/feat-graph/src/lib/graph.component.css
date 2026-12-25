@@ -23,15 +23,24 @@
   bottom: 16px;
   z-index: 4;
 }
+.status-banner,
 .error-banner {
   position: fixed;
   top: 92px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 10px;
   padding: 10px 16px;
-  color: var(--wrong);
   font-size: 13px;
+}
+.status-banner {
+  color: var(--muted);
+}
+.error-banner {
+  color: var(--wrong);
 }
 .toast {
   position: fixed;

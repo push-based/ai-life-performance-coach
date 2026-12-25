@@ -7,13 +7,18 @@ import {
 } from '@angular/core';
 import type { GraphNodeDto } from '@ai-coach/vault-view-data-access';
 import {
+  ButtonAtomComponent,
+  EntityListMoleculeComponent,
   EyebrowAtomComponent,
   NoteLinksMoleculeComponent,
   SectionCardAtomComponent,
   StatusPillAtomComponent,
+  type EntityListItem,
+  type EntityListShape,
 } from '@ai-coach/vault-view-ui';
 import {
   bucketOfNode,
+  climbNoteHref,
   fillOfNode,
   GRAPH_BUCKETS,
   GRAPH_MASTERY,
@@ -28,6 +33,8 @@ import { NoteReaderSmartComponent } from '../../smart/note-reader/note-reader.co
 @Component({
   selector: 'vault-graph-note-detail',
   imports: [
+    ButtonAtomComponent,
+    EntityListMoleculeComponent,
     EyebrowAtomComponent,
     NoteLinksMoleculeComponent,
     SectionCardAtomComponent,
@@ -42,6 +49,7 @@ export class GraphNoteDetailCompositeComponent {
   public readonly node = input.required<GraphNodeDto>();
   public readonly vaultName = input.required<string>();
   public readonly neighbors = input.required<readonly GraphNodeDto[]>();
+  public readonly sourceNodes = input<readonly GraphNodeDto[]>([]);
 
   public readonly selectNode = output<string>();
 
@@ -49,6 +57,7 @@ export class GraphNoteDetailCompositeComponent {
   public readonly obsidianNotePath = computed(() =>
     this.node().id.replace(/\.md$/, ''),
   );
+  public readonly climbHref = computed(() => climbNoteHref(this.node().id));
 
   public readonly kindLabel = computed(() => {
     const n = this.node();
@@ -64,9 +73,35 @@ export class GraphNoteDetailCompositeComponent {
     return 'Note';
   });
 
-  public fillOf(n: GraphNodeDto): string {
-    return fillOfNode(n);
-  }
+  public readonly sourceItems = computed<readonly EntityListItem[]>(() =>
+    this.sourceNodes().map((m) => ({
+      id: m.id,
+      title: m.title,
+      subtitle:
+        m.rawRole === 'index'
+          ? 'Book'
+          : m.rawRole === 'chapter'
+            ? 'Chapter'
+            : 'Raw source',
+      color: fillOfNode(m),
+      shape: 'square',
+    })),
+  );
+
+  public readonly linkedItems = computed<readonly EntityListItem[]>(() => {
+    const sourceIds = new Set(
+      this.node().concept ? this.sourceNodes().map((s) => s.id) : [],
+    );
+    return this.neighbors()
+      .filter((m) => !sourceIds.has(m.id))
+      .map((m) => ({
+        id: m.id,
+        title: m.title,
+        subtitle: this.linkedSubtitle(m),
+        color: fillOfNode(m),
+        shape: this.shapeOf(m),
+      }));
+  });
 
   public bucketLabel(n: GraphNodeDto): string {
     return labelOf(GRAPH_BUCKETS, bucketOfNode(n));
@@ -88,7 +123,14 @@ export class GraphNoteDetailCompositeComponent {
     return GRAPH_MASTERY_RING[mastery] ?? 'var(--muted)';
   }
 
-  public linkedSubtitle(m: GraphNodeDto): string {
+  private shapeOf(m: GraphNodeDto): EntityListShape {
+    if (m.concept) return 'diamond';
+    if (m.raw) return 'square';
+    if (m.plan) return 'hexagon';
+    return 'circle';
+  }
+
+  private linkedSubtitle(m: GraphNodeDto): string {
     return m.planLevel
       ? `${labelOf(GRAPH_PLAN_LEVELS, m.planLevel)} plan`
       : this.bucketLabel(m);

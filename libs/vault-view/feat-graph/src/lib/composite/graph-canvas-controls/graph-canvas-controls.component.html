@@ -1,3 +1,13 @@
+<div class="layout-toggle glass hide-present">
+  <span class="layout-label">Book concepts</span>
+  <vault-segmented-group
+    [options]="layoutOptions"
+    [value]="conceptLayout()"
+    ariaLabel="Book concept layout"
+    (valueChange)="onLayoutChange($event)"
+  />
+</div>
+
 <div class="controls glass" aria-label="Canvas controls">
   <button
     type="button"

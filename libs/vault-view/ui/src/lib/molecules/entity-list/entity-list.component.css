@@ -1,0 +1,104 @@
+.entity-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.entity-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: var(--raised);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+
+.entity-list.compact .entity-row {
+  padding: 7px 9px;
+  gap: 8px;
+}
+
+.entity-row:hover {
+  background: var(--raised-2);
+  border-color: var(--line-strong);
+}
+
+.entity-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+
+.grow b {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.grow small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mark {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.mark.sq {
+  border-radius: 3px;
+}
+
+.mark.dia {
+  border-radius: 2px;
+  transform: rotate(45deg) scale(0.82);
+}
+
+.mark.hex {
+  border-radius: 0;
+  clip-path: polygon(
+    50% 0%,
+    93.3% 25%,
+    93.3% 75%,
+    50% 100%,
+    6.7% 75%,
+    6.7% 25%
+  );
+}
+
+.toggle-wrap {
+  margin-top: 8px;
+}
+
+.empty {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}

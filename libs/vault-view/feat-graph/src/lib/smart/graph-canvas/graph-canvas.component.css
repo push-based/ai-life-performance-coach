@@ -42,6 +42,10 @@
   outline: none;
   transition: opacity 0.2s;
 }
+.node:focus-visible .shape {
+  stroke: var(--accent);
+  stroke-width: 3;
+}
 .node .shape {
   transition: stroke 0.15s;
 }
@@ -100,5 +104,10 @@
   }
   50% {
     opacity: 0.15;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pulse {
+    animation: none;
   }
 }

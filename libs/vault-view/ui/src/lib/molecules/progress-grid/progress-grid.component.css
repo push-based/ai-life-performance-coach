@@ -1,0 +1,58 @@
+.cells {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(26px, 1fr));
+  gap: 5px;
+}
+
+.cells.large {
+  grid-template-columns: repeat(auto-fill, minmax(30px, 1fr));
+}
+
+.cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 26px;
+  padding: 0;
+  border-radius: 6px;
+  border: 0;
+  cursor: pointer;
+  font: 600 11px var(--mono);
+  color: var(--text);
+}
+
+.cells.large .cell {
+  height: 30px;
+}
+
+.cell.filled {
+  color: var(--cell-filled-ink, #070a12);
+}
+
+.cell.empty {
+  border: 1.5px dashed var(--line-strong);
+  color: var(--muted);
+}
+
+.cell.selected {
+  box-shadow:
+    0 0 0 2px var(--panel-solid),
+    0 0 0 4px var(--text);
+}
+
+.cell.marked::after {
+  content: '';
+  position: absolute;
+  right: -2px;
+  top: -2px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text);
+  border: 2px solid var(--panel-solid);
+}
+
+.cell:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

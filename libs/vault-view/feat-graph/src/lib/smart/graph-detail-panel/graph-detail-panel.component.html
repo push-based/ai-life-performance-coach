@@ -27,6 +27,8 @@
         [complete]="counts.complete"
         [progress]="counts.progress"
         [total]="counts.total"
+        [concepts]="bookConcepts(n.id)"
+        [readingNotes]="bookReadingNotes(n.id)"
         (selectNode)="store.select($event)"
       />
     } @else if (n.distill) {
@@ -35,6 +37,8 @@
         [parentBook]="bookOf(n)"
         [vaultName]="vaultName()"
         [chapterSummary]="chapterSummaryOf(n)"
+        [concepts]="chapterConcepts(n.id)"
+        [bookConceptCount]="bookConceptCountForChapter(n)"
         [saveSummaryFn]="saveChapterSummaryFn(n.id)"
         (selectNode)="store.select($event)"
         (selectPage)="store.selectPage(n.id, $event)"
@@ -45,6 +49,7 @@
         [node]="n"
         [vaultName]="vaultName()"
         [neighbors]="store.selectedNeighbors()"
+        [sourceNodes]="sourceNodesOf(n)"
         (selectNode)="store.select($event)"
       />
     }

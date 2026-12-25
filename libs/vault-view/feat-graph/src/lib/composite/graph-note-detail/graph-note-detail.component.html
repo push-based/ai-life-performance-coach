@@ -8,8 +8,20 @@
       [vaultName]="vaultName()"
       [notePath]="obsidianNotePath()"
     />
+    @if (node().concept) {
+      <vault-button [href]="climbHref()">View in Climb</vault-button>
+    }
   </div>
 </vault-section-card>
+
+@if (node().concept && sourceItems().length) {
+  <vault-section-card heading="Source">
+    <vault-entity-list
+      [items]="sourceItems()"
+      (selectItem)="selectNode.emit($event)"
+    />
+  </vault-section-card>
+}
 
 <vault-section-card>
   <vault-note-reader-smart [noteId]="node().id" />
@@ -44,26 +56,12 @@
   </dl>
 </vault-section-card>
 
-@if (neighbors().length) {
+@if (linkedItems().length) {
   <vault-section-card heading="Linked">
-    <ul class="list">
-      @for (m of neighbors().slice(0, 12); track m.id) {
-        <li>
-          <button type="button" (click)="selectNode.emit(m.id)">
-            <i
-              class="mark"
-              [class.dia]="m.concept"
-              [class.sq]="m.raw"
-              [class.hex]="m.plan"
-              [style.background]="fillOf(m)"
-            ></i>
-            <span class="grow">
-              <b>{{ m.title }}</b>
-              <small>{{ linkedSubtitle(m) }}</small>
-            </span>
-          </button>
-        </li>
-      }
-    </ul>
+    <vault-entity-list
+      [items]="linkedItems()"
+      [limit]="12"
+      (selectItem)="selectNode.emit($event)"
+    />
   </vault-section-card>
 }

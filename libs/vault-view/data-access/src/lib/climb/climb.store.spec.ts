@@ -99,19 +99,51 @@ describe('ClimbStore', () => {
     const store = TestBed.inject(ClimbStore);
     TestBed.tick();
 
-    expect(store.book()).toBe('Clean Code');
+    expect(store.book()).toBe('DDD');
     expect(store.selected()).toBe('c/aggregate.md');
     expect(store.filteredConcepts().map((c) => c.path)).toEqual([
-      'c/naming.md',
+      'c/aggregate.md',
     ]);
 
-    store.selectBook('DDD');
-    expect(store.selected()).toBe('c/aggregate.md');
+    store.selectBook('Clean Code');
+    expect(store.selected()).toBe('c/naming.md');
 
     store.addTopic('Architecture');
     expect(store.book()).toBe('Architecture');
     expect(store.mode()).toBe('structure');
     expect(store.bookData()?.kind).toBe('topic');
+  });
+
+  it('selects the book matching the #book hash deep-link', () => {
+    const api = {
+      getClimb: vi.fn(() => of(makeClimbView())),
+      getStructure: vi.fn(() => of({ groups: [], buildsOn: [] })),
+      postStructure: vi.fn(() => of({ executed: true })),
+      postReveal: vi.fn(() => of({})),
+      postGenerate: vi.fn(() => of({ executed: true })),
+      postSketch: vi.fn(() => of({ executed: true })),
+    };
+    const urlHash = {
+      readHash: vi.fn(() => '#book=DDD'),
+      readParam: vi.fn((name: string) => (name === 'book' ? 'DDD' : null)),
+      replaceHash: vi.fn(),
+    };
+
+    TestBed.configureTestingModule({
+      providers: [
+        ...provideTestBase(),
+        { provide: ClimbApi, useValue: api },
+        { provide: UrlHashService, useValue: urlHash },
+        { provide: ShellStore, useValue: { refreshCount: vi.fn(() => 0) } },
+        ClimbStore,
+      ],
+    });
+
+    const store = TestBed.inject(ClimbStore);
+    TestBed.tick();
+
+    expect(store.book()).toBe('DDD');
+    expect(store.selected()).toBe('c/aggregate.md');
   });
 
   it('normalizes API errors in postReveal and postStructure', async () => {

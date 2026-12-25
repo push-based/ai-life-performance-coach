@@ -7,28 +7,42 @@ import {
 } from '@angular/core';
 import type { GraphNodeDto } from '@ai-coach/vault-view-data-access';
 import {
+  ButtonAtomComponent,
+  EntityListMoleculeComponent,
   EyebrowAtomComponent,
   MetricTilesMoleculeComponent,
   NoteLinksMoleculeComponent,
+  ProgressGridMoleculeComponent,
   SectionCardAtomComponent,
+  StatusPillAtomComponent,
   StepperMoleculeComponent,
+  type EntityListItem,
   type MetricTileItem,
+  type ProgressGridCell,
   type StepperItem,
 } from '@ai-coach/vault-view-ui';
 import {
   chapterFillOf,
+  climbBookHref,
   fillOfNode,
+  GRAPH_MASTERY,
+  GRAPH_MASTERY_RING,
   GRAPH_STAGES,
   labelOf,
+  pluralize,
 } from '@ai-coach/vault-view-util';
 
 @Component({
   selector: 'vault-graph-book-detail',
   imports: [
+    ButtonAtomComponent,
+    EntityListMoleculeComponent,
     EyebrowAtomComponent,
     MetricTilesMoleculeComponent,
     NoteLinksMoleculeComponent,
+    ProgressGridMoleculeComponent,
     SectionCardAtomComponent,
+    StatusPillAtomComponent,
     StepperMoleculeComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -42,6 +56,8 @@ export class GraphBookDetailCompositeComponent {
   public readonly complete = input.required<number>();
   public readonly progress = input.required<number>();
   public readonly total = input.required<number>();
+  public readonly concepts = input<readonly GraphNodeDto[]>([]);
+  public readonly readingNotes = input<readonly GraphNodeDto[]>([]);
 
   public readonly selectNode = output<string>();
 
@@ -49,6 +65,7 @@ export class GraphBookDetailCompositeComponent {
   public readonly obsidianNotePath = computed(() =>
     this.node().id.replace(/\.md$/, ''),
   );
+  public readonly climbHref = computed(() => climbBookHref(this.node().title));
   public readonly stageLabel = computed(() =>
     labelOf(GRAPH_STAGES, this.node().stage),
   );
@@ -76,7 +93,55 @@ export class GraphBookDetailCompositeComponent {
     },
   ]);
 
-  public chapterBg(ch: GraphNodeDto): string {
-    return chapterFillOf(ch) ?? 'var(--untouched)';
-  }
+  public readonly chapterCells = computed<readonly ProgressGridCell[]>(() =>
+    this.chapters().map((ch, i) => {
+      const state = ch.distill?.state ?? 'untouched';
+      return {
+        id: ch.id,
+        label: String(i + 1),
+        title: ch.title,
+        background: chapterFillOf(ch) ?? 'var(--untouched)',
+        tone: state === 'untouched' ? 'untouched' : 'filled',
+      };
+    }),
+  );
+
+  public readonly conceptItems = computed<readonly EntityListItem[]>(() =>
+    this.concepts().map((c) => ({
+      id: c.id,
+      title: c.title,
+      color: fillOfNode(c),
+      shape: 'diamond',
+      badgeLabel: labelOf(GRAPH_MASTERY, c.mastery),
+      badgeColor: GRAPH_MASTERY_RING[c.mastery] ?? 'var(--muted)',
+    })),
+  );
+
+  public readonly conceptRollup = computed(() => {
+    const list = this.concepts();
+    if (!list.length) return { label: '0 concepts', color: 'var(--muted)' };
+    const passed = list.filter(
+      (c) => c.mastery === 'tier1_passed' || c.mastery === 'tier2_passed',
+    ).length;
+    if (passed === list.length) {
+      return {
+        label: `${passed}/${list.length} mastered`,
+        color: 'var(--tier2)',
+      };
+    }
+    return {
+      label: `${pluralize(list.length, 'concept')} · ${passed} sparred`,
+      color: passed > 0 ? 'var(--tier1)' : 'var(--accent)',
+    };
+  });
+
+  public readonly readingNoteItems = computed<readonly EntityListItem[]>(() =>
+    this.readingNotes().map((n) => ({
+      id: n.id,
+      title: n.title,
+      subtitle: n.id,
+      color: fillOfNode(n),
+      shape: 'circle',
+    })),
+  );
 }
