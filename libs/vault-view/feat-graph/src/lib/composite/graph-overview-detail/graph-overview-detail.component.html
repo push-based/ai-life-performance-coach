@@ -29,21 +29,12 @@
   </div>
 </vault-section-card>
 
-@if (books().length) {
+@if (bookItems().length) {
   <vault-section-card heading="Reading">
-    <ul class="list">
-      @for (b of books(); track b.id) {
-        <li>
-          <button type="button" (click)="selectNode.emit(b.id)">
-            <i class="mark sq mark-lg" [style.background]="b.fill"></i>
-            <span class="grow">
-              <b>{{ b.title }}</b>
-              <small>{{ b.summary }}</small>
-            </span>
-          </button>
-        </li>
-      }
-    </ul>
+    <vault-entity-list
+      [items]="bookItems()"
+      (selectItem)="selectNode.emit($event)"
+    />
   </vault-section-card>
 }
 

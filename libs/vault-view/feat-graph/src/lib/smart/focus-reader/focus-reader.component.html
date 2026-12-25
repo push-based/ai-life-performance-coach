@@ -88,21 +88,12 @@
       <aside class="focus-side">
         <section>
           <h3>Pages</h3>
-          <div class="cells pages">
-            @for (p of info.pages; track p.page) {
-              <button
-                type="button"
-                class="cell"
-                [class.empty]="p.empty"
-                [class.summ]="p.summary"
-                [class.sel]="p.page === info.page.page"
-                [style.background]="p.empty ? 'transparent' : pageFill(p.mark)"
-                (click)="selectFocusPage(info.chapter.id, p.page)"
-              >
-                {{ p.page }}
-              </button>
-            }
-          </div>
+          <vault-progress-grid
+            ariaLabel="Chapter pages"
+            size="lg"
+            [cells]="info.pageCells"
+            (selectCell)="onSelectPageCell(info.chapter.id, $event)"
+          />
           <vault-pager
             class="focus-pager"
             [label]="
@@ -132,6 +123,58 @@
               />
             </dd>
           </dl>
+        </section>
+
+        <section aria-label="Distilled concepts">
+          <h3>Distilled concepts</h3>
+          <vault-entity-list
+            [items]="info.conceptItems"
+            [emptyText]="info.emptyConceptsText"
+            [compact]="true"
+            (selectItem)="onSelectConcept($event)"
+          />
+          @if (peekedConcept(); as concept) {
+            <div
+              class="concept-peek"
+              role="region"
+              [attr.aria-label]="concept.title"
+            >
+              <div class="concept-peek-head">
+                <strong>{{ concept.title }}</strong>
+                <button
+                  type="button"
+                  class="icon-btn peek-close"
+                  aria-label="Close preview"
+                  (click)="closePeek()"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M18 6 6 18M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+              @if (peekLoading()) {
+                <p class="peek-status">Loading note…</p>
+              } @else if (peekBody(); as text) {
+                <p class="peek-excerpt">{{ text }}</p>
+              } @else {
+                <p class="peek-status">No preview text available.</p>
+              }
+              <div class="peek-actions">
+                <vault-button
+                  size="sm"
+                  variant="primary"
+                  (clicked)="openConceptInGraph(concept.id)"
+                >
+                  Open in Graph
+                </vault-button>
+                @if (peekClimbHref(); as climbUrl) {
+                  <vault-button size="sm" [href]="climbUrl">
+                    View in Climb
+                  </vault-button>
+                }
+              </div>
+            </div>
+          }
         </section>
 
         <section class="summary-workspace" aria-label="Summaries">

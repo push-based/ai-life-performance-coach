@@ -10,7 +10,8 @@
 }
 
 .vault-detail.glass {
-  width: 392px;
+  width: min(392px, 100%);
+  max-width: 100%;
 }
 
 .vault-detail.panel {

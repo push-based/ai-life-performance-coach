@@ -19,8 +19,14 @@
     <vault-graph-filters-smart (searchSubmit)="onSearchSubmit()" />
   </div>
 }
+@if (store.loading() && !store.graph()) {
+  <div class="glass status-banner" role="status">Loading vault graph…</div>
+}
 @if (store.error(); as err) {
-  <div class="glass error-banner" role="alert">{{ err }}</div>
+  <div class="glass error-banner" role="alert">
+    <span>{{ err }}</span>
+    <vault-button size="sm" (clicked)="store.load()">Retry</vault-button>
+  </div>
 }
 
 <div class="detail-dock">

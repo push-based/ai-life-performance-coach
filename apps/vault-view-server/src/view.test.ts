@@ -679,7 +679,7 @@ describe('graph labels and book folding', () => {
     });
     expect(node(`${home}/chapters/01 One.md`)).toMatchObject({
       notesFrom: null,
-      conceptsFrom: null,
+      conceptsFrom: ['3.Resources/Concepts/Idea.md'],
     });
     expect(node('3.Resources/TS/Promises.md')).toMatchObject({
       notesFrom: null,
@@ -717,6 +717,37 @@ describe('graph labels and book folding', () => {
       chapterCount: null,
       concept: false,
     });
+  });
+
+  it('populates per-chapter conceptsFrom matching unified book/chapter linkage', async () => {
+    const home = '3.Resources/0.Raw/Books/A/B';
+    const ch1 = `${home}/chapters/01 One.md`;
+    const ch2 = `${home}/chapters/02 Two.md`;
+    const concept1 = '3.Resources/Concepts/Idea One.md';
+    const concept2 = '3.Resources/Concepts/Idea Two.md';
+    put(`${home}/text.md`, '---\ntitle: "B"\nraw_role: "index"\n---\n# B\n');
+    put(
+      ch1,
+      '---\ntitle: "Chapter 1: One"\nraw_role: "chapter"\npages: "1-2"\n---\n## Page 1\n\nBody.\n',
+    );
+    put(
+      ch2,
+      '---\ntitle: "Chapter 2: Two"\nraw_role: "chapter"\npages: "3-4"\n---\n## Page 3\n\nBody.\n',
+    );
+    put(
+      concept1,
+      `---\ntype: concept\ncoach_id: c-one\nsource_passages:\n  - quote: "A real passage from chapter one"\n    note: "${ch1}"\n    pages: "1"\n---\n# Idea One\n\nCore idea.\n`,
+    );
+    put(
+      concept2,
+      `---\ntype: concept\ncoach_id: c-two\n---\n# Idea Two\n\nSee [[${ch1.replace(/\.md$/, '')}]].\n`,
+    );
+    const graph = await vault.viewGraph();
+    const node = (id: string) => graph.nodes.find((n) => n.id === id)!;
+    expect(node(`${home}/text.md`).conceptsFrom).toEqual([concept1, concept2]);
+    expect(node(ch1).conceptsFrom).toEqual([concept1, concept2]);
+    expect(node(ch2).conceptsFrom).toEqual([]);
+    expect(node(concept1).conceptsFrom).toBeNull();
   });
 });
 

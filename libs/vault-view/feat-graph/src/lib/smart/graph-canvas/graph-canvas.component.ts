@@ -18,6 +18,7 @@ import {
   diamondPath,
   hexagonPath,
   placeBookChaptersAndReaders,
+  type BookConceptLayoutMode,
   type GraphPoint,
   type GraphPositionedPoint,
 } from '@ai-coach/vault-view-util';
@@ -62,6 +63,8 @@ export class GraphCanvasSmartComponent {
       this.store.chaptersByBook(),
       this.store.readersByBook(),
       this.store.expandedBooks(),
+      this.store.conceptsByBook(),
+      this.store.conceptLayout(),
     ),
   );
 
@@ -182,6 +185,14 @@ export class GraphCanvasSmartComponent {
     this.camera.zoomBy(1 / 1.35, this.store.filtersOpen());
   }
 
+  public onConceptLayoutChange(mode: BookConceptLayoutMode): void {
+    this.store.setConceptLayout(mode);
+    const sel = this.store.selectedNode();
+    if (sel?.rawRole === 'index' && this.store.expandedBooks().has(sel.id)) {
+      this.frameBook(sel.id, 420);
+    }
+  }
+
   public frameNode(nodeId: string, ms = 700): void {
     const node = this.store.byId().get(nodeId);
     if (!node) return;
@@ -189,13 +200,7 @@ export class GraphCanvasSmartComponent {
     const p = this.positions().get(nodeId);
     if (!p) return;
     if (node.rawRole === 'index') {
-      const chapters = this.store.chaptersByBook().get(nodeId) ?? [];
-      this.camera.frameBookRing(
-        p,
-        chapters.length,
-        this.store.filtersOpen(),
-        ms,
-      );
+      this.frameBook(nodeId, ms);
       return;
     }
     this.camera.framePoint(p, 180, 140, 1.6, this.store.filtersOpen(), ms);
@@ -255,8 +260,7 @@ export class GraphCanvasSmartComponent {
       const b = this.positions().get(node.id);
       if (!b) return;
       if (expanded) {
-        const chapters = this.store.chaptersByBook().get(node.id) ?? [];
-        this.camera.frameBookRing(b, chapters.length, this.store.filtersOpen());
+        this.frameBook(node.id);
       } else {
         this.camera.framePoint(b, 260, 200, 1.2, this.store.filtersOpen());
       }
@@ -276,5 +280,30 @@ export class GraphCanvasSmartComponent {
       return;
     }
     this.store.select(node.id);
+  }
+
+  private frameBook(bookId: string, ms = 700): void {
+    const pos = this.positions();
+    const b = pos.get(bookId);
+    if (!b) return;
+    const pts: GraphPoint[] = [b];
+    for (const c of this.store.chaptersByBook().get(bookId) ?? []) {
+      const p = pos.get(c.id);
+      if (p) pts.push(p);
+    }
+    for (const r of this.store.readersByBook().get(bookId) ?? []) {
+      const p = pos.get(r.id);
+      if (p) pts.push(p);
+    }
+    for (const concept of this.store.conceptsByBook().get(bookId) ?? []) {
+      const p = pos.get(concept.id);
+      if (p) pts.push(p);
+    }
+    if (pts.length > 1) {
+      this.camera.fitPoints(pts, this.store.filtersOpen(), ms);
+      return;
+    }
+    const chapters = this.store.chaptersByBook().get(bookId) ?? [];
+    this.camera.frameBookRing(b, chapters.length, this.store.filtersOpen(), ms);
   }
 }

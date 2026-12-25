@@ -8,15 +8,24 @@ import {
 import type { GraphNodeDto } from '@ai-coach/vault-view-data-access';
 import {
   ButtonAtomComponent,
+  EntityListMoleculeComponent,
   EyebrowAtomComponent,
   NoteLinksMoleculeComponent,
+  ProgressGridMoleculeComponent,
   SectionCardAtomComponent,
   StatusPillAtomComponent,
+  type EntityListItem,
+  type ProgressGridCell,
 } from '@ai-coach/vault-view-ui';
 import {
   chapterFillOf,
+  fillOfNode,
   GRAPH_CHAPTER_STATE_LABEL,
   GRAPH_MARK_FILL,
+  GRAPH_MASTERY,
+  GRAPH_MASTERY_RING,
+  labelOf,
+  pluralize,
 } from '@ai-coach/vault-view-util';
 import { SummaryEditorCompositeComponent } from '../summary-editor/summary-editor.component.js';
 
@@ -24,8 +33,10 @@ import { SummaryEditorCompositeComponent } from '../summary-editor/summary-edito
   selector: 'vault-graph-chapter-detail',
   imports: [
     ButtonAtomComponent,
+    EntityListMoleculeComponent,
     EyebrowAtomComponent,
     NoteLinksMoleculeComponent,
+    ProgressGridMoleculeComponent,
     SectionCardAtomComponent,
     StatusPillAtomComponent,
     SummaryEditorCompositeComponent,
@@ -39,6 +50,8 @@ export class GraphChapterDetailCompositeComponent {
   public readonly parentBook = input<GraphNodeDto | null>(null);
   public readonly vaultName = input.required<string>();
   public readonly chapterSummary = input<string | null>(null);
+  public readonly concepts = input<readonly GraphNodeDto[]>([]);
+  public readonly bookConceptCount = input<number>(0);
   public readonly saveSummaryFn =
     input.required<(text: string) => Promise<boolean>>();
 
@@ -58,7 +71,38 @@ export class GraphChapterDetailCompositeComponent {
     this.node().id.replace(/\.md$/, ''),
   );
 
-  public pageFill(mark: string): string {
-    return GRAPH_MARK_FILL[mark] ?? 'var(--untouched)';
+  public readonly pageCells = computed<readonly ProgressGridCell[]>(() =>
+    this.pages().map((p) => ({
+      id: String(p.page),
+      label: String(p.page),
+      title: `Page ${p.page}`,
+      background: GRAPH_MARK_FILL[p.mark] ?? 'var(--untouched)',
+      tone: p.empty ? 'empty' : p.mark === 'none' ? 'untouched' : 'filled',
+      marked: p.summary,
+    })),
+  );
+
+  public readonly conceptItems = computed<readonly EntityListItem[]>(() =>
+    this.concepts().map((c) => ({
+      id: c.id,
+      title: c.title,
+      color: fillOfNode(c),
+      shape: 'diamond',
+      badgeLabel: labelOf(GRAPH_MASTERY, c.mastery),
+      badgeColor: GRAPH_MASTERY_RING[c.mastery] ?? 'var(--muted)',
+    })),
+  );
+
+  public readonly emptyConceptsText = computed(() => {
+    const bookCount = this.bookConceptCount();
+    if (bookCount > 0) {
+      return `No concepts cite this chapter yet (${pluralize(bookCount, 'concept')} in this book).`;
+    }
+    return 'No concepts cite this chapter yet. Mark passages and synthesize concepts to link them here.';
+  });
+
+  public onSelectPageCell(cellId: string): void {
+    const page = Number(cellId);
+    if (Number.isFinite(page)) this.selectPage.emit(page);
   }
 }

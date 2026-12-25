@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
+  climbBookHref,
+  climbNoteHref,
   goalDisplayText,
   graphNoteHref,
   obsidianUri,
@@ -14,6 +16,10 @@ describe('links util', () => {
     );
     expect(graphNoteHref('1.Projects/AI/AI.md')).toBe(
       '/#open=1.Projects%2FAI%2FAI.md',
+    );
+    expect(climbBookHref('Clean Code')).toBe('/climb#book=Clean%20Code');
+    expect(climbNoteHref('3.Resources/Concepts/SOLID.md')).toBe(
+      '/climb#note=3.Resources%2FConcepts%2FSOLID.md',
     );
   });
 

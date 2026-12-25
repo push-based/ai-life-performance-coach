@@ -6,9 +6,11 @@ import {
   output,
 } from '@angular/core';
 import {
+  EntityListMoleculeComponent,
   EyebrowAtomComponent,
   MetricTilesMoleculeComponent,
   SectionCardAtomComponent,
+  type EntityListItem,
   type MetricTileItem,
 } from '@ai-coach/vault-view-ui';
 
@@ -29,6 +31,7 @@ export interface BookOverviewItem {
 @Component({
   selector: 'vault-graph-overview-detail',
   imports: [
+    EntityListMoleculeComponent,
     EyebrowAtomComponent,
     MetricTilesMoleculeComponent,
     SectionCardAtomComponent,
@@ -53,5 +56,14 @@ export class GraphOverviewDetailCompositeComponent {
   );
   public readonly nonZeroMastery = computed(() =>
     this.masteryStats().filter((m) => m.value > 0),
+  );
+  public readonly bookItems = computed<readonly EntityListItem[]>(() =>
+    this.books().map((b) => ({
+      id: b.id,
+      title: b.title,
+      subtitle: b.summary,
+      color: b.fill,
+      shape: 'square',
+    })),
   );
 }

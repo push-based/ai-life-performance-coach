@@ -89,6 +89,8 @@ export class ClimbStore {
   );
 
   constructor() {
+    const hashBook = this.urlHash.readParam('book');
+    if (hashBook) this.book.set(hashBook);
     const hashNote = this.urlHash.readParam('note');
     if (hashNote) this.selected.set(hashNote);
 
@@ -108,11 +110,29 @@ export class ClimbStore {
         this.data.set(view);
         const bookNames = view.books.map((b) => b.book);
         const currentBook = this.book();
-        if (!currentBook || !bookNames.includes(currentBook)) {
+        const currentSel = this.selected();
+        const matchedConcept = currentSel
+          ? view.concepts.find((c) => c.path === currentSel)
+          : undefined;
+        const matchedBook = currentBook
+          ? bookNames.find(
+              (b) =>
+                b === currentBook ||
+                b.toLowerCase() === currentBook.toLowerCase(),
+            )
+          : undefined;
+        if (matchedBook) {
+          this.book.set(matchedBook);
+        } else if (matchedConcept) {
+          const conceptBooks = matchedConcept.books ?? [matchedConcept.book];
+          const preferred = conceptBooks.find(
+            (b): b is string => typeof b === 'string' && bookNames.includes(b),
+          );
+          this.book.set(preferred ?? bookNames[0] ?? null);
+        } else {
           this.book.set(bookNames[0] ?? null);
         }
-        const currentSel = this.selected();
-        if (!currentSel || !view.concepts.some((c) => c.path === currentSel)) {
+        if (!matchedConcept) {
           const list = this.filteredConcepts();
           this.selected.set(list[0]?.path ?? view.concepts[0]?.path ?? null);
         }

@@ -23,6 +23,20 @@ import { normalizeHttpError } from '../http/http-error.js';
 import { createLatestRequestRunner } from '../http/latest-request.js';
 import { ShellStore } from '../shell/shell.store.js';
 
+const MASTERY_ORDER: Record<string, number> = {
+  tier2_passed: 0,
+  tier1_passed: 1,
+  attempted: 2,
+  unsparred: 3,
+};
+
+function compareConceptsByMastery(a: GraphNodeDto, b: GraphNodeDto): number {
+  const rankA = MASTERY_ORDER[a.mastery] ?? 99;
+  const rankB = MASTERY_ORDER[b.mastery] ?? 99;
+  if (rankA !== rankB) return rankA - rankB;
+  return a.title.localeCompare(b.title);
+}
+
 @Injectable()
 export class GraphDataStore {
   private readonly api = inject(GraphApi);
@@ -76,6 +90,36 @@ export class GraphDataStore {
       }
       for (const list of out.values()) {
         list.sort((x, y) => (x.title < y.title ? -1 : 1));
+      }
+      return out;
+    },
+  );
+
+  public readonly conceptsByBook = computed<
+    ReadonlyMap<string, GraphNodeDto[]>
+  >(() => {
+    const byId = this.byId();
+    const out = new Map<string, GraphNodeDto[]>();
+    for (const book of this.books()) {
+      const list = (book.conceptsFrom ?? [])
+        .map((id) => byId.get(id))
+        .filter((n): n is GraphNodeDto => Boolean(n));
+      list.sort(compareConceptsByMastery);
+      if (list.length) out.set(book.id, list);
+    }
+    return out;
+  });
+
+  public readonly notesByBook = computed<ReadonlyMap<string, GraphNodeDto[]>>(
+    () => {
+      const byId = this.byId();
+      const out = new Map<string, GraphNodeDto[]>();
+      for (const book of this.books()) {
+        const list = (book.notesFrom ?? [])
+          .map((id) => byId.get(id))
+          .filter((n): n is GraphNodeDto => Boolean(n));
+        list.sort((a, b) => a.title.localeCompare(b.title));
+        if (list.length) out.set(book.id, list);
       }
       return out;
     },
@@ -199,6 +243,16 @@ export class GraphDataStore {
       progress,
       untouched: chapters.length - complete - progress,
     };
+  }
+
+  public conceptsForChapter(chapterId: string): GraphNodeDto[] {
+    const chapter = this.byId().get(chapterId);
+    if (!chapter?.conceptsFrom?.length) return [];
+    const byId = this.byId();
+    return chapter.conceptsFrom
+      .map((id) => byId.get(id))
+      .filter((n): n is GraphNodeDto => Boolean(n))
+      .sort(compareConceptsByMastery);
   }
 
   public resolveTarget(target: string): GraphNodeDto | null {

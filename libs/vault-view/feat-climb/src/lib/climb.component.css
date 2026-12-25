@@ -29,7 +29,16 @@ select {
   min-height: 0;
   overflow: auto;
 }
-.error {
+.error,
+.loading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   padding: 24px;
+}
+.error {
   color: var(--wrong);
+}
+.loading {
+  color: var(--muted);
 }

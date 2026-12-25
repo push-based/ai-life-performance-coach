@@ -126,4 +126,49 @@ export class GraphDetailPanelSmartComponent {
   public bookOf(n: GraphNodeDto): GraphNodeDto | null {
     return n.book ? (this.store.byId().get(n.book) ?? null) : null;
   }
+
+  public bookConcepts(bookId: string): GraphNodeDto[] {
+    return this.store.conceptsByBook().get(bookId) ?? [];
+  }
+
+  public bookReadingNotes(bookId: string): GraphNodeDto[] {
+    return this.store.notesByBook().get(bookId) ?? [];
+  }
+
+  public chapterConcepts(chapterId: string): GraphNodeDto[] {
+    return this.store.conceptsForChapter(chapterId);
+  }
+
+  public bookConceptCountForChapter(n: GraphNodeDto): number {
+    return n.book ? (this.store.conceptsByBook().get(n.book)?.length ?? 0) : 0;
+  }
+
+  public sourceNodesOf(n: GraphNodeDto): GraphNodeDto[] {
+    if (!n.concept) return [];
+    const byId = this.store.byId();
+    const seen = new Set<string>();
+    const books: GraphNodeDto[] = [];
+    const chapters: GraphNodeDto[] = [];
+    const add = (node: GraphNodeDto | undefined) => {
+      if (!node || seen.has(node.id)) return;
+      seen.add(node.id);
+      if (node.rawRole === 'index') books.push(node);
+      else if (node.raw) chapters.push(node);
+    };
+    for (const m of this.store.selectedNeighbors()) {
+      if (!m.raw) continue;
+      if (m.book) add(byId.get(m.book));
+      add(m);
+    }
+    for (const b of this.store.books()) {
+      if (b.conceptsFrom?.includes(n.id)) add(b);
+    }
+    for (const ch of this.store.nodes()) {
+      if (ch.rawRole === 'chapter' && ch.conceptsFrom?.includes(n.id)) {
+        if (ch.book) add(byId.get(ch.book));
+        add(ch);
+      }
+    }
+    return [...books, ...chapters];
+  }
 }

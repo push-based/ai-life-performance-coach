@@ -1,5 +1,7 @@
 import { bucketOfNode, GRAPH_BUCKETS, type GraphNodeLike } from './graph.js';
 
+export type BookConceptLayoutMode = 'side-by-side' | 'orbital';
+
 export interface GraphPoint {
   x: number;
   y: number;
@@ -199,6 +201,8 @@ export function placeBookChaptersAndReaders(
   chaptersByBook: ReadonlyMap<string, readonly { id: string }[]>,
   readersByBook: ReadonlyMap<string, readonly { id: string }[]>,
   expandedBooks: ReadonlySet<string>,
+  conceptsByBook?: ReadonlyMap<string, readonly { id: string }[]>,
+  conceptLayout: BookConceptLayoutMode = 'side-by-side',
 ): Map<string, GraphPositionedPoint> {
   const pos = new Map<string, GraphPositionedPoint>();
   for (const n of nodes) {
@@ -223,11 +227,12 @@ export function placeBookChaptersAndReaders(
     if (!expandedBooks.has(bookId)) continue;
     const ox = rx + 240;
     const oy = ry + 60;
-    const readerIds = new Set(
-      (readersByBook.get(bookId) ?? []).map((r) => r.id),
-    );
+    const attachedIds = new Set<string>([
+      ...(readersByBook.get(bookId) ?? []).map((r) => r.id),
+      ...(conceptsByBook?.get(bookId) ?? []).map((c) => c.id),
+    ]);
     for (const n of nodes) {
-      if (n.book || n.id === bookId || readerIds.has(n.id)) continue;
+      if (n.book || n.id === bookId || attachedIds.has(n.id)) continue;
       const p = pos.get(n.id);
       if (!p) continue;
       const dx = p.x - b.x;
@@ -251,6 +256,50 @@ export function placeBookChaptersAndReaders(
       if (!p) return;
       p.x = b.x - dx;
       p.y = b.y + (i - (readers.length - 1) / 2) * 48;
+    });
+  }
+
+  for (const [bookId, concepts] of conceptsByBook ?? []) {
+    if (!concepts.length) continue;
+    const b = pos.get(bookId);
+    if (!b) continue;
+    if (expandedBooks.has(bookId)) {
+      const { rx, ry } = chapterRingOf(
+        (chaptersByBook.get(bookId) ?? []).length,
+      );
+      if (conceptLayout === 'orbital') {
+        const orx = rx + 260;
+        const ory = ry + 150;
+        concepts.forEach((c, i) => {
+          const p = pos.get(c.id);
+          if (!p) return;
+          const a = ((i + 0.5) / concepts.length) * Math.PI * 2 - Math.PI / 2;
+          p.x = b.x + Math.cos(a) * orx;
+          p.y = b.y + Math.sin(a) * ory;
+          p.angle = a;
+        });
+      } else {
+        const dx = rx + 320;
+        const step = Math.max(
+          36,
+          Math.min(48, 440 / Math.max(1, concepts.length)),
+        );
+        concepts.forEach((c, i) => {
+          const p = pos.get(c.id);
+          if (!p) return;
+          p.x = b.x + dx;
+          p.y = b.y + (i - (concepts.length - 1) / 2) * step;
+          p.angle = 0;
+        });
+      }
+      continue;
+    }
+    concepts.forEach((c, i) => {
+      const p = pos.get(c.id);
+      if (!p) return;
+      p.x = b.x + 110;
+      p.y = b.y + (i - (concepts.length - 1) / 2) * 44;
+      p.angle = 0;
     });
   }
 

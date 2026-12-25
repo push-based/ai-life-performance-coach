@@ -36,7 +36,12 @@
   </div>
 
   @if (store.error(); as err) {
-    <div class="error">{{ err }}</div>
+    <div class="error" role="alert">
+      <span>{{ err }}</span>
+      <vault-button size="sm" (clicked)="store.load()">Retry</vault-button>
+    </div>
+  } @else if (store.loading() && !store.data()) {
+    <div class="loading" role="status">Loading climb…</div>
   } @else if (store.data(); as view) {
     <div class="vault-climb-body">
       @if (store.tab() === 'stairs') {

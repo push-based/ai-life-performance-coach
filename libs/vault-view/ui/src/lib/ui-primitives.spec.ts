@@ -29,6 +29,7 @@ import { SectionCardAtomComponent } from './atoms/section-card/section-card.comp
 import { StatusPillAtomComponent } from './atoms/status-pill/status-pill.component.js';
 import { TagAtomComponent } from './atoms/tag/tag.component.js';
 import { DetailDrawerMoleculeComponent } from './molecules/detail-drawer/detail-drawer.component.js';
+import { EntityListMoleculeComponent } from './molecules/entity-list/entity-list.component.js';
 import { MetricTilesMoleculeComponent } from './molecules/metric-tiles/metric-tiles.component.js';
 import {
   NoteLinksMoleculeComponent,
@@ -36,6 +37,7 @@ import {
   type ObsidianOpener,
 } from './molecules/note-links/note-links.component.js';
 import { PagerMoleculeComponent } from './molecules/pager/pager.component.js';
+import { ProgressGridMoleculeComponent } from './molecules/progress-grid/progress-grid.component.js';
 import { SegmentedGroupMoleculeComponent } from './molecules/segmented-group/segmented-group.component.js';
 import { StepperMoleculeComponent } from './molecules/stepper/stepper.component.js';
 import { HeaderShellComponent } from './shell/header/header.component.js';
@@ -99,9 +101,11 @@ describe('vault-view UI atoms, molecules, and shell', () => {
     ['vault-status-pill', StatusPillAtomComponent],
     ['vault-tag', TagAtomComponent],
     ['vault-detail-drawer', DetailDrawerMoleculeComponent],
+    ['vault-entity-list', EntityListMoleculeComponent],
     ['vault-metric-tiles', MetricTilesMoleculeComponent],
     ['vault-note-links', NoteLinksMoleculeComponent],
     ['vault-pager', PagerMoleculeComponent],
+    ['vault-progress-grid', ProgressGridMoleculeComponent],
     ['vault-segmented-group', SegmentedGroupMoleculeComponent],
     ['vault-stepper', StepperMoleculeComponent],
     ['vault-shell-header', HeaderShellComponent],
@@ -286,5 +290,35 @@ describe('vault-view UI atoms, molecules, and shell', () => {
     expect(header.theme()).toBe('dark');
     expect(header.present()).toBe(false);
     expect(header.navItems()).toHaveLength(3);
+  });
+
+  it('EntityListMoleculeComponent caps visible items until expanded and exposes defaults', () => {
+    const list = createInContext(EntityListMoleculeComponent);
+    const items = Array.from({ length: 15 }, (_, i) => ({
+      id: `item-${i}`,
+      title: `Item ${i}`,
+      color: 'var(--accent)',
+    }));
+    Object.defineProperty(list, 'items', { value: () => items });
+    Object.defineProperty(list, 'limit', { value: () => 12 });
+
+    expect(list.compact()).toBe(false);
+    expect(list.emptyText()).toBeNull();
+    expect(list.hasMore()).toBe(true);
+    expect(list.visibleItems()).toHaveLength(12);
+
+    list.toggleExpanded();
+    expect(list.visibleItems()).toHaveLength(15);
+  });
+
+  it('ProgressGridMoleculeComponent exposes accessible defaults and emits cell ids', () => {
+    const grid = createInContext(ProgressGridMoleculeComponent);
+    const spy = vi.fn();
+    grid.selectCell.subscribe(spy);
+
+    expect(grid.ariaLabel()).toBe('Progress grid');
+    expect(grid.size()).toBe('md');
+    grid.selectCell.emit('chapter-1');
+    expect(spy).toHaveBeenCalledWith('chapter-1');
   });
 });

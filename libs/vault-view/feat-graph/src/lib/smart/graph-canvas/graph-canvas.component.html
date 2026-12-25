@@ -371,8 +371,10 @@
 
   <vault-graph-canvas-controls
     [statusText]="statusText()"
+    [conceptLayout]="store.conceptLayout()"
     (zoomIn)="zoomIn()"
     (zoomOut)="zoomOut()"
     (fitAll)="fitAll()"
+    (conceptLayoutChange)="onConceptLayoutChange($event)"
   />
 </div>

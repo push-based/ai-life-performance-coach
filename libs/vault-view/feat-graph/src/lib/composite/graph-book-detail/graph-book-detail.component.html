@@ -8,6 +8,7 @@
       [vaultName]="vaultName()"
       [notePath]="obsidianNotePath()"
     />
+    <vault-button [href]="climbHref()">View in Climb</vault-button>
   </div>
 </vault-section-card>
 
@@ -17,17 +18,31 @@
 
 <vault-section-card heading="Chapters distilled">
   <vault-metric-tiles class="tiles-gap" [tiles]="tiles()" />
-  <div class="cells">
-    @for (ch of chapters(); track ch.id; let i = $index) {
-      <button
-        type="button"
-        class="cell"
-        [title]="ch.title"
-        [style.background]="chapterBg(ch)"
-        (click)="selectNode.emit(ch.id)"
-      >
-        {{ i + 1 }}
-      </button>
-    }
-  </div>
+  <vault-progress-grid
+    ariaLabel="Book chapters"
+    [cells]="chapterCells()"
+    (selectCell)="selectNode.emit($event)"
+  />
 </vault-section-card>
+
+<vault-section-card heading="Distilled concepts">
+  <vault-status-pill
+    vaultCardHeaderEnd
+    [label]="conceptRollup().label"
+    [color]="conceptRollup().color"
+  />
+  <vault-entity-list
+    [items]="conceptItems()"
+    emptyText="No distilled concepts yet. Mark passages in a chapter and synthesize concepts with your coach to connect them here."
+    (selectItem)="selectNode.emit($event)"
+  />
+</vault-section-card>
+
+@if (readingNoteItems().length) {
+  <vault-section-card heading="Reading notes">
+    <vault-entity-list
+      [items]="readingNoteItems()"
+      (selectItem)="selectNode.emit($event)"
+    />
+  </vault-section-card>
+}

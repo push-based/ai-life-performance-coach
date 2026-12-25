@@ -1,7 +1,9 @@
+import { DOCUMENT } from '@angular/common';
 import { computed, effect, inject, Injectable, signal } from '@angular/core';
 import {
   bucketOfNode,
   kindOfNode,
+  type BookConceptLayoutMode,
   type GraphBucketKey,
   type GraphKindKey,
   type GraphMasteryKey,
@@ -11,14 +13,20 @@ import { GraphDataStore } from './graph-data.store.js';
 import type { GraphNodeDto } from './graph.dto.js';
 import { UrlHashService } from '../shell/url-hash.service.js';
 
+const CONCEPT_LAYOUT_STORAGE_KEY = 'vault-view:book-concept-layout';
+
 @Injectable()
 export class GraphFilterStore {
   private readonly data = inject(GraphDataStore);
   private readonly urlHash = inject(UrlHashService);
+  private readonly doc = inject(DOCUMENT);
 
   public readonly selectedId = signal<string | null>(null);
   public readonly query = signal('');
   public readonly filtersOpen = signal(false);
+  public readonly conceptLayout = signal<BookConceptLayoutMode>(
+    this.readConceptLayout(),
+  );
 
   public readonly hiddenBuckets = signal<ReadonlySet<GraphBucketKey>>(
     new Set(['archive']),
@@ -124,6 +132,10 @@ export class GraphFilterStore {
       this.openChapters.update(
         (set) => new Set([...set].filter((id) => validIds.has(id))),
       );
+      const selected = this.selectedNode();
+      if (selected?.book) {
+        this.expandBookForNode(selected);
+      }
     });
   }
 
@@ -133,6 +145,18 @@ export class GraphFilterStore {
 
   public setQuery(value: string): void {
     this.query.set(value);
+  }
+
+  public setConceptLayout(mode: BookConceptLayoutMode): void {
+    this.conceptLayout.set(mode);
+    try {
+      this.doc.defaultView?.localStorage?.setItem(
+        CONCEPT_LAYOUT_STORAGE_KEY,
+        mode,
+      );
+    } catch {
+      return;
+    }
   }
 
   public toggleFilters(): void {
@@ -244,11 +268,19 @@ export class GraphFilterStore {
     const expanded = this.expandedBooks();
     const keep = new Set<string>([n.id]);
     const book = n.rawRole === 'index' ? n.id : n.book;
+    const bookChapterIds = new Set<string>();
     if (book) {
       keep.add(book);
       for (const c of this.data.chaptersByBook().get(book) ?? []) {
         keep.add(c.id);
+        bookChapterIds.add(c.id);
       }
+    }
+    if (n.rawRole === 'index') {
+      for (const id of n.conceptsFrom ?? []) keep.add(id);
+      for (const id of n.notesFrom ?? []) keep.add(id);
+    } else if (n.rawRole === 'chapter') {
+      for (const id of n.conceptsFrom ?? []) keep.add(id);
     }
     const projectWorkstreams =
       bucketOfNode(n) === 'projects' && n.container
@@ -280,6 +312,10 @@ export class GraphFilterStore {
       if (!a || !b || a === b) continue;
       if (a.id === n.id) keep.add(b.id);
       if (b.id === n.id) keep.add(a.id);
+      if (n.rawRole === 'index') {
+        if (bookChapterIds.has(a.id)) keep.add(b.id);
+        if (bookChapterIds.has(b.id)) keep.add(a.id);
+      }
       if (projectWorkstreams) {
         if (projectWorkstreams.has(a.id) && b.planLevel === 'day') {
           keep.add(a.id);
@@ -292,6 +328,17 @@ export class GraphFilterStore {
       }
     }
     return keep;
+  }
+
+  private readConceptLayout(): BookConceptLayoutMode {
+    try {
+      const saved = this.doc.defaultView?.localStorage?.getItem(
+        CONCEPT_LAYOUT_STORAGE_KEY,
+      );
+      return saved === 'orbital' ? 'orbital' : 'side-by-side';
+    } catch {
+      return 'side-by-side';
+    }
   }
 
   private toggleInSet<T>(set: ReadonlySet<T>, key: T): ReadonlySet<T> {
