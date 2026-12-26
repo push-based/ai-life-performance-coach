@@ -1,4 +1,7 @@
-<div class="layout-toggle glass hide-present">
+<div
+  class="layout-toggle glass hide-present"
+  [class.filters-open]="filtersOpen()"
+>
   <span class="layout-label">Book concepts</span>
   <vault-segmented-group
     [options]="layoutOptions"

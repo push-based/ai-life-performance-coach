@@ -42,3 +42,24 @@
   border-color: var(--accent);
   color: var(--accent);
 }
+@media (max-width: 720px) {
+  .vault-header {
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    gap: 6px;
+    padding: 0 8px;
+  }
+  .brand > div {
+    display: none;
+  }
+  .vault-header > .icon-btn .txt {
+    display: none;
+  }
+  .nav {
+    gap: 4px;
+  }
+  .nav .icon-btn {
+    padding: 0 8px;
+  }
+}
