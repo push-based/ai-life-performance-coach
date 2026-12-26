@@ -1,8 +1,12 @@
 import { describe, it, expect } from 'vitest';
 import {
   bucketOfNode,
+  entityKindLabelOf,
   fillOfNode,
   kindOfNode,
+  nodeMatchesLens,
+  planGlyphOf,
+  planRadiusOf,
   type GraphNodeLike,
 } from './graph.js';
 
@@ -53,5 +57,62 @@ describe('graph util', () => {
     expect(fillOfNode(base({ plan: true, planLevel: 'week' }))).toBe(
       'var(--plan-week)',
     );
+  });
+
+  it('returns tiered plan radii, level glyphs, and entity kind labels', () => {
+    expect(planRadiusOf('year')).toBe(14);
+    expect(planRadiusOf('quarter')).toBe(12);
+    expect(planRadiusOf('month')).toBe(10);
+    expect(planRadiusOf('week')).toBe(8);
+    expect(planRadiusOf('day')).toBe(6);
+
+    expect(planGlyphOf('year')).toBe('Y');
+    expect(planGlyphOf('quarter')).toBe('Q');
+    expect(planGlyphOf('month')).toBe('M');
+    expect(planGlyphOf('week')).toBe('W');
+    expect(planGlyphOf('day')).toBe('D');
+
+    expect(entityKindLabelOf(base({ raw: true, rawRole: 'index' }))).toBe(
+      'Book',
+    );
+    expect(entityKindLabelOf(base({ bucket: 'projects', project: true }))).toBe(
+      'Project',
+    );
+    expect(entityKindLabelOf(base({ bucket: 'areas' }))).toBe('Area');
+    expect(entityKindLabelOf(base({ bucket: 'areas', habitCount: 2 }))).toBe(
+      'Habit area',
+    );
+    expect(
+      entityKindLabelOf(
+        base({ bucket: 'projects', workstream: true, habitCount: 3 }),
+      ),
+    ).toBe('Habit workstream');
+    expect(entityKindLabelOf(base({ plan: true, planLevel: 'quarter' }))).toBe(
+      'Quarterly plan',
+    );
+  });
+
+  it('filters nodes accurately for All, Learning, and Execution lenses', () => {
+    const book = base({ raw: true, rawRole: 'index' });
+    const concept = base({ concept: true });
+    const project = base({ bucket: 'projects', project: true });
+    const area = base({ bucket: 'areas' });
+    const plan = base({ bucket: null, plan: true, planLevel: 'week' });
+    const habitNote = base({ bucket: 'inbox', habitCount: 1 });
+
+    expect(nodeMatchesLens(book, 'all')).toBe(true);
+    expect(nodeMatchesLens(book, 'learning')).toBe(true);
+    expect(nodeMatchesLens(book, 'execution')).toBe(false);
+
+    expect(nodeMatchesLens(concept, 'learning')).toBe(true);
+    expect(nodeMatchesLens(concept, 'execution')).toBe(false);
+
+    expect(nodeMatchesLens(project, 'learning')).toBe(false);
+    expect(nodeMatchesLens(project, 'execution')).toBe(true);
+
+    expect(nodeMatchesLens(area, 'execution')).toBe(true);
+    expect(nodeMatchesLens(plan, 'execution')).toBe(true);
+    expect(nodeMatchesLens(habitNote, 'execution')).toBe(true);
+    expect(nodeMatchesLens(project, 'learning', true)).toBe(true);
   });
 });

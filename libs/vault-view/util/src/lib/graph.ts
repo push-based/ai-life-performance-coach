@@ -11,6 +11,8 @@ export type GraphBucketKey =
 
 export type GraphKindKey = 'note' | 'concept' | 'raw' | 'plan';
 
+export type GraphLensKey = 'all' | 'learning' | 'execution';
+
 export type GraphWorkstreamStateKey =
   'draft' | 'ready' | 'in-progress' | 'finished' | 'migrated';
 
@@ -36,6 +38,12 @@ export const GRAPH_KINDS: readonly [GraphKindKey, string, string][] = [
   ['plan', 'Plans', 'hex'],
 ];
 
+export const GRAPH_LENSES: readonly [GraphLensKey, string][] = [
+  ['all', 'All (Folded)'],
+  ['learning', 'Learning'],
+  ['execution', 'Execution'],
+];
+
 export const GRAPH_PLAN_LEVELS: readonly [string, string][] = [
   ['year', 'Yearly'],
   ['quarter', 'Quarterly'],
@@ -43,6 +51,22 @@ export const GRAPH_PLAN_LEVELS: readonly [string, string][] = [
   ['week', 'Weekly'],
   ['day', 'Daily'],
 ];
+
+export const GRAPH_PLAN_LEVEL_RADIUS: Record<string, number> = {
+  year: 14,
+  quarter: 12,
+  month: 10,
+  week: 8,
+  day: 6,
+};
+
+export const GRAPH_PLAN_LEVEL_GLYPH: Record<string, string> = {
+  year: 'Y',
+  quarter: 'Q',
+  month: 'M',
+  week: 'W',
+  day: 'D',
+};
 
 export const GRAPH_WORKSTREAM_STATES: readonly [
   GraphWorkstreamStateKey,
@@ -103,6 +127,7 @@ export interface GraphNodeLike {
   project: boolean;
   workstream: boolean;
   workstreamStatus: GraphWorkstreamStateKey | null;
+  habitCount?: number;
   plan: boolean;
   planLevel: string | null;
   raw: boolean;
@@ -154,6 +179,57 @@ export function workstreamFillOf(
   status: GraphWorkstreamStateKey | null,
 ): string {
   return status ? `var(--ws-${status})` : 'var(--workstreams)';
+}
+
+export function planRadiusOf(level: string | null | undefined): number {
+  return (level && GRAPH_PLAN_LEVEL_RADIUS[level]) || 8;
+}
+
+export function planGlyphOf(level: string | null | undefined): string {
+  return (level && GRAPH_PLAN_LEVEL_GLYPH[level]) || 'P';
+}
+
+export function entityKindLabelOf(n: GraphNodeLike): string {
+  if (n.rawRole === 'index') return 'Book';
+  if (n.rawRole === 'chapter') return 'Chapter';
+  if (n.concept) return 'Concept note';
+  if (n.raw) return 'Raw resource';
+  if (n.workstream && n.bucket === 'projects') {
+    return (n.habitCount ?? 0) > 0 ? 'Habit workstream' : 'Workstream';
+  }
+  if (n.project) return 'Project';
+  if (n.bucket === 'areas') {
+    return (n.habitCount ?? 0) > 0 ? 'Habit area' : 'Area';
+  }
+  if (n.plan) {
+    return n.planLevel
+      ? `${labelOf(GRAPH_PLAN_LEVELS, n.planLevel)} plan`
+      : 'Plan';
+  }
+  if (bucketOfNode(n) === 'project-notes') return 'Project note';
+  if ((n.habitCount ?? 0) > 0) return 'Habit note';
+  return 'Note';
+}
+
+export function nodeMatchesLens(
+  n: GraphNodeLike,
+  lens: GraphLensKey,
+  isBookLinked = false,
+): boolean {
+  if (lens === 'all') return true;
+  if (lens === 'learning') {
+    return Boolean(
+      n.raw || n.concept || n.bucket === 'resources' || isBookLinked,
+    );
+  }
+  return Boolean(
+    n.project ||
+    n.workstream ||
+    n.plan ||
+    n.bucket === 'projects' ||
+    n.bucket === 'areas' ||
+    (n.habitCount ?? 0) > 0,
+  );
 }
 
 export function fillOfNode(n: GraphNodeLike): string {

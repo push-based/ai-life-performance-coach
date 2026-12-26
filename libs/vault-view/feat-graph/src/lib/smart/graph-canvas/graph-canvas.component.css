@@ -70,6 +70,48 @@
 .label.quiet {
   opacity: 0;
 }
+.plan-glyph {
+  font-family: var(--mono);
+  font-weight: 750;
+  fill: var(--cell-filled-ink);
+  pointer-events: none;
+  user-select: none;
+}
+.habit-badge {
+  pointer-events: none;
+}
+.habit-glyph {
+  font: 700 8.5px/1 var(--font);
+  fill: var(--text);
+  pointer-events: none;
+  user-select: none;
+}
+.empty-state {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 4;
+  max-width: 320px;
+  padding: 20px 22px;
+  border-radius: 16px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.empty-title {
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--text);
+}
+.empty-copy {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.45;
+}
 .dim {
   opacity: 0.14;
 }

@@ -23,6 +23,7 @@ function makeNode(overrides: Partial<GraphNodeDto>): GraphNodeDto {
     project: false,
     workstream: false,
     workstreamStatus: null,
+    habitCount: 0,
     plan: false,
     planLevel: null,
     raw: false,
@@ -370,5 +371,61 @@ describe('Graph focused stores', () => {
     expect(filters.conceptLayout()).toBe('side-by-side');
     filters.setConceptLayout('orbital');
     expect(filters.conceptLayout()).toBe('orbital');
+  });
+
+  it('switches graph lenses and resets filters cleanly', () => {
+    const book = makeNode({
+      id: 'books/clean.md',
+      title: 'Clean Code',
+      raw: true,
+      rawRole: 'index',
+    });
+    const project = makeNode({
+      id: '1.Projects/Expo/Expo.md',
+      title: 'Expo',
+      bucket: 'projects',
+      project: true,
+    });
+    const habitWs = makeNode({
+      id: '1.Projects/Expo/Workstreams/Cardio.md',
+      title: 'Cardio',
+      bucket: 'projects',
+      workstream: true,
+      workstreamStatus: 'in-progress',
+      habitCount: 2,
+    });
+    const graph: VaultGraphDto = {
+      generatedAt: '2026-12-01T00:00:00Z',
+      vaultName: 'Test Vault',
+      nodes: [book, project, habitWs],
+      edges: [],
+      unresolved: 0,
+    };
+
+    const { facade, filters } = setupGraphStores({
+      api: { getGraph: vi.fn(() => of(graph)) },
+    });
+    TestBed.tick();
+
+    expect(facade.activeLens()).toBe('all');
+    expect(facade.canvasVisibleIds().size).toBe(3);
+
+    facade.setLens('learning');
+    expect([...facade.canvasVisibleIds()]).toEqual([book.id]);
+    expect(facade.hasActiveFilters()).toBe(true);
+
+    facade.setLens('execution');
+    expect(facade.canvasVisibleIds().has(project.id)).toBe(true);
+    expect(facade.canvasVisibleIds().has(habitWs.id)).toBe(true);
+    expect(facade.canvasVisibleIds().has(book.id)).toBe(false);
+
+    filters.toggleBucket('projects');
+    filters.toggleBucket('workstreams');
+    expect(facade.canvasVisibleIds().size).toBe(0);
+
+    facade.resetFilters();
+    expect(facade.activeLens()).toBe('all');
+    expect(facade.hasActiveFilters()).toBe(false);
+    expect(facade.canvasVisibleIds().size).toBe(3);
   });
 });

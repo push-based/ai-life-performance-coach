@@ -12,6 +12,7 @@ import {
   type Mastery,
   type PageMark,
   type ParaBucket,
+  parseHabits,
   parseTasks,
   parseWorkstreamStatus,
   periodAt,
@@ -43,6 +44,7 @@ export interface VaultViewGraph {
     project: boolean;
     workstream: boolean;
     workstreamStatus: WorkstreamStatus | null;
+    habitCount: number;
     plan: boolean;
     planLevel: PlanLevel | null;
     raw: boolean;
@@ -178,6 +180,7 @@ export async function writeViewGraph(
         project: isProjectNotePath(n.id),
         workstream,
         workstreamStatus,
+        habitCount: isPlanPath(n.id) ? 0 : parseHabits(note.body).habits.length,
         plan: isPlanPath(n.id),
         planLevel: planOf(n.id)?.level ?? null,
         raw: n.raw,

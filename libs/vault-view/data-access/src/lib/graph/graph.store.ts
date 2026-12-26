@@ -4,6 +4,7 @@ import type {
   DistillMarkOp,
   GraphBucketKey,
   GraphKindKey,
+  GraphLensKey,
   GraphMasteryKey,
   GraphWorkstreamStateKey,
 } from '@ai-coach/vault-view-util';
@@ -55,6 +56,8 @@ export class GraphStore {
   public readonly query = this.filters.query;
   public readonly filtersOpen = this.filters.filtersOpen;
   public readonly conceptLayout = this.filters.conceptLayout;
+  public readonly activeLens = this.filters.activeLens;
+  public readonly hasActiveFilters = this.filters.hasActiveFilters;
   public readonly hiddenBuckets = this.filters.hiddenBuckets;
   public readonly hiddenKinds = this.filters.hiddenKinds;
   public readonly hiddenPlanLevels = this.filters.hiddenPlanLevels;
@@ -96,6 +99,14 @@ export class GraphStore {
 
   public setConceptLayout(mode: BookConceptLayoutMode): void {
     this.filters.setConceptLayout(mode);
+  }
+
+  public setLens(lens: GraphLensKey): void {
+    this.filters.setLens(lens);
+  }
+
+  public resetFilters(): void {
+    this.filters.resetFilters();
   }
 
   public toggleFilters(): void {

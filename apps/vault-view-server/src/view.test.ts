@@ -590,6 +590,28 @@ describe('graph labels and book folding', () => {
     });
   });
 
+  it('exposes habitCount for notes defining ## Habits and keeps plan notes at 0', async () => {
+    put(
+      '1.Projects/Fitness/Workstreams/Cardio.md',
+      '---\nstatus: in-progress\n---\n# Cardio\n\n## Habits\n\n- Run 5k 🔁 every week on Monday, Wednesday and Friday\n- Stretch 10m 🔁 every day\n',
+    );
+    put(
+      '2.Areas/Health/Health.md',
+      '# Health\n\n## Habits\n\n- Sleep 8h 🔁 every day\n',
+    );
+    put(
+      'Plans/2026/Daily/2026-12-26.md',
+      '# 2026-12-26\n\n## Habits\n\n- Run 5k 🔁 every day\n',
+    );
+    put('1.Projects/Fitness/Fitness.md', '# Fitness\n');
+    const graph = await vault.viewGraph();
+    const node = (id: string) => graph.nodes.find((n) => n.id === id)!;
+    expect(node('1.Projects/Fitness/Workstreams/Cardio.md').habitCount).toBe(2);
+    expect(node('2.Areas/Health/Health.md').habitCount).toBe(1);
+    expect(node('Plans/2026/Daily/2026-12-26.md').habitCount).toBe(0);
+    expect(node('1.Projects/Fitness/Fitness.md').habitCount).toBe(0);
+  });
+
   it('marks planning notes under Plans/ with their plan level separately from out-of-place notes and excludes Plans/Templates/', async () => {
     put('Plans/Yearly/2026.md', '# 2026\n');
     put('Plans/Quarterly/2026-Q4.md', '# 2026-Q4\n');
