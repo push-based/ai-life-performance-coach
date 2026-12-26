@@ -30,6 +30,7 @@ import { StatusPillAtomComponent } from './atoms/status-pill/status-pill.compone
 import { TagAtomComponent } from './atoms/tag/tag.component.js';
 import { DetailDrawerMoleculeComponent } from './molecules/detail-drawer/detail-drawer.component.js';
 import { EntityListMoleculeComponent } from './molecules/entity-list/entity-list.component.js';
+import { GraphLegendMoleculeComponent } from './molecules/graph-legend/graph-legend.component.js';
 import { MetricTilesMoleculeComponent } from './molecules/metric-tiles/metric-tiles.component.js';
 import {
   NoteLinksMoleculeComponent,
@@ -102,6 +103,7 @@ describe('vault-view UI atoms, molecules, and shell', () => {
     ['vault-tag', TagAtomComponent],
     ['vault-detail-drawer', DetailDrawerMoleculeComponent],
     ['vault-entity-list', EntityListMoleculeComponent],
+    ['vault-graph-legend', GraphLegendMoleculeComponent],
     ['vault-metric-tiles', MetricTilesMoleculeComponent],
     ['vault-note-links', NoteLinksMoleculeComponent],
     ['vault-pager', PagerMoleculeComponent],
@@ -166,6 +168,16 @@ describe('vault-view UI atoms, molecules, and shell', () => {
     expect(cmp.prevLabel()).toBe('← Prev');
     expect(cmp.nextLabel()).toBe('Next →');
     expect(cmp.ariaLabel()).toBe('Page navigation');
+  });
+
+  it('GraphLegendMoleculeComponent starts collapsed and toggles open state', () => {
+    const cmp = createInContext(GraphLegendMoleculeComponent);
+    expect(cmp.ariaLabel()).toBe('Graph entity legend');
+    expect(cmp.open()).toBe(false);
+    cmp.toggle();
+    expect(cmp.open()).toBe(true);
+    cmp.toggle();
+    expect(cmp.open()).toBe(false);
   });
 
   it('ButtonAtomComponent declares a single ng-content slot so link-mode projects content', () => {

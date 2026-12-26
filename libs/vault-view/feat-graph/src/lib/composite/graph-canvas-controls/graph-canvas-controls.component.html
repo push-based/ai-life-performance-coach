@@ -1,14 +1,27 @@
-<div
-  class="layout-toggle glass hide-present"
-  [class.filters-open]="filtersOpen()"
->
-  <span class="layout-label">Book concepts</span>
-  <vault-segmented-group
-    [options]="layoutOptions"
-    [value]="conceptLayout()"
-    ariaLabel="Book concept layout"
-    (valueChange)="onLayoutChange($event)"
-  />
+<div class="canvas-toolbar hide-present" [class.filters-open]="filtersOpen()">
+  <div class="toolbar-group glass">
+    <span class="toolbar-label">Lens</span>
+    <vault-segmented-group
+      [options]="lensOptions"
+      [value]="activeLens()"
+      ariaLabel="Graph lens"
+      (valueChange)="onLensChange($event)"
+    />
+  </div>
+
+  <div class="toolbar-group layout-group glass">
+    <span class="toolbar-label">Book concepts</span>
+    <vault-segmented-group
+      [options]="layoutOptions"
+      [value]="conceptLayout()"
+      ariaLabel="Book concept layout"
+      (valueChange)="onLayoutChange($event)"
+    />
+  </div>
+</div>
+
+<div class="legend-dock hide-present" [class.filters-open]="filtersOpen()">
+  <vault-graph-legend />
 </div>
 
 <div class="controls glass" aria-label="Canvas controls">

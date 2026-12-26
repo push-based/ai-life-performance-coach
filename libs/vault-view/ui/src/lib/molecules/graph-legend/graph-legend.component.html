@@ -1,0 +1,178 @@
+<div class="legend-root" [attr.aria-label]="ariaLabel()">
+  @if (open()) {
+    <div class="legend-panel glass" role="region" aria-label="Entity grammar">
+      <div class="legend-header">
+        <span class="legend-title">Entity grammar</span>
+        <button
+          type="button"
+          class="legend-close"
+          aria-label="Close legend"
+          (click)="toggle()"
+        >
+          ×
+        </button>
+      </div>
+
+      <ul class="legend-list">
+        <li class="legend-item">
+          <svg class="swatch" viewBox="-20 -20 40 40" aria-hidden="true">
+            <circle
+              r="17"
+              fill="none"
+              stroke="var(--complete)"
+              stroke-width="2.5"
+              stroke-dasharray="72 40"
+              transform="rotate(-90)"
+            />
+            <rect
+              x="-11"
+              y="-11"
+              width="22"
+              height="22"
+              rx="5"
+              fill="var(--resources)"
+            />
+            <path
+              d="M0,-5V6M-5.5,-4.5Q-2.75,-6 0,-5Q2.75,-6 5.5,-4.5V5.5Q2.75,4.5 0,6Q-2.75,4.5 -5.5,5.5Z"
+              fill="none"
+              stroke="var(--halo)"
+              stroke-width="1.5"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span class="legend-text">
+            <strong>Book</strong>
+            <span>Rounded hub · reading ring</span>
+          </span>
+        </li>
+
+        <li class="legend-item">
+          <svg class="swatch" viewBox="-20 -20 40 40" aria-hidden="true">
+            <rect
+              x="-13"
+              y="-13"
+              width="26"
+              height="26"
+              rx="7"
+              fill="var(--projects)"
+            />
+            <path
+              d="M-4,-6.5V7M-4,-6L6,-2.5L-4,1"
+              fill="none"
+              stroke="var(--cell-filled-ink)"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span class="legend-text">
+            <strong>Project</strong>
+            <span>Badge hub · child count</span>
+          </span>
+        </li>
+
+        <li class="legend-item">
+          <svg class="swatch" viewBox="-20 -20 40 40" aria-hidden="true">
+            <rect
+              x="-10"
+              y="-10"
+              width="20"
+              height="20"
+              rx="5"
+              transform="rotate(45)"
+              fill="var(--areas)"
+            />
+            <circle
+              r="5.5"
+              fill="none"
+              stroke="var(--cell-filled-ink)"
+              stroke-width="1.5"
+            />
+            <path
+              d="M0,-3.5L1.8,0L0,3.5L-1.8,0Z"
+              fill="var(--cell-filled-ink)"
+            />
+          </svg>
+          <span class="legend-text">
+            <strong>Area</strong>
+            <span>Compass hub · stewardship</span>
+          </span>
+        </li>
+
+        <li class="legend-item">
+          <svg class="swatch" viewBox="-20 -20 40 40" aria-hidden="true">
+            <circle r="9" fill="var(--ws-in-progress)" />
+            <circle
+              cx="11"
+              cy="-10"
+              r="6.5"
+              fill="var(--panel-solid)"
+              stroke="var(--areas)"
+              stroke-width="1.6"
+            />
+            <text
+              x="11"
+              y="-7"
+              text-anchor="middle"
+              class="swatch-glyph-repeat"
+            >
+              ↻
+            </text>
+          </svg>
+          <span class="legend-text">
+            <strong>Workstream &amp; Habits</strong>
+            <span>5-state teal · ↻ habit badge</span>
+          </span>
+        </li>
+
+        <li class="legend-item">
+          <svg class="swatch" viewBox="-20 -20 40 40" aria-hidden="true">
+            <path
+              d="M0,-14L12.12,-7L12.12,7L0,14L-12.12,7L-12.12,-7Z"
+              fill="var(--plan-year)"
+            />
+            <text x="0" y="4" text-anchor="middle" class="swatch-glyph-plan">
+              Y
+            </text>
+          </svg>
+          <span class="legend-text">
+            <strong>Plans (Y → D)</strong>
+            <span>Scaled gold hex · Y Q M W D</span>
+          </span>
+        </li>
+
+        <li class="legend-item">
+          <svg class="swatch" viewBox="-20 -20 40 40" aria-hidden="true">
+            <path
+              d="M0,-14L14,0L0,14L-14,0Z"
+              fill="none"
+              stroke="var(--tier2)"
+              stroke-width="2"
+            />
+            <path d="M0,-9L9,0L0,9L-9,0Z" fill="var(--resources)" />
+          </svg>
+          <span class="legend-text">
+            <strong>Concept</strong>
+            <span>Diamond · mastery ring</span>
+          </span>
+        </li>
+      </ul>
+    </div>
+  }
+
+  <button
+    type="button"
+    class="legend-toggle glass"
+    [class.open]="open()"
+    [attr.aria-expanded]="open()"
+    (click)="toggle()"
+  >
+    <svg class="toggle-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="3" y="3" width="7" height="7" rx="2" />
+      <circle cx="17.5" cy="6.5" r="3.5" />
+      <path d="M6.5 14 10 17.5 6.5 21 3 17.5Z" />
+      <path d="M17.5 13.5 21 15.5v4l-3.5 2-3.5-2v-4Z" />
+    </svg>
+    <span>Legend</span>
+  </button>
+</div>

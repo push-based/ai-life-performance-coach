@@ -3,9 +3,11 @@ import { computed, effect, inject, Injectable, signal } from '@angular/core';
 import {
   bucketOfNode,
   kindOfNode,
+  nodeMatchesLens,
   type BookConceptLayoutMode,
   type GraphBucketKey,
   type GraphKindKey,
+  type GraphLensKey,
   type GraphMasteryKey,
   type GraphWorkstreamStateKey,
 } from '@ai-coach/vault-view-util';
@@ -14,6 +16,7 @@ import type { GraphNodeDto } from './graph.dto.js';
 import { UrlHashService } from '../shell/url-hash.service.js';
 
 const CONCEPT_LAYOUT_STORAGE_KEY = 'vault-view:book-concept-layout';
+const GRAPH_LENS_STORAGE_KEY = 'vault-view:graph-lens';
 
 @Injectable()
 export class GraphFilterStore {
@@ -27,6 +30,7 @@ export class GraphFilterStore {
   public readonly conceptLayout = signal<BookConceptLayoutMode>(
     this.readConceptLayout(),
   );
+  public readonly activeLens = signal<GraphLensKey>(this.readLens());
 
   public readonly hiddenBuckets = signal<ReadonlySet<GraphBucketKey>>(
     new Set(['archive']),
@@ -56,7 +60,37 @@ export class GraphFilterStore {
       .filter((n): n is GraphNodeDto => Boolean(n));
   });
 
+  private readonly bookLinkedIds = computed<ReadonlySet<string>>(() => {
+    const ids = new Set<string>();
+    for (const list of this.data.readersByBook().values()) {
+      for (const n of list) ids.add(n.id);
+    }
+    for (const list of this.data.conceptsByBook().values()) {
+      for (const n of list) ids.add(n.id);
+    }
+    for (const list of this.data.notesByBook().values()) {
+      for (const n of list) ids.add(n.id);
+    }
+    return ids;
+  });
+
+  public readonly hasActiveFilters = computed<boolean>(() => {
+    const hiddenB = this.hiddenBuckets();
+    const defaultBuckets = hiddenB.size === 1 && hiddenB.has('archive');
+    return (
+      this.activeLens() !== 'all' ||
+      this.query().trim().length > 0 ||
+      !defaultBuckets ||
+      this.hiddenKinds().size > 0 ||
+      this.hiddenPlanLevels().size > 0 ||
+      this.hiddenWorkstreamStates().size > 0 ||
+      this.hiddenMastery().size > 0
+    );
+  });
+
   public readonly visibleNodes = computed<GraphNodeDto[]>(() => {
+    const lens = this.activeLens();
+    const bookLinked = this.bookLinkedIds();
     const hiddenB = this.hiddenBuckets();
     const hiddenK = this.hiddenKinds();
     const hiddenP = this.hiddenPlanLevels();
@@ -64,6 +98,7 @@ export class GraphFilterStore {
     const hiddenM = this.hiddenMastery();
     const q = this.query().trim().toLowerCase();
     return this.data.nodes().filter((n) => {
+      if (!nodeMatchesLens(n, lens, bookLinked.has(n.id))) return false;
       if (hiddenB.has(bucketOfNode(n))) return false;
       if (hiddenK.has(kindOfNode(n))) return false;
       if (n.planLevel && hiddenP.has(n.planLevel)) return false;
@@ -82,6 +117,8 @@ export class GraphFilterStore {
   });
 
   public readonly canvasVisibleIds = computed<ReadonlySet<string>>(() => {
+    const lens = this.activeLens();
+    const bookLinked = this.bookLinkedIds();
     const hiddenB = this.hiddenBuckets();
     const hiddenK = this.hiddenKinds();
     const hiddenP = this.hiddenPlanLevels();
@@ -93,6 +130,7 @@ export class GraphFilterStore {
     const shown = new Set<string>();
     for (const n of this.data.nodes()) {
       if (n.book && !expanded.has(n.book)) continue;
+      if (!nodeMatchesLens(n, lens, bookLinked.has(n.id))) continue;
       if (hiddenB.has(bucketOfNode(n))) continue;
       if (hiddenK.has(kindOfNode(n))) continue;
       if (n.planLevel && hiddenP.has(n.planLevel)) continue;
@@ -157,6 +195,29 @@ export class GraphFilterStore {
     } catch {
       return;
     }
+  }
+
+  public setLens(lens: GraphLensKey): void {
+    this.activeLens.set(lens);
+    const sel = this.selectedNode();
+    if (sel && !nodeMatchesLens(sel, lens, this.bookLinkedIds().has(sel.id))) {
+      this.selectedId.set(null);
+    }
+    try {
+      this.doc.defaultView?.localStorage?.setItem(GRAPH_LENS_STORAGE_KEY, lens);
+    } catch {
+      return;
+    }
+  }
+
+  public resetFilters(): void {
+    this.setLens('all');
+    this.query.set('');
+    this.hiddenBuckets.set(new Set(['archive']));
+    this.hiddenKinds.set(new Set());
+    this.hiddenPlanLevels.set(new Set());
+    this.hiddenWorkstreamStates.set(new Set());
+    this.hiddenMastery.set(new Set());
   }
 
   public toggleFilters(): void {
@@ -338,6 +399,17 @@ export class GraphFilterStore {
       return saved === 'orbital' ? 'orbital' : 'side-by-side';
     } catch {
       return 'side-by-side';
+    }
+  }
+
+  private readLens(): GraphLensKey {
+    try {
+      const saved = this.doc.defaultView?.localStorage?.getItem(
+        GRAPH_LENS_STORAGE_KEY,
+      );
+      return saved === 'learning' || saved === 'execution' ? saved : 'all';
+    } catch {
+      return 'all';
     }
   }
 

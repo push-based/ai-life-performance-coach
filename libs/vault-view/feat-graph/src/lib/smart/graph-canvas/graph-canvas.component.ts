@@ -13,12 +13,14 @@ import {
   GraphStore,
   type GraphNodeDto,
 } from '@ai-coach/vault-view-data-access';
+import { ButtonAtomComponent } from '@ai-coach/vault-view-ui';
 import {
   computeForceLayout,
   diamondPath,
   hexagonPath,
   placeBookChaptersAndReaders,
   type BookConceptLayoutMode,
+  type GraphLensKey,
   type GraphPoint,
   type GraphPositionedPoint,
 } from '@ai-coach/vault-view-util';
@@ -33,7 +35,7 @@ import {
 
 @Component({
   selector: 'vault-graph-canvas-smart',
-  imports: [GraphCanvasControlsCompositeComponent],
+  imports: [ButtonAtomComponent, GraphCanvasControlsCompositeComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '(window:pointermove)': 'onPointerMove($event)',
@@ -110,6 +112,13 @@ export class GraphCanvasSmartComponent {
       selectedPage: this.store.selectedPage(),
       zoom: this.camera.view().k,
     }),
+  );
+
+  public readonly isEmptyFiltered = computed(
+    () =>
+      Boolean(this.store.graph()) &&
+      this.store.nodes().length > 0 &&
+      this.store.canvasVisibleIds().size === 0,
   );
 
   public readonly statusText = computed(() => {
@@ -191,6 +200,16 @@ export class GraphCanvasSmartComponent {
     if (sel?.rawRole === 'index' && this.store.expandedBooks().has(sel.id)) {
       this.frameBook(sel.id, 420);
     }
+  }
+
+  public onLensChange(lens: GraphLensKey): void {
+    this.store.setLens(lens);
+    queueMicrotask(() => this.fitAll(420));
+  }
+
+  public onResetFilters(): void {
+    this.store.resetFilters();
+    queueMicrotask(() => this.fitAll(420));
   }
 
   public frameNode(nodeId: string, ms = 700): void {

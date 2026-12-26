@@ -223,6 +223,78 @@
                 stroke-linejoin="round"
                 [attr.filter]="item.selected ? 'url(#vault-glow)' : null"
               />
+            } @else if (item.isProject) {
+              @if (item.masteryRingColor) {
+                <rect
+                  [attr.x]="-item.r - 4.5"
+                  [attr.y]="-item.r - 4.5"
+                  [attr.width]="2 * (item.r + 4.5)"
+                  [attr.height]="2 * (item.r + 4.5)"
+                  rx="8"
+                  fill="none"
+                  [attr.stroke]="item.masteryRingColor"
+                  stroke-width="2.5"
+                  [attr.stroke-dasharray]="item.masteryDashed ? '3 2.5' : null"
+                />
+              }
+              <rect
+                class="shape"
+                [attr.x]="-item.r"
+                [attr.y]="-item.r"
+                [attr.width]="2 * item.r"
+                [attr.height]="2 * item.r"
+                rx="6"
+                [attr.fill]="item.fill"
+                [attr.stroke]="item.stroke"
+                [attr.stroke-width]="item.strokeWidth"
+                [attr.filter]="item.selected ? 'url(#vault-glow)' : null"
+              />
+              <path
+                d="M-3.5,-6V6.5M-3.5,-5.5L5.5,-2L-3.5,1.5"
+                fill="none"
+                stroke="var(--cell-filled-ink)"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            } @else if (item.isArea) {
+              @if (item.masteryRingColor) {
+                <rect
+                  [attr.x]="-item.r * 0.82 - 4"
+                  [attr.y]="-item.r * 0.82 - 4"
+                  [attr.width]="item.r * 1.64 + 8"
+                  [attr.height]="item.r * 1.64 + 8"
+                  rx="6"
+                  transform="rotate(45)"
+                  fill="none"
+                  [attr.stroke]="item.masteryRingColor"
+                  stroke-width="2.5"
+                  [attr.stroke-dasharray]="item.masteryDashed ? '3 2.5' : null"
+                />
+              }
+              <rect
+                class="shape"
+                [attr.x]="-item.r * 0.82"
+                [attr.y]="-item.r * 0.82"
+                [attr.width]="item.r * 1.64"
+                [attr.height]="item.r * 1.64"
+                rx="4.5"
+                transform="rotate(45)"
+                [attr.fill]="item.fill"
+                [attr.stroke]="item.stroke"
+                [attr.stroke-width]="item.strokeWidth"
+                [attr.filter]="item.selected ? 'url(#vault-glow)' : null"
+              />
+              <circle
+                r="5.2"
+                fill="none"
+                stroke="var(--cell-filled-ink)"
+                stroke-width="1.4"
+              />
+              <path
+                d="M0,-3.4L1.7,0L0,3.4L-1.7,0Z"
+                fill="var(--cell-filled-ink)"
+              />
             } @else if (item.node.plan) {
               @if (item.masteryRingColor) {
                 <path
@@ -242,6 +314,17 @@
                 stroke-linejoin="round"
                 [attr.filter]="item.selected ? 'url(#vault-glow)' : null"
               />
+              @if (item.planGlyph) {
+                <text
+                  class="plan-glyph"
+                  x="0"
+                  [attr.y]="item.r * 0.32"
+                  text-anchor="middle"
+                  [style.font-size.px]="item.r * 0.86"
+                >
+                  {{ item.planGlyph }}
+                </text>
+              }
             } @else if (
               item.node.workstream &&
               item.node.bucket === 'projects' &&
@@ -352,9 +435,32 @@
               />
             }
 
+            @if (item.habitCount > 0) {
+              <g
+                class="habit-badge"
+                [attr.transform]="
+                  'translate(' + item.r * 0.82 + ',' + -item.r * 0.82 + ')'
+                "
+              >
+                <rect
+                  [attr.x]="item.habitCount > 1 ? -10 : -7"
+                  y="-7"
+                  [attr.width]="item.habitCount > 1 ? 20 : 14"
+                  height="14"
+                  rx="7"
+                  fill="var(--panel-solid)"
+                  stroke="var(--areas)"
+                  stroke-width="1.5"
+                />
+                <text class="habit-glyph" x="0" y="3.2" text-anchor="middle">
+                  {{ item.habitCount > 1 ? '↻' + item.habitCount : '↻' }}
+                </text>
+              </g>
+            }
+
             <text
               class="label"
-              [class.strong]="item.isBook"
+              [class.strong]="item.isHub"
               [class.quiet]="item.labelQuiet"
               [attr.x]="item.labelX"
               [attr.y]="item.labelY"
@@ -369,13 +475,26 @@
     </g>
   </svg>
 
+  @if (isEmptyFiltered()) {
+    <div class="empty-state glass" role="status">
+      <div class="empty-title">No notes match these filters</div>
+      <p class="empty-copy">
+        Adjust the active lens, search query, or filter chips to bring nodes
+        back into view.
+      </p>
+      <vault-button (clicked)="onResetFilters()">Reset filters</vault-button>
+    </div>
+  }
+
   <vault-graph-canvas-controls
     [statusText]="statusText()"
+    [activeLens]="store.activeLens()"
     [conceptLayout]="store.conceptLayout()"
     [filtersOpen]="store.filtersOpen()"
     (zoomIn)="zoomIn()"
     (zoomOut)="zoomOut()"
     (fitAll)="fitAll()"
+    (lensChange)="onLensChange($event)"
     (conceptLayoutChange)="onConceptLayoutChange($event)"
   />
 </div>

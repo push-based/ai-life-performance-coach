@@ -19,6 +19,7 @@ import {
 import {
   bucketOfNode,
   climbNoteHref,
+  entityKindLabelOf,
   fillOfNode,
   GRAPH_BUCKETS,
   GRAPH_MASTERY,
@@ -59,19 +60,7 @@ export class GraphNoteDetailCompositeComponent {
   );
   public readonly climbHref = computed(() => climbNoteHref(this.node().id));
 
-  public readonly kindLabel = computed(() => {
-    const n = this.node();
-    if (n.concept) return 'Concept note';
-    if (n.raw) return 'Raw resource';
-    if (n.workstream) return 'Workstream';
-    if (n.project) return 'Project';
-    if (n.plan) {
-      return n.planLevel
-        ? `${labelOf(GRAPH_PLAN_LEVELS, n.planLevel)} plan`
-        : 'Plan';
-    }
-    return 'Note';
-  });
+  public readonly kindLabel = computed(() => entityKindLabelOf(this.node()));
 
   public readonly sourceItems = computed<readonly EntityListItem[]>(() =>
     this.sourceNodes().map((m) => ({

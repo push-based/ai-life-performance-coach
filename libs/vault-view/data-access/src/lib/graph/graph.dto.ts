@@ -27,6 +27,7 @@ export interface GraphNodeDto {
   project: boolean;
   workstream: boolean;
   workstreamStatus: GraphWorkstreamStateKey | null;
+  habitCount: number;
   plan: boolean;
   planLevel: PlanLevelName | null;
   raw: boolean;

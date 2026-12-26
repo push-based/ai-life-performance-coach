@@ -1,0 +1,103 @@
+.legend-root {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.legend-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 12px;
+  color: var(--text);
+  font: 600 12px/1 var(--font);
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+}
+.legend-toggle:hover,
+.legend-toggle.open {
+  border-color: var(--accent);
+}
+.toggle-icon {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+.legend-panel {
+  width: 248px;
+  padding: 12px 14px;
+  border-radius: 14px;
+}
+.legend-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.legend-title {
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.legend-close {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: 600 16px/1 var(--font);
+  padding: 2px 6px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.legend-close:hover {
+  color: var(--text);
+  background: var(--raised-2);
+}
+.legend-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.swatch {
+  width: 28px;
+  height: 28px;
+  flex: none;
+}
+.swatch-glyph-plan {
+  font: 700 11px/1 var(--mono);
+  fill: var(--cell-filled-ink);
+}
+.swatch-glyph-repeat {
+  font: 700 9px/1 var(--font);
+  fill: var(--text);
+}
+.legend-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+.legend-text strong {
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--text);
+}
+.legend-text span {
+  font-size: 11px;
+  color: var(--muted);
+}

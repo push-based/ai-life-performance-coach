@@ -7,6 +7,7 @@ export * from './lib/atoms/status-pill/status-pill.component.js';
 export * from './lib/atoms/tag/tag.component.js';
 export * from './lib/molecules/detail-drawer/detail-drawer.component.js';
 export * from './lib/molecules/entity-list/entity-list.component.js';
+export * from './lib/molecules/graph-legend/graph-legend.component.js';
 export * from './lib/molecules/metric-tiles/metric-tiles.component.js';
 export * from './lib/molecules/note-links/note-links.component.js';
 export * from './lib/molecules/pager/pager.component.js';

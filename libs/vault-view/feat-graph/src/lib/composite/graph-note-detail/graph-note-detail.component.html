@@ -40,6 +40,19 @@
         />
       </dd>
     }
+    @if (node().habitCount > 0) {
+      <dt>Habits</dt>
+      <dd>
+        <vault-status-pill
+          [label]="
+            '↻ ' +
+            node().habitCount +
+            (node().habitCount === 1 ? ' habit' : ' habits')
+          "
+          color="var(--areas)"
+        />
+      </dd>
+    }
     @if (!node().raw) {
       <dt>Mastery</dt>
       <dd>

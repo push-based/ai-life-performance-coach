@@ -6,9 +6,12 @@ import {
   chapterFillOf,
   computePageRing,
   edgePathD,
+  entityKindLabelOf,
   fillOfNode,
   GRAPH_MARK_FILL,
   GRAPH_MASTERY_RING,
+  planGlyphOf,
+  planRadiusOf,
   type GraphPositionedPoint,
 } from '@ai-coach/vault-view-util';
 
@@ -30,6 +33,12 @@ export interface RenderedNode {
   y: number;
   r: number;
   isBook: boolean;
+  isProject: boolean;
+  isArea: boolean;
+  isHub: boolean;
+  planGlyph: string | null;
+  habitCount: number;
+  projectChildCount: number;
   selected: boolean;
   hit: boolean;
   dim: boolean;
@@ -224,6 +233,15 @@ export function buildRenderedNodes(input: NodeBuildInput): RenderedNode[] {
   for (const list of input.readersByBook.values()) {
     for (const r of list) readersSet.add(r.id);
   }
+  const projectChildren = new Map<string, number>();
+  for (const n of input.nodes) {
+    if (n.bucket === 'projects' && n.container && !n.project) {
+      projectChildren.set(
+        n.container,
+        (projectChildren.get(n.container) ?? 0) + 1,
+      );
+    }
+  }
   const crowded = input.shown.size > 60;
   const q = input.query.trim();
   const k = input.zoom;
@@ -235,7 +253,31 @@ export function buildRenderedNodes(input: NodeBuildInput): RenderedNode[] {
     if (!p) continue;
     const degree = input.adj.get(n.id)?.size ?? 0;
     const isBook = n.rawRole === 'index';
-    const r = isBook ? 15 : n.book ? 6.5 : 5 + Math.min(7, degree) * 0.85;
+    const isProject = n.project && n.bucket === 'projects';
+    const isArea =
+      n.bucket === 'areas' && !n.raw && !n.concept && !n.plan && !n.workstream;
+    const isHub = isBook || isProject || isArea;
+    const habitCount = n.habitCount ?? 0;
+    const projectChildCount =
+      isProject && n.container ? (projectChildren.get(n.container) ?? 0) : 0;
+    const planGlyph = n.plan ? planGlyphOf(n.planLevel) : null;
+    const r = isBook
+      ? 15
+      : isProject
+        ? 14
+        : isArea
+          ? 13
+          : n.plan
+            ? planRadiusOf(n.planLevel)
+            : n.workstream && n.bucket === 'projects'
+              ? habitCount > 0
+                ? 9
+                : 8
+              : n.concept
+                ? 7
+                : n.book
+                  ? 6.5
+                  : 5 + Math.min(7, degree) * 0.85;
     const selected = input.selectedId === n.id && !input.hasSelectedPage;
     const matched = input.matchesQuery(n);
     const hit = Boolean(q) && matched;
@@ -272,7 +314,7 @@ export function buildRenderedNodes(input: NodeBuildInput): RenderedNode[] {
     }
 
     const labelled =
-      isBook ||
+      isHub ||
       selected ||
       hit ||
       k > 1.3 ||
@@ -283,25 +325,41 @@ export function buildRenderedNodes(input: NodeBuildInput): RenderedNode[] {
     const sin = hasAngle ? Math.sin(p.angle ?? 0) : 0;
     const steep = hasAngle && Math.abs(cos) < 0.35;
     const off = isBook ? r + 16 : r + 7;
-    const centred = isBook || (steep && Math.abs(cos) < 0.06);
+    const centred = isHub || (steep && Math.abs(cos) < 0.06);
     const labelX = centred ? 0 : cos < 0 ? -off : off;
-    const labelY = isBook ? r + 32 : steep ? (sin < 0 ? -(r + 7) : r + 16) : 4;
+    const labelY = isBook
+      ? r + 32
+      : isHub
+        ? r + 18
+        : steep
+          ? sin < 0
+            ? -(r + 7)
+            : r + 16
+          : 4;
     const labelAnchor: 'start' | 'middle' | 'end' = centred
       ? 'middle'
       : cos < 0
         ? 'end'
         : 'start';
-    const baseFont = isBook ? 13.5 : 12;
+    const baseFont = isBook ? 13.5 : isHub ? 13 : 12;
     const labelFontSize = `${((baseFont * Math.min(1.25, Math.max(1, k))) / k).toFixed(2)}px`;
     const labelText =
       isBook && n.chapterCount
         ? `${n.label}  ·  ${n.chaptersComplete ?? 0}/${n.chapterCount}`
-        : n.label;
+        : isProject && projectChildCount > 0
+          ? `${n.label}  ·  ${projectChildCount}`
+          : n.label;
+    const kindBadge = entityKindLabelOf(n);
+    const habitSuffix =
+      habitCount > 0
+        ? ` · ↻ ${habitCount} ${habitCount === 1 ? 'habit' : 'habits'}`
+        : '';
     const hint = isBook
       ? 'Click to open or close the book'
       : n.distill
         ? 'Click to show or hide its pages'
         : '';
+    const header = `${kindBadge} · ${n.title}${habitSuffix}`;
 
     result.push({
       node: n,
@@ -309,6 +367,12 @@ export function buildRenderedNodes(input: NodeBuildInput): RenderedNode[] {
       y: p.y,
       r,
       isBook,
+      isProject,
+      isArea,
+      isHub,
+      planGlyph,
+      habitCount,
+      projectChildCount,
       selected,
       hit,
       dim: !matched,
@@ -330,7 +394,7 @@ export function buildRenderedNodes(input: NodeBuildInput): RenderedNode[] {
       labelAnchor,
       labelQuiet: !labelled,
       labelFontSize,
-      titleTooltip: hint ? `${n.title}\n${hint}` : n.title,
+      titleTooltip: hint ? `${header}\n${hint}` : header,
     });
   }
 

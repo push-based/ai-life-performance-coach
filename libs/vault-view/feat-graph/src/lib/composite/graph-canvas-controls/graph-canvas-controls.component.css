@@ -1,25 +1,43 @@
-.layout-toggle {
+.canvas-toolbar {
   position: fixed;
   left: 124px;
   top: 92px;
   z-index: 4;
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100vw - 560px);
+  transition: left 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.canvas-toolbar.filters-open {
+  left: 408px;
+  max-width: calc(100vw - 844px);
+}
+.toolbar-group {
+  display: flex;
   align-items: center;
   gap: 8px;
   padding: 5px 10px;
   border-radius: 12px;
-  transition: left 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.layout-toggle.filters-open {
-  left: 408px;
-}
-.layout-label {
+.toolbar-label {
   font-size: 11px;
   font-weight: 650;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--muted);
   white-space: nowrap;
+}
+.legend-dock {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 4;
+  transition: left 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.legend-dock.filters-open {
+  left: 300px;
 }
 .controls {
   position: fixed;
@@ -34,7 +52,7 @@
 }
 .hint {
   position: fixed;
-  left: 50%;
+  left: calc((100vw - 424px) / 2);
   bottom: 16px;
   transform: translateX(-50%);
   z-index: 3;
@@ -62,14 +80,27 @@
   color: var(--muted);
 }
 @media (max-width: 960px) {
-  .layout-toggle,
-  .layout-toggle.filters-open {
-    top: 92px;
-    left: 120px;
-    right: auto;
+  .canvas-toolbar,
+  .canvas-toolbar.filters-open {
+    top: 138px;
+    left: 16px;
+    right: 60px;
+    max-width: none;
   }
-  .layout-label {
+  .toolbar-group {
+    padding: 4px 6px;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  .toolbar-label,
+  .layout-group {
     display: none;
+  }
+  .legend-dock,
+  .legend-dock.filters-open {
+    left: 112px;
+    top: 92px;
+    bottom: auto;
   }
   .controls {
     right: 8px;
