@@ -3,6 +3,8 @@ import { extractLinks, type RawLink } from './links.js';
 import { extractBody, type FrontmatterParser, parseFrontmatter } from './md.js';
 import { classify, type ParaLocation } from './para.js';
 
+export type RawRole = 'index' | 'chapter' | 'course-index' | 'lesson';
+
 export interface VaultNote extends ParaLocation {
   path: string;
   title: string;
@@ -14,7 +16,7 @@ export interface VaultNote extends ParaLocation {
 
   convertedFrom: string | null;
 
-  rawRole: 'index' | 'chapter' | null;
+  rawRole: RawRole | null;
 
   concept: boolean;
 
@@ -51,10 +53,15 @@ export function noteFromContent(
     typeof frontmatter.converted_from === 'string'
       ? frontmatter.converted_from
       : null;
-  const rawRole =
-    frontmatter.raw_role === 'index' || frontmatter.raw_role === 'chapter'
+  const rawRole: RawRole | null =
+    frontmatter.raw_role === 'index' ||
+    frontmatter.raw_role === 'chapter' ||
+    frontmatter.raw_role === 'course-index' ||
+    frontmatter.raw_role === 'lesson'
       ? frontmatter.raw_role
-      : null;
+      : frontmatter.type === 'course'
+        ? 'course-index'
+        : null;
   const range =
     rawRole === 'chapter' && typeof frontmatter.pages === 'string'
       ? frontmatter.pages.match(/^(\d+)-(\d+)$/)

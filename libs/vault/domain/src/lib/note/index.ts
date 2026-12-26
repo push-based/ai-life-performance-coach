@@ -16,7 +16,7 @@ export {
   type FrontmatterParser,
 } from './md.js';
 
-export { noteFromContent, type VaultNote } from './note.js';
+export { noteFromContent, type RawRole, type VaultNote } from './note.js';
 
 export {
   PARA_FOLDERS,

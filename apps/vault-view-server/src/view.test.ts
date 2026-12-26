@@ -612,6 +612,68 @@ describe('graph labels and book folding', () => {
     expect(node('1.Projects/Fitness/Fitness.md').habitCount).toBe(0);
   });
 
+  it('recognizes structured video courses under 0.Raw/Courses and type: course with folded lessons and concepts', async () => {
+    put(
+      '3.Resources/0.Raw/Courses/Angular Signals/index.md',
+      '---\nraw_role: course-index\n---\n# Angular Signals\n',
+    );
+    put(
+      '3.Resources/0.Raw/Courses/Angular Signals/lessons/01-Intro.md',
+      '---\nraw_role: lesson\nstatus: done\n---\n# Lesson 1: Intro\n',
+    );
+    put(
+      '3.Resources/0.Raw/Courses/Angular Signals/lessons/02-Effects.md',
+      '---\nraw_role: lesson\n---\n# Lesson 2: Effects\n',
+    );
+    put(
+      '3.Resources/Concepts/Signal Graph.md',
+      '---\ntype: concept\n---\n# Signal Graph\n\nFrom [[01-Intro]].\n',
+    );
+    put(
+      '1.Projects/Rust Course/Rust Course.md',
+      '---\ntype: course\n---\n# Rust Course\n',
+    );
+    put(
+      '1.Projects/Rust Course/01-Ownership.md',
+      '---\nwatched: true\n---\n# Ownership\n',
+    );
+
+    const graph = await vault.viewGraph();
+    const node = (id: string) => graph.nodes.find((n) => n.id === id)!;
+
+    expect(
+      node('3.Resources/0.Raw/Courses/Angular Signals/index.md'),
+    ).toMatchObject({
+      raw: true,
+      rawRole: 'course-index',
+      project: false,
+      lessonCount: 2,
+      lessonsComplete: 1,
+      conceptsFrom: ['3.Resources/Concepts/Signal Graph.md'],
+    });
+    expect(
+      node('3.Resources/0.Raw/Courses/Angular Signals/lessons/01-Intro.md'),
+    ).toMatchObject({
+      raw: true,
+      rawRole: 'lesson',
+      course: '3.Resources/0.Raw/Courses/Angular Signals/index.md',
+      conceptsFrom: ['3.Resources/Concepts/Signal Graph.md'],
+    });
+    expect(node('1.Projects/Rust Course/Rust Course.md')).toMatchObject({
+      raw: true,
+      rawRole: 'course-index',
+      project: false,
+      lessonCount: 1,
+      lessonsComplete: 1,
+    });
+    expect(node('1.Projects/Rust Course/01-Ownership.md')).toMatchObject({
+      raw: true,
+      rawRole: 'lesson',
+      project: false,
+      course: '1.Projects/Rust Course/Rust Course.md',
+    });
+  });
+
   it('marks planning notes under Plans/ with their plan level separately from out-of-place notes and excludes Plans/Templates/', async () => {
     put('Plans/Yearly/2026.md', '# 2026\n');
     put('Plans/Quarterly/2026-Q4.md', '# 2026-Q4\n');
