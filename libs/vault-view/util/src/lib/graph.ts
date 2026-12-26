@@ -131,8 +131,9 @@ export interface GraphNodeLike {
   plan: boolean;
   planLevel: string | null;
   raw: boolean;
-  rawRole: 'index' | 'chapter' | null;
+  rawRole: 'index' | 'chapter' | 'course-index' | 'lesson' | null;
   concept: boolean;
+  course?: string | null;
   stage: string | null;
   distill: {
     state: 'untouched' | 'in_progress' | 'complete';
@@ -150,6 +151,9 @@ export function labelOf(
 }
 
 export function bucketOfNode(n: GraphNodeLike): GraphBucketKey {
+  if (n.rawRole === 'course-index' || n.rawRole === 'lesson') {
+    return 'resources';
+  }
   if (n.workstream && n.bucket === 'projects') return 'workstreams';
   if (n.plan) return 'plans';
   if (n.bucket === 'projects' && !n.project) return 'project-notes';
@@ -192,6 +196,8 @@ export function planGlyphOf(level: string | null | undefined): string {
 export function entityKindLabelOf(n: GraphNodeLike): string {
   if (n.rawRole === 'index') return 'Book';
   if (n.rawRole === 'chapter') return 'Chapter';
+  if (n.rawRole === 'course-index') return 'Video course';
+  if (n.rawRole === 'lesson') return 'Lesson';
   if (n.concept) return 'Concept note';
   if (n.raw) return 'Raw resource';
   if (n.workstream && n.bucket === 'projects') {
@@ -222,6 +228,7 @@ export function nodeMatchesLens(
       n.raw || n.concept || n.bucket === 'resources' || isBookLinked,
     );
   }
+  if (n.rawRole === 'course-index' || n.rawRole === 'lesson') return false;
   return Boolean(
     n.project ||
     n.workstream ||
@@ -233,6 +240,9 @@ export function nodeMatchesLens(
 }
 
 export function fillOfNode(n: GraphNodeLike): string {
+  if (n.rawRole === 'course-index' || n.rawRole === 'lesson') {
+    return 'var(--courses)';
+  }
   if (n.rawRole === 'index' && n.stage) {
     return GRAPH_STAGE_FILL[n.stage] ?? 'var(--resources)';
   }
