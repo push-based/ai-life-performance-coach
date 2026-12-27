@@ -53,3 +53,18 @@ export {
   type MarkedPassagesResult,
   type SkippedMark,
 } from './marked-passages.js';
+
+export {
+  listInboxImages,
+  readInboxImage,
+  planArchiveHandwritten,
+  executeArchiveHandwritten,
+  buildRawView,
+  readRawImage,
+  type InboxImageItem,
+  type InboxImageReadResult,
+  type ArchiveHandwrittenInput,
+  type ArchiveHandwrittenMove,
+  type ArchiveHandwrittenPlan,
+  type RawView,
+} from './handwritten-plan.js';

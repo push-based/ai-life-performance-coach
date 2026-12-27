@@ -73,6 +73,13 @@ import type { ConvertOptions, ConvertPlan } from '../reading/convert-plan.js';
 import type { PdfReader, RawItem } from '../reading/convert-units.js';
 import type { WritePlan } from '../reading/distill-writes.js';
 import type {
+  ArchiveHandwrittenInput,
+  ArchiveHandwrittenPlan,
+  InboxImageItem,
+  InboxImageReadResult,
+  RawView,
+} from '../reading/handwritten-plan.js';
+import type {
   MarkedPassage,
   MarkedPassagesResult,
 } from '../reading/marked-passages.js';
@@ -196,6 +203,19 @@ export interface Vault {
     Omit<ConvertPlan, 'writes' | 'assetWrites'> & { executed: boolean }
   >;
   readAsset(
+    path: string,
+  ): Promise<{ bytes: Uint8Array; contentType: string } | null>;
+  listInboxImages(): Promise<InboxImageItem[]>;
+  readInboxImage(
+    path: string,
+    maxBytes?: number,
+  ): Promise<InboxImageReadResult>;
+  archiveHandwrittenNote(
+    input: ArchiveHandwrittenInput,
+    execute: boolean,
+  ): Promise<ArchiveHandwrittenPlan & { executed: boolean }>;
+  rawView(): Promise<RawView>;
+  readRawImage(
     path: string,
   ): Promise<{ bytes: Uint8Array; contentType: string } | null>;
   findPassages(

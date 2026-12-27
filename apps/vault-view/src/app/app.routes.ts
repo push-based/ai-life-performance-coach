@@ -23,5 +23,12 @@ export const appRoutes: Routes = [
         (m) => m.ClimbFeatureComponent,
       ),
   },
+  {
+    path: 'raw',
+    loadComponent: () =>
+      import('@ai-coach/vault-view-feat-raw').then(
+        (m) => m.RawFeatureComponent,
+      ),
+  },
   { path: '**', redirectTo: '' },
 ];

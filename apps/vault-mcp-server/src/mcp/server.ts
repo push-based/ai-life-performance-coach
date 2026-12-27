@@ -67,6 +67,14 @@ const INSTRUCTIONS: InstructionLine[][] = [
       text: `- 'list_raw', 'convert_raw' — raw resources (whole books and articles) under 3.Resources/0.Raw; convert a PDF once, then read it by page range with read_note's pages. Raw resources are reference material and are never sparred`,
     },
     {
+      tools: [
+        'list_inbox_images',
+        'read_inbox_image',
+        'archive_handwritten_note',
+      ],
+      text: `- 'list_inbox_images', 'read_inbox_image', 'archive_handwritten_note' — inspect handwritten daily note photos (.png, .jpg, .jpeg, .webp) in 0.Inbox/ and archive single- or multi-page notes into 3.Resources/0.Raw/Handwritten/YYYY-MM-DD/ with a companion note.md; preview first, execute: true writes`,
+    },
+    {
       tools: ['reading_progress', 'mark_read', 'write_summary'],
       text: `- 'reading_progress', 'mark_read', 'write_summary' — a book's stages: read, the user's own notes, distilling each chapter (the user bolds and highlights in Obsidian; a chapter summary completes it), then concepts`,
     },

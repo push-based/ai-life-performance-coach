@@ -15,6 +15,7 @@ export interface NoteStore {
   list(dir: string): Promise<StoreEntry[]>;
   exists(path: string): Promise<boolean>;
   isDir(path: string): Promise<boolean>;
+  fileSize?(path: string): Promise<number>;
   readText(path: string): Promise<string>;
   readBytes(path: string): Promise<Uint8Array>;
   writeText(path: string, text: string, opts?: WriteOptions): Promise<void>;

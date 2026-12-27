@@ -1,0 +1,39 @@
+{
+  "name": "@ai-coach/vault-view-feat-raw",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "@org/source": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "nx": {
+    "tags": [
+      "scope:vault-view",
+      "architecture:layered",
+      "type:feat"
+    ],
+    "targets": {
+      "typecheck": {
+        "executor": "nx:run-commands",
+        "options": {
+          "command": "npx ngc --noEmit -p tsconfig.json",
+          "cwd": "libs/vault-view/feat-raw"
+        }
+      }
+    }
+  },
+  "dependencies": {
+    "@ai-coach/vault-view-data-access": "*",
+    "@ai-coach/vault-view-ui": "*",
+    "@ai-coach/vault-view-util": "*",
+    "@angular/common": "21.2.25",
+    "@angular/core": "21.2.25"
+  },
+  "devDependencies": {
+    "@angular/compiler": "21.2.25",
+    "@angular/platform-browser": "21.2.25"
+  }
+}

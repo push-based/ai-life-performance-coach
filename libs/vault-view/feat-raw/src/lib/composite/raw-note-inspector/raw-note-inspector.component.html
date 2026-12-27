@@ -1,0 +1,181 @@
+<aside
+  class="inspector"
+  aria-label="Handwritten note details"
+  aria-live="polite"
+>
+  <header class="inspector-head">
+    <div class="head-title">
+      @if (archivedNote(); as note) {
+        <vault-eyebrow
+          label="Archived · Handwritten"
+          color="var(--resources)"
+        />
+        <h2>{{ note.date }}</h2>
+      } @else if (pendingItem(); as pending) {
+        <vault-eyebrow label="Pending · 0.Inbox" color="var(--inbox)" />
+        <h2>{{ pending.name }}</h2>
+      }
+    </div>
+    <div class="head-actions">
+      @if (archivedNote(); as note) {
+        <vault-status-pill
+          [label]="
+            note.pages.length + (note.pages.length === 1 ? ' page' : ' pages')
+          "
+          color="var(--resources)"
+        />
+        <vault-note-links
+          [vaultName]="vaultName()"
+          [notePath]="note.notePath"
+          obsidianLabel="Open note.md"
+          [showGraph]="false"
+          variant="button"
+        />
+      } @else if (pendingItem()) {
+        <vault-status-pill label="Pending" color="var(--inbox)" />
+      }
+      <vault-button title="Close inspector (Esc)" (clicked)="closed.emit()">
+        Close
+      </vault-button>
+    </div>
+  </header>
+
+  <div class="inspector-body">
+    <div class="stage-column">
+      <div class="photo-stage" [class.zoomed]="zoomed()">
+        @if (activeImageUrl(); as url) {
+          @if (imageError()) {
+            <div class="image-fallback" role="alert">
+              <span class="fallback-title">Image unavailable</span>
+              <span class="fallback-path">{{ activeImagePath() }}</span>
+              <vault-button (clicked)="onRetryImage()">Retry</vault-button>
+            </div>
+          } @else {
+            <button
+              type="button"
+              class="stage-img-btn"
+              [attr.aria-label]="
+                zoomed() ? 'Fit image to frame' : 'Zoom image to 100%'
+              "
+              (click)="zoomToggle.emit()"
+            >
+              <img
+                [src]="url"
+                [alt]="activeImageAlt()"
+                decoding="async"
+                (error)="onImageError()"
+              />
+            </button>
+            <div class="stage-controls">
+              <vault-button
+                title="Toggle Fit / 100% zoom (Z)"
+                (clicked)="zoomToggle.emit()"
+              >
+                {{ zoomed() ? 'Fit' : '100%' }}
+              </vault-button>
+            </div>
+          }
+        } @else {
+          <div class="image-fallback">
+            <span class="fallback-title">No image attached</span>
+          </div>
+        }
+      </div>
+
+      @if (archivedNote(); as note) {
+        @if (note.pages.length > 1) {
+          <div class="page-nav">
+            <nav class="filmstrip" aria-label="Note pages">
+              @for (page of note.pages; track page.path; let idx = $index) {
+                <button
+                  type="button"
+                  class="film-thumb"
+                  [class.active]="idx === pageIndex()"
+                  [attr.aria-current]="idx === pageIndex() ? 'true' : null"
+                  [attr.aria-label]="
+                    'Page ' + (idx + 1) + ' of ' + note.pages.length
+                  "
+                  (click)="pageChange.emit(idx)"
+                >
+                  @if (isThumbBroken(page.path)) {
+                    <span class="film-fallback" aria-hidden="true">!</span>
+                  } @else {
+                    <img
+                      [src]="imageSrc()(page.path)"
+                      [alt]="'Thumbnail page ' + (idx + 1)"
+                      loading="lazy"
+                      decoding="async"
+                      (error)="onThumbError(page.path)"
+                    />
+                  }
+                  <span class="film-index">{{ idx + 1 }}</span>
+                </button>
+              }
+            </nav>
+            <vault-pager
+              [label]="pageLabel()"
+              [hasPrev]="pageIndex() > 0"
+              [hasNext]="pageIndex() < note.pages.length - 1"
+              (prev)="prevPage.emit()"
+              (next)="nextPage.emit()"
+            />
+          </div>
+        }
+      }
+    </div>
+
+    <div class="companion-column">
+      @if (archivedNote(); as note) {
+        <vault-section-card heading="Distilled Notes">
+          @if (note.distilledLinks.length === 0) {
+            <p class="muted-note">No distilled notes linked yet.</p>
+          } @else {
+            <ul class="distilled-list">
+              @for (link of note.distilledLinks; track link.path) {
+                <li class="distilled-item">
+                  <div class="distilled-head">
+                    <span class="distilled-title">{{ link.title }}</span>
+                    <vault-tag [label]="bucketTag(link.path)" />
+                  </div>
+                  <vault-note-links
+                    [vaultName]="vaultName()"
+                    [notePath]="link.path"
+                    [showGraph]="link.exists"
+                    variant="link"
+                  />
+                </li>
+              }
+            </ul>
+          }
+        </vault-section-card>
+
+        <vault-section-card heading="Transcription">
+          <p class="transcription">{{ note.transcription }}</p>
+        </vault-section-card>
+
+        <div class="source-meta">
+          <span>{{ note.folder }}/</span>
+          @if (activePage(); as page) {
+            <span>{{ page.name }}</span>
+          }
+        </div>
+      } @else if (pendingItem(); as pending) {
+        <vault-section-card heading="Waiting in 0.Inbox">
+          <p class="inbox-guide">
+            This photo is waiting in <code>0.Inbox/</code>. Run
+            <code>process-notes</code> with your AI agent to transcribe, distill
+            items into your vault, and archive it into
+            <code>3.Resources/0.Raw/Handwritten/</code>.
+          </p>
+        </vault-section-card>
+
+        <div class="source-meta">
+          <span>{{ pending.path }}</span>
+          <span
+            >{{ pending.mimeType }} · {{ formatSize(pending.sizeBytes) }}</span
+          >
+        </div>
+      }
+    </div>
+  </div>
+</aside>

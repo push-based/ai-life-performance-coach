@@ -1,0 +1,76 @@
+<section class="archived-section" aria-labelledby="raw-archived-heading">
+  <div class="section-head">
+    <vault-eyebrow
+      label="3.Resources / 0.Raw / Handwritten"
+      color="var(--resources)"
+    />
+    <h2 id="raw-archived-heading">Archived Handwritten Notes</h2>
+  </div>
+
+  @for (group of groups(); track group.monthKey) {
+    <div class="month-group">
+      <h3 class="month-heading">{{ group.label }}</h3>
+      <div class="notes-grid" [class.compact]="compact()">
+        @for (note of group.notes; track note.id) {
+          <button
+            type="button"
+            class="note-card"
+            [class.selected]="selectedId() === note.id"
+            [class.multi-page]="note.pages.length > 1"
+            [class.compact]="compact()"
+            [attr.aria-pressed]="selectedId() === note.id"
+            [attr.aria-label]="cardAriaLabel(note)"
+            (click)="selected.emit(note.id)"
+          >
+            <div class="cover-frame">
+              @if (coverPath(note); as cover) {
+                @if (isBroken(cover)) {
+                  <div class="cover-fallback">Unavailable</div>
+                } @else {
+                  <img
+                    [src]="imageSrc()(cover)"
+                    [alt]="
+                      'Handwritten daily note ' +
+                      note.date +
+                      ', page 1 of ' +
+                      note.pages.length
+                    "
+                    loading="lazy"
+                    decoding="async"
+                    (error)="onImageError(cover)"
+                  />
+                }
+              } @else {
+                <div class="cover-fallback">No image</div>
+              }
+              @if (note.pages.length > 1 && !compact()) {
+                <span class="page-badge">{{ note.pages.length }} pages</span>
+              }
+            </div>
+
+            <div class="note-meta">
+              <div class="meta-top">
+                <span class="note-date">{{ note.date }}</span>
+                @if (compact()) {
+                  <span class="compact-pages">{{ note.pages.length }}p</span>
+                }
+              </div>
+              <p class="excerpt">{{ note.transcription }}</p>
+              @if (!compact()) {
+                <div class="meta-foot">
+                  <span
+                    >{{ note.pages.length }}
+                    {{ note.pages.length === 1 ? 'page' : 'pages' }}</span
+                  >
+                  @if (note.distilledLinks.length > 0) {
+                    <span>{{ note.distilledLinks.length }} distilled</span>
+                  }
+                </div>
+              }
+            </div>
+          </button>
+        }
+      </div>
+    </div>
+  }
+</section>

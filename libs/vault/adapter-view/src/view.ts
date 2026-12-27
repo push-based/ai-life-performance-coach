@@ -18,6 +18,7 @@ import {
   type NoteBody,
 } from './routes/graph-routes.js';
 import { handlePlansReadRoute } from './routes/plans-routes.js';
+import { handleRawReadRoute } from './routes/raw-routes.js';
 import {
   handleClimbReadRoute,
   handleClimbWriteRoute,
@@ -114,6 +115,7 @@ export function createVaultViewServer(
       if (handleStaticAssetRoute(ctx)) return;
       if (await handleClimbReadRoute(ctx)) return;
       if (await handlePlansReadRoute(ctx)) return;
+      if (await handleRawReadRoute(ctx)) return;
       if (await handleGraphReadRoute(ctx)) return;
       return send(404, 'text/plain; charset=utf-8', 'Not found');
     } catch (err) {

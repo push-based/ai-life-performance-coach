@@ -26,6 +26,9 @@
       ],
       "@ai-coach/vault-view-feat-graph": [
         "../../libs/vault-view/feat-graph/src/index.ts"
+      ],
+      "@ai-coach/vault-view-feat-raw": [
+        "../../libs/vault-view/feat-raw/src/index.ts"
       ]
     }
   },

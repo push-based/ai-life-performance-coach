@@ -25,6 +25,7 @@ export function guardPrivacySetting(store: NoteStore): NoteStore {
     list: (dir) => store.list(dir),
     exists: (path) => store.exists(path),
     isDir: (path) => store.isDir(path),
+    ...(store.fileSize ? { fileSize: (path) => store.fileSize!(path) } : {}),
     readText: (path) => store.readText(path),
     readBytes: (path) => store.readBytes(path),
     async writeText(path, text, opts) {

@@ -13,9 +13,13 @@ tools:
   - list_notes
   - read_note
   - search
+  - capture
   - file_note
   - list_raw
   - convert_raw
+  - list_inbox_images
+  - read_inbox_image
+  - archive_handwritten_note
   - reading_progress
   - check_reading_integrity
   - mark_read

@@ -1,0 +1,51 @@
+<section class="pending-section" aria-labelledby="raw-pending-heading">
+  <div class="section-head">
+    <div class="head-left">
+      <vault-eyebrow label="0.Inbox" color="var(--inbox)" />
+      <h2 id="raw-pending-heading">Pending in Inbox ({{ items().length }})</h2>
+    </div>
+    <p class="hint">
+      Run <code>process-notes</code> to transcribe &amp; archive
+    </p>
+  </div>
+
+  <div class="pending-list" [class.grid]="layout() === 'grid'">
+    @for (item of items(); track item.path) {
+      <button
+        type="button"
+        class="pending-card"
+        [class.selected]="selectedPath() === item.path"
+        [attr.aria-pressed]="selectedPath() === item.path"
+        [attr.aria-label]="'Pending inbox photo ' + item.name"
+        (click)="selected.emit(item.path)"
+      >
+        <div class="thumb-frame">
+          @if (isBroken(item.path)) {
+            <div
+              class="thumb-fallback"
+              role="img"
+              [attr.aria-label]="item.name"
+            >
+              <span>Unavailable</span>
+            </div>
+          } @else {
+            <img
+              [src]="imageSrc()(item.path)"
+              [alt]="'Pending inbox photo ' + item.name"
+              loading="lazy"
+              decoding="async"
+              (error)="onImageError(item.path)"
+            />
+          }
+          <span class="pending-badge">Pending</span>
+        </div>
+        <div class="card-meta">
+          <span class="file-name">{{ item.name }}</span>
+          @if (item.sizeBytes !== null) {
+            <span class="file-size">{{ formatSize(item.sizeBytes) }}</span>
+          }
+        </div>
+      </button>
+    }
+  </div>
+</section>

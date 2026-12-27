@@ -27,6 +27,14 @@ import { executeConvert, planConvert } from '../reading/convert-plan.js';
 import { listRaw } from '../reading/convert-units.js';
 import { planMarkRead, planSummary } from '../reading/distill-writes.js';
 import {
+  buildRawView,
+  executeArchiveHandwritten,
+  listInboxImages,
+  planArchiveHandwritten,
+  readInboxImage,
+  readRawImage,
+} from '../reading/handwritten-plan.js';
+import {
   markedPassages,
   markedPassagesReport,
 } from '../reading/marked-passages.js';
@@ -49,6 +57,11 @@ export function createReadingSlice(
   | 'listRaw'
   | 'convertRaw'
   | 'readAsset'
+  | 'listInboxImages'
+  | 'readInboxImage'
+  | 'archiveHandwrittenNote'
+  | 'rawView'
+  | 'readRawImage'
   | 'readingProgress'
   | 'readingIntegrity'
   | 'markedPassages'
@@ -104,6 +117,38 @@ export function createReadingSlice(
       } catch {
         return null;
       }
+    },
+    async listInboxImages() {
+      const tree = await loadTree(store, parse);
+      return listInboxImages(tree, store);
+    },
+    async readInboxImage(path, maxBytes) {
+      return readInboxImage(
+        store,
+        vaultPathOf(path, store.separator),
+        maxBytes,
+      );
+    },
+    async archiveHandwrittenNote(input, execute) {
+      const [tree, notes] = await rt.snapshot();
+      const normalized = {
+        ...input,
+        pages: input.pages.map((p) => vaultPathOf(p, store.separator)),
+        distilled: input.distilled?.map((d) => vaultPathOf(d, store.separator)),
+      };
+      const plan = planArchiveHandwritten(tree, notes, normalized);
+      if (!execute || plan.errors.length || plan.collisions.length) {
+        return { ...plan, executed: false };
+      }
+      await executeArchiveHandwritten(store, plan);
+      return { ...plan, executed: true };
+    },
+    async rawView() {
+      const [tree, notes] = await rt.snapshot();
+      return buildRawView(tree, notes, store);
+    },
+    async readRawImage(path) {
+      return readRawImage(store, vaultPathOf(path, store.separator));
     },
     readingProgress: async () => bookProgress(await scanVault(store, parse)),
     readingIntegrity: async () =>

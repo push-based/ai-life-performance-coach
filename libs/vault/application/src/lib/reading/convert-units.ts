@@ -1,6 +1,7 @@
 import { posix } from '@ai-coach/util-path';
 import {
   classify,
+  HANDWRITTEN_ROOT,
   RAW_ASSETS,
   RAW_ROOT,
   type VaultNote,
@@ -28,6 +29,7 @@ export function listRaw(tree: VaultTree, notes: VaultNote[]): RawItem[] {
     for (const e of tree.entries(rel)) {
       if (e.name.startsWith('.')) continue;
       const child = posix.join(rel, e.name);
+      if (child === HANDWRITTEN_ROOT) continue;
       if (e.isDirectory()) walk(child);
       else if (e.isFile()) files.push(child);
     }

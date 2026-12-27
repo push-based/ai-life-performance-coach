@@ -1,4 +1,5 @@
 import {
+  isHandwrittenNotePath,
   type ParaBucket,
   type VaultNote,
   withoutSummaries,
@@ -107,6 +108,7 @@ export async function searchPassages(
     (n) =>
       n.raw &&
       n.rawRole !== 'index' &&
+      !isHandwrittenNotePath(n.path) &&
       (!within || n.path.startsWith(`${within}/`)),
   );
   const units = new Map<

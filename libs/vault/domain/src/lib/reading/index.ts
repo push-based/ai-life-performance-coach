@@ -54,7 +54,32 @@ export {
   RAW_TEXT,
   RAW_CHAPTERS,
   RAW_ASSETS,
+  HANDWRITTEN_FOLDER,
+  HANDWRITTEN_ROOT,
+  HANDWRITTEN_NOTE,
 } from './raw-paths.js';
+
+export {
+  HANDWRITTEN_TYPE,
+  MAX_HANDWRITTEN_IMAGE_BYTES,
+  HANDWRITTEN_IMAGE_MIME,
+  isValidCalendarDate,
+  handwrittenMimeType,
+  isSupportedHandwrittenImage,
+  isInboxImagePath,
+  handwrittenFolderForDate,
+  handwrittenNotePathForDate,
+  isHandwrittenNotePath,
+  isHandwrittenImagePath,
+  isRawReadableImagePath,
+  handwrittenPageFilename,
+  renderHandwrittenNote,
+  parseHandwrittenNote,
+  type HandwrittenNoteInput,
+  type HandwrittenPageEntry,
+  type HandwrittenDistilledLink,
+  type HandwrittenNoteSummary,
+} from './handwritten.js';
 
 export {
   READ_KEY,

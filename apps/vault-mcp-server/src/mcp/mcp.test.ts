@@ -17,11 +17,20 @@ function put(rel: string, content: string): void {
   writeFileSync(abs, content);
 }
 
+const textOf = (item: { type: string; text?: string } | undefined): string => {
+  if (!item || item.type !== 'text' || typeof item.text !== 'string') {
+    throw new Error('expected text content');
+  }
+  return item.text;
+};
 const tool = (name: string) =>
   createVaultTools(vault).find((t) => t.name === name)!;
 const call = async (name: string, args: Record<string, unknown> = {}) => {
   const res = await tool(name).handler(args);
-  return { res, data: res.isError ? null : JSON.parse(res.content[0].text) };
+  return {
+    res,
+    data: res.isError ? null : JSON.parse(textOf(res.content[0])),
+  };
 };
 
 beforeEach(() => {
@@ -59,6 +68,9 @@ describe('vault tool registry', () => {
       'archive_project',
       'list_raw',
       'convert_raw',
+      'list_inbox_images',
+      'read_inbox_image',
+      'archive_handwritten_note',
       'find_passages',
       'marked_passages',
       'create_concept',
@@ -95,6 +107,7 @@ describe('vault tool registry', () => {
       'file_note',
       'archive_project',
       'convert_raw',
+      'archive_handwritten_note',
       'create_concept',
       'extend_concept',
       'mark_read',
@@ -238,6 +251,7 @@ describe('vault server over MCP', () => {
         'add_habits',
         'add_reading_notes',
         'add_tasks',
+        'archive_handwritten_note',
         'archive_project',
         'capture',
         'check_reading_integrity',
@@ -252,6 +266,7 @@ describe('vault server over MCP', () => {
         'find_passages',
         'harvest_workstream',
         'init_vault',
+        'list_inbox_images',
         'list_notes',
         'list_raw',
         'list_topics',
@@ -260,6 +275,7 @@ describe('vault server over MCP', () => {
         'plan_days',
         'plan_period',
         'planning_overview',
+        'read_inbox_image',
         'read_note',
         'reading_progress',
         'rebuild_climb',
@@ -366,7 +382,7 @@ describe('sparring tools', () => {
       execute: true,
     });
     expect(res.isError).toBe(true);
-    expect(res.content[0].text).toMatch(/not under 3\.Resources/);
+    expect(textOf(res.content[0])).toMatch(/not under 3\.Resources/);
   });
 
   it('read_note history lists every session oldest first, so a scheduler can read the run at one tier', async () => {
@@ -582,7 +598,7 @@ describe('concept tools', () => {
       passages: [{ note: CH, quote: 'Macrotasks run before everything' }],
     });
     expect(res.isError).toBe(true);
-    expect(res.content[0].text).toContain(`passages[0]: not found in ${CH}`);
+    expect(textOf(res.content[0])).toContain(`passages[0]: not found in ${CH}`);
   });
 });
 

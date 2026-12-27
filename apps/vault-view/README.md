@@ -1,10 +1,10 @@
 # @ai-coach/vault-view
 
-**The minimal, lazy-loaded Angular application shell for the [vault view](../../docs/guide/vault-view.md).** It bootstraps the browser UI, renders the persistent shell header, handles global keyboard shortcuts, provides design tokens and theme variables, and lazy-loads the Graph, Plans, and Climb feature routes.
+**The minimal, lazy-loaded Angular application shell for the [vault view](../../docs/guide/vault-view.md).** It bootstraps the browser UI, renders the persistent shell header, handles global keyboard shortcuts, provides design tokens and theme variables, and lazy-loads the Graph, Plans, Climb, and Raw feature routes.
 
 ## What it does not do
 
-- **No feature pages or domain logic.** Feature screens live in `libs/vault-view/feat-graph`, `libs/vault-view/feat-plans`, and `libs/vault-view/feat-climb`.
+- **No feature pages or domain logic.** Feature screens live in `libs/vault-view/feat-graph`, `libs/vault-view/feat-plans`, `libs/vault-view/feat-climb`, and `libs/vault-view/feat-raw`.
 - **No direct backend or vault imports.** `@nx/enforce-module-boundaries` restricts `scope:vault-view` to `scope:vault-view` and `scope:shared` (`architecture:layered`). All vault data arrives over HTTP via frontend-owned DTOs in `@ai-coach/vault-view-data-access`.
 - **No component-specific styles in global CSS.** `src/styles.css` holds design tokens, theme variables, base resets, and presentation-mode visibility; UI primitive styles live in `libs/vault-view/ui` and feature styles live beside their components.
 - **No direct `globalThis` coupling in shell state or shortcuts.** Browser state flows through injected `DOCUMENT` in `ShellStore` and pure shortcut handlers.
@@ -13,21 +13,21 @@
 
 - **Scope:** `scope:vault-view`
 - **Style:** `architecture:layered` (`type:app`, `app:vault-view`)
-- **Depends on:** `@ai-coach/vault-view-data-access`, `@ai-coach/vault-view-ui`, `@ai-coach/vault-view-util`, and lazy-loaded `@ai-coach/vault-view-feat-graph`, `@ai-coach/vault-view-feat-plans`, `@ai-coach/vault-view-feat-climb`
+- **Depends on:** `@ai-coach/vault-view-data-access`, `@ai-coach/vault-view-ui`, `@ai-coach/vault-view-util`, and lazy-loaded `@ai-coach/vault-view-feat-graph`, `@ai-coach/vault-view-feat-plans`, `@ai-coach/vault-view-feat-climb`, `@ai-coach/vault-view-feat-raw`
 - **Used by:** Built as an Nx task dependency of [`@ai-coach/vault-adapter-view`](../../libs/vault/adapter-view/README.md) and served on `127.0.0.1` by [`@ai-coach/vault-view-server`](../vault-view-server/README.md)
 
 ```text
 Browser ──HTTP──▶ [@ai-coach/vault-view-server] ──serves dist/browser──▶ [@ai-coach/vault-view]
                                                                                   │
-                                          ┌───────────────────┬───────────────────┼───────────────────┐
-                                          ▼ (lazy)            ▼ (lazy)            ▼ (lazy)            ▼
-                                    [feat-graph]        [feat-plans]        [feat-climb]    [ui / data-access / util]
+                              ┌──────────────────┬──────────────────┬─────────────┼─────────────┐
+                              ▼ (lazy)           ▼ (lazy)           ▼ (lazy)      ▼ (lazy)      ▼
+                        [feat-graph]       [feat-plans]       [feat-climb]   [feat-raw]  [ui / data-access / util]
 ```
 
 ## Internal architecture & rules
 
 - **Zoneless standalone bootstrap:** `appConfig` registers `provideZonelessChangeDetection()`, `provideRouter(appRoutes, withComponentInputBinding())`, and `provideHttpClient(withInterceptors([vaultTokenInterceptor]))`.
-- **Lazy-loaded feature routes:** Every top-level route (`/`, `/plans`, `/climb`) uses `loadComponent` so feature bundles (including `ng-diagram` for Climb) stay out of the initial shell chunk.
+- **Lazy-loaded feature routes:** Every top-level route (`/`, `/plans`, `/climb`, `/raw`) uses `loadComponent` so feature bundles (including `ng-diagram` for Climb) stay out of the initial shell chunk.
 - **Component standards:** Every component uses `ChangeDetectionStrategy.OnPush`, explicit `public`/`private` member accessibility, separate `.css` files (`styleUrl`), no inline styles, and no source comments (DEC-AIC-0011).
 - **Testable shell shortcuts:** Global keyboard shortcuts (`P` toggles presentation mode, `Escape` exits it) are delegated to a pure `handleShellShortcut` helper guarded by `isGlobalShortcut`.
 
@@ -36,6 +36,7 @@ Browser ──HTTP──▶ [@ai-coach/vault-view-server] ──serves dist/brow
 - `/` (`path: ''`) — Lazy-loads `GraphFeatureComponent` from `@ai-coach/vault-view-feat-graph` (vault link graph, filters, note reader, and progressive distillation).
 - `/plans` — Lazy-loads `PlansFeatureComponent` from `@ai-coach/vault-view-feat-plans` (goal chain tree and effort timeline).
 - `/climb` — Lazy-loads `ClimbFeatureComponent` from `@ai-coach/vault-view-feat-climb` (seven-step learning ladder, structure drawing board, and sketch pad).
+- `/raw` — Lazy-loads `RawFeatureComponent` from `@ai-coach/vault-view-feat-raw` (handwritten daily notes gallery, pending `0.Inbox/` photo strip, and multi-page photo inspector).
 - `/**` — Redirects unknown paths to `/`.
 - Built static bundle in `dist/browser/` (`index.html`, `main.js`, `styles.css`, and lazy `chunk-*.js` files) consumed by `@ai-coach/vault-adapter-view`.
 

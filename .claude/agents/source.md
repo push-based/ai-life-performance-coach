@@ -13,9 +13,13 @@ tools:
   - mcp__life-vault__list_notes
   - mcp__life-vault__read_note
   - mcp__life-vault__search
+  - mcp__life-vault__capture
   - mcp__life-vault__file_note
   - mcp__life-vault__list_raw
   - mcp__life-vault__convert_raw
+  - mcp__life-vault__list_inbox_images
+  - mcp__life-vault__read_inbox_image
+  - mcp__life-vault__archive_handwritten_note
   - mcp__life-vault__reading_progress
   - mcp__life-vault__check_reading_integrity
   - mcp__life-vault__mark_read

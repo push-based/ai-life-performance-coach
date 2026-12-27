@@ -89,7 +89,7 @@ describe('tool profiles', () => {
   it('expose all tools when the server starts without a profile', async () => {
     const { tools } = await listedTools();
     expect(tools).toEqual(allTools().sort());
-    expect(tools).toHaveLength(39);
+    expect(tools).toHaveLength(42);
   });
 
   it('expose exactly the profile tools when one is given', async () => {
