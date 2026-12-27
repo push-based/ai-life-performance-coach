@@ -99,8 +99,8 @@ export class RawFeatureComponent {
     return this.store.monthGroups().length > 0;
   });
 
-  public readonly imageSrc = (path: string, retry = 0): string =>
-    this.store.imageUrl(path, retry);
+  public readonly imageSrc = (path: string, retry = 0, page?: number): string =>
+    this.store.imageUrl(path, retry, page);
 
   public onSearchInput(ev: Event): void {
     const value = (ev.target as HTMLInputElement | null)?.value ?? '';
@@ -225,10 +225,10 @@ export class RawFeatureComponent {
     } else if (ev.key === 'ArrowDown') {
       ev.preventDefault();
       this.store.stepSelection(1);
-    } else if (ev.key === 'ArrowLeft' && this.store.selectedArchived()) {
+    } else if (ev.key === 'ArrowLeft' && this.store.activePageCount() > 1) {
       ev.preventDefault();
       this.store.stepPage(-1);
-    } else if (ev.key === 'ArrowRight' && this.store.selectedArchived()) {
+    } else if (ev.key === 'ArrowRight' && this.store.activePageCount() > 1) {
       ev.preventDefault();
       this.store.stepPage(1);
     } else if (ev.key === 'z' || ev.key === 'Z') {

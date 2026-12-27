@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import {
-  MAX_HANDWRITTEN_IMAGE_BYTES,
+  MAX_HANDWRITTEN_PDF_BYTES,
   type DrawnStructure,
 } from '@ai-coach/vault-domain';
 import { MAX_SKETCH_BYTES, type Vault } from '@ai-coach/vault-application';
@@ -17,7 +17,7 @@ export const HEADERS = {
 export const MAX_BODY = 64 * 1024;
 export const MAX_SKETCH_BODY = Math.ceil(MAX_SKETCH_BYTES * 1.4) + 4096;
 export const MAX_RAW_UPLOAD_BODY =
-  Math.ceil(MAX_HANDWRITTEN_IMAGE_BYTES * 1.4) + 8192;
+  Math.ceil(MAX_HANDWRITTEN_PDF_BYTES * 1.4) + 8192;
 
 export type ReadJsonResult =
   | { ok: true; body: Record<string, unknown> }

@@ -65,6 +65,12 @@ function createStubStore() {
   const selectedPending = signal<PendingInboxImageDto | null>(null);
   const monthGroups = signal<RawMonthGroup[]>([]);
   const filteredPending = signal<PendingInboxImageDto[]>([]);
+  const activePageCount = () => {
+    const note = selectedArchived();
+    if (note) return note.pages.length;
+    const p = selectedPending();
+    return p && p.pageCount && p.pageCount > 1 ? p.pageCount : 0;
+  };
 
   const stepPage = vi.fn();
   const stepSelection = vi.fn();
@@ -93,6 +99,7 @@ function createStubStore() {
     searchQuery,
     selectedArchived,
     selectedPending,
+    activePageCount,
     monthGroups,
     filteredPending,
     uploading: signal(false),
@@ -108,10 +115,12 @@ function createStubStore() {
     uploadFiles,
     dismissUploadFeedback,
     setSearchQuery: (q: string) => searchQuery.set(q),
-    imageUrl: (path: string, retry = 0) =>
-      retry > 0
-        ? `/raw-image?path=${path}&retry=${retry}`
-        : `/raw-image?path=${path}`,
+    imageUrl: (path: string, retry = 0, page?: number) => {
+      const params = [`path=${path}`];
+      if (page !== undefined && page > 0) params.push(`page=${page}`);
+      if (retry > 0) params.push(`retry=${retry}`);
+      return `/raw-image?${params.join('&')}`;
+    },
   };
 }
 
@@ -304,6 +313,55 @@ describe('RawNoteInspectorCompositeComponent', () => {
     expect(cmp.isThumbBroken(thumbPath)).toBe(false);
     cmp.onThumbError(thumbPath);
     expect(cmp.isThumbBroken(thumbPath)).toBe(true);
+
+    TestBed.resetTestingModule();
+  });
+
+  it('builds per-page raster URLs and page labels for multi-page pending PDFs', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideZonelessChangeDetection(),
+        {
+          provide: DOCUMENT,
+          useValue: {
+            activeElement: null,
+            head: { appendChild: () => null, querySelectorAll: () => [] },
+            querySelector: () => null,
+            querySelectorAll: () => [],
+          },
+        },
+      ],
+    });
+
+    const pendingSignal = signal<PendingInboxImageDto | null>({
+      path: '0.Inbox/scan.pdf',
+      name: 'scan.pdf',
+      mimeType: 'application/pdf',
+      sizeBytes: 2048,
+      pageCount: 3,
+    });
+    const pageIndexSignal = signal<number>(1);
+    const imageSrcSignal = signal(
+      (path: string, retry = 0, page?: number) =>
+        `/raw-image?path=${path}&page=${page ?? 1}&retry=${retry}`,
+    );
+
+    const cmp = TestBed.runInInjectionContext(
+      () => new RawNoteInspectorCompositeComponent(),
+    );
+    Object.defineProperty(cmp, 'pendingItem', { value: pendingSignal });
+    Object.defineProperty(cmp, 'pageIndex', { value: pageIndexSignal });
+    Object.defineProperty(cmp, 'imageSrc', { value: imageSrcSignal });
+
+    expect(cmp.isPendingPdf()).toBe(true);
+    expect(cmp.pendingPages()).toEqual([1, 2, 3]);
+    expect(cmp.pageLabel()).toBe('Page 2 / 3');
+    expect(cmp.activeImageUrl()).toBe(
+      '/raw-image?path=0.Inbox/scan.pdf&page=2&retry=0',
+    );
+    expect(cmp.activeImageAlt()).toBe(
+      'Pending inbox PDF scan.pdf, page 2 of 3',
+    );
 
     TestBed.resetTestingModule();
   });

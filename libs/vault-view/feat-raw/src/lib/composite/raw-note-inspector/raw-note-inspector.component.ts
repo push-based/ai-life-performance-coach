@@ -85,7 +85,7 @@ export class RawNoteInspectorCompositeComponent {
   public readonly pageIndex = input<number>(0);
   public readonly zoomed = input<boolean>(false);
   public readonly imageSrc =
-    input.required<(path: string, retry?: number) => string>();
+    input.required<(path: string, retry?: number, page?: number) => string>();
 
   public readonly closed = output<void>();
   public readonly pageChange = output<number>();
@@ -104,6 +104,22 @@ export class RawNoteInspectorCompositeComponent {
     return note.pages[idx] ?? null;
   });
 
+  public readonly isPendingPdf = computed(
+    () => this.pendingItem()?.mimeType === 'application/pdf',
+  );
+
+  public readonly pendingPageCount = computed(() => {
+    const pending = this.pendingItem();
+    if (!pending || pending.mimeType !== 'application/pdf') return 0;
+    return pending.pageCount && pending.pageCount > 0 ? pending.pageCount : 1;
+  });
+
+  public readonly pendingPages = computed<readonly number[]>(() => {
+    const count = this.pendingPageCount();
+    if (count <= 1) return [];
+    return Array.from({ length: count }, (_, i) => i + 1);
+  });
+
   public readonly activeImagePath = computed(() => {
     const page = this.activePage();
     if (page) return page.path;
@@ -113,6 +129,9 @@ export class RawNoteInspectorCompositeComponent {
   public readonly activeImageUrl = computed(() => {
     const path = this.activeImagePath();
     if (!path) return null;
+    if (this.isPendingPdf()) {
+      return this.imageSrc()(path, this.retryCount(), this.pageIndex() + 1);
+    }
     return this.imageSrc()(path, this.retryCount());
   });
 
@@ -122,11 +141,19 @@ export class RawNoteInspectorCompositeComponent {
       return `Handwritten daily note ${note.date}, page ${this.pageIndex() + 1} of ${note.pages.length}`;
     }
     const pending = this.pendingItem();
-    return pending ? `Pending inbox photo ${pending.name}` : 'Handwritten note';
+    if (!pending) return 'Handwritten note';
+    if (pending.mimeType === 'application/pdf') {
+      const total = this.pendingPageCount();
+      return total > 1
+        ? `Pending inbox PDF ${pending.name}, page ${this.pageIndex() + 1} of ${total}`
+        : `Pending inbox PDF ${pending.name}`;
+    }
+    return `Pending inbox photo ${pending.name}`;
   });
 
   public readonly pageLabel = computed(() => {
-    const total = this.archivedNote()?.pages.length ?? 0;
+    const archived = this.archivedNote();
+    const total = archived ? archived.pages.length : this.pendingPageCount();
     return `Page ${this.pageIndex() + 1} / ${total}`;
   });
 
@@ -138,11 +165,13 @@ export class RawNoteInspectorCompositeComponent {
   constructor() {
     effect(() => {
       this.activeImagePath();
+      this.pageIndex();
       this.imageError.set(false);
       this.retryCount.set(0);
     });
     effect(() => {
       this.archivedNote();
+      this.pendingItem();
       this.brokenThumbs.set(new Set());
     });
   }

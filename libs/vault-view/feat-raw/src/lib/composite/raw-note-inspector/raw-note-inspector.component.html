@@ -36,8 +36,17 @@
           [showGraph]="false"
           variant="button"
         />
-      } @else if (pendingItem()) {
-        <vault-status-pill label="Pending" color="var(--inbox)" />
+      } @else if (pendingItem(); as pending) {
+        @if (pending.mimeType === 'application/pdf' && pendingPageCount() > 1) {
+          <vault-status-pill
+            [label]="pendingPageCount() + ' pages'"
+            color="var(--inbox)"
+          />
+        }
+        <vault-status-pill
+          [label]="pending.mimeType === 'application/pdf' ? 'PDF' : 'Pending'"
+          color="var(--inbox)"
+        />
       }
       <vault-button title="Close inspector (Esc)" (clicked)="closed.emit()">
         Close
@@ -128,6 +137,49 @@
             />
           </div>
         }
+      } @else if (pendingItem(); as pending) {
+        @if (pendingPages().length > 1) {
+          <div class="page-nav">
+            <nav class="filmstrip" aria-label="PDF pages">
+              @for (
+                pageNum of pendingPages();
+                track pageNum;
+                let idx = $index
+              ) {
+                <button
+                  type="button"
+                  class="film-thumb"
+                  [class.active]="idx === pageIndex()"
+                  [attr.aria-current]="idx === pageIndex() ? 'true' : null"
+                  [attr.aria-label]="
+                    'Page ' + pageNum + ' of ' + pendingPages().length
+                  "
+                  (click)="pageChange.emit(idx)"
+                >
+                  @if (isThumbBroken(pending.path + '#p' + pageNum)) {
+                    <span class="film-fallback" aria-hidden="true">!</span>
+                  } @else {
+                    <img
+                      [src]="imageSrc()(pending.path, 0, pageNum)"
+                      [alt]="'Thumbnail page ' + pageNum"
+                      loading="lazy"
+                      decoding="async"
+                      (error)="onThumbError(pending.path + '#p' + pageNum)"
+                    />
+                  }
+                  <span class="film-index">{{ pageNum }}</span>
+                </button>
+              }
+            </nav>
+            <vault-pager
+              [label]="pageLabel()"
+              [hasPrev]="pageIndex() > 0"
+              [hasNext]="pageIndex() < pendingPages().length - 1"
+              (prev)="prevPage.emit()"
+              (next)="nextPage.emit()"
+            />
+          </div>
+        }
       }
     </div>
 
@@ -169,10 +221,17 @@
       } @else if (pendingItem(); as pending) {
         <vault-section-card heading="Waiting in 0.Inbox">
           <p class="inbox-guide">
-            This photo is waiting in <code>0.Inbox/</code>. Run
-            <code>process-notes</code> with your AI agent to transcribe, distill
-            items into your vault, and archive it into
-            <code>3.Resources/0.Raw/Handwritten/</code>.
+            @if (pending.mimeType === 'application/pdf') {
+              This scanned PDF is waiting in <code>0.Inbox/</code>. Run
+              <code>process-notes</code> with your AI agent to transcribe,
+              distill items into your vault, and rasterize its pages into
+              <code>3.Resources/0.Raw/Handwritten/</code>.
+            } @else {
+              This photo is waiting in <code>0.Inbox/</code>. Run
+              <code>process-notes</code> with your AI agent to transcribe,
+              distill items into your vault, and archive it into
+              <code>3.Resources/0.Raw/Handwritten/</code>.
+            }
           </p>
         </vault-section-card>
 

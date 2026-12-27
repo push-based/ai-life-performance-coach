@@ -25,14 +25,20 @@ export interface RawUploadProgress {
 }
 
 export const MAX_RAW_UPLOAD_BYTES = 10 * 1024 * 1024;
+export const MAX_RAW_PDF_UPLOAD_BYTES = 25 * 1024 * 1024;
 export const ALLOWED_RAW_UPLOAD_EXTENSIONS = [
   '.png',
   '.jpg',
   '.jpeg',
   '.webp',
+  '.pdf',
 ] as const;
 
-function hasAllowedImageExtension(filename: string): boolean {
+function isPdfFilename(filename: string): boolean {
+  return filename.trim().toLowerCase().endsWith('.pdf');
+}
+
+function hasAllowedUploadExtension(filename: string): boolean {
   const lower = filename.trim().toLowerCase();
   return ALLOWED_RAW_UPLOAD_EXTENSIONS.some((ext) => lower.endsWith(ext));
 }
@@ -169,10 +175,20 @@ export class RawStore {
     },
   );
 
-  public readonly clampedPageIndex = computed(() => {
+  public readonly activePageCount = computed(() => {
     const note = this.selectedArchived();
-    if (!note || note.pages.length === 0) return 0;
-    return Math.min(Math.max(0, this.pageIndex()), note.pages.length - 1);
+    if (note) return note.pages.length;
+    const pending = this.selectedPending();
+    if (pending && pending.pageCount && pending.pageCount > 1) {
+      return pending.pageCount;
+    }
+    return 0;
+  });
+
+  public readonly clampedPageIndex = computed(() => {
+    const count = this.activePageCount();
+    if (count === 0) return 0;
+    return Math.min(Math.max(0, this.pageIndex()), count - 1);
   });
 
   constructor() {
@@ -227,9 +243,9 @@ export class RawStore {
 
     for (const file of files) {
       const name = file.name.trim();
-      if (!name || !hasAllowedImageExtension(name)) {
+      if (!name || !hasAllowedUploadExtension(name)) {
         errors.push(
-          `${file.name || 'Unnamed file'}: unsupported format (use .png, .jpg, .jpeg, or .webp).`,
+          `${file.name || 'Unnamed file'}: unsupported format (use .png, .jpg, .jpeg, .webp, or .pdf).`,
         );
         continue;
       }
@@ -237,8 +253,11 @@ export class RawStore {
         errors.push(`${name}: file is empty.`);
         continue;
       }
-      if (file.size > MAX_RAW_UPLOAD_BYTES) {
-        errors.push(`${name}: exceeds the 10 MiB per-file upload limit.`);
+      const isPdf = isPdfFilename(name);
+      const maxBytes = isPdf ? MAX_RAW_PDF_UPLOAD_BYTES : MAX_RAW_UPLOAD_BYTES;
+      if (file.size > maxBytes) {
+        const limitLabel = isPdf ? '25 MiB PDF' : '10 MiB image';
+        errors.push(`${name}: exceeds the ${limitLabel} upload limit.`);
         continue;
       }
       valid.push(file);
@@ -282,8 +301,8 @@ export class RawStore {
     if (uploadedCount > 0) {
       this.uploadSuccess.set(
         uploadedCount === 1
-          ? 'Uploaded 1 photo to 0.Inbox/.'
-          : `Uploaded ${uploadedCount} photos to 0.Inbox/.`,
+          ? 'Uploaded 1 file to 0.Inbox/.'
+          : `Uploaded ${uploadedCount} files to 0.Inbox/.`,
       );
       await this.refresh({ silent: true });
     }
@@ -319,12 +338,12 @@ export class RawStore {
   }
 
   public setPageIndex(index: number): void {
-    const note = this.selectedArchived();
-    if (!note || note.pages.length === 0) {
+    const count = this.activePageCount();
+    if (count === 0) {
       this.pageIndex.set(0);
       return;
     }
-    this.pageIndex.set(Math.min(Math.max(0, index), note.pages.length - 1));
+    this.pageIndex.set(Math.min(Math.max(0, index), count - 1));
   }
 
   public stepPage(delta: -1 | 1): void {
@@ -349,7 +368,7 @@ export class RawStore {
     }
   }
 
-  public imageUrl(path: string, retry = 0): string {
-    return this.api.imageUrl(path, retry);
+  public imageUrl(path: string, retry = 0, page?: number): string {
+    return this.api.imageUrl(path, retry, page);
   }
 }

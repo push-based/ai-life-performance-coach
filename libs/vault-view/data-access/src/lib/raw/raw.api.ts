@@ -21,8 +21,10 @@ export class RawApi {
     return this.http.post<UploadInboxImageResponseDto>('/api/raw-upload', body);
   }
 
-  public imageUrl(path: string, retry = 0): string {
-    const base = `/raw-image?path=${encodeURIComponent(path)}`;
-    return retry > 0 ? `${base}&retry=${retry}` : base;
+  public imageUrl(path: string, retry = 0, page?: number): string {
+    const params = [`path=${encodeURIComponent(path)}`];
+    if (page !== undefined && page > 0) params.push(`page=${page}`);
+    if (retry > 0) params.push(`retry=${retry}`);
+    return `/raw-image?${params.join('&')}`;
   }
 }

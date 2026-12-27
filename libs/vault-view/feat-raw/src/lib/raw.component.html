@@ -9,9 +9,9 @@
     #fileInput
     type="file"
     class="sr-file-input"
-    accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"
+    accept=".png,.jpg,.jpeg,.webp,.pdf,image/png,image/jpeg,image/webp,application/pdf"
     multiple
-    aria-label="Upload handwritten note photos to 0.Inbox"
+    aria-label="Upload handwritten note photos or scanned PDFs to 0.Inbox"
     (change)="onFileInputChange($event)"
   />
 
@@ -57,10 +57,10 @@
       }
       <vault-button
         [disabled]="store.uploading()"
-        title="Upload handwritten photos (.png, .jpg, .webp, up to 10 MiB) into 0.Inbox/"
+        title="Upload handwritten photos (.png, .jpg, .webp, up to 10 MiB) or scanned PDFs (.pdf, up to 25 MiB) into 0.Inbox/"
         (clicked)="onPickFiles()"
       >
-        {{ store.uploading() ? 'Uploading…' : 'Upload photos' }}
+        {{ store.uploading() ? 'Uploading…' : 'Upload notes' }}
       </vault-button>
     </div>
   </div>
@@ -76,10 +76,11 @@
   @if (dragActive()) {
     <div class="drop-overlay" aria-live="polite">
       <div class="drop-overlay-card">
-        <p class="drop-title">Drop handwritten photos to upload</p>
+        <p class="drop-title">Drop handwritten photos or PDFs to upload</p>
         <p class="drop-hint">
-          Saves <code>.png</code>, <code>.jpg</code>, or
-          <code>.webp</code> files (up to 10 MiB) into <code>0.Inbox/</code>
+          Saves <code>.png</code>, <code>.jpg</code>, or <code>.webp</code> (up
+          to 10 MiB) and <code>.pdf</code> (up to 25 MiB) into
+          <code>0.Inbox/</code>
         </p>
       </div>
     </div>
@@ -108,7 +109,8 @@
             <ol class="empty-steps">
               <li>
                 Drop or upload <code>.png</code>, <code>.jpg</code>, or
-                <code>.webp</code> photos (up to 10 MiB) into
+                <code>.webp</code> photos (up to 10 MiB) or scanned
+                <code>.pdf</code> files (up to 25 MiB) into
                 <code>0.Inbox/</code>.
               </li>
               <li>
@@ -119,14 +121,15 @@
             </ol>
             <div class="empty-dropzone">
               <p class="empty-drop-hint">
-                Drag and drop photos anywhere here, or pick files from disk.
+                Drag and drop photos or scanned PDFs anywhere here, or pick
+                files from disk.
               </p>
               <div class="empty-actions">
                 <vault-button
                   [disabled]="store.uploading()"
                   (clicked)="onPickFiles()"
                 >
-                  {{ store.uploading() ? 'Uploading…' : 'Upload photos' }}
+                  {{ store.uploading() ? 'Uploading…' : 'Upload notes' }}
                 </vault-button>
                 <vault-button (clicked)="store.refresh()">Refresh</vault-button>
               </div>

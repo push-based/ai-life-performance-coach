@@ -45,6 +45,15 @@ export class PendingInboxStripCompositeComponent {
     return this.brokenPaths().has(path);
   }
 
+  public isPdf(item: PendingInboxImageDto): boolean {
+    return item.mimeType === 'application/pdf';
+  }
+
+  public badgeLabel(item: PendingInboxImageDto): string {
+    if (!this.isPdf(item)) return 'Pending';
+    return item.pageCount ? `PDF · ${item.pageCount}p` : 'PDF';
+  }
+
   public formatSize(bytes: number | null): string {
     if (bytes === null) return '';
     if (bytes < 1024) return `${bytes} B`;

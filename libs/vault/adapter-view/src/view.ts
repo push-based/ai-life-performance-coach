@@ -111,7 +111,7 @@ export function createVaultViewServer(
         const parsed = await readJsonDetailed(req, maxBody);
         if (!parsed.ok) {
           return parsed.reason === 'too_large'
-            ? json(413, { error: 'Payload exceeds the 10 MiB upload limit' })
+            ? json(413, { error: 'Payload exceeds the upload size limit' })
             : json(400, { error: 'a JSON object is required' });
         }
         const body = parsed.body;

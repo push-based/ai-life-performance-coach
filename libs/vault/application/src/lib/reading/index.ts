@@ -64,9 +64,17 @@ export {
   saveInboxImage,
   type InboxImageItem,
   type InboxImageReadResult,
+  type ReadInboxImageOptions,
   type ArchiveHandwrittenInput,
   type ArchiveHandwrittenMove,
   type ArchiveHandwrittenPlan,
   type RawView,
   type SaveInboxImageResult,
 } from './handwritten-plan.js';
+
+export {
+  type PdfPageRenderOptions,
+  type RenderedPdfPage,
+  type RenderedPdfInfo,
+  type PdfPageRenderer,
+} from './pdf-page-renderer.js';

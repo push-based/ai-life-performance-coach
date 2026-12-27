@@ -1,17 +1,24 @@
 import { posix } from '@ai-coach/util-path';
 import {
+  HANDWRITTEN_PDF_MIME,
   HANDWRITTEN_ROOT,
   MAX_HANDWRITTEN_IMAGE_BYTES,
+  MAX_HANDWRITTEN_PDF_BYTES,
   PARA_FOLDERS,
   handwrittenFolderForDate,
   handwrittenMimeType,
   handwrittenNotePathForDate,
   handwrittenPageFilename,
+  inboxMediaMimeType,
   inboxUploadCandidateName,
   isHandwrittenNotePath,
+  isHandwrittenPdf,
   isInboxImagePath,
+  isInboxMediaPath,
+  isInboxPdfPath,
   isRawReadableImagePath,
   isSupportedHandwrittenImage,
+  maxHandwrittenUploadBytes,
   parseHandwrittenNote,
   renderHandwrittenNote,
   validateInboxUploadFilename,
@@ -20,12 +27,20 @@ import {
   type VaultTree,
 } from '@ai-coach/vault-domain';
 import type { NoteStore } from '../ports/note-store.js';
+import type { PdfPageRenderer } from './pdf-page-renderer.js';
 
 export interface InboxImageItem {
   path: string;
   name: string;
   mimeType: string;
   sizeBytes: number | null;
+  pageCount?: number;
+}
+
+export interface ReadInboxImageOptions {
+  page?: number;
+  maxBytes?: number;
+  maxPdfBytes?: number;
 }
 
 export type InboxImageReadResult =
@@ -33,6 +48,9 @@ export type InboxImageReadResult =
       ok: true;
       path: string;
       mimeType: string;
+      sourceMimeType?: string;
+      page?: number;
+      pageCount?: number;
       sizeBytes: number;
       bytes: Uint8Array;
     }
@@ -52,6 +70,7 @@ export interface ArchiveHandwrittenMove {
   from: string;
   to: string;
   pageName: string;
+  sourcePage?: number;
 }
 
 export interface ArchiveHandwrittenPlan {
@@ -98,9 +117,30 @@ async function safeFileSize(
   }
 }
 
+async function safePdfPageCount(
+  store: NoteStore,
+  relPath: string,
+  sizeBytes: number | null,
+  renderPdfPages?: PdfPageRenderer,
+): Promise<number | undefined> {
+  if (!renderPdfPages) return undefined;
+  if (sizeBytes !== null && sizeBytes > MAX_HANDWRITTEN_PDF_BYTES) {
+    return undefined;
+  }
+  try {
+    const bytes = await store.readBytes(relPath);
+    if (bytes.byteLength > MAX_HANDWRITTEN_PDF_BYTES) return undefined;
+    const info = await renderPdfPages(bytes, { countOnly: true });
+    return info.pageCount > 0 ? info.pageCount : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export async function listInboxImages(
   tree: VaultTree,
   store: NoteStore,
+  renderPdfPages?: PdfPageRenderer,
 ): Promise<InboxImageItem[]> {
   const paths: string[] = [];
   function walk(dir: string): void {
@@ -108,7 +148,7 @@ export async function listInboxImages(
       if (entry.name.startsWith('.')) continue;
       const child = posix.join(dir, entry.name);
       if (entry.isDirectory()) walk(child);
-      else if (entry.isFile() && isInboxImagePath(child)) paths.push(child);
+      else if (entry.isFile() && isInboxMediaPath(child)) paths.push(child);
     }
   }
   walk(PARA_FOLDERS.inbox);
@@ -116,13 +156,18 @@ export async function listInboxImages(
 
   const items: InboxImageItem[] = [];
   for (const path of paths) {
-    const mimeType = handwrittenMimeType(path);
+    const mimeType = inboxMediaMimeType(path);
     if (!mimeType) continue;
+    const sizeBytes = await safeFileSize(store, path);
+    const pageCount = isInboxPdfPath(path)
+      ? await safePdfPageCount(store, path, sizeBytes, renderPdfPages)
+      : undefined;
     items.push({
       path,
       name: posix.basename(path),
       mimeType,
-      sizeBytes: await safeFileSize(store, path),
+      sizeBytes,
+      ...(pageCount !== undefined ? { pageCount } : {}),
     });
   }
   return items;
@@ -131,35 +176,111 @@ export async function listInboxImages(
 export async function readInboxImage(
   store: NoteStore,
   relPath: string,
-  maxBytes = MAX_HANDWRITTEN_IMAGE_BYTES,
+  maxBytesOrOpts: number | ReadInboxImageOptions = MAX_HANDWRITTEN_IMAGE_BYTES,
+  renderPdfPages?: PdfPageRenderer,
 ): Promise<InboxImageReadResult> {
-  if (!isInboxImagePath(relPath)) {
+  const opts: ReadInboxImageOptions =
+    typeof maxBytesOrOpts === 'number'
+      ? { maxBytes: maxBytesOrOpts }
+      : maxBytesOrOpts;
+  const maxImageBytes = opts.maxBytes ?? MAX_HANDWRITTEN_IMAGE_BYTES;
+  const maxPdfBytes = opts.maxPdfBytes ?? MAX_HANDWRITTEN_PDF_BYTES;
+
+  if (!isInboxMediaPath(relPath)) {
     return {
       ok: false,
-      error: `${relPath} is not a supported image (.png, .jpg, .jpeg, .webp) inside ${PARA_FOLDERS.inbox}/`,
+      error: `${relPath} is not a supported image or PDF (.png, .jpg, .jpeg, .webp, .pdf) inside ${PARA_FOLDERS.inbox}/`,
     };
   }
+  if (!(await store.exists(relPath)) || (await store.isDir(relPath))) {
+    return { ok: false, error: `no image or PDF at ${relPath}` };
+  }
+
+  if (isInboxPdfPath(relPath)) {
+    if (!renderPdfPages) {
+      return {
+        ok: false,
+        error: `PDF rasterization is not configured to read ${relPath}`,
+      };
+    }
+    const requestedPage = opts.page ?? 1;
+    if (!Number.isInteger(requestedPage) || requestedPage < 1) {
+      return {
+        ok: false,
+        error: `page must be a positive integer, got ${String(opts.page)}`,
+      };
+    }
+    if (store.fileSize) {
+      const sizeBytes = await store.fileSize(relPath);
+      if (sizeBytes > maxPdfBytes) {
+        return {
+          ok: false,
+          error: `${relPath} is ${sizeBytes} bytes, exceeding the ${maxPdfBytes}-byte PDF limit`,
+        };
+      }
+    }
+    const pdfBytes = await store.readBytes(relPath);
+    if (pdfBytes.byteLength > maxPdfBytes) {
+      return {
+        ok: false,
+        error: `${relPath} is ${pdfBytes.byteLength} bytes, exceeding the ${maxPdfBytes}-byte PDF limit`,
+      };
+    }
+    let rendered;
+    try {
+      rendered = await renderPdfPages(pdfBytes, { page: requestedPage });
+    } catch (err) {
+      return {
+        ok: false,
+        error: `failed to rasterize ${relPath}: ${err instanceof Error ? err.message : String(err)}`,
+      };
+    }
+    if (rendered.pageCount === 0) {
+      return { ok: false, error: `${relPath} contains no pages` };
+    }
+    const pageResult = rendered.pages[0];
+    if (!pageResult) {
+      return {
+        ok: false,
+        error: `${relPath} has ${rendered.pageCount} page(s); requested page ${requestedPage} is out of range`,
+      };
+    }
+    if (pageResult.bytes.byteLength > maxImageBytes) {
+      return {
+        ok: false,
+        error: `rasterized page ${requestedPage} of ${relPath} is ${pageResult.bytes.byteLength} bytes, exceeding the ${maxImageBytes}-byte MCP image limit`,
+      };
+    }
+    return {
+      ok: true,
+      path: relPath,
+      mimeType: 'image/png',
+      sourceMimeType: HANDWRITTEN_PDF_MIME,
+      page: requestedPage,
+      pageCount: rendered.pageCount,
+      sizeBytes: pageResult.bytes.byteLength,
+      bytes: pageResult.bytes,
+    };
+  }
+
   const mimeType = handwrittenMimeType(relPath);
   if (!mimeType) {
     return { ok: false, error: `unsupported image format: ${relPath}` };
   }
-  if (!(await store.exists(relPath)) || (await store.isDir(relPath))) {
-    return { ok: false, error: `no image at ${relPath}` };
-  }
   if (store.fileSize) {
     const sizeBytes = await store.fileSize(relPath);
-    if (sizeBytes > maxBytes) {
+    if (sizeBytes > maxImageBytes) {
       return {
         ok: false,
-        error: `${relPath} is ${sizeBytes} bytes, exceeding the ${maxBytes}-byte MCP image limit`,
+        error: `${relPath} is ${sizeBytes} bytes, exceeding the ${maxImageBytes}-byte MCP image limit`,
       };
     }
   }
   const bytes = await store.readBytes(relPath);
-  if (bytes.byteLength > maxBytes) {
+  if (bytes.byteLength > maxImageBytes) {
     return {
       ok: false,
-      error: `${relPath} is ${bytes.byteLength} bytes, exceeding the ${maxBytes}-byte MCP image limit`,
+      error: `${relPath} is ${bytes.byteLength} bytes, exceeding the ${maxImageBytes}-byte MCP image limit`,
     };
   }
   return {
@@ -188,6 +309,8 @@ export function planArchiveHandwritten(
   tree: VaultTree,
   notes: VaultNote[],
   input: ArchiveHandwrittenInput,
+  pdfPageCounts?: ReadonlyMap<string, number>,
+  pdfErrors?: ReadonlyMap<string, string>,
 ): ArchiveHandwrittenPlan {
   const errors: string[] = [];
   const warnings: string[] = [];
@@ -202,7 +325,7 @@ export function planArchiveHandwritten(
   }
 
   if (!Array.isArray(input.pages) || input.pages.length === 0) {
-    errors.push('pages must include at least one inbox image path');
+    errors.push('pages must include at least one inbox image or PDF path');
   }
 
   const transcription =
@@ -213,16 +336,18 @@ export function planArchiveHandwritten(
 
   const seenPages = new Set<string>();
   const moves: ArchiveHandwrittenMove[] = [];
+  let outputPageIndex = 0;
+
   if (Array.isArray(input.pages)) {
     input.pages.forEach((pagePath, index) => {
-      if (!isInboxImagePath(pagePath)) {
+      if (!isInboxMediaPath(pagePath)) {
         errors.push(
-          `pages[${index}]: ${pagePath} is not a supported image inside ${PARA_FOLDERS.inbox}/`,
+          `pages[${index}]: ${pagePath} is not a supported image or PDF inside ${PARA_FOLDERS.inbox}/`,
         );
         return;
       }
       if (seenPages.has(pagePath)) {
-        errors.push(`pages[${index}]: duplicate source image ${pagePath}`);
+        errors.push(`pages[${index}]: duplicate source file ${pagePath}`);
         return;
       }
       seenPages.add(pagePath);
@@ -230,8 +355,34 @@ export function planArchiveHandwritten(
         errors.push(`pages[${index}]: no file at ${pagePath}`);
         return;
       }
+      if (isInboxPdfPath(pagePath)) {
+        const pdfErr = pdfErrors?.get(pagePath);
+        if (pdfErr) {
+          errors.push(`pages[${index}]: ${pdfErr}`);
+          return;
+        }
+        const count = pdfPageCounts?.get(pagePath);
+        if (count === undefined || count < 1) {
+          errors.push(
+            `pages[${index}]: could not determine page count for PDF ${pagePath}`,
+          );
+          return;
+        }
+        if (folder) {
+          for (let sourcePage = 1; sourcePage <= count; sourcePage++) {
+            const pageName = handwrittenPageFilename(
+              outputPageIndex++,
+              pagePath,
+            );
+            const to = posix.join(folder, pageName);
+            moves.push({ from: pagePath, to, pageName, sourcePage });
+            if (tree.exists(to)) collisions.push(to);
+          }
+        }
+        return;
+      }
       if (folder) {
-        const pageName = handwrittenPageFilename(index, pagePath);
+        const pageName = handwrittenPageFilename(outputPageIndex++, pagePath);
         const to = posix.join(folder, pageName);
         moves.push({ from: pagePath, to, pageName });
         if (tree.exists(to)) collisions.push(to);
@@ -292,6 +443,7 @@ export function planArchiveHandwritten(
 export async function executeArchiveHandwritten(
   store: NoteStore,
   plan: ArchiveHandwrittenPlan,
+  renderPdfPages?: PdfPageRenderer,
 ): Promise<void> {
   if (
     plan.errors.length ||
@@ -305,9 +457,43 @@ export async function executeArchiveHandwritten(
     );
   }
   await store.makeDir(plan.folder);
+
+  const pdfMovesBySource = new Map<string, ArchiveHandwrittenMove[]>();
+  const imageMoves: ArchiveHandwrittenMove[] = [];
   for (const move of plan.moves) {
+    if (move.sourcePage !== undefined) {
+      const list = pdfMovesBySource.get(move.from) ?? [];
+      list.push(move);
+      pdfMovesBySource.set(move.from, list);
+    } else {
+      imageMoves.push(move);
+    }
+  }
+
+  for (const [pdfPath, pdfMoves] of pdfMovesBySource) {
+    if (!renderPdfPages) {
+      throw new Error(
+        `PDF rasterization is not configured to archive ${pdfPath}`,
+      );
+    }
+    const pdfBytes = await store.readBytes(pdfPath);
+    const rendered = await renderPdfPages(pdfBytes);
+    const byPage = new Map(rendered.pages.map((p) => [p.page, p]));
+    for (const move of pdfMoves) {
+      const pageNum = move.sourcePage ?? 1;
+      const pageData = byPage.get(pageNum);
+      if (!pageData) {
+        throw new Error(`failed to rasterize page ${pageNum} of ${pdfPath}`);
+      }
+      await store.writeBytes(move.to, pageData.bytes, { create: true });
+    }
+    await store.deleteFile(pdfPath);
+  }
+
+  for (const move of imageMoves) {
     await store.moveFile(move.from, move.to);
   }
+
   await store.writeText(plan.notePath, plan.previewMarkdown, { create: true });
 }
 
@@ -315,6 +501,7 @@ export async function buildRawView(
   tree: VaultTree,
   notes: VaultNote[],
   store: NoteStore,
+  renderPdfPages?: PdfPageRenderer,
 ): Promise<RawView> {
   const archived: HandwrittenNoteSummary[] = [];
   for (const note of notes) {
@@ -329,20 +516,44 @@ export async function buildRawView(
   }
   archived.sort((a, b) => b.date.localeCompare(a.date));
 
-  const pending = await listInboxImages(tree, store);
+  const pending = await listInboxImages(tree, store, renderPdfPages);
   return { archived, pending };
 }
 
 export async function readRawImage(
   store: NoteStore,
   relPath: string,
+  page = 1,
+  renderPdfPages?: PdfPageRenderer,
 ): Promise<{ bytes: Uint8Array; contentType: string } | null> {
   if (!isRawReadableImagePath(relPath)) return null;
-  const contentType = handwrittenMimeType(relPath);
-  if (!contentType) return null;
   if (!(await store.exists(relPath)) || (await store.isDir(relPath))) {
     return null;
   }
+  if (isInboxPdfPath(relPath)) {
+    if (!renderPdfPages || !Number.isInteger(page) || page < 1) return null;
+    if (store.fileSize) {
+      try {
+        if ((await store.fileSize(relPath)) > MAX_HANDWRITTEN_PDF_BYTES) {
+          return null;
+        }
+      } catch {
+        return null;
+      }
+    }
+    try {
+      const pdfBytes = await store.readBytes(relPath);
+      if (pdfBytes.byteLength > MAX_HANDWRITTEN_PDF_BYTES) return null;
+      const rendered = await renderPdfPages(pdfBytes, { page });
+      const first = rendered.pages[0];
+      if (!first) return null;
+      return { bytes: first.bytes, contentType: 'image/png' };
+    } catch {
+      return null;
+    }
+  }
+  const contentType = handwrittenMimeType(relPath);
+  if (!contentType) return null;
   try {
     return { bytes: await store.readBytes(relPath), contentType };
   } catch {
@@ -363,7 +574,8 @@ export async function saveInboxImage(
   store: NoteStore,
   rawFilename: string,
   bytes: Uint8Array,
-  maxBytes = MAX_HANDWRITTEN_IMAGE_BYTES,
+  maxBytes?: number,
+  renderPdfPages?: PdfPageRenderer,
 ): Promise<SaveInboxImageResult> {
   const validName = validateInboxUploadFilename(rawFilename);
   if (!validName) {
@@ -371,15 +583,15 @@ export async function saveInboxImage(
       ok: false,
       status: 400,
       error:
-        'filename must be a .png, .jpg, .jpeg, or .webp image name without path separators',
+        'filename must be a .png, .jpg, .jpeg, .webp, or .pdf file name without path separators',
     };
   }
-  const mimeType = handwrittenMimeType(validName);
+  const mimeType = inboxMediaMimeType(validName);
   if (!mimeType) {
     return {
       ok: false,
       status: 400,
-      error: `unsupported image format: ${validName}`,
+      error: `unsupported file format: ${validName}`,
     };
   }
   if (bytes.byteLength === 0) {
@@ -389,11 +601,13 @@ export async function saveInboxImage(
       error: `${validName} is empty`,
     };
   }
-  if (bytes.byteLength > maxBytes) {
+  const limit = maxBytes ?? maxHandwrittenUploadBytes(validName);
+  if (bytes.byteLength > limit) {
+    const label = isHandwrittenPdf(validName) ? '25 MiB PDF' : '10 MiB image';
     return {
       ok: false,
       status: 413,
-      error: `${validName} exceeds the ${maxBytes}-byte (10 MiB) image upload limit`,
+      error: `${validName} exceeds the ${limit}-byte (${label}) upload limit`,
     };
   }
 
@@ -402,7 +616,7 @@ export async function saveInboxImage(
   for (let attempt = 1; attempt <= 9999; attempt++) {
     const candidateName = inboxUploadCandidateName(validName, attempt);
     const targetPath = posix.join(PARA_FOLDERS.inbox, candidateName);
-    if (!isInboxImagePath(targetPath)) {
+    if (!isInboxMediaPath(targetPath)) {
       return {
         ok: false,
         status: 400,
@@ -412,6 +626,15 @@ export async function saveInboxImage(
     if (await store.exists(targetPath)) continue;
     try {
       await store.writeBytes(targetPath, bytes, { create: true });
+      let pageCount: number | undefined;
+      if (isHandwrittenPdf(candidateName) && renderPdfPages) {
+        try {
+          const info = await renderPdfPages(bytes, { countOnly: true });
+          if (info.pageCount > 0) pageCount = info.pageCount;
+        } catch {
+          pageCount = undefined;
+        }
+      }
       return {
         ok: true,
         item: {
@@ -419,6 +642,7 @@ export async function saveInboxImage(
           name: candidateName,
           mimeType,
           sizeBytes: bytes.byteLength,
+          ...(pageCount !== undefined ? { pageCount } : {}),
         },
       };
     } catch (err) {
@@ -434,4 +658,4 @@ export async function saveInboxImage(
   };
 }
 
-export { HANDWRITTEN_ROOT };
+export { HANDWRITTEN_ROOT, isInboxImagePath };

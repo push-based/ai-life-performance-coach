@@ -6,6 +6,8 @@ import {
   checkReadingIntegrity,
   citations,
   editPageContent,
+  isInboxPdfPath,
+  MAX_HANDWRITTEN_PDF_BYTES,
   pageSection,
   RAW_ROOT,
   setChapterSummary,
@@ -122,13 +124,14 @@ export function createReadingSlice(
     },
     async listInboxImages() {
       const tree = await loadTree(store, parse);
-      return listInboxImages(tree, store);
+      return listInboxImages(tree, store, rt.deps.renderPdfPages);
     },
-    async readInboxImage(path, maxBytes) {
+    async readInboxImage(path, maxBytesOrOpts) {
       return readInboxImage(
         store,
         vaultPathOf(path, store.separator),
-        maxBytes,
+        maxBytesOrOpts,
+        rt.deps.renderPdfPages,
       );
     },
     async archiveHandwrittenNote(input, execute) {
@@ -138,22 +141,85 @@ export function createReadingSlice(
         pages: input.pages.map((p) => vaultPathOf(p, store.separator)),
         distilled: input.distilled?.map((d) => vaultPathOf(d, store.separator)),
       };
-      const plan = planArchiveHandwritten(tree, notes, normalized);
+      const pdfPageCounts = new Map<string, number>();
+      const pdfErrors = new Map<string, string>();
+      for (const pagePath of normalized.pages) {
+        if (!isInboxPdfPath(pagePath) || !tree.exists(pagePath)) continue;
+        if (pdfPageCounts.has(pagePath) || pdfErrors.has(pagePath)) continue;
+        if (!rt.deps.renderPdfPages) {
+          pdfErrors.set(
+            pagePath,
+            `PDF rasterization is not configured for ${pagePath}`,
+          );
+          continue;
+        }
+        try {
+          if (store.fileSize) {
+            const size = await store.fileSize(pagePath);
+            if (size > MAX_HANDWRITTEN_PDF_BYTES) {
+              pdfErrors.set(
+                pagePath,
+                `${pagePath} is ${size} bytes, exceeding the ${MAX_HANDWRITTEN_PDF_BYTES}-byte PDF limit`,
+              );
+              continue;
+            }
+          }
+          const pdfBytes = await store.readBytes(pagePath);
+          if (pdfBytes.byteLength > MAX_HANDWRITTEN_PDF_BYTES) {
+            pdfErrors.set(
+              pagePath,
+              `${pagePath} is ${pdfBytes.byteLength} bytes, exceeding the ${MAX_HANDWRITTEN_PDF_BYTES}-byte PDF limit`,
+            );
+            continue;
+          }
+          const info = await rt.deps.renderPdfPages(pdfBytes, {
+            countOnly: true,
+          });
+          if (info.pageCount < 1) {
+            pdfErrors.set(pagePath, `${pagePath} contains no pages`);
+          } else {
+            pdfPageCounts.set(pagePath, info.pageCount);
+          }
+        } catch (err) {
+          pdfErrors.set(
+            pagePath,
+            `failed to inspect PDF ${pagePath}: ${err instanceof Error ? err.message : String(err)}`,
+          );
+        }
+      }
+      const plan = planArchiveHandwritten(
+        tree,
+        notes,
+        normalized,
+        pdfPageCounts,
+        pdfErrors,
+      );
       if (!execute || plan.errors.length || plan.collisions.length) {
         return { ...plan, executed: false };
       }
-      await executeArchiveHandwritten(store, plan);
+      await executeArchiveHandwritten(store, plan, rt.deps.renderPdfPages);
       return { ...plan, executed: true };
     },
     async rawView() {
       const [tree, notes] = await rt.snapshot();
-      return buildRawView(tree, notes, store);
+      return buildRawView(tree, notes, store, rt.deps.renderPdfPages);
     },
-    async readRawImage(path) {
-      return readRawImage(store, vaultPathOf(path, store.separator));
+    async readRawImage(path, page) {
+      return readRawImage(
+        store,
+        vaultPathOf(path, store.separator),
+        page,
+        rt.deps.renderPdfPages,
+      );
     },
     async saveInboxImage(filename, bytes, maxBytes) {
-      return saveInboxImage(store, filename, bytes, maxBytes);
+      return saveInboxImage(
+        store,
+        filename,
+        bytes,
+        maxBytes,
+        rt.deps.renderPdfPages,
+      );
     },
     readingProgress: async () => bookProgress(await scanVault(store, parse)),
     readingIntegrity: async () =>
