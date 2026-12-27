@@ -69,6 +69,26 @@
   </dl>
 </vault-section-card>
 
+@if (workstreamItems().length) {
+  <vault-section-card heading="Workstreams">
+    <vault-entity-list
+      [items]="workstreamItems()"
+      [limit]="12"
+      (selectItem)="selectNode.emit($event)"
+    />
+  </vault-section-card>
+}
+
+@if (projectNoteItems().length) {
+  <vault-section-card heading="Project notes">
+    <vault-entity-list
+      [items]="projectNoteItems()"
+      [limit]="12"
+      (selectItem)="selectNode.emit($event)"
+    />
+  </vault-section-card>
+}
+
 @if (linkedItems().length) {
   <vault-section-card heading="Linked">
     <vault-entity-list

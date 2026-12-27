@@ -69,8 +69,8 @@ export class GraphDetailPanelSmartComponent {
   });
 
   public readonly bookOverviewItems = computed<readonly BookOverviewItem[]>(
-    () =>
-      this.store.books().map((b) => {
+    () => [
+      ...this.store.books().map((b) => {
         const c = this.store.bookCounts(b.id);
         const stage = labelOf(GRAPH_STAGES, b.stage);
         return {
@@ -80,6 +80,16 @@ export class GraphDetailPanelSmartComponent {
           summary: `${stage} · ${c.complete}/${c.total} chapters · ${pluralize(b.notesFrom?.length ?? 0, 'note')} · ${pluralize(b.conceptsFrom?.length ?? 0, 'concept')}`,
         };
       }),
+      ...this.store.courses().map((course) => {
+        const c = this.store.courseCounts(course.id);
+        return {
+          id: course.id,
+          title: course.title,
+          fill: fillOfNode(course),
+          summary: `Video course · ${c.complete}/${c.total} lessons · ${pluralize(course.conceptsFrom?.length ?? 0, 'concept')}`,
+        };
+      }),
+    ],
   );
 
   public readonly selectedPageInfo = computed(() => {
@@ -133,6 +143,24 @@ export class GraphDetailPanelSmartComponent {
 
   public bookReadingNotes(bookId: string): GraphNodeDto[] {
     return this.store.notesByBook().get(bookId) ?? [];
+  }
+
+  public courseConcepts(courseId: string): GraphNodeDto[] {
+    return this.store.conceptsByCourse().get(courseId) ?? [];
+  }
+
+  public courseNotes(courseId: string): GraphNodeDto[] {
+    return this.store.notesByCourse().get(courseId) ?? [];
+  }
+
+  public projectNotesOf(n: GraphNodeDto): GraphNodeDto[] {
+    return n.project
+      ? (this.store.projectNotesByProject().get(n.id) ?? [])
+      : [];
+  }
+
+  public workstreamsOf(n: GraphNodeDto): GraphNodeDto[] {
+    return n.project ? (this.store.workstreamsByProject().get(n.id) ?? []) : [];
   }
 
   public chapterConcepts(chapterId: string): GraphNodeDto[] {

@@ -51,6 +51,8 @@ export class GraphNoteDetailCompositeComponent {
   public readonly vaultName = input.required<string>();
   public readonly neighbors = input.required<readonly GraphNodeDto[]>();
   public readonly sourceNodes = input<readonly GraphNodeDto[]>([]);
+  public readonly projectNotes = input<readonly GraphNodeDto[]>([]);
+  public readonly workstreams = input<readonly GraphNodeDto[]>([]);
 
   public readonly selectNode = output<string>();
 
@@ -74,6 +76,28 @@ export class GraphNoteDetailCompositeComponent {
             : 'Raw source',
       color: fillOfNode(m),
       shape: 'square',
+    })),
+  );
+
+  public readonly projectNoteItems = computed<readonly EntityListItem[]>(() =>
+    this.projectNotes().map((m) => ({
+      id: m.id,
+      title: m.title,
+      subtitle: 'Project note',
+      color: fillOfNode(m),
+      shape: 'circle',
+    })),
+  );
+
+  public readonly workstreamItems = computed<readonly EntityListItem[]>(() =>
+    this.workstreams().map((m) => ({
+      id: m.id,
+      title: m.title,
+      subtitle: m.workstreamStatus
+        ? this.workstreamStateLabel(m.workstreamStatus)
+        : 'Workstream',
+      color: fillOfNode(m),
+      shape: 'circle',
     })),
   );
 

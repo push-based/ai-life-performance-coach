@@ -31,6 +31,21 @@
         [readingNotes]="bookReadingNotes(n.id)"
         (selectNode)="store.select($event)"
       />
+    } @else if (n.rawRole === 'course-index') {
+      @let counts = store.courseCounts(n.id);
+      <vault-graph-book-detail
+        [node]="n"
+        [vaultName]="vaultName()"
+        entityLabel="Video course"
+        unitLabel="lessons"
+        [chapters]="counts.lessons"
+        [complete]="counts.complete"
+        [progress]="counts.progress"
+        [total]="counts.total"
+        [concepts]="courseConcepts(n.id)"
+        [readingNotes]="courseNotes(n.id)"
+        (selectNode)="store.select($event)"
+      />
     } @else if (n.distill) {
       <vault-graph-chapter-detail
         [node]="n"
@@ -50,6 +65,8 @@
         [vaultName]="vaultName()"
         [neighbors]="store.selectedNeighbors()"
         [sourceNodes]="sourceNodesOf(n)"
+        [projectNotes]="projectNotesOf(n)"
+        [workstreams]="workstreamsOf(n)"
         (selectNode)="store.select($event)"
       />
     }

@@ -161,6 +161,106 @@ export class GraphDataStore {
     this.nodes().filter((n) => n.rawRole === 'index'),
   );
 
+  public readonly courses = computed(() =>
+    this.nodes().filter((n) => n.rawRole === 'course-index'),
+  );
+
+  public readonly lessonsByCourse = computed<
+    ReadonlyMap<string, GraphNodeDto[]>
+  >(() => {
+    const map = new Map<string, GraphNodeDto[]>();
+    for (const n of this.nodes()) {
+      if (!n.course) continue;
+      const list = map.get(n.course) ?? [];
+      list.push(n);
+      map.set(n.course, list);
+    }
+    for (const list of map.values()) {
+      list.sort((a, b) => (a.id < b.id ? -1 : 1));
+    }
+    return map;
+  });
+
+  public readonly conceptsByCourse = computed<
+    ReadonlyMap<string, GraphNodeDto[]>
+  >(() => {
+    const byId = this.byId();
+    const out = new Map<string, GraphNodeDto[]>();
+    for (const course of this.courses()) {
+      const list = (course.conceptsFrom ?? [])
+        .map((id) => byId.get(id))
+        .filter((n): n is GraphNodeDto => Boolean(n));
+      list.sort(compareConceptsByMastery);
+      if (list.length) out.set(course.id, list);
+    }
+    return out;
+  });
+
+  public readonly notesByCourse = computed<ReadonlyMap<string, GraphNodeDto[]>>(
+    () => {
+      const byId = this.byId();
+      const out = new Map<string, GraphNodeDto[]>();
+      for (const course of this.courses()) {
+        const list = (course.notesFrom ?? [])
+          .map((id) => byId.get(id))
+          .filter((n): n is GraphNodeDto => Boolean(n));
+        list.sort((a, b) => a.title.localeCompare(b.title));
+        if (list.length) out.set(course.id, list);
+      }
+      return out;
+    },
+  );
+
+  public readonly projectByContainer = computed<
+    ReadonlyMap<string, GraphNodeDto>
+  >(() => {
+    const map = new Map<string, GraphNodeDto>();
+    for (const n of this.nodes()) {
+      if (n.project && n.bucket === 'projects' && n.container) {
+        map.set(n.container, n);
+      }
+    }
+    return map;
+  });
+
+  public readonly projectNotesByProject = computed<
+    ReadonlyMap<string, GraphNodeDto[]>
+  >(() => {
+    const projects = this.projectByContainer();
+    const map = new Map<string, GraphNodeDto[]>();
+    for (const n of this.nodes()) {
+      if (bucketOfNode(n) !== 'project-notes' || !n.container) continue;
+      const parent = projects.get(n.container);
+      if (!parent) continue;
+      const list = map.get(parent.id) ?? [];
+      list.push(n);
+      map.set(parent.id, list);
+    }
+    for (const list of map.values()) {
+      list.sort((a, b) => a.title.localeCompare(b.title));
+    }
+    return map;
+  });
+
+  public readonly workstreamsByProject = computed<
+    ReadonlyMap<string, GraphNodeDto[]>
+  >(() => {
+    const projects = this.projectByContainer();
+    const map = new Map<string, GraphNodeDto[]>();
+    for (const n of this.nodes()) {
+      if (!n.workstream || n.bucket !== 'projects' || !n.container) continue;
+      const parent = projects.get(n.container);
+      if (!parent) continue;
+      const list = map.get(parent.id) ?? [];
+      list.push(n);
+      map.set(parent.id, list);
+    }
+    for (const list of map.values()) {
+      list.sort((a, b) => a.title.localeCompare(b.title));
+    }
+    return map;
+  });
+
   public readonly concepts = computed(() =>
     this.nodes().filter((n) => n.concept),
   );
@@ -220,6 +320,33 @@ export class GraphDataStore {
       (bookB ? (readers.get(bookB) ?? []).includes(a) : false) ||
       (bookA ? (readers.get(bookA) ?? []).includes(b) : false)
     );
+  }
+
+  public parentProjectId(n: GraphNodeDto): string | null {
+    if (bucketOfNode(n) !== 'project-notes' || !n.container) return null;
+    return this.projectByContainer().get(n.container)?.id ?? null;
+  }
+
+  public courseCounts(courseId: string): {
+    lessons: GraphNodeDto[];
+    total: number;
+    complete: number;
+    progress: number;
+    untouched: number;
+  } {
+    const course = this.byId().get(courseId);
+    const lessons = this.lessonsByCourse().get(courseId) ?? [];
+    const complete = course?.lessonsComplete ?? 0;
+    const progress = lessons.filter(
+      (l) => l.distill?.state === 'in_progress',
+    ).length;
+    return {
+      lessons,
+      total: lessons.length,
+      complete,
+      progress,
+      untouched: Math.max(0, lessons.length - complete - progress),
+    };
   }
 
   public bookCounts(bookId: string): {

@@ -56,17 +56,31 @@ export class GraphCanvasSmartComponent {
   );
   private hasInitialFit = false;
 
+  private readonly layoutNodes = computed(() =>
+    this.store.nodes().map((n) => ({
+      ...n,
+      parentProjectId: this.store.parentProjectId(n),
+    })),
+  );
+
   public readonly positions = computed<
     ReadonlyMap<string, GraphPositionedPoint>
   >(() =>
     placeBookChaptersAndReaders(
-      this.store.nodes(),
+      this.layoutNodes(),
       this.homePositions(),
       this.store.chaptersByBook(),
       this.store.readersByBook(),
       this.store.expandedBooks(),
       this.store.conceptsByBook(),
       this.store.conceptLayout(),
+      {
+        lessonsByCourse: this.store.lessonsByCourse(),
+        expandedCourses: this.store.expandedCourses(),
+        conceptsByCourse: this.store.conceptsByCourse(),
+        projectNotesByProject: this.store.projectNotesByProject(),
+        expandedProjects: this.store.expandedProjects(),
+      },
     ),
   );
 
@@ -76,6 +90,10 @@ export class GraphCanvasSmartComponent {
       byId: this.store.byId(),
       shown: this.store.canvasVisibleIds(),
       expanded: this.store.expandedBooks(),
+      expandedCourses: this.store.expandedCourses(),
+      expandedProjects: this.store.expandedProjects(),
+      projectNotesByProject: this.store.projectNotesByProject(),
+      parentProjectId: (n) => this.store.parentProjectId(n),
       positions: this.positions(),
       readChapters: this.store.readChapters(),
       query: this.store.query(),
@@ -97,9 +115,14 @@ export class GraphCanvasSmartComponent {
       query: this.store.query(),
       zoom: this.camera.view().k,
       expanded: this.store.expandedBooks(),
+      expandedCourses: this.store.expandedCourses(),
+      expandedProjects: this.store.expandedProjects(),
+      projectNotesByProject: this.store.projectNotesByProject(),
+      parentProjectId: (n) => this.store.parentProjectId(n),
       readersByBook: this.store.readersByBook(),
       matchesQuery: (n) => this.store.matchesQuery(n),
       bookCounts: (id) => this.store.bookCounts(id),
+      courseCounts: (id) => this.store.courseCounts(id),
     }),
   );
 
@@ -137,7 +160,7 @@ export class GraphCanvasSmartComponent {
       const { w, h } = this.camera.viewportSize();
       const prev = untracked(() => this.homePositions());
       const next = computeForceLayout(
-        graph.nodes,
+        untracked(() => this.layoutNodes()),
         graph.edges,
         w,
         h,
@@ -199,6 +222,11 @@ export class GraphCanvasSmartComponent {
     const sel = this.store.selectedNode();
     if (sel?.rawRole === 'index' && this.store.expandedBooks().has(sel.id)) {
       this.frameBook(sel.id, 420);
+    } else if (
+      sel?.rawRole === 'course-index' &&
+      this.store.expandedCourses().has(sel.id)
+    ) {
+      this.frameCourse(sel.id, 420);
     }
   }
 
@@ -215,11 +243,19 @@ export class GraphCanvasSmartComponent {
   public frameNode(nodeId: string, ms = 700): void {
     const node = this.store.byId().get(nodeId);
     if (!node) return;
-    this.store.expandBookForNode(node);
+    this.store.expandContainerForNode(node);
     const p = this.positions().get(nodeId);
     if (!p) return;
     if (node.rawRole === 'index') {
       this.frameBook(nodeId, ms);
+      return;
+    }
+    if (node.rawRole === 'course-index') {
+      this.frameCourse(nodeId, ms);
+      return;
+    }
+    if (node.project && this.store.expandedProjects().has(nodeId)) {
+      this.frameProject(nodeId, ms);
       return;
     }
     this.camera.framePoint(p, 180, 140, 1.6, this.store.filtersOpen(), ms);
@@ -285,6 +321,33 @@ export class GraphCanvasSmartComponent {
       }
       return;
     }
+    if (node.rawRole === 'course-index') {
+      const expanded = this.store.toggleCourse(node.id);
+      this.store.select(node.id);
+      const c = this.positions().get(node.id);
+      if (!c) return;
+      if (expanded) {
+        this.frameCourse(node.id);
+      } else {
+        this.camera.framePoint(c, 260, 200, 1.2, this.store.filtersOpen());
+      }
+      return;
+    }
+    if (
+      node.project &&
+      (this.store.projectNotesByProject().get(node.id)?.length ?? 0) > 0
+    ) {
+      const expanded = this.store.toggleProject(node.id);
+      this.store.select(node.id);
+      const pr = this.positions().get(node.id);
+      if (!pr) return;
+      if (expanded) {
+        this.frameProject(node.id);
+      } else {
+        this.camera.framePoint(pr, 240, 180, 1.3, this.store.filtersOpen());
+      }
+      return;
+    }
     if (node.distill) {
       const opened = this.store.toggleChapterPages(node.id);
       this.store.select(node.id);
@@ -324,5 +387,46 @@ export class GraphCanvasSmartComponent {
     }
     const chapters = this.store.chaptersByBook().get(bookId) ?? [];
     this.camera.frameBookRing(b, chapters.length, this.store.filtersOpen(), ms);
+  }
+
+  private frameCourse(courseId: string, ms = 700): void {
+    const pos = this.positions();
+    const c = pos.get(courseId);
+    if (!c) return;
+    const pts: GraphPoint[] = [c];
+    for (const l of this.store.lessonsByCourse().get(courseId) ?? []) {
+      const p = pos.get(l.id);
+      if (p) pts.push(p);
+    }
+    for (const concept of this.store.conceptsByCourse().get(courseId) ?? []) {
+      const p = pos.get(concept.id);
+      if (p) pts.push(p);
+    }
+    if (pts.length > 1) {
+      this.camera.fitPoints(pts, this.store.filtersOpen(), ms);
+      return;
+    }
+    const lessons = this.store.lessonsByCourse().get(courseId) ?? [];
+    this.camera.frameBookRing(c, lessons.length, this.store.filtersOpen(), ms);
+  }
+
+  private frameProject(projectId: string, ms = 700): void {
+    const pos = this.positions();
+    const pr = pos.get(projectId);
+    if (!pr) return;
+    const pts: GraphPoint[] = [pr];
+    for (const ch of this.store.projectNotesByProject().get(projectId) ?? []) {
+      const p = pos.get(ch.id);
+      if (p) pts.push(p);
+    }
+    for (const ws of this.store.workstreamsByProject().get(projectId) ?? []) {
+      const p = pos.get(ws.id);
+      if (p) pts.push(p);
+    }
+    if (pts.length > 1) {
+      this.camera.fitPoints(pts, this.store.filtersOpen(), ms);
+      return;
+    }
+    this.camera.framePoint(pr, 220, 180, 1.3, this.store.filtersOpen(), ms);
   }
 }

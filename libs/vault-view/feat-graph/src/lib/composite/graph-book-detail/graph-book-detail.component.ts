@@ -52,6 +52,8 @@ import {
 export class GraphBookDetailCompositeComponent {
   public readonly node = input.required<GraphNodeDto>();
   public readonly vaultName = input.required<string>();
+  public readonly entityLabel = input<string>('Book');
+  public readonly unitLabel = input<string>('chapters');
   public readonly chapters = input.required<readonly GraphNodeDto[]>();
   public readonly complete = input.required<number>();
   public readonly progress = input.required<number>();
@@ -88,7 +90,9 @@ export class GraphBookDetailCompositeComponent {
     {
       value: `${this.complete()} / ${this.total()}`,
       label:
-        'chapters complete — a chapter is complete once its summary is written',
+        this.unitLabel() === 'lessons'
+          ? 'lessons complete — mark a lesson done or add a summary to complete it'
+          : 'chapters complete — a chapter is complete once its summary is written',
       wide: true,
     },
   ]);

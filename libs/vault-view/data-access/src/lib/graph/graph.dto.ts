@@ -31,13 +31,16 @@ export interface GraphNodeDto {
   plan: boolean;
   planLevel: PlanLevelName | null;
   raw: boolean;
-  rawRole: 'index' | 'chapter' | null;
+  rawRole: 'index' | 'chapter' | 'course-index' | 'lesson' | null;
   concept: boolean;
   book: string | null;
+  course: string | null;
   chapterCount: number | null;
+  lessonCount: number | null;
   stage: string | null;
   readOn: string | null;
   chaptersComplete: number | null;
+  lessonsComplete: number | null;
   notesFrom: string[] | null;
   conceptsFrom: string[] | null;
   distill: GraphDistillDto | null;

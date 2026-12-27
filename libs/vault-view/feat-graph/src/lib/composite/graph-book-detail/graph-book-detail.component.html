@@ -1,5 +1,5 @@
 <vault-section-card>
-  <vault-eyebrow label="Book" [color]="fill()" />
+  <vault-eyebrow [label]="entityLabel()" [color]="fill()" />
   <h2>{{ node().title }}</h2>
   <div class="path">{{ node().id }}</div>
   <div class="actions">
@@ -16,10 +16,12 @@
   <vault-stepper [steps]="steps()" ariaLabel="Book stage" />
 </vault-section-card>
 
-<vault-section-card heading="Chapters distilled">
+<vault-section-card
+  [heading]="unitLabel() === 'lessons' ? 'Lessons' : 'Chapters distilled'"
+>
   <vault-metric-tiles class="tiles-gap" [tiles]="tiles()" />
   <vault-progress-grid
-    ariaLabel="Book chapters"
+    [ariaLabel]="unitLabel() === 'lessons' ? 'Course lessons' : 'Book chapters'"
     [cells]="chapterCells()"
     (selectCell)="selectNode.emit($event)"
   />

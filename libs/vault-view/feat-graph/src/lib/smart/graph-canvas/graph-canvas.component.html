@@ -123,14 +123,14 @@
 
             @if (item.selected) {
               <circle
-                [attr.r]="item.r + (item.isBook ? 16 : 11)"
+                [attr.r]="item.r + (item.isBook || item.isCourse ? 16 : 11)"
                 fill="none"
                 stroke="var(--accent)"
                 stroke-width="2"
                 class="pulse"
               />
             }
-            @if (item.isBook) {
+            @if (item.isBook || item.isCourse) {
               <circle
                 [attr.r]="item.bookRingR + 9"
                 [attr.fill]="item.fill"
@@ -183,14 +183,25 @@
                 [attr.stroke-width]="item.strokeWidth"
                 [attr.filter]="item.selected ? 'url(#vault-glow)' : null"
               />
-              <path
-                d="M0,-5.5V6.5M-6,-5Q-3,-6.5 0,-5.5Q3,-6.5 6,-5V6Q3,5 0,6.5Q-3,5 -6,6Z"
-                fill="none"
-                stroke="var(--halo)"
-                stroke-width="1.4"
-                stroke-linejoin="round"
-                opacity="0.85"
-              />
+              @if (item.isCourse) {
+                <path
+                  d="M-3.5,-5.5L6.5,0L-3.5,5.5Z"
+                  fill="var(--halo)"
+                  stroke="var(--halo)"
+                  stroke-width="1.2"
+                  stroke-linejoin="round"
+                  opacity="0.92"
+                />
+              } @else {
+                <path
+                  d="M0,-5.5V6.5M-6,-5Q-3,-6.5 0,-5.5Q3,-6.5 6,-5V6Q3,5 0,6.5Q-3,5 -6,6Z"
+                  fill="none"
+                  stroke="var(--halo)"
+                  stroke-width="1.4"
+                  stroke-linejoin="round"
+                  opacity="0.85"
+                />
+              }
             } @else if (item.node.raw) {
               <rect
                 class="shape"
@@ -224,6 +235,20 @@
                 [attr.filter]="item.selected ? 'url(#vault-glow)' : null"
               />
             } @else if (item.isProject) {
+              @if (item.projectExpanded) {
+                <rect
+                  [attr.x]="-item.r - 5"
+                  [attr.y]="-item.r - 5"
+                  [attr.width]="2 * (item.r + 5)"
+                  [attr.height]="2 * (item.r + 5)"
+                  rx="9"
+                  fill="none"
+                  [attr.stroke]="item.fill"
+                  stroke-width="1.5"
+                  stroke-dasharray="3 3"
+                  opacity="0.7"
+                />
+              }
               @if (item.masteryRingColor) {
                 <rect
                   [attr.x]="-item.r - 4.5"

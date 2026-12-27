@@ -33,7 +33,10 @@ export interface RenderedNode {
   y: number;
   r: number;
   isBook: boolean;
+  isCourse: boolean;
   isProject: boolean;
+  projectExpanded: boolean;
+  projectFoldedCount: number;
   isArea: boolean;
   isHub: boolean;
   planGlyph: string | null;
@@ -96,6 +99,10 @@ export interface EdgeBuildInput {
   byId: ReadonlyMap<string, GraphNodeDto>;
   shown: ReadonlySet<string>;
   expanded: ReadonlySet<string>;
+  expandedCourses?: ReadonlySet<string>;
+  expandedProjects?: ReadonlySet<string>;
+  projectNotesByProject?: ReadonlyMap<string, readonly GraphNodeDto[]>;
+  parentProjectId?: (n: GraphNodeDto) => string | null;
   positions: ReadonlyMap<string, GraphPositionedPoint>;
   readChapters: ReadonlySet<string>;
   query: string;
@@ -113,9 +120,18 @@ export interface NodeBuildInput {
   query: string;
   zoom: number;
   expanded: ReadonlySet<string>;
+  expandedCourses?: ReadonlySet<string>;
+  expandedProjects?: ReadonlySet<string>;
+  projectNotesByProject?: ReadonlyMap<string, readonly GraphNodeDto[]>;
+  parentProjectId?: (n: GraphNodeDto) => string | null;
   readersByBook: ReadonlyMap<string, readonly GraphNodeDto[]>;
   matchesQuery: (n: GraphNodeDto) => boolean;
   bookCounts: (id: string) => {
+    total: number;
+    complete: number;
+    progress: number;
+  };
+  courseCounts?: (id: string) => {
     total: number;
     complete: number;
     progress: number;
@@ -144,8 +160,18 @@ export function buildRenderedEdges(input: EdgeBuildInput): {
     }
     set.add(b);
   };
-  const anchor = (n: GraphNodeDto | undefined): GraphNodeDto | undefined =>
-    n?.book && !input.expanded.has(n.book) ? input.byId.get(n.book) : n;
+  const anchor = (n: GraphNodeDto | undefined): GraphNodeDto | undefined => {
+    if (!n) return undefined;
+    if (n.book && !input.expanded.has(n.book)) return input.byId.get(n.book);
+    if (n.course && !(input.expandedCourses?.has(n.course) ?? false)) {
+      return input.byId.get(n.course);
+    }
+    const proj = input.parentProjectId?.(n) ?? null;
+    if (proj && !(input.expandedProjects?.has(proj) ?? false)) {
+      return input.byId.get(proj);
+    }
+    return n;
+  };
 
   const drawn = new Set<string>();
   const edges: RenderedEdge[] = [];
@@ -171,7 +197,13 @@ export function buildRenderedEdges(input: EdgeBuildInput): {
     touch(a.id, b.id);
     touch(b.id, a.id);
 
-    const spoke = a.book === b.id || b.book === a.id;
+    const spoke =
+      a.book === b.id ||
+      b.book === a.id ||
+      a.course === b.id ||
+      b.course === a.id ||
+      input.parentProjectId?.(a) === b.id ||
+      input.parentProjectId?.(b) === a.id;
     const reading = !spoke && input.isReadingEdge(a, b);
     const dim = Boolean(q) && !(input.matchesQuery(a) || input.matchesQuery(b));
     const chapter = spoke ? (a.book ? a : b) : null;
@@ -225,6 +257,45 @@ export function buildRenderedEdges(input: EdgeBuildInput): {
     });
   }
 
+  for (const [projectId, children] of input.projectNotesByProject ?? []) {
+    if (
+      !(input.expandedProjects?.has(projectId) ?? false) ||
+      !input.shown.has(projectId)
+    ) {
+      continue;
+    }
+    const projNode = input.byId.get(projectId);
+    const pa = input.positions.get(projectId);
+    if (!projNode || !pa) continue;
+    for (const child of children) {
+      if (!input.shown.has(child.id)) continue;
+      const pb = input.positions.get(child.id);
+      if (!pb) continue;
+      const key =
+        projectId < child.id
+          ? `${projectId}\0${child.id}`
+          : `${child.id}\0${projectId}`;
+      if (drawn.has(key)) continue;
+      drawn.add(key);
+      touch(projectId, child.id);
+      touch(child.id, projectId);
+      const dim =
+        Boolean(q) &&
+        !(input.matchesQuery(projNode) || input.matchesQuery(child));
+      edges.push({
+        key,
+        aId: projectId,
+        bId: child.id,
+        d: edgePathD(pa, pb, false, projectId, child.id),
+        spoke: true,
+        read: false,
+        reading: false,
+        dim,
+        stroke: null,
+      });
+    }
+  }
+
   return { edges, adj };
 }
 
@@ -253,31 +324,39 @@ export function buildRenderedNodes(input: NodeBuildInput): RenderedNode[] {
     if (!p) continue;
     const degree = input.adj.get(n.id)?.size ?? 0;
     const isBook = n.rawRole === 'index';
+    const isCourse = n.rawRole === 'course-index';
     const isProject = n.project && n.bucket === 'projects';
     const isArea =
       n.bucket === 'areas' && !n.raw && !n.concept && !n.plan && !n.workstream;
-    const isHub = isBook || isProject || isArea;
+    const isHub = isBook || isCourse || isProject || isArea;
     const habitCount = n.habitCount ?? 0;
     const projectChildCount =
       isProject && n.container ? (projectChildren.get(n.container) ?? 0) : 0;
+    const projectFoldedCount = isProject
+      ? (input.projectNotesByProject?.get(n.id)?.length ?? 0)
+      : 0;
+    const projectExpanded =
+      isProject && (input.expandedProjects?.has(n.id) ?? false);
+    const parentProject = input.parentProjectId?.(n) ?? null;
     const planGlyph = n.plan ? planGlyphOf(n.planLevel) : null;
-    const r = isBook
-      ? 15
-      : isProject
-        ? 14
-        : isArea
-          ? 13
-          : n.plan
-            ? planRadiusOf(n.planLevel)
-            : n.workstream && n.bucket === 'projects'
-              ? habitCount > 0
-                ? 9
-                : 8
-              : n.concept
-                ? 7
-                : n.book
-                  ? 6.5
-                  : 5 + Math.min(7, degree) * 0.85;
+    const r =
+      isBook || isCourse
+        ? 15
+        : isProject
+          ? 14
+          : isArea
+            ? 13
+            : n.plan
+              ? planRadiusOf(n.planLevel)
+              : n.workstream && n.bucket === 'projects'
+                ? habitCount > 0
+                  ? 9
+                  : 8
+                : n.concept
+                  ? 7
+                  : n.book || n.course || parentProject
+                    ? 6.5
+                    : 5 + Math.min(7, degree) * 0.85;
     const selected = input.selectedId === n.id && !input.hasSelectedPage;
     const matched = input.matchesQuery(n);
     const hit = Boolean(q) && matched;
@@ -300,8 +379,14 @@ export function buildRenderedNodes(input: NodeBuildInput): RenderedNode[] {
     let bookCircumference = 0;
     let bookDoneArc = 0;
     let bookMidArc = 0;
-    if (isBook) {
-      const counts = input.bookCounts(n.id);
+    if (isBook || isCourse) {
+      const counts = isBook
+        ? input.bookCounts(n.id)
+        : (input.courseCounts?.(n.id) ?? {
+            total: n.lessonCount ?? 0,
+            complete: n.lessonsComplete ?? 0,
+            progress: 0,
+          });
       bookTotal = counts.total;
       bookComplete = counts.complete;
       bookProgress = counts.progress;
@@ -318,37 +403,49 @@ export function buildRenderedNodes(input: NodeBuildInput): RenderedNode[] {
       selected ||
       hit ||
       k > 1.3 ||
-      (!crowded && (!n.book || input.expanded.has(n.book)));
-    const reader = !n.book && readersSet.has(n.id);
-    const hasAngle = p.angle !== undefined && (Boolean(n.book) || n.concept);
+      (!crowded &&
+        (!n.book || input.expanded.has(n.book)) &&
+        (!n.course || (input.expandedCourses?.has(n.course) ?? false)) &&
+        (!parentProject ||
+          (input.expandedProjects?.has(parentProject) ?? false)));
+    const reader = !n.book && !n.course && readersSet.has(n.id);
+    const hasAngle =
+      p.angle !== undefined &&
+      (Boolean(n.book) ||
+        Boolean(n.course) ||
+        Boolean(parentProject) ||
+        n.concept);
     const cos = hasAngle ? Math.cos(p.angle ?? 0) : reader ? -1 : 1;
     const sin = hasAngle ? Math.sin(p.angle ?? 0) : 0;
     const steep = hasAngle && Math.abs(cos) < 0.35;
-    const off = isBook ? r + 16 : r + 7;
+    const off = isBook || isCourse ? r + 16 : r + 7;
     const centred = isHub || (steep && Math.abs(cos) < 0.06);
     const labelX = centred ? 0 : cos < 0 ? -off : off;
-    const labelY = isBook
-      ? r + 32
-      : isHub
-        ? r + 18
-        : steep
-          ? sin < 0
-            ? -(r + 7)
-            : r + 16
-          : 4;
+    const labelY =
+      isBook || isCourse
+        ? r + 32
+        : isHub
+          ? r + 18
+          : steep
+            ? sin < 0
+              ? -(r + 7)
+              : r + 16
+            : 4;
     const labelAnchor: 'start' | 'middle' | 'end' = centred
       ? 'middle'
       : cos < 0
         ? 'end'
         : 'start';
-    const baseFont = isBook ? 13.5 : isHub ? 13 : 12;
+    const baseFont = isBook || isCourse ? 13.5 : isHub ? 13 : 12;
     const labelFontSize = `${((baseFont * Math.min(1.25, Math.max(1, k))) / k).toFixed(2)}px`;
     const labelText =
       isBook && n.chapterCount
         ? `${n.label}  ·  ${n.chaptersComplete ?? 0}/${n.chapterCount}`
-        : isProject && projectChildCount > 0
-          ? `${n.label}  ·  ${projectChildCount}`
-          : n.label;
+        : isCourse && n.lessonCount
+          ? `${n.label}  ·  ${n.lessonsComplete ?? 0}/${n.lessonCount}`
+          : isProject && projectChildCount > 0
+            ? `${n.label}  ·  ${projectChildCount}`
+            : n.label;
     const kindBadge = entityKindLabelOf(n);
     const habitSuffix =
       habitCount > 0
@@ -356,9 +453,13 @@ export function buildRenderedNodes(input: NodeBuildInput): RenderedNode[] {
         : '';
     const hint = isBook
       ? 'Click to open or close the book'
-      : n.distill
-        ? 'Click to show or hide its pages'
-        : '';
+      : isCourse
+        ? 'Click to open or close the course'
+        : isProject && projectFoldedCount > 0
+          ? `Click to expand or collapse ${projectFoldedCount} ${projectFoldedCount === 1 ? 'note' : 'notes'}`
+          : n.distill
+            ? 'Click to show or hide its pages'
+            : '';
     const header = `${kindBadge} · ${n.title}${habitSuffix}`;
 
     result.push({
@@ -367,7 +468,10 @@ export function buildRenderedNodes(input: NodeBuildInput): RenderedNode[] {
       y: p.y,
       r,
       isBook,
+      isCourse,
       isProject,
+      projectExpanded,
+      projectFoldedCount,
       isArea,
       isHub,
       planGlyph,

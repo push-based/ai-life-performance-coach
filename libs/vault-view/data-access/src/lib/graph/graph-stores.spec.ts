@@ -30,10 +30,13 @@ function makeNode(overrides: Partial<GraphNodeDto>): GraphNodeDto {
     rawRole: null,
     concept: false,
     book: null,
+    course: null,
     chapterCount: null,
+    lessonCount: null,
     stage: null,
     readOn: null,
     chaptersComplete: null,
+    lessonsComplete: null,
     notesFrom: null,
     conceptsFrom: null,
     distill: null,
@@ -427,5 +430,67 @@ describe('Graph focused stores', () => {
     expect(facade.activeLens()).toBe('all');
     expect(facade.hasActiveFilters()).toBe(false);
     expect(facade.canvasVisibleIds().size).toBe(3);
+  });
+
+  it('folds project notes and video course lessons by default and expands them on toggle or container expansion', () => {
+    const project = makeNode({
+      id: '1.Projects/Expo/Expo.md',
+      title: 'Expo',
+      bucket: 'projects',
+      container: 'Expo',
+      project: true,
+    });
+    const projectNote = makeNode({
+      id: '1.Projects/Expo/Agenda.md',
+      title: 'Agenda',
+      bucket: 'projects',
+      container: 'Expo',
+      project: false,
+    });
+    const course = makeNode({
+      id: '3.Resources/0.Raw/Courses/Signals/index.md',
+      title: 'Signals',
+      raw: true,
+      rawRole: 'course-index',
+      lessonCount: 1,
+      lessonsComplete: 1,
+    });
+    const lesson = makeNode({
+      id: '3.Resources/0.Raw/Courses/Signals/01.md',
+      title: 'Lesson 1',
+      raw: true,
+      rawRole: 'lesson',
+      course: course.id,
+    });
+    const graph: VaultGraphDto = {
+      generatedAt: '2026-12-01T00:00:00Z',
+      vaultName: 'Test Vault',
+      nodes: [project, projectNote, course, lesson],
+      edges: [{ source: course.id, target: lesson.id, kind: 'wikilink' }],
+      unresolved: 0,
+    };
+
+    const { facade } = setupGraphStores({
+      api: { getGraph: vi.fn(() => of(graph)) },
+    });
+    TestBed.tick();
+
+    expect(facade.canvasVisibleIds().has(project.id)).toBe(true);
+    expect(facade.canvasVisibleIds().has(projectNote.id)).toBe(false);
+    expect(facade.canvasVisibleIds().has(course.id)).toBe(true);
+    expect(facade.canvasVisibleIds().has(lesson.id)).toBe(false);
+
+    expect(facade.toggleProject(project.id)).toBe(true);
+    expect(facade.canvasVisibleIds().has(projectNote.id)).toBe(true);
+    expect(facade.toggleProject(project.id)).toBe(false);
+    expect(facade.canvasVisibleIds().has(projectNote.id)).toBe(false);
+
+    facade.expandContainerForNode(projectNote);
+    expect(facade.expandedProjects().has(project.id)).toBe(true);
+    expect(facade.canvasVisibleIds().has(projectNote.id)).toBe(true);
+
+    facade.expandContainerForNode(lesson);
+    expect(facade.expandedCourses().has(course.id)).toBe(true);
+    expect(facade.canvasVisibleIds().has(lesson.id)).toBe(true);
   });
 });

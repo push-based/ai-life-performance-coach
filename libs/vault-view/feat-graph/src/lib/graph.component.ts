@@ -47,7 +47,7 @@ export class GraphFeatureComponent {
         .find((n) => shown.has(n.id) && this.store.matchesQuery(n)) ??
       this.store.nodes().find((n) => this.store.matchesQuery(n));
     if (!hit) return;
-    this.store.expandBookForNode(hit);
+    this.store.expandContainerForNode(hit);
     this.store.select(hit.id);
     this.canvas()?.frameNode(hit.id);
   }
@@ -135,7 +135,18 @@ export class GraphFeatureComponent {
         this.canvas()?.frameNode(sel.book);
         return;
       }
+      if (sel?.course) {
+        this.store.select(sel.course);
+        this.canvas()?.frameNode(sel.course);
+        return;
+      }
       if (sel) {
+        const parentProject = this.store.parentProjectId(sel);
+        if (parentProject) {
+          this.store.select(parentProject);
+          this.canvas()?.frameNode(parentProject);
+          return;
+        }
         this.store.select(null);
       }
     }

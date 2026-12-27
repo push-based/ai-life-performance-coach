@@ -47,6 +47,12 @@ export class GraphStore {
   public readonly readChapters = this.data.readChapters;
   public readonly adjacency = this.data.adjacency;
   public readonly books = this.data.books;
+  public readonly courses = this.data.courses;
+  public readonly lessonsByCourse = this.data.lessonsByCourse;
+  public readonly conceptsByCourse = this.data.conceptsByCourse;
+  public readonly notesByCourse = this.data.notesByCourse;
+  public readonly projectNotesByProject = this.data.projectNotesByProject;
+  public readonly workstreamsByProject = this.data.workstreamsByProject;
   public readonly concepts = this.data.concepts;
   public readonly sparrable = this.data.sparrable;
   public readonly bucketStats = this.data.bucketStats;
@@ -64,6 +70,8 @@ export class GraphStore {
   public readonly hiddenWorkstreamStates = this.filters.hiddenWorkstreamStates;
   public readonly hiddenMastery = this.filters.hiddenMastery;
   public readonly expandedBooks = this.filters.expandedBooks;
+  public readonly expandedCourses = this.filters.expandedCourses;
+  public readonly expandedProjects = this.filters.expandedProjects;
   public readonly openChapters = this.filters.openChapters;
   public readonly selectedNode = this.filters.selectedNode;
   public readonly selectedNeighbors = this.filters.selectedNeighbors;
@@ -137,12 +145,38 @@ export class GraphStore {
     return this.filters.toggleBook(bookId);
   }
 
+  public toggleCourse(courseId: string): boolean {
+    return this.filters.toggleCourse(courseId);
+  }
+
+  public toggleProject(projectId: string): boolean {
+    return this.filters.toggleProject(projectId);
+  }
+
   public toggleChapterPages(chapterId: string): boolean {
     return this.filters.toggleChapterPages(chapterId);
   }
 
   public expandBookForNode(node: GraphNodeDto): void {
-    this.filters.expandBookForNode(node);
+    this.filters.expandContainerForNode(node);
+  }
+
+  public expandContainerForNode(node: GraphNodeDto): void {
+    this.filters.expandContainerForNode(node);
+  }
+
+  public parentProjectId(node: GraphNodeDto): string | null {
+    return this.data.parentProjectId(node);
+  }
+
+  public courseCounts(courseId: string): {
+    lessons: GraphNodeDto[];
+    total: number;
+    complete: number;
+    progress: number;
+    untouched: number;
+  } {
+    return this.data.courseCounts(courseId);
   }
 
   public isReadingEdge(a: GraphNodeDto, b: GraphNodeDto): boolean {

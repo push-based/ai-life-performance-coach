@@ -36,6 +36,16 @@ export interface GraphCameraView {
 export interface LayoutNodeInput extends GraphNodeLike {
   id: string;
   book: string | null;
+  course?: string | null;
+  parentProjectId?: string | null;
+}
+
+export interface ContainerLayoutInput {
+  lessonsByCourse?: ReadonlyMap<string, readonly { id: string }[]>;
+  expandedCourses?: ReadonlySet<string>;
+  conceptsByCourse?: ReadonlyMap<string, readonly { id: string }[]>;
+  projectNotesByProject?: ReadonlyMap<string, readonly { id: string }[]>;
+  expandedProjects?: ReadonlySet<string>;
 }
 
 export interface LayoutEdgeInput {
@@ -99,13 +109,14 @@ export function computeForceLayout(
     });
   });
 
-  const bookOfId = new Map<string, string>();
+  const parentOfId = new Map<string, string>();
   const simNodes: SimNode[] = [];
   const simById = new Map<string, SimNode>();
 
   for (const n of nodes) {
-    if (n.book) {
-      bookOfId.set(n.id, n.book);
+    const foldedParent = n.book ?? n.course ?? n.parentProjectId ?? null;
+    if (foldedParent) {
+      parentOfId.set(n.id, foldedParent);
       continue;
     }
     const bucket = bucketOfNode(n);
@@ -113,7 +124,8 @@ export function computeForceLayout(
     const sim: SimNode = {
       id: n.id,
       bucket,
-      isBook: n.rawRole === 'index',
+      isBook:
+        n.rawRole === 'index' || n.rawRole === 'course-index' || n.project,
       x: anchor.x + (rng() - 0.5) * 80,
       y: anchor.y + (rng() - 0.5) * 80,
       vx: 0,
@@ -124,7 +136,7 @@ export function computeForceLayout(
   }
 
   const topOf = (id: string): SimNode | undefined =>
-    simById.get(bookOfId.get(id) ?? id);
+    simById.get(parentOfId.get(id) ?? id);
 
   const springs: [SimNode, SimNode][] = [];
   for (const e of edges) {
@@ -191,6 +203,10 @@ export function chapterRingOf(count: number): { rx: number; ry: number } {
   return { rx: ry * 1.25, ry };
 }
 
+export function projectRingRadius(count: number): number {
+  return 54 + count * 6;
+}
+
 export function pageRingRadius(count: number): number {
   return 18 + count * 3.1;
 }
@@ -203,10 +219,11 @@ export function placeBookChaptersAndReaders(
   expandedBooks: ReadonlySet<string>,
   conceptsByBook?: ReadonlyMap<string, readonly { id: string }[]>,
   conceptLayout: BookConceptLayoutMode = 'side-by-side',
+  containers?: ContainerLayoutInput,
 ): Map<string, GraphPositionedPoint> {
   const pos = new Map<string, GraphPositionedPoint>();
   for (const n of nodes) {
-    if (n.book) continue;
+    if (n.book || n.course || n.parentProjectId) continue;
     const h = homePositions.get(n.id);
     if (h) pos.set(n.id, { x: h.x, y: h.y });
   }
@@ -301,6 +318,130 @@ export function placeBookChaptersAndReaders(
       p.y = b.y + (i - (concepts.length - 1) / 2) * 44;
       p.angle = 0;
     });
+  }
+
+  for (const [courseId, lessons] of containers?.lessonsByCourse ?? []) {
+    const c = pos.get(courseId);
+    if (!c) continue;
+    const { rx, ry } = chapterRingOf(lessons.length);
+    lessons.forEach((lesson, i) => {
+      const a =
+        ((i + 0.5) / Math.max(1, lessons.length)) * Math.PI * 2 - Math.PI / 2;
+      pos.set(lesson.id, {
+        x: c.x + Math.cos(a) * rx,
+        y: c.y + Math.sin(a) * ry,
+        angle: a,
+      });
+    });
+
+    const isExpanded = containers?.expandedCourses?.has(courseId) ?? false;
+    const courseConcepts = containers?.conceptsByCourse?.get(courseId) ?? [];
+    if (isExpanded) {
+      const ox = rx + 240;
+      const oy = ry + 60;
+      const attachedIds = new Set<string>(courseConcepts.map((n) => n.id));
+      for (const n of nodes) {
+        if (
+          n.book ||
+          n.course ||
+          n.parentProjectId ||
+          n.id === courseId ||
+          attachedIds.has(n.id)
+        ) {
+          continue;
+        }
+        const p = pos.get(n.id);
+        if (!p) continue;
+        const dx = p.x - c.x;
+        const dy = p.y - c.y;
+        const e = Math.hypot(dx / ox, dy / oy);
+        if (e >= 1) continue;
+        const a = e < 1e-6 ? -Math.PI / 2 : Math.atan2(dy / oy, dx / ox);
+        p.x = c.x + Math.cos(a) * ox;
+        p.y = c.y + Math.sin(a) * oy;
+      }
+    }
+
+    if (courseConcepts.length) {
+      if (isExpanded) {
+        if (conceptLayout === 'orbital') {
+          const orx = rx + 260;
+          const ory = ry + 150;
+          courseConcepts.forEach((concept, i) => {
+            const p = pos.get(concept.id);
+            if (!p) return;
+            const a =
+              ((i + 0.5) / courseConcepts.length) * Math.PI * 2 - Math.PI / 2;
+            p.x = c.x + Math.cos(a) * orx;
+            p.y = c.y + Math.sin(a) * ory;
+            p.angle = a;
+          });
+        } else {
+          const dx = rx + 320;
+          const step = Math.max(
+            36,
+            Math.min(48, 440 / Math.max(1, courseConcepts.length)),
+          );
+          courseConcepts.forEach((concept, i) => {
+            const p = pos.get(concept.id);
+            if (!p) return;
+            p.x = c.x + dx;
+            p.y = c.y + (i - (courseConcepts.length - 1) / 2) * step;
+            p.angle = 0;
+          });
+        }
+      } else {
+        courseConcepts.forEach((concept, i) => {
+          const p = pos.get(concept.id);
+          if (!p) return;
+          p.x = c.x + 110;
+          p.y = c.y + (i - (courseConcepts.length - 1) / 2) * 44;
+          p.angle = 0;
+        });
+      }
+    }
+  }
+
+  for (const [projectId, children] of containers?.projectNotesByProject ?? []) {
+    if (!children.length) continue;
+    const pr = pos.get(projectId);
+    if (!pr) continue;
+    const r = projectRingRadius(children.length);
+    const rx = r * 1.2;
+    const ry = r;
+    children.forEach((child, i) => {
+      const a = ((i + 0.5) / children.length) * Math.PI * 2 - Math.PI / 2;
+      pos.set(child.id, {
+        x: pr.x + Math.cos(a) * rx,
+        y: pr.y + Math.sin(a) * ry,
+        angle: a,
+      });
+    });
+
+    if (!containers?.expandedProjects?.has(projectId)) continue;
+    const ox = rx + 120;
+    const oy = ry + 90;
+    const childIds = new Set(children.map((ch) => ch.id));
+    for (const n of nodes) {
+      if (
+        n.book ||
+        n.course ||
+        n.parentProjectId ||
+        n.id === projectId ||
+        childIds.has(n.id)
+      ) {
+        continue;
+      }
+      const p = pos.get(n.id);
+      if (!p) continue;
+      const dx = p.x - pr.x;
+      const dy = p.y - pr.y;
+      const e = Math.hypot(dx / ox, dy / oy);
+      if (e >= 1) continue;
+      const a = e < 1e-6 ? -Math.PI / 2 : Math.atan2(dy / oy, dx / ox);
+      p.x = pr.x + Math.cos(a) * ox;
+      p.y = pr.y + Math.sin(a) * oy;
+    }
   }
 
   return pos;

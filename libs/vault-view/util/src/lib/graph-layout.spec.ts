@@ -212,4 +212,68 @@ describe('graph-layout', () => {
     expect(diamondPath(10)).toBe('M0,-10L10,0L0,10L-10,0Z');
     expect(hexagonPath(10)).toContain('M0,-10L8.66,-5.00');
   });
+
+  it('folds project notes and course lessons out of top-level force layout and expands them cleanly around their hub', () => {
+    const project = makeNode('1.Projects/Expo/Expo.md', {
+      bucket: 'projects',
+      project: true,
+    });
+    const note1 = makeNode('1.Projects/Expo/Agenda.md', {
+      bucket: 'projects',
+      parentProjectId: project.id,
+    });
+    const note2 = makeNode('1.Projects/Expo/Budget.md', {
+      bucket: 'projects',
+      parentProjectId: project.id,
+    });
+    const course = makeNode('3.Resources/0.Raw/Courses/Signals/index.md', {
+      raw: true,
+      rawRole: 'course-index',
+    });
+    const lesson = makeNode('3.Resources/0.Raw/Courses/Signals/01.md', {
+      raw: true,
+      rawRole: 'lesson',
+      course: course.id,
+    });
+    const bystander = makeNode('2.Areas/Health/Health.md', { bucket: 'areas' });
+
+    const layout = computeForceLayout(
+      [project, note1, note2, course, lesson, bystander],
+      [{ source: note1.id, target: bystander.id }],
+      1200,
+      800,
+    );
+    expect(layout.has(project.id)).toBe(true);
+    expect(layout.has(course.id)).toBe(true);
+    expect(layout.has(note1.id)).toBe(false);
+    expect(layout.has(lesson.id)).toBe(false);
+
+    const home = new Map([
+      [project.id, { x: 400, y: 400 }],
+      [course.id, { x: 900, y: 400 }],
+      [bystander.id, { x: 410, y: 405 }],
+    ]);
+    const placed = placeBookChaptersAndReaders(
+      [project, note1, note2, course, lesson, bystander],
+      home,
+      new Map(),
+      new Map(),
+      new Set(),
+      undefined,
+      'side-by-side',
+      {
+        projectNotesByProject: new Map([[project.id, [note1, note2]]]),
+        expandedProjects: new Set([project.id]),
+        lessonsByCourse: new Map([[course.id, [lesson]]]),
+        expandedCourses: new Set([course.id]),
+      },
+    );
+
+    expect(placed.has(note1.id)).toBe(true);
+    expect(placed.has(lesson.id)).toBe(true);
+    const pushedBystander = placed.get(bystander.id)!;
+    expect(
+      Math.hypot(pushedBystander.x - 400, pushedBystander.y - 400),
+    ).toBeGreaterThan(100);
+  });
 });

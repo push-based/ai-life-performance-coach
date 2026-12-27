@@ -19,10 +19,13 @@ function makeNode(overrides: Partial<GraphNodeDto>): GraphNodeDto {
     rawRole: null,
     concept: false,
     book: null,
+    course: null,
     chapterCount: null,
+    lessonCount: null,
     stage: null,
     readOn: null,
     chaptersComplete: null,
+    lessonsComplete: null,
     notesFrom: null,
     conceptsFrom: null,
     distill: null,
@@ -132,6 +135,69 @@ describe('buildRenderedNodes semantic visual grammar', () => {
       r: 6,
       planGlyph: 'D',
       titleTooltip: 'Daily plan · 2026-12-26',
+    });
+  });
+
+  it('renders video course hubs with progress arcs and project fold hints', () => {
+    const course = makeNode({
+      id: '3.Resources/0.Raw/Courses/Signals/index.md',
+      title: 'Signals',
+      label: 'Signals',
+      raw: true,
+      rawRole: 'course-index',
+      lessonCount: 4,
+      lessonsComplete: 2,
+    });
+    const project = makeNode({
+      id: '1.Projects/Expo/Expo.md',
+      title: 'Expo',
+      label: 'Expo',
+      bucket: 'projects',
+      container: 'Expo',
+      project: true,
+    });
+    const note = makeNode({
+      id: '1.Projects/Expo/Notes.md',
+      title: 'Notes',
+      label: 'Notes',
+      bucket: 'projects',
+      container: 'Expo',
+      project: false,
+    });
+
+    const rendered = buildRenderedNodes({
+      nodes: [course, project, note],
+      shown: new Set([course.id, project.id]),
+      positions: new Map([
+        [course.id, { x: 0, y: 0 }],
+        [project.id, { x: 200, y: 0 }],
+      ]),
+      adj: new Map(),
+      selectedId: null,
+      hasSelectedPage: false,
+      query: '',
+      zoom: 1,
+      expanded: new Set(),
+      expandedProjects: new Set(),
+      projectNotesByProject: new Map([[project.id, [note]]]),
+      readersByBook: new Map(),
+      matchesQuery: () => true,
+      bookCounts: () => ({ total: 0, complete: 0, progress: 0 }),
+      courseCounts: () => ({ total: 4, complete: 2, progress: 0 }),
+    });
+
+    const byId = new Map(rendered.map((r) => [r.node.id, r]));
+    expect(byId.get(course.id)).toMatchObject({
+      r: 15,
+      isCourse: true,
+      isHub: true,
+      labelText: 'Signals  ·  2/4',
+      titleTooltip: 'Video course · Signals\nClick to open or close the course',
+    });
+    expect(byId.get(project.id)).toMatchObject({
+      projectFoldedCount: 1,
+      projectExpanded: false,
+      titleTooltip: 'Project · Expo\nClick to expand or collapse 1 note',
     });
   });
 });

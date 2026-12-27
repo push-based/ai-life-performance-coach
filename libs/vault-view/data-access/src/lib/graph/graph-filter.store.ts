@@ -44,6 +44,8 @@ export class GraphFilterStore {
     new Set(),
   );
   public readonly expandedBooks = signal<ReadonlySet<string>>(new Set());
+  public readonly expandedCourses = signal<ReadonlySet<string>>(new Set());
+  public readonly expandedProjects = signal<ReadonlySet<string>>(new Set());
   public readonly openChapters = signal<ReadonlySet<string>>(new Set());
 
   public readonly selectedNode = computed<GraphNodeDto | null>(() => {
@@ -69,6 +71,12 @@ export class GraphFilterStore {
       for (const n of list) ids.add(n.id);
     }
     for (const list of this.data.notesByBook().values()) {
+      for (const n of list) ids.add(n.id);
+    }
+    for (const list of this.data.conceptsByCourse().values()) {
+      for (const n of list) ids.add(n.id);
+    }
+    for (const list of this.data.notesByCourse().values()) {
       for (const n of list) ids.add(n.id);
     }
     return ids;
@@ -125,11 +133,16 @@ export class GraphFilterStore {
     const hiddenW = this.hiddenWorkstreamStates();
     const hiddenM = this.hiddenMastery();
     const expanded = this.expandedBooks();
+    const expandedCourses = this.expandedCourses();
+    const expandedProjects = this.expandedProjects();
     const focal = this.selectedNode();
 
     const shown = new Set<string>();
     for (const n of this.data.nodes()) {
       if (n.book && !expanded.has(n.book)) continue;
+      if (n.course && !expandedCourses.has(n.course)) continue;
+      const parentProject = this.data.parentProjectId(n);
+      if (parentProject && !expandedProjects.has(parentProject)) continue;
       if (!nodeMatchesLens(n, lens, bookLinked.has(n.id))) continue;
       if (hiddenB.has(bucketOfNode(n))) continue;
       if (hiddenK.has(kindOfNode(n))) continue;
@@ -167,12 +180,18 @@ export class GraphFilterStore {
       this.expandedBooks.update(
         (set) => new Set([...set].filter((id) => validIds.has(id))),
       );
+      this.expandedCourses.update(
+        (set) => new Set([...set].filter((id) => validIds.has(id))),
+      );
+      this.expandedProjects.update(
+        (set) => new Set([...set].filter((id) => validIds.has(id))),
+      );
       this.openChapters.update(
         (set) => new Set([...set].filter((id) => validIds.has(id))),
       );
       const selected = this.selectedNode();
-      if (selected?.book) {
-        this.expandBookForNode(selected);
+      if (selected) {
+        this.expandContainerForNode(selected);
       }
     });
   }
@@ -258,6 +277,18 @@ export class GraphFilterStore {
     return !wasExpanded;
   }
 
+  public toggleCourse(courseId: string): boolean {
+    const wasExpanded = this.expandedCourses().has(courseId);
+    this.expandedCourses.update((set) => this.toggleInSet(set, courseId));
+    return !wasExpanded;
+  }
+
+  public toggleProject(projectId: string): boolean {
+    const wasExpanded = this.expandedProjects().has(projectId);
+    this.expandedProjects.update((set) => this.toggleInSet(set, projectId));
+    return !wasExpanded;
+  }
+
   public toggleChapterPages(chapterId: string): boolean {
     const wasOpen = this.openChapters().has(chapterId);
     const chapter = this.data.byId().get(chapterId);
@@ -279,13 +310,33 @@ export class GraphFilterStore {
     return !wasOpen;
   }
 
+  public expandContainerForNode(node: GraphNodeDto): void {
+    if (node.book && !this.expandedBooks().has(node.book)) {
+      this.expandedBooks.update((set) => {
+        const next = new Set(set);
+        next.add(node.book as string);
+        return next;
+      });
+    }
+    if (node.course && !this.expandedCourses().has(node.course)) {
+      this.expandedCourses.update((set) => {
+        const next = new Set(set);
+        next.add(node.course as string);
+        return next;
+      });
+    }
+    const parentProject = this.data.parentProjectId(node);
+    if (parentProject && !this.expandedProjects().has(parentProject)) {
+      this.expandedProjects.update((set) => {
+        const next = new Set(set);
+        next.add(parentProject);
+        return next;
+      });
+    }
+  }
+
   public expandBookForNode(node: GraphNodeDto): void {
-    if (!node.book || this.expandedBooks().has(node.book)) return;
-    this.expandedBooks.update((set) => {
-      const next = new Set(set);
-      next.add(node.book as string);
-      return next;
-    });
+    this.expandContainerForNode(node);
   }
 
   public ensureChapterOpen(chapterId: string): void {
@@ -327,6 +378,8 @@ export class GraphFilterStore {
   private neighbourhoodOf(n: GraphNodeDto): ReadonlySet<string> {
     const byId = this.data.byId();
     const expanded = this.expandedBooks();
+    const expandedCourses = this.expandedCourses();
+    const expandedProjects = this.expandedProjects();
     const keep = new Set<string>([n.id]);
     const book = n.rawRole === 'index' ? n.id : n.book;
     const bookChapterIds = new Set<string>();
@@ -337,11 +390,30 @@ export class GraphFilterStore {
         bookChapterIds.add(c.id);
       }
     }
-    if (n.rawRole === 'index') {
+    const course = n.rawRole === 'course-index' ? n.id : n.course;
+    const courseLessonIds = new Set<string>();
+    if (course) {
+      keep.add(course);
+      for (const l of this.data.lessonsByCourse().get(course) ?? []) {
+        keep.add(l.id);
+        courseLessonIds.add(l.id);
+      }
+    }
+    if (n.rawRole === 'index' || n.rawRole === 'course-index') {
       for (const id of n.conceptsFrom ?? []) keep.add(id);
       for (const id of n.notesFrom ?? []) keep.add(id);
-    } else if (n.rawRole === 'chapter') {
+    } else if (n.rawRole === 'chapter' || n.rawRole === 'lesson') {
       for (const id of n.conceptsFrom ?? []) keep.add(id);
+    }
+    const parentProject = this.data.parentProjectId(n);
+    if (parentProject) keep.add(parentProject);
+    if (n.project && n.bucket === 'projects') {
+      for (const ch of this.data.projectNotesByProject().get(n.id) ?? []) {
+        keep.add(ch.id);
+      }
+      for (const ws of this.data.workstreamsByProject().get(n.id) ?? []) {
+        keep.add(ws.id);
+      }
     }
     const projectWorkstreams =
       bucketOfNode(n) === 'projects' && n.container
@@ -360,8 +432,16 @@ export class GraphFilterStore {
 
     const anchor = (
       node: GraphNodeDto | undefined,
-    ): GraphNodeDto | undefined =>
-      node?.book && !expanded.has(node.book) ? byId.get(node.book) : node;
+    ): GraphNodeDto | undefined => {
+      if (!node) return undefined;
+      if (node.book && !expanded.has(node.book)) return byId.get(node.book);
+      if (node.course && !expandedCourses.has(node.course)) {
+        return byId.get(node.course);
+      }
+      const proj = this.data.parentProjectId(node);
+      if (proj && !expandedProjects.has(proj)) return byId.get(proj);
+      return node;
+    };
 
     for (const e of this.data.graph()?.edges ?? []) {
       let a = anchor(byId.get(e.source));
@@ -376,6 +456,10 @@ export class GraphFilterStore {
       if (n.rawRole === 'index') {
         if (bookChapterIds.has(a.id)) keep.add(b.id);
         if (bookChapterIds.has(b.id)) keep.add(a.id);
+      }
+      if (n.rawRole === 'course-index') {
+        if (courseLessonIds.has(a.id)) keep.add(b.id);
+        if (courseLessonIds.has(b.id)) keep.add(a.id);
       }
       if (projectWorkstreams) {
         if (projectWorkstreams.has(a.id) && b.planLevel === 'day') {
