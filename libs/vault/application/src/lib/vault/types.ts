@@ -78,6 +78,7 @@ import type {
   InboxImageItem,
   InboxImageReadResult,
   RawView,
+  SaveInboxImageResult,
 } from '../reading/handwritten-plan.js';
 import type {
   MarkedPassage,
@@ -218,6 +219,11 @@ export interface Vault {
   readRawImage(
     path: string,
   ): Promise<{ bytes: Uint8Array; contentType: string } | null>;
+  saveInboxImage(
+    filename: string,
+    bytes: Uint8Array,
+    maxBytes?: number,
+  ): Promise<SaveInboxImageResult>;
   findPassages(
     query: string,
     opts?: PassageSearchOptions,

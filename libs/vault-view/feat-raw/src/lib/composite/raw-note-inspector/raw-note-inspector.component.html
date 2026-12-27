@@ -10,7 +10,12 @@
           label="Archived · Handwritten"
           color="var(--resources)"
         />
-        <h2>{{ note.date }}</h2>
+        <div class="date-heading-row">
+          <h2>{{ note.date }}</h2>
+          @if (formattedDateSubtitle(); as subtitle) {
+            <span class="date-subtitle">{{ subtitle }}</span>
+          }
+        </div>
       } @else if (pendingItem(); as pending) {
         <vault-eyebrow label="Pending · 0.Inbox" color="var(--inbox)" />
         <h2>{{ pending.name }}</h2>
@@ -67,12 +72,14 @@
               />
             </button>
             <div class="stage-controls">
-              <vault-button
+              <button
+                type="button"
+                class="zoom-pill-btn"
                 title="Toggle Fit / 100% zoom (Z)"
-                (clicked)="zoomToggle.emit()"
+                (click)="zoomToggle.emit()"
               >
                 {{ zoomed() ? 'Fit' : '100%' }}
-              </vault-button>
+              </button>
             </div>
           }
         } @else {

@@ -4,7 +4,7 @@
   gap: 12px;
   padding: 14px 16px;
   border-radius: 14px;
-  background: color-mix(in srgb, var(--inbox) 6%, var(--surface));
+  background: color-mix(in srgb, var(--inbox) 6%, var(--panel-solid));
   border: 1px solid color-mix(in srgb, var(--inbox) 28%, var(--line));
 }
 .section-head {
@@ -59,7 +59,7 @@
   padding: 8px;
   border-radius: 12px;
   border: 1px solid var(--line);
-  background: var(--surface);
+  background: var(--panel-solid);
   color: var(--text);
   text-align: left;
   cursor: pointer;

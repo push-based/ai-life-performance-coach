@@ -166,4 +166,85 @@ describe('RawStore', () => {
     expect(store.error()).toBe('loopback offline');
     expect(store.loading()).toBe(false);
   });
+
+  it('validates and uploads inbox images, refreshes pending items, and reports errors', async () => {
+    const refreshCount = signal(0);
+    const updatedFixture: RawViewDto = {
+      ...FIXTURE,
+      pending: [
+        ...FIXTURE.pending,
+        {
+          path: '0.Inbox/page1.png',
+          name: 'page1.png',
+          mimeType: 'image/png',
+          sizeBytes: 4,
+        },
+      ],
+    };
+    const getRaw = vi
+      .fn()
+      .mockReturnValueOnce(of(FIXTURE))
+      .mockReturnValueOnce(of(updatedFixture));
+    const uploadInboxImage = vi.fn().mockReturnValue(
+      of({
+        item: {
+          path: '0.Inbox/page1.png',
+          name: 'page1.png',
+          mimeType: 'image/png',
+          sizeBytes: 4,
+        },
+      }),
+    );
+
+    TestBed.configureTestingModule({
+      providers: [
+        ...provideTestBase(),
+        RawStore,
+        {
+          provide: RawApi,
+          useValue: {
+            getRaw,
+            uploadInboxImage,
+            imageUrl: (path: string) =>
+              `/raw-image?path=${encodeURIComponent(path)}`,
+          },
+        },
+        {
+          provide: ShellStore,
+          useValue: { refreshCount },
+        },
+      ],
+    });
+
+    const store = TestBed.inject(RawStore);
+    await store.refresh();
+
+    const validFile = new File(
+      [new Uint8Array([137, 80, 78, 71])],
+      'page1.png',
+      {
+        type: 'image/png',
+      },
+    );
+    const invalidExt = new File([new Uint8Array([1, 2, 3])], 'notes.pdf', {
+      type: 'application/pdf',
+    });
+    const emptyFile = new File([], 'empty.jpg', { type: 'image/jpeg' });
+
+    await store.uploadFiles([validFile, invalidExt, emptyFile]);
+
+    expect(uploadInboxImage).toHaveBeenCalledTimes(1);
+    expect(uploadInboxImage).toHaveBeenCalledWith({
+      filename: 'page1.png',
+      dataBase64: 'iVBORw==',
+    });
+    expect(store.uploading()).toBe(false);
+    expect(store.uploadSuccess()).toBe('Uploaded 1 photo to 0.Inbox/.');
+    expect(store.uploadErrors()).toHaveLength(2);
+    expect(store.pending().map((p) => p.name)).toContain('page1.png');
+
+    store.dismissUploadFeedback();
+    expect(store.uploadSuccess()).toBeNull();
+    expect(store.uploadErrors()).toEqual([]);
+  });
 });

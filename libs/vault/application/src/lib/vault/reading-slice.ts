@@ -33,6 +33,7 @@ import {
   planArchiveHandwritten,
   readInboxImage,
   readRawImage,
+  saveInboxImage,
 } from '../reading/handwritten-plan.js';
 import {
   markedPassages,
@@ -62,6 +63,7 @@ export function createReadingSlice(
   | 'archiveHandwrittenNote'
   | 'rawView'
   | 'readRawImage'
+  | 'saveInboxImage'
   | 'readingProgress'
   | 'readingIntegrity'
   | 'markedPassages'
@@ -149,6 +151,9 @@ export function createReadingSlice(
     },
     async readRawImage(path) {
       return readRawImage(store, vaultPathOf(path, store.separator));
+    },
+    async saveInboxImage(filename, bytes, maxBytes) {
+      return saveInboxImage(store, filename, bytes, maxBytes);
     },
     readingProgress: async () => bookProgress(await scanVault(store, parse)),
     readingIntegrity: async () =>

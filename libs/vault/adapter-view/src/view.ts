@@ -4,8 +4,9 @@ import type { Vault } from '@ai-coach/vault-application';
 import {
   createResponders,
   MAX_BODY,
+  MAX_RAW_UPLOAD_BODY,
   MAX_SKETCH_BODY,
-  readJson,
+  readJsonDetailed,
   type PendingAttempt,
   type RouteContext,
 } from './http-helpers.js';
@@ -18,7 +19,10 @@ import {
   type NoteBody,
 } from './routes/graph-routes.js';
 import { handlePlansReadRoute } from './routes/plans-routes.js';
-import { handleRawReadRoute } from './routes/raw-routes.js';
+import {
+  handleRawReadRoute,
+  handleRawWriteRoute,
+} from './routes/raw-routes.js';
 import {
   handleClimbReadRoute,
   handleClimbWriteRoute,
@@ -46,6 +50,7 @@ const WRITES = new Set([
   '/api/generate',
   '/api/sketch',
   '/api/open-obsidian',
+  '/api/raw-upload',
 ]);
 
 export function createVaultViewServer(
@@ -97,13 +102,22 @@ export function createVaultViewServer(
           )
         )
           return send(415, 'text/plain; charset=utf-8', 'JSON only');
-        const body = await readJson(
-          req,
-          path === '/api/sketch' ? MAX_SKETCH_BODY : MAX_BODY,
-        );
-        if (!body) return json(400, { error: 'a JSON object is required' });
+        const maxBody =
+          path === '/api/raw-upload'
+            ? MAX_RAW_UPLOAD_BODY
+            : path === '/api/sketch'
+              ? MAX_SKETCH_BODY
+              : MAX_BODY;
+        const parsed = await readJsonDetailed(req, maxBody);
+        if (!parsed.ok) {
+          return parsed.reason === 'too_large'
+            ? json(413, { error: 'Payload exceeds the 10 MiB upload limit' })
+            : json(400, { error: 'a JSON object is required' });
+        }
+        const body = parsed.body;
         const execute = body.execute === true;
         if (await handleObsidianWriteRoute(ctx, body)) return;
+        if (await handleRawWriteRoute(ctx, body)) return;
         if (await handleClimbWriteRoute(ctx, body, execute)) return;
         if (await handleDistillWriteRoute(ctx, body)) return;
         return send(404, 'text/plain; charset=utf-8', 'Not found');

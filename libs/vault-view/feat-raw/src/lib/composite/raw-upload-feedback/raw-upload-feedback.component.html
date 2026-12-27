@@ -1,0 +1,37 @@
+@if (uploading() || success() || errors().length > 0) {
+  <div class="upload-feedback-stack">
+    @if (uploading()) {
+      <div class="feedback-bar info" role="status" aria-live="polite">
+        @if (progress(); as p) {
+          <span>
+            Uploading to <code>0.Inbox/</code> ({{ p.completed }} /
+            {{ p.total }})…
+          </span>
+        } @else {
+          <span>Uploading photos to <code>0.Inbox/</code>…</span>
+        }
+      </div>
+    }
+
+    @if (success(); as msg) {
+      <div class="feedback-bar ok" role="status" aria-live="polite">
+        <span>{{ msg }}</span>
+        <vault-button (clicked)="dismissed.emit()">Dismiss</vault-button>
+      </div>
+    }
+
+    @if (errors().length > 0) {
+      <div class="feedback-bar error" role="alert">
+        <div class="error-list-wrap">
+          <strong class="error-heading">Upload issues</strong>
+          <ul class="error-list">
+            @for (err of errors(); track err) {
+              <li>{{ err }}</li>
+            }
+          </ul>
+        </div>
+        <vault-button (clicked)="dismissed.emit()">Dismiss</vault-button>
+      </div>
+    }
+  </div>
+}

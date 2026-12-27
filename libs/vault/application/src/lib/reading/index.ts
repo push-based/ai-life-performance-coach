@@ -61,10 +61,12 @@ export {
   executeArchiveHandwritten,
   buildRawView,
   readRawImage,
+  saveInboxImage,
   type InboxImageItem,
   type InboxImageReadResult,
   type ArchiveHandwrittenInput,
   type ArchiveHandwrittenMove,
   type ArchiveHandwrittenPlan,
   type RawView,
+  type SaveInboxImageResult,
 } from './handwritten-plan.js';

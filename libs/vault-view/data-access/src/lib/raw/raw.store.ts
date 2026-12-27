@@ -19,6 +19,51 @@ export interface RawMonthGroup {
   notes: RawHandwrittenNoteDto[];
 }
 
+export interface RawUploadProgress {
+  completed: number;
+  total: number;
+}
+
+export const MAX_RAW_UPLOAD_BYTES = 10 * 1024 * 1024;
+export const ALLOWED_RAW_UPLOAD_EXTENSIONS = [
+  '.png',
+  '.jpg',
+  '.jpeg',
+  '.webp',
+] as const;
+
+function hasAllowedImageExtension(filename: string): boolean {
+  const lower = filename.trim().toLowerCase();
+  return ALLOWED_RAW_UPLOAD_EXTENSIONS.some((ext) => lower.endsWith(ext));
+}
+
+function bytesToBase64(bytes: Uint8Array): string {
+  const chunkSize = 0x8000;
+  const parts: string[] = [];
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    const slice = bytes.subarray(i, i + chunkSize);
+    parts.push(String.fromCharCode(...slice));
+  }
+  return btoa(parts.join(''));
+}
+
+function extractHttpError(err: unknown, fallback: string): string {
+  if (typeof err === 'object' && err !== null && 'error' in err) {
+    const body = (err as { error?: unknown }).error;
+    if (
+      typeof body === 'object' &&
+      body !== null &&
+      'error' in body &&
+      typeof (body as { error?: unknown }).error === 'string'
+    ) {
+      return (body as { error: string }).error;
+    }
+    if (typeof body === 'string' && body.trim()) return body.trim();
+  }
+  if (err instanceof Error && err.message) return err.message;
+  return fallback;
+}
+
 const MONTH_NAMES = [
   'January',
   'February',
@@ -53,6 +98,10 @@ export class RawStore {
   public readonly searchQuery = signal<string>('');
   public readonly selection = signal<RawSelection>(null);
   public readonly pageIndex = signal<number>(0);
+  public readonly uploading = signal<boolean>(false);
+  public readonly uploadProgress = signal<RawUploadProgress | null>(null);
+  public readonly uploadErrors = signal<readonly string[]>([]);
+  public readonly uploadSuccess = signal<string | null>(null);
 
   public readonly vaultName = computed(() => this.data()?.vaultName ?? '');
   public readonly archived = computed(() => this.data()?.archived ?? []);
@@ -133,8 +182,10 @@ export class RawStore {
     });
   }
 
-  public async refresh(): Promise<void> {
-    this.loading.set(true);
+  public async refresh(opts?: { silent?: boolean }): Promise<void> {
+    if (!opts?.silent) {
+      this.loading.set(true);
+    }
     this.error.set(null);
     try {
       const dto = await firstValueFrom(this.api.getRaw());
@@ -158,6 +209,83 @@ export class RawStore {
       );
     } finally {
       this.loading.set(false);
+    }
+  }
+
+  public dismissUploadFeedback(): void {
+    this.uploadErrors.set([]);
+    this.uploadSuccess.set(null);
+  }
+
+  public async uploadFiles(files: readonly File[]): Promise<void> {
+    if (files.length === 0 || this.uploading()) return;
+    this.uploadErrors.set([]);
+    this.uploadSuccess.set(null);
+
+    const errors: string[] = [];
+    const valid: File[] = [];
+
+    for (const file of files) {
+      const name = file.name.trim();
+      if (!name || !hasAllowedImageExtension(name)) {
+        errors.push(
+          `${file.name || 'Unnamed file'}: unsupported format (use .png, .jpg, .jpeg, or .webp).`,
+        );
+        continue;
+      }
+      if (file.size === 0) {
+        errors.push(`${name}: file is empty.`);
+        continue;
+      }
+      if (file.size > MAX_RAW_UPLOAD_BYTES) {
+        errors.push(`${name}: exceeds the 10 MiB per-file upload limit.`);
+        continue;
+      }
+      valid.push(file);
+    }
+
+    if (valid.length === 0) {
+      this.uploadErrors.set(errors);
+      return;
+    }
+
+    this.uploading.set(true);
+    this.uploadProgress.set({ completed: 0, total: valid.length });
+    let uploadedCount = 0;
+
+    try {
+      for (let i = 0; i < valid.length; i++) {
+        const file = valid[i];
+        try {
+          const buffer = await file.arrayBuffer();
+          const dataBase64 = bytesToBase64(new Uint8Array(buffer));
+          await firstValueFrom(
+            this.api.uploadInboxImage({
+              filename: file.name,
+              dataBase64,
+            }),
+          );
+          uploadedCount += 1;
+        } catch (err) {
+          errors.push(
+            `${file.name}: ${extractHttpError(err, 'upload failed')}`,
+          );
+        }
+        this.uploadProgress.set({ completed: i + 1, total: valid.length });
+      }
+    } finally {
+      this.uploading.set(false);
+      this.uploadProgress.set(null);
+    }
+
+    this.uploadErrors.set(errors);
+    if (uploadedCount > 0) {
+      this.uploadSuccess.set(
+        uploadedCount === 1
+          ? 'Uploaded 1 photo to 0.Inbox/.'
+          : `Uploaded ${uploadedCount} photos to 0.Inbox/.`,
+      );
+      await this.refresh({ silent: true });
     }
   }
 

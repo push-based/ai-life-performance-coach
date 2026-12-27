@@ -10,6 +10,7 @@ import {
   handwrittenMimeType,
   handwrittenNotePathForDate,
   handwrittenPageFilename,
+  inboxUploadCandidateName,
   isHandwrittenImagePath,
   isHandwrittenNotePath,
   isInboxImagePath,
@@ -18,6 +19,7 @@ import {
   isValidCalendarDate,
   parseHandwrittenNote,
   renderHandwrittenNote,
+  validateInboxUploadFilename,
 } from './index.js';
 import { checkReadingIntegrity } from './integrity.js';
 
@@ -121,6 +123,24 @@ describe('handwritten domain rules', () => {
       false,
     );
     expect(isRawReadableImagePath('Coach/secret.png')).toBe(false);
+  });
+
+  it('validates inbox upload filenames and computes collision candidates', () => {
+    expect(validateInboxUploadFilename('IMG_1042.jpg')).toBe('IMG_1042.jpg');
+    expect(validateInboxUploadFilename('scan.PNG')).toBe('scan.PNG');
+    expect(validateInboxUploadFilename('page.webp')).toBe('page.webp');
+    expect(validateInboxUploadFilename('../evil.jpg')).toBeNull();
+    expect(validateInboxUploadFilename('sub/photo.jpg')).toBeNull();
+    expect(validateInboxUploadFilename('sub\\photo.jpg')).toBeNull();
+    expect(validateInboxUploadFilename('.hidden.png')).toBeNull();
+    expect(validateInboxUploadFilename('.png')).toBeNull();
+    expect(validateInboxUploadFilename('doc.pdf')).toBeNull();
+    expect(validateInboxUploadFilename('vector.svg')).toBeNull();
+    expect(validateInboxUploadFilename('')).toBeNull();
+
+    expect(inboxUploadCandidateName('photo.jpg', 1)).toBe('photo.jpg');
+    expect(inboxUploadCandidateName('photo.jpg', 2)).toBe('photo-2.jpg');
+    expect(inboxUploadCandidateName('my.note.png', 3)).toBe('my.note-3.png');
   });
 
   it('normalizes page filenames sequentially', () => {
