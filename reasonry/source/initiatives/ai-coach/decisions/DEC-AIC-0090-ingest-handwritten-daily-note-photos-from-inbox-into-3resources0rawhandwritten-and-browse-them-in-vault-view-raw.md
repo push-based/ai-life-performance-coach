@@ -1,6 +1,6 @@
 ---
 doc_type: decision
-id: DEC-AIC-0089
+id: DEC-AIC-0090
 title: "Ingest handwritten daily note photos from inbox into 3.Resources/0.Raw/Handwritten and browse them in vault-view /raw"
 summary: "Adds first-class handwritten daily note photo ingestion (.png, .jpg, .jpeg, .webp) from 0.Inbox/ via life-vault MCP tools with a 10 MiB pre-read cap, archives multi-page daily notes into 3.Resources/0.Raw/Handwritten/YYYY-MM-DD/ alongside a companion note.md using standard Markdown image embeds, isolates them from book/article list_raw and find_passages while allowing concept from_notes grounding, and serves them in a dedicated /raw route in vault-view."
 status: draft
@@ -12,7 +12,7 @@ links: ["DEC-AIC-0009","DEC-AIC-0030","DEC-AIC-0048","DEC-AIC-0051","DEC-AIC-005
 tags: ["kind/decision","topic/vault-mcp","topic/vault-view"]
 ---
 
-# DEC-AIC-0089: Ingest handwritten daily note photos from inbox into 3.Resources/0.Raw/Handwritten and browse them in vault-view /raw
+# DEC-AIC-0090: Ingest handwritten daily note photos from inbox into 3.Resources/0.Raw/Handwritten and browse them in vault-view /raw
 
 ## Context
 
