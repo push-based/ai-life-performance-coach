@@ -1,0 +1,152 @@
+<div class="vault-raw-shell">
+  <div class="vault-raw-bar">
+    <vault-segmented-group
+      ariaLabel="Filter raw notes"
+      [options]="filterOptions()"
+      [value]="store.filterTab()"
+      (valueChange)="store.setFilterTab($event)"
+    />
+
+    <div class="search-wrap">
+      <input
+        #searchInput
+        type="search"
+        class="search-input"
+        placeholder="Filter by date, transcription, or filename…"
+        aria-label="Filter handwritten notes"
+        [value]="store.searchQuery()"
+        (input)="onSearchInput($event)"
+      />
+      @if (store.searchQuery()) {
+        <button
+          type="button"
+          class="clear-btn"
+          aria-label="Clear filter"
+          (click)="store.clearSearch()"
+        >
+          ×
+        </button>
+      }
+    </div>
+
+    <div class="bar-summary">
+      <span class="summary-metric">
+        {{ store.archived().length }} notes · {{ store.totalPages() }} pages
+      </span>
+      @if (store.pending().length > 0) {
+        <vault-status-pill
+          [label]="store.pending().length + ' pending'"
+          color="var(--inbox)"
+        />
+      }
+    </div>
+  </div>
+
+  <div class="vault-raw-workspace" [class.inspecting]="hasSelection()">
+    @if (store.loading()) {
+      <div class="loading-state" role="status" aria-busy="true">
+        <p class="loading-label">Loading handwritten raw notes…</p>
+        <div class="skeleton-grid">
+          @for (slot of [1, 2, 3, 4, 5, 6]; track slot) {
+            <div class="skeleton-card"></div>
+          }
+        </div>
+      </div>
+    } @else if (store.error(); as err) {
+      <div class="error-state" role="alert">
+        <p>{{ err }}</p>
+        <vault-button (clicked)="store.refresh()">Retry</vault-button>
+      </div>
+    } @else if (isEmptyVault()) {
+      <div class="empty-center">
+        <vault-glass-card>
+          <div class="empty-body">
+            <h2>No handwritten notes yet</h2>
+            <ol class="empty-steps">
+              <li>
+                Drop <code>.png</code>, <code>.jpg</code>, or <code>.webp</code>
+                photos of your handwritten daily notes into
+                <code>0.Inbox/</code>.
+              </li>
+              <li>
+                Run <code>process-notes</code> with your AI agent to transcribe,
+                distill, and archive them into
+                <code>3.Resources/0.Raw/Handwritten/</code>.
+              </li>
+            </ol>
+            <vault-button (clicked)="store.refresh()">Refresh</vault-button>
+          </div>
+        </vault-glass-card>
+      </div>
+    } @else {
+      <div class="gallery-pane">
+        @if (showPendingSection()) {
+          <vault-pending-inbox-strip
+            [items]="store.filteredPending()"
+            [selectedPath]="selectedPendingPath()"
+            [layout]="store.filterTab() === 'pending' ? 'grid' : 'strip'"
+            [imageSrc]="imageSrc"
+            (selected)="onSelectPending($event)"
+          />
+        }
+
+        @if (showArchivedSection()) {
+          <vault-archived-notes-gallery
+            [groups]="store.monthGroups()"
+            [selectedId]="selectedArchivedId()"
+            [compact]="hasSelection()"
+            [imageSrc]="imageSrc"
+            (selected)="onSelectArchived($event)"
+          />
+        }
+
+        @if (store.filterTab() === 'pending' && store.pending().length === 0) {
+          <vault-section-card>
+            <p class="calm-empty">
+              Inbox is clear — no unprocessed handwritten photos in
+              <code>0.Inbox/</code>.
+            </p>
+          </vault-section-card>
+        } @else if (
+          store.filterTab() !== 'pending' &&
+          store.archived().length === 0 &&
+          store.pending().length > 0
+        ) {
+          <vault-section-card>
+            <p class="calm-empty">
+              No archived handwritten notes yet — run <code>process-notes</code>
+              to transcribe and archive your pending inbox photos.
+            </p>
+          </vault-section-card>
+        } @else if (!showPendingSection() && !showArchivedSection()) {
+          <vault-section-card>
+            <div class="filtered-empty">
+              <p class="calm-empty">No handwritten notes match your filter.</p>
+              <vault-button (clicked)="store.clearSearch()">
+                Clear filter
+              </vault-button>
+            </div>
+          </vault-section-card>
+        }
+      </div>
+
+      @if (hasSelection()) {
+        <div class="inspector-pane">
+          <vault-raw-note-inspector
+            [vaultName]="store.vaultName()"
+            [archivedNote]="store.selectedArchived()"
+            [pendingItem]="store.selectedPending()"
+            [pageIndex]="store.clampedPageIndex()"
+            [zoomed]="zoomed()"
+            [imageSrc]="imageSrc"
+            (closed)="onCloseInspector()"
+            (pageChange)="store.setPageIndex($event)"
+            (prevPage)="store.stepPage(-1)"
+            (nextPage)="store.stepPage(1)"
+            (zoomToggle)="onToggleZoom()"
+          />
+        </div>
+      }
+    }
+  </div>
+</div>

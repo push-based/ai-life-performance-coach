@@ -18,6 +18,11 @@ import {
 } from './notes/note-edits.js';
 import { listRawTool, convertRawTool } from './reading/raw.js';
 import {
+  listInboxImagesTool,
+  readInboxImageTool,
+  archiveHandwrittenNoteTool,
+} from './reading/handwritten.js';
+import {
   readingProgressTool,
   markReadTool,
   writeSummaryTool,
@@ -64,6 +69,9 @@ export function createVaultTools(vault: Vault): ToolDef[] {
     archiveProjectTool(vault),
     listRawTool(vault),
     convertRawTool(vault),
+    listInboxImagesTool(vault),
+    readInboxImageTool(vault),
+    archiveHandwrittenNoteTool(vault),
     findPassagesTool(vault),
     markedPassagesTool(vault),
     createConceptTool(vault),

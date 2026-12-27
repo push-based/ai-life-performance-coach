@@ -6,6 +6,7 @@ import {
   fold,
   fromNoteLine,
   isConceptNote,
+  isHandwrittenNotePath,
   MAX_ASSERTIONS,
   MAX_PASSAGES,
   type Passage,
@@ -128,7 +129,7 @@ export function extendConcept(
   for (const n of fromNotes) {
     const r = byPath.get(n);
     if (!r) plan.errors.push(`from_notes: no note ${n}`);
-    else if (r.raw)
+    else if (r.raw && !isHandwrittenNotePath(r.path))
       plan.errors.push(
         `from_notes: ${n} is a raw resource; name your own reading notes`,
       );

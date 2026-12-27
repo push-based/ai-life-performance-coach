@@ -1,0 +1,169 @@
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { of, throwError } from 'rxjs';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { ShellStore } from '../shell/shell.store.js';
+import { initAngularTestEnv, provideTestBase } from '../testing/test-env.js';
+import { RawApi } from './raw.api.js';
+import type { RawViewDto } from './raw.dto.js';
+import { RawStore } from './raw.store.js';
+
+const FIXTURE: RawViewDto = {
+  vaultName: 'life',
+  archived: [
+    {
+      id: '2026-12-26',
+      date: '2026-12-26',
+      folder: '3.Resources/0.Raw/Handwritten/2026-12-26',
+      notePath: '3.Resources/0.Raw/Handwritten/2026-12-26/note.md',
+      title: 'Handwritten Note — 2026-12-26',
+      pages: [
+        {
+          name: 'p1.jpg',
+          path: '3.Resources/0.Raw/Handwritten/2026-12-26/p1.jpg',
+        },
+        {
+          name: 'p2.png',
+          path: '3.Resources/0.Raw/Handwritten/2026-12-26/p2.png',
+        },
+      ],
+      transcription: 'Focus on deep work and spaced repetition.',
+      distilledLinks: [
+        {
+          path: '3.Resources/Concepts/Deep Work.md',
+          title: 'Deep Work',
+          exists: true,
+        },
+      ],
+    },
+    {
+      id: '2026-11-03',
+      date: '2026-11-03',
+      folder: '3.Resources/0.Raw/Handwritten/2026-11-03',
+      notePath: '3.Resources/0.Raw/Handwritten/2026-11-03/note.md',
+      title: 'Handwritten Note — 2026-11-03',
+      pages: [
+        {
+          name: 'p1.webp',
+          path: '3.Resources/0.Raw/Handwritten/2026-11-03/p1.webp',
+        },
+      ],
+      transcription: 'November planning sketch.',
+      distilledLinks: [],
+    },
+  ],
+  pending: [
+    {
+      path: '0.Inbox/IMG_001.jpg',
+      name: 'IMG_001.jpg',
+      mimeType: 'image/jpeg',
+      sizeBytes: 12000,
+    },
+  ],
+};
+
+describe('RawStore', () => {
+  beforeAll(() => {
+    initAngularTestEnv();
+  });
+
+  afterEach(() => {
+    TestBed.resetTestingModule();
+  });
+
+  it('groups archived notes by month, filters, clamps pages, and steps selections', async () => {
+    const refreshCount = signal(0);
+    TestBed.configureTestingModule({
+      providers: [
+        ...provideTestBase(),
+        RawStore,
+        {
+          provide: RawApi,
+          useValue: {
+            getRaw: () => of(FIXTURE),
+            imageUrl: (path: string, retry = 0) =>
+              retry > 0
+                ? `/raw-image?path=${encodeURIComponent(path)}&retry=${retry}`
+                : `/raw-image?path=${encodeURIComponent(path)}`,
+          },
+        },
+        {
+          provide: ShellStore,
+          useValue: { refreshCount },
+        },
+      ],
+    });
+
+    const store = TestBed.inject(RawStore);
+    await store.refresh();
+
+    expect(store.loading()).toBe(false);
+    expect(store.vaultName()).toBe('life');
+    expect(store.totalPages()).toBe(3);
+    expect(store.monthGroups().map((g) => g.label)).toEqual([
+      'December 2026',
+      'November 2026',
+    ]);
+
+    store.selectArchived('2026-12-26');
+    expect(store.selectedArchived()?.id).toBe('2026-12-26');
+    store.setPageIndex(99);
+    expect(store.clampedPageIndex()).toBe(1);
+    store.stepPage(-1);
+    expect(store.clampedPageIndex()).toBe(0);
+
+    store.stepSelection(1);
+    expect(store.selectedArchived()?.id).toBe('2026-11-03');
+
+    store.setSearchQuery('deep work');
+    expect(store.filteredArchived().map((n) => n.id)).toEqual(['2026-12-26']);
+    expect(store.filteredPending()).toEqual([]);
+
+    store.clearSearch();
+    store.selectPending('0.Inbox/IMG_001.jpg');
+    expect(store.selectedPending()?.name).toBe('IMG_001.jpg');
+    expect(store.imageUrl('0.Inbox/IMG_001.jpg', 2)).toBe(
+      '/raw-image?path=0.Inbox%2FIMG_001.jpg&retry=2',
+    );
+  });
+
+  it('reloads when ShellStore.refreshCount increments and surfaces API errors', async () => {
+    const refreshCount = signal(0);
+    const getRaw = vi
+      .fn()
+      .mockReturnValueOnce(of(FIXTURE))
+      .mockReturnValueOnce(throwError(() => new Error('loopback offline')));
+
+    TestBed.configureTestingModule({
+      providers: [
+        ...provideTestBase(),
+        RawStore,
+        {
+          provide: RawApi,
+          useValue: {
+            getRaw,
+            imageUrl: (path: string) =>
+              `/raw-image?path=${encodeURIComponent(path)}`,
+          },
+        },
+        {
+          provide: ShellStore,
+          useValue: { refreshCount },
+        },
+      ],
+    });
+
+    const store = TestBed.inject(RawStore);
+    TestBed.tick();
+    await Promise.resolve();
+    expect(getRaw).toHaveBeenCalledTimes(1);
+    expect(store.error()).toBeNull();
+
+    refreshCount.update((n) => n + 1);
+    TestBed.tick();
+    await Promise.resolve();
+    expect(getRaw).toHaveBeenCalledTimes(2);
+    expect(store.error()).toBe('loopback offline');
+    expect(store.loading()).toBe(false);
+  });
+});

@@ -57,6 +57,7 @@ export function createFsNoteStore(root: string): NoteStore {
         (s) => s.isDirectory(),
         () => false,
       ),
+    fileSize: async (path) => (await stat(abs(path))).size,
     readText: (path) => readFile(abs(path), 'utf-8'),
     readBytes: async (path) => new Uint8Array(await readFile(abs(path))),
     async writeText(path, text, opts) {

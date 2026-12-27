@@ -5,6 +5,7 @@ import {
   type ConceptInput,
   CONCEPTS_FOLDER,
   fold,
+  isHandwrittenNotePath,
   MAX_ASSERTIONS,
   MAX_BUZZWORDS,
   MAX_PASSAGES,
@@ -177,7 +178,7 @@ export function planConcept(
   for (const n of input.from_notes ?? []) {
     const note = byPath.get(n);
     if (!note) errors.push(`from_notes: no note ${n}`);
-    else if (note.raw)
+    else if (note.raw && !isHandwrittenNotePath(note.path))
       errors.push(
         `from_notes: ${n} is a raw resource; name your own reading notes`,
       );

@@ -35,6 +35,7 @@ export class AppComponent {
     { label: 'Graph', route: '/', title: 'Vault link graph' },
     { label: 'Plans', route: '/plans', title: 'Plans: goals and effort' },
     { label: 'Climb', route: '/climb', title: 'Climb: seven learning steps' },
+    { label: 'Raw', route: '/raw', title: 'Raw: handwritten daily notes' },
   ];
 
   public onKeydown(ev: KeyboardEvent): void {

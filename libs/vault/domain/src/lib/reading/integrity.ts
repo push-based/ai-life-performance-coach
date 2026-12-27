@@ -2,6 +2,7 @@ import type { VaultNote } from '../note/note.js';
 import { conceptBooks, isConceptNote } from '../climb/evidence.js';
 import { structureOf } from '../climb/structure.js';
 import { READING_NOTES_TYPE } from './book-concepts.js';
+import { isHandwrittenNotePath } from './handwritten.js';
 import { checkPassages, conceptOf } from './passages.js';
 
 export type ReadingIntegrityKind =
@@ -100,7 +101,7 @@ export function checkReadingIntegrity(
 
     for (const ref of c.fields.fromNotes) {
       const target = byPath.get(ref);
-      if (!target || target.raw) {
+      if (!target || (target.raw && !isHandwrittenNotePath(target.path))) {
         issues.push({
           kind: 'broken_from_note',
           path: n.path,

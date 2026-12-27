@@ -1,0 +1,270 @@
+import '@angular/compiler';
+import { DOCUMENT } from '@angular/common';
+import {
+  Injector,
+  provideZonelessChangeDetection,
+  runInInjectionContext,
+  signal,
+} from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import {
+  BrowserTestingModule,
+  platformBrowserTesting,
+} from '@angular/platform-browser/testing';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+import {
+  RawStore,
+  ShellStore,
+  type PendingInboxImageDto,
+  type RawFilterTab,
+  type RawHandwrittenNoteDto,
+  type RawMonthGroup,
+} from '@ai-coach/vault-view-data-access';
+import { RawNoteInspectorCompositeComponent } from './composite/raw-note-inspector/raw-note-inspector.component.js';
+import { RawFeatureComponent } from './raw.component.js';
+
+const ARCHIVED: RawHandwrittenNoteDto[] = [
+  {
+    id: '2026-12-26',
+    date: '2026-12-26',
+    folder: '3.Resources/0.Raw/Handwritten/2026-12-26',
+    notePath: '3.Resources/0.Raw/Handwritten/2026-12-26/note.md',
+    title: 'Handwritten Note — 2026-12-26',
+    pages: [
+      {
+        name: 'p1.jpg',
+        path: '3.Resources/0.Raw/Handwritten/2026-12-26/p1.jpg',
+      },
+      {
+        name: 'p2.png',
+        path: '3.Resources/0.Raw/Handwritten/2026-12-26/p2.png',
+      },
+    ],
+    transcription: 'Focus on deep work.',
+    distilledLinks: [],
+  },
+];
+
+const PENDING: PendingInboxImageDto[] = [
+  {
+    path: '0.Inbox/IMG_001.jpg',
+    name: 'IMG_001.jpg',
+    mimeType: 'image/jpeg',
+    sizeBytes: 4096,
+  },
+];
+
+function createStubStore() {
+  const loading = signal(false);
+  const error = signal<string | null>(null);
+  const archived = signal<RawHandwrittenNoteDto[]>([]);
+  const pending = signal<PendingInboxImageDto[]>([]);
+  const filterTab = signal<RawFilterTab>('all');
+  const searchQuery = signal('');
+  const selectedArchived = signal<RawHandwrittenNoteDto | null>(null);
+  const selectedPending = signal<PendingInboxImageDto | null>(null);
+  const monthGroups = signal<RawMonthGroup[]>([]);
+  const filteredPending = signal<PendingInboxImageDto[]>([]);
+
+  const stepPage = vi.fn();
+  const stepSelection = vi.fn();
+  const selectArchived = vi.fn((id: string) => {
+    selectedPending.set(null);
+    selectedArchived.set(archived().find((n) => n.id === id) ?? null);
+  });
+  const selectPending = vi.fn((path: string) => {
+    selectedArchived.set(null);
+    selectedPending.set(pending().find((p) => p.path === path) ?? null);
+  });
+  const clearSelection = vi.fn(() => {
+    selectedArchived.set(null);
+    selectedPending.set(null);
+  });
+  const clearSearch = vi.fn(() => searchQuery.set(''));
+
+  return {
+    loading,
+    error,
+    archived,
+    pending,
+    filterTab,
+    searchQuery,
+    selectedArchived,
+    selectedPending,
+    monthGroups,
+    filteredPending,
+    selectArchived,
+    selectPending,
+    clearSelection,
+    clearSearch,
+    stepPage,
+    stepSelection,
+    setSearchQuery: (q: string) => searchQuery.set(q),
+    imageUrl: (path: string, retry = 0) =>
+      retry > 0
+        ? `/raw-image?path=${path}&retry=${retry}`
+        : `/raw-image?path=${path}`,
+  };
+}
+
+function keyEvent(key: string): KeyboardEvent {
+  return {
+    key,
+    ctrlKey: false,
+    metaKey: false,
+    altKey: false,
+    target: null,
+    preventDefault: vi.fn(),
+  } as unknown as KeyboardEvent;
+}
+
+describe('RawFeatureComponent', () => {
+  it('computes loading, empty, pending-only, archived-only, and populated states', () => {
+    const store = createStubStore();
+    const present = signal(false);
+    const injector = Injector.create({
+      providers: [
+        { provide: RawStore, useValue: store },
+        { provide: ShellStore, useValue: { present } },
+        { provide: DOCUMENT, useValue: { activeElement: null } },
+      ],
+    });
+
+    const cmp = runInInjectionContext(
+      injector,
+      () => new RawFeatureComponent(),
+    );
+
+    store.loading.set(true);
+    expect(cmp.isEmptyVault()).toBe(false);
+
+    store.loading.set(false);
+    expect(cmp.isEmptyVault()).toBe(true);
+
+    store.pending.set(PENDING);
+    store.filteredPending.set(PENDING);
+    expect(cmp.isEmptyVault()).toBe(false);
+    expect(cmp.showPendingSection()).toBe(true);
+    expect(cmp.showArchivedSection()).toBe(false);
+
+    store.pending.set([]);
+    store.filteredPending.set([]);
+    store.archived.set(ARCHIVED);
+    store.monthGroups.set([
+      { monthKey: '2026-12', label: 'December 2026', notes: ARCHIVED },
+    ]);
+    expect(cmp.showPendingSection()).toBe(false);
+    expect(cmp.showArchivedSection()).toBe(true);
+
+    store.pending.set(PENDING);
+    store.filteredPending.set(PENDING);
+    expect(cmp.showPendingSection()).toBe(true);
+    expect(cmp.showArchivedSection()).toBe(true);
+  });
+
+  it('handles keyboard shortcuts and guards Escape when presentation mode is active', () => {
+    const store = createStubStore();
+    store.archived.set(ARCHIVED);
+    const present = signal(false);
+    const injector = Injector.create({
+      providers: [
+        { provide: RawStore, useValue: store },
+        { provide: ShellStore, useValue: { present } },
+        { provide: DOCUMENT, useValue: { activeElement: null } },
+      ],
+    });
+
+    const cmp = runInInjectionContext(
+      injector,
+      () => new RawFeatureComponent(),
+    );
+
+    cmp.onSelectArchived('2026-12-26');
+    expect(cmp.hasSelection()).toBe(true);
+
+    cmp.onKeydown(keyEvent('ArrowRight'));
+    expect(store.stepPage).toHaveBeenCalledWith(1);
+
+    cmp.onKeydown(keyEvent('ArrowLeft'));
+    expect(store.stepPage).toHaveBeenCalledWith(-1);
+
+    cmp.onKeydown(keyEvent('ArrowDown'));
+    expect(store.stepSelection).toHaveBeenCalledWith(1);
+
+    cmp.onKeydown(keyEvent('z'));
+    expect(cmp.zoomed()).toBe(true);
+
+    present.set(true);
+    cmp.onKeydown(keyEvent('Escape'));
+    expect(store.clearSelection).not.toHaveBeenCalled();
+
+    present.set(false);
+    cmp.onKeydown(keyEvent('Escape'));
+    expect(store.clearSelection).toHaveBeenCalledTimes(1);
+    expect(cmp.zoomed()).toBe(false);
+  });
+});
+
+describe('RawNoteInspectorCompositeComponent', () => {
+  let initialized = false;
+
+  beforeAll(() => {
+    if (initialized) return;
+    initialized = true;
+    TestBed.initTestEnvironment(BrowserTestingModule, platformBrowserTesting());
+  });
+
+  it('tracks image errors, increments retry URL, and records broken thumbnails', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideZonelessChangeDetection(),
+        {
+          provide: DOCUMENT,
+          useValue: {
+            activeElement: null,
+            head: { appendChild: () => null, querySelectorAll: () => [] },
+            querySelector: () => null,
+            querySelectorAll: () => [],
+          },
+        },
+      ],
+    });
+
+    const noteSignal = signal<RawHandwrittenNoteDto | null>(ARCHIVED[0]);
+    const pageIndexSignal = signal<number>(0);
+    const imageSrcSignal = signal((path: string, retry = 0) =>
+      retry > 0
+        ? `/raw-image?path=${path}&retry=${retry}`
+        : `/raw-image?path=${path}`,
+    );
+
+    const cmp = TestBed.runInInjectionContext(
+      () => new RawNoteInspectorCompositeComponent(),
+    );
+    Object.defineProperty(cmp, 'archivedNote', { value: noteSignal });
+    Object.defineProperty(cmp, 'pageIndex', { value: pageIndexSignal });
+    Object.defineProperty(cmp, 'imageSrc', { value: imageSrcSignal });
+
+    expect(cmp.activeImageUrl()).toBe(
+      '/raw-image?path=3.Resources/0.Raw/Handwritten/2026-12-26/p1.jpg',
+    );
+    expect(cmp.imageError()).toBe(false);
+
+    cmp.onImageError();
+    expect(cmp.imageError()).toBe(true);
+
+    cmp.onRetryImage();
+    expect(cmp.imageError()).toBe(false);
+    expect(cmp.retryCount()).toBe(1);
+    expect(cmp.activeImageUrl()).toBe(
+      '/raw-image?path=3.Resources/0.Raw/Handwritten/2026-12-26/p1.jpg&retry=1',
+    );
+
+    const thumbPath = '3.Resources/0.Raw/Handwritten/2026-12-26/p2.png';
+    expect(cmp.isThumbBroken(thumbPath)).toBe(false);
+    cmp.onThumbError(thumbPath);
+    expect(cmp.isThumbBroken(thumbPath)).toBe(true);
+
+    TestBed.resetTestingModule();
+  });
+});

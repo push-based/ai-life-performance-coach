@@ -13,10 +13,12 @@ const SPA_ROUTES = new Set([
   '/index.html',
   '/plans',
   '/climb',
+  '/raw',
   '/app',
   '/app/',
   '/app/plans',
   '/app/climb',
+  '/app/raw',
 ]);
 
 function angularAsset(name: string): Buffer | null {

@@ -19,7 +19,7 @@ export interface CliIo {
 export const USAGE = [
   'usage: coach-vault-view --vault [<path>] [--vault-config=<path>] [--port=<n>]',
   '',
-  '  Serve the vault graph, plans and climb pages on 127.0.0.1 (default port 4747).',
+  '  Serve the vault graph, plans, climb and raw pages on 127.0.0.1 (default port 4747).',
 ].join('\n');
 
 export async function main(
