@@ -21,6 +21,48 @@ import {
   TagAtomComponent,
 } from '@ai-coach/vault-view-ui';
 
+const WEEKDAYS = [
+  'Sunday',
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+];
+
+const SHORT_MONTHS = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+];
+
+function formatHumanDate(isoDate: string): string | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate);
+  if (!m) return null;
+  const year = Number(m[1]);
+  const month = Number(m[2]);
+  const day = Number(m[3]);
+  const d = new Date(Date.UTC(year, month - 1, day));
+  if (
+    d.getUTCFullYear() !== year ||
+    d.getUTCMonth() !== month - 1 ||
+    d.getUTCDate() !== day
+  ) {
+    return null;
+  }
+  return `${WEEKDAYS[d.getUTCDay()]}, ${SHORT_MONTHS[month - 1]} ${day}, ${year}`;
+}
+
 @Component({
   selector: 'vault-raw-note-inspector',
   imports: [
@@ -86,6 +128,11 @@ export class RawNoteInspectorCompositeComponent {
   public readonly pageLabel = computed(() => {
     const total = this.archivedNote()?.pages.length ?? 0;
     return `Page ${this.pageIndex() + 1} / ${total}`;
+  });
+
+  public readonly formattedDateSubtitle = computed<string | null>(() => {
+    const note = this.archivedNote();
+    return note ? formatHumanDate(note.date) : null;
   });
 
   constructor() {

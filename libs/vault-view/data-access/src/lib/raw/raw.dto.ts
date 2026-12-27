@@ -32,3 +32,12 @@ export interface RawViewDto {
   archived: RawHandwrittenNoteDto[];
   pending: PendingInboxImageDto[];
 }
+
+export interface UploadInboxImageRequestDto {
+  filename: string;
+  dataBase64: string;
+}
+
+export interface UploadInboxImageResponseDto {
+  item: PendingInboxImageDto;
+}

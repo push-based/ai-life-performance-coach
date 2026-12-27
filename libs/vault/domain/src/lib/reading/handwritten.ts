@@ -127,6 +127,38 @@ export function isRawReadableImagePath(relPath: string): boolean {
   return isInboxImagePath(relPath) || isHandwrittenImagePath(relPath);
 }
 
+export function validateInboxUploadFilename(
+  rawFilename: string,
+): string | null {
+  if (typeof rawFilename !== 'string') return null;
+  const name = rawFilename.trim();
+  if (
+    !name ||
+    name.startsWith('.') ||
+    name.includes('/') ||
+    name.includes('\\') ||
+    name.includes('..') ||
+    name.includes('\0')
+  ) {
+    return null;
+  }
+  if (!isSupportedHandwrittenImage(name)) return null;
+  const ext = posix.extname(name);
+  const stem = posix.basename(name, ext).trim();
+  if (!stem) return null;
+  return name;
+}
+
+export function inboxUploadCandidateName(
+  filename: string,
+  attempt: number,
+): string {
+  if (attempt <= 1) return filename;
+  const ext = posix.extname(filename);
+  const stem = posix.basename(filename, ext);
+  return `${stem}-${attempt}${ext}`;
+}
+
 export function handwrittenPageFilename(
   index: number,
   sourcePath: string,

@@ -7,12 +7,14 @@ import {
   handwrittenMimeType,
   handwrittenNotePathForDate,
   handwrittenPageFilename,
+  inboxUploadCandidateName,
   isHandwrittenNotePath,
   isInboxImagePath,
   isRawReadableImagePath,
   isSupportedHandwrittenImage,
   parseHandwrittenNote,
   renderHandwrittenNote,
+  validateInboxUploadFilename,
   type HandwrittenNoteSummary,
   type VaultNote,
   type VaultTree,
@@ -66,6 +68,17 @@ export interface RawView {
   archived: HandwrittenNoteSummary[];
   pending: InboxImageItem[];
 }
+
+export type SaveInboxImageResult =
+  | {
+      ok: true;
+      item: InboxImageItem;
+    }
+  | {
+      ok: false;
+      status: 400 | 413;
+      error: string;
+    };
 
 async function safeFileSize(
   store: NoteStore,
@@ -335,6 +348,90 @@ export async function readRawImage(
   } catch {
     return null;
   }
+}
+
+function isAlreadyExistsError(err: unknown): boolean {
+  return (
+    typeof err === 'object' &&
+    err !== null &&
+    'code' in err &&
+    (err as { code?: unknown }).code === 'EEXIST'
+  );
+}
+
+export async function saveInboxImage(
+  store: NoteStore,
+  rawFilename: string,
+  bytes: Uint8Array,
+  maxBytes = MAX_HANDWRITTEN_IMAGE_BYTES,
+): Promise<SaveInboxImageResult> {
+  const validName = validateInboxUploadFilename(rawFilename);
+  if (!validName) {
+    return {
+      ok: false,
+      status: 400,
+      error:
+        'filename must be a .png, .jpg, .jpeg, or .webp image name without path separators',
+    };
+  }
+  const mimeType = handwrittenMimeType(validName);
+  if (!mimeType) {
+    return {
+      ok: false,
+      status: 400,
+      error: `unsupported image format: ${validName}`,
+    };
+  }
+  if (bytes.byteLength === 0) {
+    return {
+      ok: false,
+      status: 400,
+      error: `${validName} is empty`,
+    };
+  }
+  if (bytes.byteLength > maxBytes) {
+    return {
+      ok: false,
+      status: 413,
+      error: `${validName} exceeds the ${maxBytes}-byte (10 MiB) image upload limit`,
+    };
+  }
+
+  await store.makeDir(PARA_FOLDERS.inbox);
+
+  for (let attempt = 1; attempt <= 9999; attempt++) {
+    const candidateName = inboxUploadCandidateName(validName, attempt);
+    const targetPath = posix.join(PARA_FOLDERS.inbox, candidateName);
+    if (!isInboxImagePath(targetPath)) {
+      return {
+        ok: false,
+        status: 400,
+        error: `invalid inbox target path for ${validName}`,
+      };
+    }
+    if (await store.exists(targetPath)) continue;
+    try {
+      await store.writeBytes(targetPath, bytes, { create: true });
+      return {
+        ok: true,
+        item: {
+          path: targetPath,
+          name: candidateName,
+          mimeType,
+          sizeBytes: bytes.byteLength,
+        },
+      };
+    } catch (err) {
+      if (isAlreadyExistsError(err)) continue;
+      throw err;
+    }
+  }
+
+  return {
+    ok: false,
+    status: 400,
+    error: `could not find an available filename in ${PARA_FOLDERS.inbox}/ for ${validName}`,
+  };
 }
 
 export { HANDWRITTEN_ROOT };

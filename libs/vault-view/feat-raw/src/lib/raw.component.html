@@ -1,4 +1,20 @@
-<div class="vault-raw-shell">
+<div
+  class="vault-raw-shell"
+  (dragenter)="onDragEnter($event)"
+  (dragover)="onDragOver($event)"
+  (dragleave)="onDragLeave($event)"
+  (drop)="onDrop($event)"
+>
+  <input
+    #fileInput
+    type="file"
+    class="sr-file-input"
+    accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"
+    multiple
+    aria-label="Upload handwritten note photos to 0.Inbox"
+    (change)="onFileInputChange($event)"
+  />
+
   <div class="vault-raw-bar">
     <vault-segmented-group
       ariaLabel="Filter raw notes"
@@ -39,8 +55,35 @@
           color="var(--inbox)"
         />
       }
+      <vault-button
+        [disabled]="store.uploading()"
+        title="Upload handwritten photos (.png, .jpg, .webp, up to 10 MiB) into 0.Inbox/"
+        (clicked)="onPickFiles()"
+      >
+        {{ store.uploading() ? 'Uploading…' : 'Upload photos' }}
+      </vault-button>
     </div>
   </div>
+
+  <vault-raw-upload-feedback
+    [uploading]="store.uploading()"
+    [progress]="store.uploadProgress()"
+    [success]="store.uploadSuccess()"
+    [errors]="store.uploadErrors()"
+    (dismissed)="store.dismissUploadFeedback()"
+  />
+
+  @if (dragActive()) {
+    <div class="drop-overlay" aria-live="polite">
+      <div class="drop-overlay-card">
+        <p class="drop-title">Drop handwritten photos to upload</p>
+        <p class="drop-hint">
+          Saves <code>.png</code>, <code>.jpg</code>, or
+          <code>.webp</code> files (up to 10 MiB) into <code>0.Inbox/</code>
+        </p>
+      </div>
+    </div>
+  }
 
   <div class="vault-raw-workspace" [class.inspecting]="hasSelection()">
     @if (store.loading()) {
@@ -64,8 +107,8 @@
             <h2>No handwritten notes yet</h2>
             <ol class="empty-steps">
               <li>
-                Drop <code>.png</code>, <code>.jpg</code>, or <code>.webp</code>
-                photos of your handwritten daily notes into
+                Drop or upload <code>.png</code>, <code>.jpg</code>, or
+                <code>.webp</code> photos (up to 10 MiB) into
                 <code>0.Inbox/</code>.
               </li>
               <li>
@@ -74,7 +117,20 @@
                 <code>3.Resources/0.Raw/Handwritten/</code>.
               </li>
             </ol>
-            <vault-button (clicked)="store.refresh()">Refresh</vault-button>
+            <div class="empty-dropzone">
+              <p class="empty-drop-hint">
+                Drag and drop photos anywhere here, or pick files from disk.
+              </p>
+              <div class="empty-actions">
+                <vault-button
+                  [disabled]="store.uploading()"
+                  (clicked)="onPickFiles()"
+                >
+                  {{ store.uploading() ? 'Uploading…' : 'Upload photos' }}
+                </vault-button>
+                <vault-button (clicked)="store.refresh()">Refresh</vault-button>
+              </div>
+            </div>
           </div>
         </vault-glass-card>
       </div>

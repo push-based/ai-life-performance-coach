@@ -72,6 +72,8 @@ export {
   isHandwrittenNotePath,
   isHandwrittenImagePath,
   isRawReadableImagePath,
+  validateInboxUploadFilename,
+  inboxUploadCandidateName,
   handwrittenPageFilename,
   renderHandwrittenNote,
   parseHandwrittenNote,

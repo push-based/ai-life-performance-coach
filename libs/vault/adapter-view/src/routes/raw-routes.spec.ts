@@ -1,7 +1,10 @@
 import type { Vault } from '@ai-coach/vault-application';
 import {
   handwrittenMimeType,
+  inboxUploadCandidateName,
   isRawReadableImagePath,
+  MAX_HANDWRITTEN_IMAGE_BYTES,
+  validateInboxUploadFilename,
 } from '@ai-coach/vault-domain';
 import { createVaultViewServer, listenOnLoopback } from '../view.js';
 
@@ -110,6 +113,180 @@ describe('raw view routes', () => {
         );
         expect(r.status).toBe(404);
       }
+    } finally {
+      server.close();
+    }
+  });
+
+  it('uploads inbox images via POST /api/raw-upload with token, whitelist, collision, traversal, and size guards', async () => {
+    const stored = new Map<string, Uint8Array>();
+
+    const vault = {
+      root: '/tmp/my-vault',
+      saveInboxImage: async (rawFilename: string, bytes: Uint8Array) => {
+        const valid = validateInboxUploadFilename(rawFilename);
+        if (!valid) {
+          return {
+            ok: false as const,
+            status: 400 as const,
+            error: 'invalid filename',
+          };
+        }
+        const mimeType = handwrittenMimeType(valid);
+        if (!mimeType) {
+          return {
+            ok: false as const,
+            status: 400 as const,
+            error: 'unsupported format',
+          };
+        }
+        if (bytes.byteLength === 0) {
+          return {
+            ok: false as const,
+            status: 400 as const,
+            error: 'empty file',
+          };
+        }
+        if (bytes.byteLength > MAX_HANDWRITTEN_IMAGE_BYTES) {
+          return {
+            ok: false as const,
+            status: 413 as const,
+            error: 'exceeds 10 MiB limit',
+          };
+        }
+        for (let attempt = 1; attempt <= 99; attempt++) {
+          const name = inboxUploadCandidateName(valid, attempt);
+          const path = `0.Inbox/${name}`;
+          if (stored.has(path)) continue;
+          stored.set(path, new Uint8Array(bytes));
+          return {
+            ok: true as const,
+            item: {
+              path,
+              name,
+              mimeType,
+              sizeBytes: bytes.byteLength,
+            },
+          };
+        }
+        return { ok: false as const, status: 400 as const, error: 'full' };
+      },
+    } as unknown as Vault;
+
+    const server = createVaultViewServer(vault, { token: 'secret-token' });
+    const baseUrl = await listenOnLoopback(server, 0);
+    try {
+      const payload = Buffer.from([137, 80, 78, 71]).toString('base64');
+
+      const noToken = await fetch(`${baseUrl}api/raw-upload`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ filename: 'note.png', dataBase64: payload }),
+      });
+      expect(noToken.status).toBe(403);
+
+      const badOrigin = await fetch(`${baseUrl}api/raw-upload`, {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'x-vault-token': 'secret-token',
+          origin: 'https://evil.example',
+        },
+        body: JSON.stringify({ filename: 'note.png', dataBase64: payload }),
+      });
+      expect(badOrigin.status).toBe(403);
+
+      const ok1 = await fetch(`${baseUrl}api/raw-upload`, {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'x-vault-token': 'secret-token',
+        },
+        body: JSON.stringify({
+          filename: 'note.png',
+          dataBase64: `data:image/png;base64,${payload}`,
+        }),
+      });
+      expect(ok1.status).toBe(201);
+      const body1 = (await ok1.json()) as {
+        item: {
+          path: string;
+          name: string;
+          mimeType: string;
+          sizeBytes: number;
+        };
+      };
+      expect(body1.item).toEqual({
+        path: '0.Inbox/note.png',
+        name: 'note.png',
+        mimeType: 'image/png',
+        sizeBytes: 4,
+      });
+
+      const ok2 = await fetch(`${baseUrl}api/raw-upload`, {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'x-vault-token': 'secret-token',
+        },
+        body: JSON.stringify({ filename: 'note.png', dataBase64: payload }),
+      });
+      expect(ok2.status).toBe(201);
+      const body2 = (await ok2.json()) as {
+        item: { path: string; name: string };
+      };
+      expect(body2.item.path).toBe('0.Inbox/note-2.png');
+
+      const traversal = await fetch(`${baseUrl}api/raw-upload`, {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'x-vault-token': 'secret-token',
+        },
+        body: JSON.stringify({
+          filename: '../escape.png',
+          dataBase64: payload,
+        }),
+      });
+      expect(traversal.status).toBe(400);
+
+      const badExt = await fetch(`${baseUrl}api/raw-upload`, {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'x-vault-token': 'secret-token',
+        },
+        body: JSON.stringify({ filename: 'doc.pdf', dataBase64: payload }),
+      });
+      expect(badExt.status).toBe(400);
+
+      const badBase64 = await fetch(`${baseUrl}api/raw-upload`, {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'x-vault-token': 'secret-token',
+        },
+        body: JSON.stringify({
+          filename: 'note.png',
+          dataBase64: '!!!not-b64',
+        }),
+      });
+      expect(badBase64.status).toBe(400);
+
+      const tooBig = await fetch(`${baseUrl}api/raw-upload`, {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'x-vault-token': 'secret-token',
+        },
+        body: JSON.stringify({
+          filename: 'huge.png',
+          dataBase64: Buffer.alloc(MAX_HANDWRITTEN_IMAGE_BYTES + 1).toString(
+            'base64',
+          ),
+        }),
+      });
+      expect(tooBig.status).toBe(413);
     } finally {
       server.close();
     }

@@ -1,5 +1,8 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import type { DrawnStructure } from '@ai-coach/vault-domain';
+import {
+  MAX_HANDWRITTEN_IMAGE_BYTES,
+  type DrawnStructure,
+} from '@ai-coach/vault-domain';
 import { MAX_SKETCH_BYTES, type Vault } from '@ai-coach/vault-application';
 import type { ObsidianUriLauncher } from './routes/obsidian-route.js';
 
@@ -13,6 +16,12 @@ export const HEADERS = {
 
 export const MAX_BODY = 64 * 1024;
 export const MAX_SKETCH_BODY = Math.ceil(MAX_SKETCH_BYTES * 1.4) + 4096;
+export const MAX_RAW_UPLOAD_BODY =
+  Math.ceil(MAX_HANDWRITTEN_IMAGE_BYTES * 1.4) + 8192;
+
+export type ReadJsonResult =
+  | { ok: true; body: Record<string, unknown> }
+  | { ok: false; reason: 'too_large' | 'invalid' };
 
 export interface PendingAttempt {
   book: string;
@@ -47,10 +56,10 @@ export function createResponders(res: ServerResponse) {
   return { send, json };
 }
 
-export function readJson(
+export function readJsonDetailed(
   req: IncomingMessage,
   max = MAX_BODY,
-): Promise<Record<string, unknown> | null> {
+): Promise<ReadJsonResult> {
   return new Promise((resolveBody) => {
     let size = 0;
     const chunks: Buffer[] = [];
@@ -59,16 +68,28 @@ export function readJson(
       if (size <= max) chunks.push(c);
     });
     req.on('end', () => {
-      if (size > max) return resolveBody(null);
+      if (size > max) return resolveBody({ ok: false, reason: 'too_large' });
       try {
         const v = JSON.parse(Buffer.concat(chunks).toString('utf-8'));
-        resolveBody(v && typeof v === 'object' && !Array.isArray(v) ? v : null);
+        if (v && typeof v === 'object' && !Array.isArray(v)) {
+          resolveBody({ ok: true, body: v as Record<string, unknown> });
+        } else {
+          resolveBody({ ok: false, reason: 'invalid' });
+        }
       } catch {
-        resolveBody(null);
+        resolveBody({ ok: false, reason: 'invalid' });
       }
     });
-    req.on('error', () => resolveBody(null));
+    req.on('error', () => resolveBody({ ok: false, reason: 'invalid' }));
   });
+}
+
+export async function readJson(
+  req: IncomingMessage,
+  max = MAX_BODY,
+): Promise<Record<string, unknown> | null> {
+  const result = await readJsonDetailed(req, max);
+  return result.ok ? result.body : null;
 }
 
 export function drawingOf(body: Record<string, unknown>): DrawnStructure {

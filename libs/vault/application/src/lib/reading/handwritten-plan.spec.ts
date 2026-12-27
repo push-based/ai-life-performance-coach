@@ -12,6 +12,7 @@ import {
   planArchiveHandwritten,
   readInboxImage,
   readRawImage,
+  saveInboxImage,
 } from './handwritten-plan.js';
 
 const simpleParser: FrontmatterParser = (content) => {
@@ -240,5 +241,71 @@ describe('handwritten application use cases', () => {
       from_notes: [hwPath],
     });
     expect(extended.errors).toEqual([]);
+  });
+
+  it('saves uploaded inbox images safely without overwriting existing files', async () => {
+    const store = createMemoryNoteStore({});
+    const first = await saveInboxImage(
+      store,
+      'daily.jpg',
+      new Uint8Array([255, 216, 255]),
+    );
+    expect(first.ok).toBe(true);
+    if (first.ok) {
+      expect(first.item).toEqual({
+        path: '0.Inbox/daily.jpg',
+        name: 'daily.jpg',
+        mimeType: 'image/jpeg',
+        sizeBytes: 3,
+      });
+    }
+
+    const second = await saveInboxImage(
+      store,
+      'daily.jpg',
+      new Uint8Array([255, 216, 255, 224]),
+    );
+    expect(second.ok).toBe(true);
+    if (second.ok) {
+      expect(second.item.path).toBe('0.Inbox/daily-2.jpg');
+      expect(second.item.name).toBe('daily-2.jpg');
+      expect(second.item.sizeBytes).toBe(4);
+    }
+
+    expect(await store.readBytes('0.Inbox/daily.jpg')).toEqual(
+      new Uint8Array([255, 216, 255]),
+    );
+    expect(await store.readBytes('0.Inbox/daily-2.jpg')).toEqual(
+      new Uint8Array([255, 216, 255, 224]),
+    );
+
+    const traversal = await saveInboxImage(
+      store,
+      '../escape.png',
+      new Uint8Array([1, 2, 3]),
+    );
+    expect(traversal.ok).toBe(false);
+    if (!traversal.ok) expect(traversal.status).toBe(400);
+
+    const unsupported = await saveInboxImage(
+      store,
+      'note.pdf',
+      new Uint8Array([1, 2, 3]),
+    );
+    expect(unsupported.ok).toBe(false);
+    if (!unsupported.ok) expect(unsupported.status).toBe(400);
+
+    const empty = await saveInboxImage(store, 'empty.png', new Uint8Array(0));
+    expect(empty.ok).toBe(false);
+    if (!empty.ok) expect(empty.status).toBe(400);
+
+    const oversized = await saveInboxImage(
+      store,
+      'huge.png',
+      new Uint8Array(11),
+      10,
+    );
+    expect(oversized.ok).toBe(false);
+    if (!oversized.ok) expect(oversized.status).toBe(413);
   });
 });

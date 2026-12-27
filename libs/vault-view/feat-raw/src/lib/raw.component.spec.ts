@@ -81,6 +81,8 @@ function createStubStore() {
     selectedPending.set(null);
   });
   const clearSearch = vi.fn(() => searchQuery.set(''));
+  const uploadFiles = vi.fn(async () => undefined);
+  const dismissUploadFeedback = vi.fn();
 
   return {
     loading,
@@ -93,12 +95,18 @@ function createStubStore() {
     selectedPending,
     monthGroups,
     filteredPending,
+    uploading: signal(false),
+    uploadProgress: signal(null),
+    uploadErrors: signal<readonly string[]>([]),
+    uploadSuccess: signal<string | null>(null),
     selectArchived,
     selectPending,
     clearSelection,
     clearSearch,
     stepPage,
     stepSelection,
+    uploadFiles,
+    dismissUploadFeedback,
     setSearchQuery: (q: string) => searchQuery.set(q),
     imageUrl: (path: string, retry = 0) =>
       retry > 0
@@ -203,6 +211,37 @@ describe('RawFeatureComponent', () => {
     expect(store.clearSelection).toHaveBeenCalledTimes(1);
     expect(cmp.zoomed()).toBe(false);
   });
+
+  it('activates drag overlay on file drag and delegates dropped files to RawStore.uploadFiles', () => {
+    const store = createStubStore();
+    const injector = Injector.create({
+      providers: [
+        { provide: RawStore, useValue: store },
+        { provide: ShellStore, useValue: { present: signal(false) } },
+        { provide: DOCUMENT, useValue: { activeElement: null } },
+      ],
+    });
+    const cmp = runInInjectionContext(
+      injector,
+      () => new RawFeatureComponent(),
+    );
+    const file = new File([new Uint8Array([1, 2, 3])], 'note.jpg', {
+      type: 'image/jpeg',
+    });
+
+    cmp.onDragEnter({
+      preventDefault: vi.fn(),
+      dataTransfer: { types: ['Files'] },
+    } as unknown as DragEvent);
+    expect(cmp.dragActive()).toBe(true);
+
+    cmp.onDrop({
+      preventDefault: vi.fn(),
+      dataTransfer: { files: [file] },
+    } as unknown as DragEvent);
+    expect(cmp.dragActive()).toBe(false);
+    expect(store.uploadFiles).toHaveBeenCalledWith([file]);
+  });
 });
 
 describe('RawNoteInspectorCompositeComponent', () => {
@@ -248,6 +287,7 @@ describe('RawNoteInspectorCompositeComponent', () => {
     expect(cmp.activeImageUrl()).toBe(
       '/raw-image?path=3.Resources/0.Raw/Handwritten/2026-12-26/p1.jpg',
     );
+    expect(cmp.formattedDateSubtitle()).toBe('Saturday, Dec 26, 2026');
     expect(cmp.imageError()).toBe(false);
 
     cmp.onImageError();
