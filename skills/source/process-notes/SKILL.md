@@ -1,26 +1,26 @@
 ---
 name: process-notes
-description: Process personal raw notes in your Obsidian life vault — categorize and file Markdown notes and handwritten daily note photos from 0.Inbox/ into projects, workstreams, areas, or resources, archive handwritten photos into 3.Resources/0.Raw/Handwritten/, and distill ideas into new or extended concept notes. Use when the user says "process my notes", "process my inbox", "categorize raw notes", "file these notes", "distill raw notes", "process my handwritten notes", or "turn my inbox notes into concepts".
+description: Process personal raw notes in your Obsidian life vault — categorize and file Markdown notes and handwritten daily note photos or scanned PDFs from 0.Inbox/ into projects, workstreams, areas, or resources, archive handwritten pages into 3.Resources/0.Raw/Handwritten/, and distill ideas into new or extended concept notes. Use when the user says "process my notes", "process my inbox", "categorize raw notes", "file these notes", "distill raw notes", "process my handwritten notes", or "turn my inbox notes into concepts".
 argument-hint: '[note-path | inbox | out_of_place]'
 ---
 
 # Process raw vault notes
 
-Turn raw personal notes — both Markdown notes and handwritten daily note photos (`.png`, `.jpg`/`.jpeg`, `.webp`) in `0.Inbox/`, `out_of_place`, or user-selected paths — into organized PARA notes under projects, workstreams, areas, or resources, archived handwritten daily notes under `3.Resources/0.Raw/Handwritten/YYYY-MM-DD/`, and/or durable concept notes under `3.Resources/`.
+Turn raw personal notes — Markdown notes, handwritten daily note photos (`.png`, `.jpg`/`.jpeg`, `.webp`, up to 10 MiB), and scanned handwritten PDFs (`.pdf`, up to 25 MiB) in `0.Inbox/`, `out_of_place`, or user-selected paths — into organized PARA notes under projects, workstreams, areas, or resources, archived handwritten daily notes under `3.Resources/0.Raw/Handwritten/YYYY-MM-DD/`, and/or durable concept notes under `3.Resources/`.
 
 ## Flow
 
-1. **Inspect raw Markdown notes and handwritten photos.**
+1. **Inspect raw Markdown notes, handwritten photos, and scanned PDFs.**
    - Call `list_notes` (for example `bucket: "inbox"` or `bucket: "out_of_place"`) and `read_note` on each candidate Markdown note.
-   - Call `list_inbox_images` to find unprocessed handwritten daily note photos in `0.Inbox/`. For each image, call `read_inbox_image` to inspect the handwriting directly via multimodal vision (never read vault image files directly off disk).
-   - Group multi-page handwritten photos belonging to the same daily note date (`YYYY-MM-DD`) in page order before proposing actions.
+   - Call `list_inbox_images` to find unprocessed handwritten daily note photos and scanned `.pdf` files (with `pageCount`) in `0.Inbox/`. For each image, call `read_inbox_image` to inspect the handwriting directly via multimodal vision. For a `.pdf`, call `read_inbox_image` with `page: 1`, `page: 2`, ... up to `pageCount` to inspect each rasterized page within the 10 MiB MCP image cap (never read vault files directly off disk).
+   - Group multi-page handwritten photos and/or scanned PDFs belonging to the same daily note date (`YYYY-MM-DD`) in page order before proposing actions.
 2. **Survey vault structure and existing concepts.**
    - Call `list_notes` for `bucket: "projects"`, `bucket: "areas"`, and `bucket: "resources"` to see existing projects (`1.Projects/<Project>`), workstreams (`1.Projects/<Project>/Workstreams/<Workstream>`), areas (`2.Areas/<Area>`), and resource folders (`3.Resources/<Topic>`).
    - Call `list_notes` with `concept: true` and `search` (and `read_note` on close matches) to find existing concept notes that should be extended rather than duplicated.
    - If a raw note references a book or article under `3.Resources/0.Raw/`, optionally call `find_passages` to locate verbatim grounding quotes.
 3. **Propose actions for each raw note.** Present a concise plan covering:
-   - **Handwritten daily note photos** (`archive_handwritten_note` + PARA/concept distillation):
-     - Archive the ordered page image(s) and full transcription into `3.Resources/0.Raw/Handwritten/YYYY-MM-DD/` (`note.md` + `p1.<ext>`, `p2.<ext>`, ...), passing the planned or existing `distilled` vault paths so `note.md` links to every distilled output.
+   - **Handwritten daily note photos and scanned PDFs** (`archive_handwritten_note` + PARA/concept distillation):
+     - Archive the ordered page image(s) and/or scanned PDF(s) and full transcription into `3.Resources/0.Raw/Handwritten/YYYY-MM-DD/` (`note.md` + `p1.<ext>`, `p2.<ext>`, ...; each scanned PDF page is rasterized into ordered `.png` files and the original `.pdf` is removed from `0.Inbox/`), passing the planned or existing `distilled` vault paths so `note.md` links to every distilled output.
      - Distill extracted project/workstream/area/resource notes with `capture` (targeting the appropriate PARA folder) and/or distill concept ideas with `create_concept` / `extend_concept` (setting `from_notes` to `3.Resources/0.Raw/Handwritten/YYYY-MM-DD/note.md`).
    - **Categorize & file Markdown notes** (`file_note`): recommend the best PARA destination:
      - **Project** (`1.Projects/<Project>`): belongs to a time-bound effort with an end and definition of done.

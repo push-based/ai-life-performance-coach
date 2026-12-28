@@ -6,12 +6,19 @@ import { HANDWRITTEN_NOTE, HANDWRITTEN_ROOT } from './raw-paths.js';
 
 export const HANDWRITTEN_TYPE = 'handwritten-note';
 export const MAX_HANDWRITTEN_IMAGE_BYTES = 10 * 1024 * 1024;
+export const MAX_HANDWRITTEN_PDF_BYTES = 25 * 1024 * 1024;
+export const HANDWRITTEN_PDF_MIME = 'application/pdf';
 
 export const HANDWRITTEN_IMAGE_MIME: Readonly<Record<string, string>> = {
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
   '.webp': 'image/webp',
+};
+
+export const HANDWRITTEN_INBOX_MIME: Readonly<Record<string, string>> = {
+  ...HANDWRITTEN_IMAGE_MIME,
+  '.pdf': HANDWRITTEN_PDF_MIME,
 };
 
 const DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -82,11 +89,41 @@ export function isSupportedHandwrittenImage(filePath: string): boolean {
   return handwrittenMimeType(filePath) !== null;
 }
 
+export function isHandwrittenPdf(filePath: string): boolean {
+  return posix.extname(filePath).toLowerCase() === '.pdf';
+}
+
+export function inboxMediaMimeType(filePath: string): string | null {
+  const ext = posix.extname(filePath).toLowerCase();
+  return HANDWRITTEN_INBOX_MIME[ext] ?? null;
+}
+
+export function isSupportedInboxMedia(filePath: string): boolean {
+  return inboxMediaMimeType(filePath) !== null;
+}
+
+export function maxHandwrittenUploadBytes(filePath: string): number {
+  return isHandwrittenPdf(filePath)
+    ? MAX_HANDWRITTEN_PDF_BYTES
+    : MAX_HANDWRITTEN_IMAGE_BYTES;
+}
+
 export function isInboxImagePath(relPath: string): boolean {
   if (!isSafeRelPath(relPath)) return false;
   const prefix = `${PARA_FOLDERS.inbox}/`;
   if (!relPath.startsWith(prefix)) return false;
   return isSupportedHandwrittenImage(relPath);
+}
+
+export function isInboxPdfPath(relPath: string): boolean {
+  if (!isSafeRelPath(relPath)) return false;
+  const prefix = `${PARA_FOLDERS.inbox}/`;
+  if (!relPath.startsWith(prefix)) return false;
+  return isHandwrittenPdf(relPath);
+}
+
+export function isInboxMediaPath(relPath: string): boolean {
+  return isInboxImagePath(relPath) || isInboxPdfPath(relPath);
 }
 
 export function handwrittenFolderForDate(date: string): string | null {
@@ -124,7 +161,7 @@ export function isHandwrittenImagePath(relPath: string): boolean {
 }
 
 export function isRawReadableImagePath(relPath: string): boolean {
-  return isInboxImagePath(relPath) || isHandwrittenImagePath(relPath);
+  return isInboxMediaPath(relPath) || isHandwrittenImagePath(relPath);
 }
 
 export function validateInboxUploadFilename(
@@ -142,7 +179,7 @@ export function validateInboxUploadFilename(
   ) {
     return null;
   }
-  if (!isSupportedHandwrittenImage(name)) return null;
+  if (!isSupportedInboxMedia(name)) return null;
   const ext = posix.extname(name);
   const stem = posix.basename(name, ext).trim();
   if (!stem) return null;
@@ -164,7 +201,7 @@ export function handwrittenPageFilename(
   sourcePath: string,
 ): string {
   const rawExt = posix.extname(sourcePath).toLowerCase();
-  const ext = rawExt === '.jpeg' ? '.jpg' : rawExt;
+  const ext = rawExt === '.jpeg' ? '.jpg' : rawExt === '.pdf' ? '.png' : rawExt;
   return `p${index + 1}${ext}`;
 }
 

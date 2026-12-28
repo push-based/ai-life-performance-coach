@@ -25,6 +25,7 @@ export interface PendingInboxImageDto {
   name: string;
   mimeType: string;
   sizeBytes: number | null;
+  pageCount?: number;
 }
 
 export interface RawViewDto {

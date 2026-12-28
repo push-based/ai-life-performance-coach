@@ -6,17 +6,24 @@ import {
   HANDWRITTEN_ROOT,
   HANDWRITTEN_TYPE,
   MAX_HANDWRITTEN_IMAGE_BYTES,
+  MAX_HANDWRITTEN_PDF_BYTES,
   handwrittenFolderForDate,
   handwrittenMimeType,
   handwrittenNotePathForDate,
   handwrittenPageFilename,
+  inboxMediaMimeType,
   inboxUploadCandidateName,
   isHandwrittenImagePath,
   isHandwrittenNotePath,
+  isHandwrittenPdf,
   isInboxImagePath,
+  isInboxMediaPath,
+  isInboxPdfPath,
   isRawReadableImagePath,
   isSupportedHandwrittenImage,
+  isSupportedInboxMedia,
   isValidCalendarDate,
+  maxHandwrittenUploadBytes,
   parseHandwrittenNote,
   renderHandwrittenNote,
   validateInboxUploadFilename,
@@ -78,6 +85,20 @@ describe('handwritten domain rules', () => {
     expect(handwrittenMimeType('0.Inbox/a.svg')).toBeNull();
     expect(isSupportedHandwrittenImage('0.Inbox/note.md')).toBe(false);
     expect(MAX_HANDWRITTEN_IMAGE_BYTES).toBe(10 * 1024 * 1024);
+    expect(MAX_HANDWRITTEN_PDF_BYTES).toBe(25 * 1024 * 1024);
+
+    expect(isHandwrittenPdf('0.Inbox/scan.PDF')).toBe(true);
+    expect(isHandwrittenPdf('0.Inbox/a.png')).toBe(false);
+    expect(inboxMediaMimeType('0.Inbox/scan.pdf')).toBe('application/pdf');
+    expect(inboxMediaMimeType('0.Inbox/a.png')).toBe('image/png');
+    expect(inboxMediaMimeType('0.Inbox/a.svg')).toBeNull();
+    expect(isSupportedInboxMedia('0.Inbox/scan.pdf')).toBe(true);
+    expect(maxHandwrittenUploadBytes('0.Inbox/scan.pdf')).toBe(
+      25 * 1024 * 1024,
+    );
+    expect(maxHandwrittenUploadBytes('0.Inbox/photo.jpg')).toBe(
+      10 * 1024 * 1024,
+    );
   });
 
   it('validates inbox and handwritten paths and rejects traversal', () => {
@@ -87,6 +108,13 @@ describe('handwritten domain rules', () => {
     expect(isInboxImagePath('0.Inbox/.hidden.jpg')).toBe(false);
     expect(isInboxImagePath('1.Projects/photo.jpg')).toBe(false);
     expect(isInboxImagePath('0.Inbox/note.md')).toBe(false);
+    expect(isInboxPdfPath('0.Inbox/scan.pdf')).toBe(true);
+    expect(isInboxPdfPath('0.Inbox/sub/scan.PDF')).toBe(true);
+    expect(isInboxPdfPath('0.Inbox/../scan.pdf')).toBe(false);
+    expect(isInboxPdfPath('3.Resources/0.Raw/Books/book.pdf')).toBe(false);
+    expect(isInboxMediaPath('0.Inbox/scan.pdf')).toBe(true);
+    expect(isInboxMediaPath('0.Inbox/photo.jpg')).toBe(true);
+    expect(isInboxMediaPath('3.Resources/0.Raw/Books/book.pdf')).toBe(false);
 
     expect(handwrittenFolderForDate('2026-12-26')).toBe(
       `${HANDWRITTEN_ROOT}/2026-12-26`,
@@ -116,10 +144,17 @@ describe('handwritten domain rules', () => {
     ).toBe(false);
 
     expect(isRawReadableImagePath('0.Inbox/a.webp')).toBe(true);
+    expect(isRawReadableImagePath('0.Inbox/scan.pdf')).toBe(true);
     expect(
       isRawReadableImagePath('3.Resources/0.Raw/Handwritten/2026-12-26/p2.png'),
     ).toBe(true);
+    expect(
+      isRawReadableImagePath('3.Resources/0.Raw/Handwritten/2026-12-26/p2.pdf'),
+    ).toBe(false);
     expect(isRawReadableImagePath('3.Resources/0.Raw/Books/a/cover.png')).toBe(
+      false,
+    );
+    expect(isRawReadableImagePath('3.Resources/0.Raw/Books/a/book.pdf')).toBe(
       false,
     );
     expect(isRawReadableImagePath('Coach/secret.png')).toBe(false);
@@ -129,24 +164,28 @@ describe('handwritten domain rules', () => {
     expect(validateInboxUploadFilename('IMG_1042.jpg')).toBe('IMG_1042.jpg');
     expect(validateInboxUploadFilename('scan.PNG')).toBe('scan.PNG');
     expect(validateInboxUploadFilename('page.webp')).toBe('page.webp');
+    expect(validateInboxUploadFilename('doc.pdf')).toBe('doc.pdf');
+    expect(validateInboxUploadFilename('SCAN.PDF')).toBe('SCAN.PDF');
     expect(validateInboxUploadFilename('../evil.jpg')).toBeNull();
     expect(validateInboxUploadFilename('sub/photo.jpg')).toBeNull();
     expect(validateInboxUploadFilename('sub\\photo.jpg')).toBeNull();
     expect(validateInboxUploadFilename('.hidden.png')).toBeNull();
     expect(validateInboxUploadFilename('.png')).toBeNull();
-    expect(validateInboxUploadFilename('doc.pdf')).toBeNull();
+    expect(validateInboxUploadFilename('.pdf')).toBeNull();
     expect(validateInboxUploadFilename('vector.svg')).toBeNull();
     expect(validateInboxUploadFilename('')).toBeNull();
 
     expect(inboxUploadCandidateName('photo.jpg', 1)).toBe('photo.jpg');
     expect(inboxUploadCandidateName('photo.jpg', 2)).toBe('photo-2.jpg');
     expect(inboxUploadCandidateName('my.note.png', 3)).toBe('my.note-3.png');
+    expect(inboxUploadCandidateName('scan.pdf', 2)).toBe('scan-2.pdf');
   });
 
   it('normalizes page filenames sequentially', () => {
     expect(handwrittenPageFilename(0, '0.Inbox/IMG_001.JPEG')).toBe('p1.jpg');
     expect(handwrittenPageFilename(1, '0.Inbox/IMG_002.PNG')).toBe('p2.png');
     expect(handwrittenPageFilename(2, '0.Inbox/IMG_003.webp')).toBe('p3.webp');
+    expect(handwrittenPageFilename(3, '0.Inbox/scan.pdf')).toBe('p4.png');
   });
 
   it('renders standard markdown image embeds that leave graph unresolved empty', () => {

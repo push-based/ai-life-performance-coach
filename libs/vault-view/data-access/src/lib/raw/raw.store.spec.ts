@@ -179,22 +179,42 @@ describe('RawStore', () => {
           mimeType: 'image/png',
           sizeBytes: 4,
         },
+        {
+          path: '0.Inbox/notes.pdf',
+          name: 'notes.pdf',
+          mimeType: 'application/pdf',
+          sizeBytes: 3,
+          pageCount: 3,
+        },
       ],
     };
     const getRaw = vi
       .fn()
       .mockReturnValueOnce(of(FIXTURE))
       .mockReturnValueOnce(of(updatedFixture));
-    const uploadInboxImage = vi.fn().mockReturnValue(
-      of({
-        item: {
-          path: '0.Inbox/page1.png',
-          name: 'page1.png',
-          mimeType: 'image/png',
-          sizeBytes: 4,
-        },
-      }),
-    );
+    const uploadInboxImage = vi
+      .fn()
+      .mockReturnValueOnce(
+        of({
+          item: {
+            path: '0.Inbox/page1.png',
+            name: 'page1.png',
+            mimeType: 'image/png',
+            sizeBytes: 4,
+          },
+        }),
+      )
+      .mockReturnValueOnce(
+        of({
+          item: {
+            path: '0.Inbox/notes.pdf',
+            name: 'notes.pdf',
+            mimeType: 'application/pdf',
+            sizeBytes: 3,
+            pageCount: 3,
+          },
+        }),
+      );
 
     TestBed.configureTestingModule({
       providers: [
@@ -205,8 +225,12 @@ describe('RawStore', () => {
           useValue: {
             getRaw,
             uploadInboxImage,
-            imageUrl: (path: string) =>
-              `/raw-image?path=${encodeURIComponent(path)}`,
+            imageUrl: (path: string, retry = 0, page?: number) => {
+              const params = [`path=${encodeURIComponent(path)}`];
+              if (page !== undefined && page > 0) params.push(`page=${page}`);
+              if (retry > 0) params.push(`retry=${retry}`);
+              return `/raw-image?${params.join('&')}`;
+            },
           },
         },
         {
@@ -226,22 +250,38 @@ describe('RawStore', () => {
         type: 'image/png',
       },
     );
-    const invalidExt = new File([new Uint8Array([1, 2, 3])], 'notes.pdf', {
+    const validPdf = new File([new Uint8Array([37, 80, 68])], 'notes.pdf', {
       type: 'application/pdf',
+    });
+    const invalidExt = new File([new Uint8Array([1, 2, 3])], 'vector.svg', {
+      type: 'image/svg+xml',
     });
     const emptyFile = new File([], 'empty.jpg', { type: 'image/jpeg' });
 
-    await store.uploadFiles([validFile, invalidExt, emptyFile]);
+    await store.uploadFiles([validFile, validPdf, invalidExt, emptyFile]);
 
-    expect(uploadInboxImage).toHaveBeenCalledTimes(1);
-    expect(uploadInboxImage).toHaveBeenCalledWith({
+    expect(uploadInboxImage).toHaveBeenCalledTimes(2);
+    expect(uploadInboxImage).toHaveBeenNthCalledWith(1, {
       filename: 'page1.png',
       dataBase64: 'iVBORw==',
     });
+    expect(uploadInboxImage).toHaveBeenNthCalledWith(2, {
+      filename: 'notes.pdf',
+      dataBase64: 'JVBE',
+    });
     expect(store.uploading()).toBe(false);
-    expect(store.uploadSuccess()).toBe('Uploaded 1 photo to 0.Inbox/.');
+    expect(store.uploadSuccess()).toBe('Uploaded 2 files to 0.Inbox/.');
     expect(store.uploadErrors()).toHaveLength(2);
     expect(store.pending().map((p) => p.name)).toContain('page1.png');
+    expect(store.pending().map((p) => p.name)).toContain('notes.pdf');
+
+    store.selectPending('0.Inbox/notes.pdf');
+    expect(store.activePageCount()).toBe(3);
+    store.stepPage(1);
+    expect(store.clampedPageIndex()).toBe(1);
+    expect(store.imageUrl('0.Inbox/notes.pdf', 0, 2)).toBe(
+      '/raw-image?path=0.Inbox%2Fnotes.pdf&page=2',
+    );
 
     store.dismissUploadFeedback();
     expect(store.uploadSuccess()).toBeNull();

@@ -78,8 +78,10 @@ import type {
   InboxImageItem,
   InboxImageReadResult,
   RawView,
+  ReadInboxImageOptions,
   SaveInboxImageResult,
 } from '../reading/handwritten-plan.js';
+import type { PdfPageRenderer } from '../reading/pdf-page-renderer.js';
 import type {
   MarkedPassage,
   MarkedPassagesResult,
@@ -95,6 +97,7 @@ export interface VaultDeps {
   store: NoteStore;
   frontmatter: FrontmatterParser;
   readPdf: PdfReader;
+  renderPdfPages?: PdfPageRenderer;
   rank: SearchRanker;
   digest: Digest;
   randomHex: (bytes: number) => string;
@@ -209,7 +212,7 @@ export interface Vault {
   listInboxImages(): Promise<InboxImageItem[]>;
   readInboxImage(
     path: string,
-    maxBytes?: number,
+    maxBytesOrOpts?: number | ReadInboxImageOptions,
   ): Promise<InboxImageReadResult>;
   archiveHandwrittenNote(
     input: ArchiveHandwrittenInput,
@@ -218,6 +221,7 @@ export interface Vault {
   rawView(): Promise<RawView>;
   readRawImage(
     path: string,
+    page?: number,
   ): Promise<{ bytes: Uint8Array; contentType: string } | null>;
   saveInboxImage(
     filename: string,

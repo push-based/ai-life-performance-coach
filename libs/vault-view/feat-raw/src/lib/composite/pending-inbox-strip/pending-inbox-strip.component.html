@@ -16,7 +16,10 @@
         class="pending-card"
         [class.selected]="selectedPath() === item.path"
         [attr.aria-pressed]="selectedPath() === item.path"
-        [attr.aria-label]="'Pending inbox photo ' + item.name"
+        [attr.aria-label]="
+          (isPdf(item) ? 'Pending inbox PDF ' : 'Pending inbox photo ') +
+          item.name
+        "
         (click)="selected.emit(item.path)"
       >
         <div class="thumb-frame">
@@ -26,18 +29,21 @@
               role="img"
               [attr.aria-label]="item.name"
             >
-              <span>Unavailable</span>
+              <span>{{ isPdf(item) ? 'PDF' : 'Unavailable' }}</span>
             </div>
           } @else {
             <img
               [src]="imageSrc()(item.path)"
-              [alt]="'Pending inbox photo ' + item.name"
+              [alt]="
+                (isPdf(item) ? 'Pending inbox PDF ' : 'Pending inbox photo ') +
+                item.name
+              "
               loading="lazy"
               decoding="async"
               (error)="onImageError(item.path)"
             />
           }
-          <span class="pending-badge">Pending</span>
+          <span class="pending-badge">{{ badgeLabel(item) }}</span>
         </div>
         <div class="card-meta">
           <span class="file-name">{{ item.name }}</span>

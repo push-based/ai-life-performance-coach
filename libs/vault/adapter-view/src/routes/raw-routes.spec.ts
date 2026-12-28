@@ -1,9 +1,12 @@
 import type { Vault } from '@ai-coach/vault-application';
 import {
   handwrittenMimeType,
+  inboxMediaMimeType,
   inboxUploadCandidateName,
+  isInboxPdfPath,
   isRawReadableImagePath,
   MAX_HANDWRITTEN_IMAGE_BYTES,
+  maxHandwrittenUploadBytes,
   validateInboxUploadFilename,
 } from '@ai-coach/vault-domain';
 import { createVaultViewServer, listenOnLoopback } from '../view.js';
@@ -58,8 +61,15 @@ describe('raw view routes', () => {
           },
         ],
       }),
-      readRawImage: async (rel: string) => {
+      readRawImage: async (rel: string, page = 1) => {
         if (!isRawReadableImagePath(rel)) return null;
+        if (isInboxPdfPath(rel)) {
+          if (rel !== '0.Inbox/scan.pdf' || page < 1 || page > 2) return null;
+          return {
+            bytes: new Uint8Array([137, 80, 78, 71, page]),
+            contentType: 'image/png',
+          };
+        }
         const contentType = handwrittenMimeType(rel);
         const bytes = files.get(rel);
         if (!contentType || !bytes) return null;
@@ -98,6 +108,20 @@ describe('raw view routes', () => {
       expect(okPending.status).toBe(200);
       expect(okPending.headers.get('content-type')).toBe('image/jpeg');
 
+      const okPdfPage2 = await fetch(
+        `${baseUrl}raw-image?path=${encodeURIComponent('0.Inbox/scan.pdf')}&page=2`,
+      );
+      expect(okPdfPage2.status).toBe(200);
+      expect(okPdfPage2.headers.get('content-type')).toBe('image/png');
+      expect(new Uint8Array(await okPdfPage2.arrayBuffer())).toEqual(
+        new Uint8Array([137, 80, 78, 71, 2]),
+      );
+
+      const badPdfPage = await fetch(
+        `${baseUrl}raw-image?path=${encodeURIComponent('0.Inbox/scan.pdf')}&page=0`,
+      );
+      expect(badPdfPage.status).toBe(400);
+
       const blockedPaths = [
         '../etc/passwd',
         '0.Inbox/../Coach/privacy.md',
@@ -132,7 +156,7 @@ describe('raw view routes', () => {
             error: 'invalid filename',
           };
         }
-        const mimeType = handwrittenMimeType(valid);
+        const mimeType = inboxMediaMimeType(valid);
         if (!mimeType) {
           return {
             ok: false as const,
@@ -147,11 +171,12 @@ describe('raw view routes', () => {
             error: 'empty file',
           };
         }
-        if (bytes.byteLength > MAX_HANDWRITTEN_IMAGE_BYTES) {
+        const limit = maxHandwrittenUploadBytes(valid);
+        if (bytes.byteLength > limit) {
           return {
             ok: false as const,
             status: 413 as const,
-            error: 'exceeds 10 MiB limit',
+            error: 'exceeds upload limit',
           };
         }
         for (let attempt = 1; attempt <= 99; attempt++) {
@@ -250,13 +275,31 @@ describe('raw view routes', () => {
       });
       expect(traversal.status).toBe(400);
 
+      const pdfOk = await fetch(`${baseUrl}api/raw-upload`, {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'x-vault-token': 'secret-token',
+        },
+        body: JSON.stringify({
+          filename: 'scan.pdf',
+          dataBase64: `data:application/pdf;base64,${payload}`,
+        }),
+      });
+      expect(pdfOk.status).toBe(201);
+      const pdfBody = (await pdfOk.json()) as {
+        item: { path: string; mimeType: string };
+      };
+      expect(pdfBody.item.path).toBe('0.Inbox/scan.pdf');
+      expect(pdfBody.item.mimeType).toBe('application/pdf');
+
       const badExt = await fetch(`${baseUrl}api/raw-upload`, {
         method: 'POST',
         headers: {
           'content-type': 'application/json',
           'x-vault-token': 'secret-token',
         },
-        body: JSON.stringify({ filename: 'doc.pdf', dataBase64: payload }),
+        body: JSON.stringify({ filename: 'vector.svg', dataBase64: payload }),
       });
       expect(badExt.status).toBe(400);
 

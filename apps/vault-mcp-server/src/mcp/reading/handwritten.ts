@@ -14,7 +14,7 @@ export function listInboxImagesTool(vault: Vault): ToolDef {
   return defineTool({
     name: 'list_inbox_images',
     description:
-      'List unprocessed handwritten note image files (.png, .jpg, .jpeg, .webp) in 0.Inbox/ with their vault-relative path, filename, MIME type, and size in bytes.',
+      'List unprocessed handwritten note files (.png, .jpg, .jpeg, .webp, .pdf) in 0.Inbox/ with their vault-relative path, filename, MIME type, size in bytes, and pageCount for PDFs.',
     annotations: READ_ONLY,
     schema: {},
     handler: async () => json(await vault.listInboxImages()),
@@ -25,18 +25,28 @@ export function readInboxImageTool(vault: Vault): ToolDef {
   return defineTool({
     name: 'read_inbox_image',
     description:
-      'Read one unprocessed handwritten note image (.png, .jpg, .jpeg, .webp) from 0.Inbox/ and return its metadata and multimodal image content so an agent can transcribe the handwriting without touching the filesystem directly. Enforces a 10 MiB per-image cap.',
+      'Read one unprocessed handwritten note image (.png, .jpg, .jpeg, .webp, up to 10 MiB) or one rasterized page of a scanned handwritten PDF (.pdf, up to 25 MiB) from 0.Inbox/ and return its metadata and multimodal image content so an agent can transcribe the handwriting without touching the filesystem directly. Enforces a 10 MiB per-image MCP cap.',
     annotations: READ_ONLY,
     schema: {
       path: z
         .string()
         .min(1)
         .describe(
-          'Vault-relative path inside 0.Inbox/, e.g. 0.Inbox/page1.jpg',
+          'Vault-relative path inside 0.Inbox/, e.g. 0.Inbox/page1.jpg or 0.Inbox/scan.pdf',
+        ),
+      page: z
+        .number()
+        .int()
+        .min(1)
+        .optional()
+        .describe(
+          '1-based page number to rasterize when reading a .pdf file (defaults to 1)',
         ),
     },
     handler: async (args) => {
-      const result = await vault.readInboxImage(args.path);
+      const result = await vault.readInboxImage(args.path, {
+        page: args.page,
+      });
       if (!result.ok) return fail(result.error);
       return {
         content: [
@@ -46,6 +56,13 @@ export function readInboxImageTool(vault: Vault): ToolDef {
               {
                 path: result.path,
                 mimeType: result.mimeType,
+                ...(result.sourceMimeType
+                  ? { sourceMimeType: result.sourceMimeType }
+                  : {}),
+                ...(result.page !== undefined ? { page: result.page } : {}),
+                ...(result.pageCount !== undefined
+                  ? { pageCount: result.pageCount }
+                  : {}),
                 sizeBytes: result.sizeBytes,
               },
               null,
@@ -67,7 +84,7 @@ export function archiveHandwrittenNoteTool(vault: Vault): ToolDef {
   return defineTool({
     name: 'archive_handwritten_note',
     description:
-      'Archive one or more handwritten daily note photos from 0.Inbox/ into 3.Resources/0.Raw/Handwritten/YYYY-MM-DD/ in page order (p1.<ext>, p2.<ext>, ...) alongside a companion note.md containing date frontmatter, transcription, page embeds, and links to distilled notes. Previews by default; pass execute: true to move the images and write note.md.',
+      'Archive one or more handwritten daily note photos or scanned PDFs from 0.Inbox/ into 3.Resources/0.Raw/Handwritten/YYYY-MM-DD/ in page order (p1.<ext>, p2.<ext>, ...; PDF pages rasterize into ordered .png files) alongside a companion note.md containing date frontmatter, transcription, page embeds, and links to distilled notes. Previews by default; pass execute: true to move images, rasterize/remove PDFs, and write note.md.',
     annotations: WRITES,
     schema: {
       date: DAY.describe('Calendar date of the daily note (YYYY-MM-DD)'),
@@ -75,7 +92,7 @@ export function archiveHandwrittenNoteTool(vault: Vault): ToolDef {
         .array(z.string().min(1))
         .min(1)
         .describe(
-          'Ordered list of 0.Inbox/ image paths belonging to this daily note',
+          'Ordered list of 0.Inbox/ image or PDF paths belonging to this daily note',
         ),
       transcription: z
         .string()
