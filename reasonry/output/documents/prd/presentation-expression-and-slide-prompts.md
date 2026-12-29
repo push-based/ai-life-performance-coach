@@ -1,6 +1,7 @@
 # PRD: Presentation Expression Workflow, Slide Prompts & Presentation Hubs
 
 - **Target Issue**: `#181`
+- **Blocked By**: `#182` (`type: expression` & lineage view)
 - **Status**: `shaped`
 - **Tier**: Tier 2 (Full Brownfield PRD)
 - **Affected Packages**: `libs/vault/domain`, `libs/vault/application`, `apps/vault-mcp-server`, `libs/vault/adapter-view`, `apps/vault-view-server`, `apps/vault-view`, `libs/vault-view/*`, `skills/writing/`, `apps/cli`
@@ -39,7 +40,7 @@ However, there is no Expression workflow for turning mastered concepts into conf
 
 ## 3. User Flow & Business Logic Delta
 
-**Business logic delta**: A presentation is a first-class Expression container (an index note with `type: presentation` plus one Markdown file per ordered slide anywhere in PARA) whose slides are domain-gated so no slide can transition to `prompted` or persist a generated slide prompt without a non-empty user-authored `## Personal Note`, and which renders in `vault-view` as an expandable hub with progress ring and folded slides matching Books and Video Courses.
+**Business logic delta**: Building on `type: expression` from `#182`, a presentation is a first-class Expression container (an index note with `type: expression` and `expression_kind: presentation` in Public Speaking / Projects — defaulting to `2.Areas/Public Speaking/` or `1.Projects/` — plus one Markdown file per ordered slide anywhere in PARA) whose slides are domain-gated so no slide can transition to `prompted` or persist a generated slide prompt without a non-empty user-authored `## Personal Note`, and which renders in `vault-view` as an expandable hub with progress ring and folded slides matching Books and Video Courses.
 
 **Step-by-step delta user flow**:
 1. The user creates a presentation folder (defaulting to `1.Projects/` or `2.Areas/Speaking/`, or anywhere in PARA) containing a presentation index note (`type: presentation`) and ordered slide notes (1 Markdown file per slide), linking relevant concept notes (`[[...]]`) and writing a `## Personal Note` on each slide.
@@ -52,7 +53,7 @@ However, there is no Expression workflow for turning mastered concepts into conf
 
 ## 4. Functional Requirements (`FR-NNN`)
 
-- **FR-001** (`Change: new`): **Presentation & slide vault model** — Recognize presentations anywhere in PARA via frontmatter (`type: presentation` on the index note + 1 Markdown file per ordered slide with phase, order, status `idea | prompted | ready`, linked concept `[[...]]` references, `## Personal Note`, and optional `## Speaker Notes` / `## Slide Prompt`), keeping the stored Markdown schema repo-agnostic.
+- **FR-001** (`Change: new`): **Presentation & slide vault model** — Recognize presentations anywhere in PARA (defaulting to `2.Areas/Public Speaking/` or `1.Projects/`) as `type: expression` with `expression_kind: presentation` (building on `#182`) on the index note + 1 Markdown file per ordered slide with phase, order, status `idea | prompted | ready`, linked concept `[[...]]` references, `## Personal Note`, and optional `## Speaker Notes` / `## Slide Prompt`, keeping the stored Markdown schema repo-agnostic.
   - _Socratic challenge outcome_: **Keep as-is** — 1 Markdown file per slide mirrors Book chapters and Video Course lessons (`DEC-AIC-0089`) and maps directly to folded child nodes in `vault-view`.
 - **FR-002** (`Change: new`): **Domain-enforced personal note gate** — Enforce in vault domain on **all** vault writes targeting slide notes (both dedicated presentation MCP tools and generic `edit_note` / `set_frontmatter`) that a slide cannot transition to `prompted` or persist a `## Slide Prompt` while `## Personal Note` is empty or whitespace-only.
   - _Socratic challenge outcome_: **Keep & harden** — running the domain gate across both dedicated and generic write paths prevents bypassing the "never outsource synthesis" invariant.
