@@ -92,6 +92,12 @@
   );
 }
 
+.mark.pill {
+  width: 14px;
+  height: 9px;
+  border-radius: 999px;
+}
+
 .toggle-wrap {
   margin-top: 8px;
 }

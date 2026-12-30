@@ -11,6 +11,8 @@ tools:
   - Write
   - Edit
   - mcp__life-vault__list_notes
+  - mcp__life-vault__list_expressions
+  - mcp__life-vault__create_expression
   - mcp__life-vault__read_note
   - mcp__life-vault__search
   - mcp__life-vault__capture

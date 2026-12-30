@@ -90,14 +90,26 @@ Before showing the final preview, check the draft carefully:
    - **Repository post**: write the post (and any approved `series.json` / `authors.yml` update) using local file tools.
    - **Private vault WIP draft**: preview with `capture` (or `edit_note` / `set_frontmatter` with `versions` for an existing draft) using `execute: false`, confirm, then run `execute: true`.
 5. After writing to `docs/blog/`, verify with `npx nx build docs` (or ask the user to run it if shell execution is not available) so broken links, anchors, or unknown series IDs are caught immediately.
+6. **Record a companion `type: expression` vault note**: Offer to record the post in the vault via `create_expression` so its `Raw → Concept → Expression` lineage appears in `vault-view`:
+   - Pass `expression_kind: "blog"`, `status: "draft"` or `"published"`, `repo_path` (`docs/blog/YYYY-MM-DD-<slug>.md`), optional `url` and `published_on` (`YYYY-MM-DD`), and the vault-relative paths of source concepts (`from_concepts`) and raw notes (`from_notes`) gathered in Step 3.
+   - Always preview first with `execute: false`, show the target path and resolved links to the user, and call `execute: true` only after explicit confirmation.
+   - Use `list_expressions` (filterable by `expression_kind`, `status`, or `source`) whenever the user wants to inspect past blog, LinkedIn, X, or article outputs or check which expressions already used a given concept or raw note.
 
-## 8. Optional persona evolution
+## 8. Lightweight LinkedIn and X expression capture
+
+When the user asks to draft or log a LinkedIn post (`expression_kind: "linkedin"`) or X post (`expression_kind: "x"`):
+
+1. Load the active writing persona (Step 1) and pull source Concepts or Raw notes with `list_notes`, `search`, and `read_note` (Step 3).
+2. Draft the post in the user's voice and check for private vault leaks (Step 6).
+3. Offer to record the piece in the vault with `create_expression` (`expression_kind: "linkedin"` or `"x"`, `status: "draft"` or `"published"`, optional `url` / `published_on`, and `from_concepts` / `from_notes`), always previewing with `execute: false` before confirming with `execute: true`.
+
+## 9. Optional persona evolution
 
 If the user edits the draft afterward, offer to run `writing-persona` on the AI draft vs. their final edited text to extract reusable style rules into `2.Areas/Writing/Personas/`.
 
 ## Rules
 
-- **Vault tools only for the vault**: Reach the Obsidian vault exclusively through `life-vault` MCP tools (`list_notes`, `read_note`, `search`, `capture`, `edit_note`, `set_frontmatter`) — never read or edit vault files directly on disk.
+- **Vault tools only for the vault**: Reach the Obsidian vault exclusively through `life-vault` MCP tools (`list_notes`, `list_expressions`, `create_expression`, `read_note`, `search`, `capture`, `edit_note`, `set_frontmatter`) — never read or edit vault files directly on disk.
 - **No automatic sync**: Never copy or commit private vault notes or personal personas into the repository without explicit review and confirmation.
 - **Always preview before writing**: Never write to `docs/blog/` or the vault until the user has seen the preview and confirmed.
-- **Stay within Docusaurus blog scope**: For creating or evolving writing personas, use `writing-persona`. For raw-note filing or book distillation, direct the user to the `source` agent.
+- **Stay within writing scope**: For creating or evolving writing personas, use `writing-persona`. For raw-note filing or book distillation, direct the user to the `source` agent.

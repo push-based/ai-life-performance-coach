@@ -9,6 +9,39 @@
     />
   </div>
 
+  @if (showChannelStrip()) {
+    <div
+      class="toolbar-group channel-group glass"
+      role="group"
+      aria-label="Filter expressions by channel"
+    >
+      <span class="toolbar-label">Channel</span>
+      <div class="channel-chips">
+        @if (hasHiddenExpressionKind()) {
+          <button
+            type="button"
+            class="channel-chip reset"
+            (click)="clearExpressionKinds.emit()"
+          >
+            All
+          </button>
+        }
+        @for (item of expressionKinds(); track item.key) {
+          <button
+            type="button"
+            class="channel-chip"
+            [class.off]="hiddenExpressionKinds().has(item.key)"
+            [attr.aria-pressed]="!hiddenExpressionKinds().has(item.key)"
+            (click)="toggleExpressionKind.emit(item.key)"
+          >
+            <span>{{ item.label }}</span>
+            <span class="channel-count">({{ item.count }})</span>
+          </button>
+        }
+      </div>
+    </div>
+  }
+
   <div class="toolbar-group layout-group glass">
     <span class="toolbar-label">Book concepts</span>
     <vault-segmented-group
@@ -60,9 +93,9 @@
   </button>
 </div>
 
-<div class="hint glass hide-present">
-  <span>{{ statusText() }}</span>
-  <span><kbd>/</kbd> search</span>
-  <span><kbd>F</kbd> fit</span>
-  <span><kbd>+</kbd><kbd>-</kbd> zoom</span>
+<div class="hint glass hide-present" [class.filters-open]="filtersOpen()">
+  <span class="hint-status">{{ statusText() }}</span>
+  <span class="hint-shortcut"><kbd>/</kbd> search</span>
+  <span class="hint-shortcut"><kbd>F</kbd> fit</span>
+  <span class="hint-shortcut"><kbd>+</kbd><kbd>-</kbd> zoom</span>
 </div>

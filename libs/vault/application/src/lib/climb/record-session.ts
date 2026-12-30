@@ -94,6 +94,12 @@ export function planSession(
       );
       return;
     }
+    if (note.expression) {
+      errors.push(
+        `${at}: ${note.path} is an expression note; expression notes are outputs and are not sparred`,
+      );
+      return;
+    }
     const onWhole =
       kind === 'generate' &&
       (note.rawRole === 'chapter' || structureOf(note) !== null);

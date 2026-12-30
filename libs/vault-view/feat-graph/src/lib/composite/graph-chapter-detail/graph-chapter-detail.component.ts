@@ -19,6 +19,7 @@ import {
 } from '@askesis/vault-view-ui';
 import {
   chapterFillOf,
+  entityKindLabelOf,
   fillOfNode,
   GRAPH_CHAPTER_STATE_LABEL,
   GRAPH_MARK_FILL,
@@ -51,6 +52,7 @@ export class GraphChapterDetailCompositeComponent {
   public readonly vaultName = input.required<string>();
   public readonly chapterSummary = input<string | null>(null);
   public readonly concepts = input<readonly GraphNodeDto[]>([]);
+  public readonly expressions = input<readonly GraphNodeDto[]>([]);
   public readonly bookConceptCount = input<number>(0);
   public readonly saveSummaryFn =
     input.required<(text: string) => Promise<boolean>>();
@@ -90,6 +92,21 @@ export class GraphChapterDetailCompositeComponent {
       shape: 'diamond',
       badgeLabel: labelOf(GRAPH_MASTERY, c.mastery),
       badgeColor: GRAPH_MASTERY_RING[c.mastery] ?? 'var(--muted)',
+    })),
+  );
+
+  public readonly expressionItems = computed<readonly EntityListItem[]>(() =>
+    this.expressions().map((expr) => ({
+      id: expr.id,
+      title: expr.title,
+      subtitle: `${entityKindLabelOf(expr)}${expr.publishedOn ? ' · ' + expr.publishedOn : ''}`,
+      color: 'var(--expression)',
+      shape: 'pill',
+      badgeLabel: expr.expressionStatus === 'published' ? 'Published' : 'Draft',
+      badgeColor:
+        expr.expressionStatus === 'published'
+          ? 'var(--complete)'
+          : 'var(--ws-draft)',
     })),
   );
 

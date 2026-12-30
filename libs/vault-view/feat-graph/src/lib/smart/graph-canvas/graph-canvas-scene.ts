@@ -12,8 +12,16 @@ import {
   GRAPH_MASTERY_RING,
   planGlyphOf,
   planRadiusOf,
+  pluralize,
+  type GraphExpressionKindKey,
+  type GraphLensKey,
   type GraphPositionedPoint,
 } from '@askesis/vault-view-util';
+
+export interface ActiveLineage {
+  nodeIds: ReadonlySet<string>;
+  edgeKeys: ReadonlySet<string>;
+}
 
 export interface RenderedEdge {
   key: string;
@@ -23,6 +31,8 @@ export interface RenderedEdge {
   spoke: boolean;
   read: boolean;
   reading: boolean;
+  lineage: boolean;
+  lineageDim: boolean;
   dim: boolean;
   stroke: string | null;
 }
@@ -35,6 +45,12 @@ export interface RenderedNode {
   isBook: boolean;
   isCourse: boolean;
   isProject: boolean;
+  isExpression: boolean;
+  expressionKind: GraphExpressionKindKey | null;
+  expressionDraft: boolean;
+  expressionGlyphInk: string;
+  lineagePartner: boolean;
+  lineageDim: boolean;
   projectExpanded: boolean;
   projectFoldedCount: number;
   isArea: boolean;
@@ -63,6 +79,7 @@ export interface RenderedNode {
   labelAnchor: 'start' | 'middle' | 'end';
   labelQuiet: boolean;
   labelFontSize: string;
+  ariaLabel: string;
   titleTooltip: string;
 }
 
@@ -106,6 +123,7 @@ export interface EdgeBuildInput {
   positions: ReadonlyMap<string, GraphPositionedPoint>;
   readChapters: ReadonlySet<string>;
   query: string;
+  activeLineage?: ActiveLineage | null;
   isReadingEdge: (a: GraphNodeDto, b: GraphNodeDto) => boolean;
   matchesQuery: (n: GraphNodeDto) => boolean;
 }
@@ -119,6 +137,8 @@ export interface NodeBuildInput {
   hasSelectedPage: boolean;
   query: string;
   zoom: number;
+  activeLens?: GraphLensKey;
+  activeLineage?: ActiveLineage | null;
   expanded: ReadonlySet<string>;
   expandedCourses?: ReadonlySet<string>;
   expandedProjects?: ReadonlySet<string>;
@@ -145,6 +165,144 @@ export interface PageRingBuildInput {
   positions: ReadonlyMap<string, GraphPositionedPoint>;
   selectedPage: { chapterId: string; page: number } | null;
   zoom: number;
+}
+
+function undirectedEdgeKey(a: string, b: string): string {
+  return a < b ? `${a}\0${b}` : `${b}\0${a}`;
+}
+
+function lineageRank(n: GraphNodeDto): number {
+  if (n.raw) return 0;
+  if (n.concept) return 1;
+  if (n.expression) return 2;
+  return 1;
+}
+
+function trimmedLineagePath(
+  from: GraphPositionedPoint,
+  to: GraphPositionedPoint,
+  targetNode: GraphNodeDto,
+): string {
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  const dist = Math.hypot(dx, dy);
+  if (dist < 1) return `M${from.x},${from.y}L${to.x},${to.y}`;
+  const ux = dx / dist;
+  const uy = dy / dist;
+  const clearance = targetNode.expression
+    ? 1 / Math.hypot(ux / 14, uy / 10) + 3
+    : targetNode.concept
+      ? 12
+      : targetNode.rawRole === 'index' || targetNode.rawRole === 'course-index'
+        ? 18
+        : 11;
+  if (dist <= clearance + 4) {
+    return `M${from.x},${from.y}L${to.x},${to.y}`;
+  }
+  const ex = to.x - ux * clearance;
+  const ey = to.y - uy * clearance;
+  return `M${from.x},${from.y}L${ex.toFixed(2)},${ey.toFixed(2)}`;
+}
+
+export function computeActiveLineage(
+  focalId: string | null,
+  byId: ReadonlyMap<string, GraphNodeDto>,
+  expandedBooks: ReadonlySet<string>,
+  expandedCourses: ReadonlySet<string>,
+  adj?: ReadonlyMap<string, ReadonlySet<string>>,
+): ActiveLineage | null {
+  if (!focalId) return null;
+  const focal = byId.get(focalId);
+  if (!focal) return null;
+
+  const anchorId = (id: string): string => {
+    const node = byId.get(id);
+    if (!node) return id;
+    if (node.book && !expandedBooks.has(node.book)) return node.book;
+    if (node.course && !expandedCourses.has(node.course)) return node.course;
+    return id;
+  };
+
+  const conceptLinkedToRaw = (cId: string, rawId: string): boolean => {
+    const rawNode = byId.get(rawId);
+    const anchored = anchorId(rawId);
+    const anchoredNode = byId.get(anchored);
+    return (
+      Boolean(rawNode?.conceptsFrom?.includes(cId)) ||
+      Boolean(anchoredNode?.conceptsFrom?.includes(cId)) ||
+      Boolean(adj?.get(cId)?.has(rawId)) ||
+      Boolean(adj?.get(cId)?.has(anchored))
+    );
+  };
+
+  if (focal.expression) {
+    const nodeIds = new Set<string>([focal.id]);
+    const edgeKeys = new Set<string>();
+    const concepts = focal.sourceConcepts ?? [];
+    for (const cId of concepts) {
+      nodeIds.add(cId);
+      edgeKeys.add(undirectedEdgeKey(cId, focal.id));
+    }
+    const directRaw = new Set(focal.directSourceRawNotes ?? []);
+    const hasDirectList = Array.isArray(focal.directSourceRawNotes);
+    for (const rId of focal.sourceRawNotes ?? []) {
+      const rAnchored = anchorId(rId);
+      nodeIds.add(rAnchored);
+      let linkedViaConcept = false;
+      for (const cId of concepts) {
+        if (conceptLinkedToRaw(cId, rId)) {
+          edgeKeys.add(undirectedEdgeKey(rAnchored, cId));
+          linkedViaConcept = true;
+        }
+      }
+      if (directRaw.has(rId) || (!hasDirectList && !linkedViaConcept)) {
+        edgeKeys.add(undirectedEdgeKey(rAnchored, focal.id));
+      }
+    }
+    return { nodeIds, edgeKeys };
+  }
+
+  if (focal.expressionsFrom?.length) {
+    const nodeIds = new Set<string>([focal.id]);
+    const edgeKeys = new Set<string>();
+    for (const exprId of focal.expressionsFrom) {
+      const expr = byId.get(exprId);
+      if (!expr) continue;
+      nodeIds.add(expr.id);
+      if (focal.concept) {
+        edgeKeys.add(undirectedEdgeKey(focal.id, expr.id));
+        for (const rId of expr.sourceRawNotes ?? []) {
+          if (conceptLinkedToRaw(focal.id, rId)) {
+            const rAnchored = anchorId(rId);
+            nodeIds.add(rAnchored);
+            edgeKeys.add(undirectedEdgeKey(rAnchored, focal.id));
+          }
+        }
+      } else if (focal.raw) {
+        const directRaw = expr.directSourceRawNotes ?? [];
+        const isDirect = directRaw.some(
+          (rId) => rId === focal.id || anchorId(rId) === focal.id,
+        );
+        let bridged = false;
+        for (const cId of expr.sourceConcepts ?? []) {
+          if (conceptLinkedToRaw(cId, focal.id)) {
+            nodeIds.add(cId);
+            edgeKeys.add(undirectedEdgeKey(focal.id, cId));
+            edgeKeys.add(undirectedEdgeKey(cId, expr.id));
+            bridged = true;
+          }
+        }
+        if (isDirect || !bridged) {
+          edgeKeys.add(undirectedEdgeKey(focal.id, expr.id));
+        }
+      } else {
+        edgeKeys.add(undirectedEdgeKey(focal.id, expr.id));
+      }
+    }
+    return { nodeIds, edgeKeys };
+  }
+
+  return null;
 }
 
 export function buildRenderedEdges(input: EdgeBuildInput): {
@@ -205,6 +363,8 @@ export function buildRenderedEdges(input: EdgeBuildInput): {
       input.parentProjectId?.(a) === b.id ||
       input.parentProjectId?.(b) === a.id;
     const reading = !spoke && input.isReadingEdge(a, b);
+    const lineage = Boolean(input.activeLineage?.edgeKeys.has(key));
+    const lineageDim = Boolean(input.activeLineage && !lineage);
     const dim = Boolean(q) && !(input.matchesQuery(a) || input.matchesQuery(b));
     const chapter = spoke ? (a.book ? a : b) : null;
     const read = Boolean(chapter && input.readChapters.has(chapter.id));
@@ -226,6 +386,8 @@ export function buildRenderedEdges(input: EdgeBuildInput): {
           spoke: true,
           read: true,
           reading: false,
+          lineage: false,
+          lineageDim,
           dim,
           stroke: null,
         },
@@ -237,6 +399,8 @@ export function buildRenderedEdges(input: EdgeBuildInput): {
           spoke: true,
           read: true,
           reading: false,
+          lineage: false,
+          lineageDim,
           dim,
           stroke: progressColor,
         },
@@ -244,14 +408,27 @@ export function buildRenderedEdges(input: EdgeBuildInput): {
       continue;
     }
 
+    let d: string;
+    if (lineage) {
+      const forward = lineageRank(a) <= lineageRank(b);
+      const pFrom = forward ? pa : pb;
+      const pTo = forward ? pb : pa;
+      const targetNode = forward ? b : a;
+      d = trimmedLineagePath(pFrom, pTo, targetNode);
+    } else {
+      d = edgePathD(pa, pb, !spoke && !reading, a.id, b.id);
+    }
+
     edges.push({
       key,
       aId: a.id,
       bId: b.id,
-      d: edgePathD(pa, pb, !spoke && !reading, a.id, b.id),
+      d,
       spoke,
       read,
       reading,
+      lineage,
+      lineageDim,
       dim,
       stroke: null,
     });
@@ -290,6 +467,8 @@ export function buildRenderedEdges(input: EdgeBuildInput): {
         spoke: true,
         read: false,
         reading: false,
+        lineage: false,
+        lineageDim: Boolean(input.activeLineage),
         dim,
         stroke: null,
       });
@@ -306,7 +485,7 @@ export function buildRenderedNodes(input: NodeBuildInput): RenderedNode[] {
   }
   const projectChildren = new Map<string, number>();
   for (const n of input.nodes) {
-    if (n.bucket === 'projects' && n.container && !n.project) {
+    if (n.bucket === 'projects' && n.container && !n.project && !n.expression) {
       projectChildren.set(
         n.container,
         (projectChildren.get(n.container) ?? 0) + 1,
@@ -326,8 +505,19 @@ export function buildRenderedNodes(input: NodeBuildInput): RenderedNode[] {
     const isBook = n.rawRole === 'index';
     const isCourse = n.rawRole === 'course-index';
     const isProject = n.project && n.bucket === 'projects';
+    const isExpression = Boolean(n.expression);
+    const expressionKind = n.expressionKind ?? null;
+    const expressionDraft = isExpression && n.expressionStatus === 'draft';
+    const expressionGlyphInk = expressionDraft
+      ? 'var(--expression)'
+      : 'var(--expression-ink)';
     const isArea =
-      n.bucket === 'areas' && !n.raw && !n.concept && !n.plan && !n.workstream;
+      n.bucket === 'areas' &&
+      !n.raw &&
+      !n.concept &&
+      !n.plan &&
+      !n.workstream &&
+      !n.expression;
     const isHub = isBook || isCourse || isProject || isArea;
     const habitCount = n.habitCount ?? 0;
     const projectChildCount =
@@ -346,18 +536,26 @@ export function buildRenderedNodes(input: NodeBuildInput): RenderedNode[] {
           ? 14
           : isArea
             ? 13
-            : n.plan
-              ? planRadiusOf(n.planLevel)
-              : n.workstream && n.bucket === 'projects'
-                ? habitCount > 0
-                  ? 9
-                  : 8
-                : n.concept
-                  ? 7
-                  : n.book || n.course || parentProject
-                    ? 6.5
-                    : 5 + Math.min(7, degree) * 0.85;
+            : isExpression
+              ? 12
+              : n.plan
+                ? planRadiusOf(n.planLevel)
+                : n.workstream && n.bucket === 'projects'
+                  ? habitCount > 0
+                    ? 9
+                    : 8
+                  : n.concept
+                    ? 7
+                    : n.book || n.course || parentProject
+                      ? 6.5
+                      : 5 + Math.min(7, degree) * 0.85;
     const selected = input.selectedId === n.id && !input.hasSelectedPage;
+    const lineagePartner = Boolean(
+      input.activeLineage && input.activeLineage.nodeIds.has(n.id) && !selected,
+    );
+    const lineageDim = Boolean(
+      input.activeLineage && !input.activeLineage.nodeIds.has(n.id),
+    );
     const matched = input.matchesQuery(n);
     const hit = Boolean(q) && matched;
     const fill = fillOfNode(n);
@@ -368,7 +566,7 @@ export function buildRenderedNodes(input: NodeBuildInput): RenderedNode[] {
         : 'var(--halo)';
     const strokeWidth = selected || hit ? 2.5 : 2;
     const masteryRingColor =
-      !n.raw && GRAPH_MASTERY_RING[n.mastery]
+      !n.raw && !n.expression && GRAPH_MASTERY_RING[n.mastery]
         ? (GRAPH_MASTERY_RING[n.mastery] ?? null)
         : null;
 
@@ -400,6 +598,9 @@ export function buildRenderedNodes(input: NodeBuildInput): RenderedNode[] {
 
     const labelled =
       isHub ||
+      isExpression ||
+      lineagePartner ||
+      input.activeLens === 'expression' ||
       selected ||
       hit ||
       k > 1.3 ||
@@ -419,24 +620,27 @@ export function buildRenderedNodes(input: NodeBuildInput): RenderedNode[] {
     const sin = hasAngle ? Math.sin(p.angle ?? 0) : 0;
     const steep = hasAngle && Math.abs(cos) < 0.35;
     const off = isBook || isCourse ? r + 16 : r + 7;
-    const centred = isHub || (steep && Math.abs(cos) < 0.06);
+    const centred = isHub || isExpression || (steep && Math.abs(cos) < 0.06);
     const labelX = centred ? 0 : cos < 0 ? -off : off;
     const labelY =
       isBook || isCourse
         ? r + 32
         : isHub
           ? r + 18
-          : steep
-            ? sin < 0
-              ? -(r + 7)
-              : r + 16
-            : 4;
+          : isExpression
+            ? r + 16
+            : steep
+              ? sin < 0
+                ? -(r + 7)
+                : r + 16
+              : 4;
     const labelAnchor: 'start' | 'middle' | 'end' = centred
       ? 'middle'
       : cos < 0
         ? 'end'
         : 'start';
-    const baseFont = isBook || isCourse ? 13.5 : isHub ? 13 : 12;
+    const baseFont =
+      isBook || isCourse ? 13.5 : isHub || isExpression ? 13 : 12;
     const labelFontSize = `${((baseFont * Math.min(1.25, Math.max(1, k))) / k).toFixed(2)}px`;
     const labelText =
       isBook && n.chapterCount
@@ -451,16 +655,24 @@ export function buildRenderedNodes(input: NodeBuildInput): RenderedNode[] {
       habitCount > 0
         ? ` · ↻ ${habitCount} ${habitCount === 1 ? 'habit' : 'habits'}`
         : '';
-    const hint = isBook
-      ? 'Click to open or close the book'
-      : isCourse
-        ? 'Click to open or close the course'
-        : isProject && projectFoldedCount > 0
-          ? `Click to expand or collapse ${projectFoldedCount} ${projectFoldedCount === 1 ? 'note' : 'notes'}`
-          : n.distill
-            ? 'Click to show or hide its pages'
-            : '';
-    const header = `${kindBadge} · ${n.title}${habitSuffix}`;
+    const expressionStatus = n.expressionStatus ?? 'published';
+    const hint = isExpression
+      ? `${pluralize(n.sourceConcepts?.length ?? 0, 'concept')} · ${pluralize(n.sourceRawNotes?.length ?? 0, 'raw source')}`
+      : isBook
+        ? 'Click to open or close the book'
+        : isCourse
+          ? 'Click to open or close the course'
+          : isProject && projectFoldedCount > 0
+            ? `Click to expand or collapse ${projectFoldedCount} ${projectFoldedCount === 1 ? 'note' : 'notes'}`
+            : n.distill
+              ? 'Click to show or hide its pages'
+              : '';
+    const header = isExpression
+      ? `${kindBadge} (${expressionStatus}) · ${n.title}`
+      : `${kindBadge} · ${n.title}${habitSuffix}`;
+    const ariaLabel = isExpression
+      ? `${n.title}, ${kindBadge}, ${expressionStatus}`
+      : n.title;
 
     result.push({
       node: n,
@@ -470,6 +682,12 @@ export function buildRenderedNodes(input: NodeBuildInput): RenderedNode[] {
       isBook,
       isCourse,
       isProject,
+      isExpression,
+      expressionKind,
+      expressionDraft,
+      expressionGlyphInk,
+      lineagePartner,
+      lineageDim,
       projectExpanded,
       projectFoldedCount,
       isArea,
@@ -498,6 +716,7 @@ export function buildRenderedNodes(input: NodeBuildInput): RenderedNode[] {
       labelAnchor,
       labelQuiet: !labelled,
       labelFontSize,
+      ariaLabel,
       titleTooltip: hint ? `${header}\n${hint}` : header,
     });
   }

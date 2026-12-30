@@ -9,9 +9,14 @@ export type GraphBucketKey =
   | 'archive'
   | 'none';
 
-export type GraphKindKey = 'note' | 'concept' | 'raw' | 'plan';
+export type GraphKindKey = 'note' | 'concept' | 'raw' | 'plan' | 'expression';
 
-export type GraphLensKey = 'all' | 'learning' | 'execution';
+export type GraphLensKey = 'all' | 'learning' | 'expression' | 'execution';
+
+export type GraphExpressionKindKey =
+  'blog' | 'linkedin' | 'x' | 'article' | 'presentation';
+
+export type GraphExpressionStatusKey = 'draft' | 'published';
 
 export type GraphWorkstreamStateKey =
   'draft' | 'ready' | 'in-progress' | 'finished' | 'migrated';
@@ -36,12 +41,25 @@ export const GRAPH_KINDS: readonly [GraphKindKey, string, string][] = [
   ['concept', 'Concept notes', 'dia'],
   ['raw', 'Raw resources', 'sq'],
   ['plan', 'Plans', 'hex'],
+  ['expression', 'Expressions', 'pill'],
 ];
 
 export const GRAPH_LENSES: readonly [GraphLensKey, string][] = [
   ['all', 'All (Folded)'],
   ['learning', 'Learning'],
+  ['expression', 'Expression'],
   ['execution', 'Execution'],
+];
+
+export const GRAPH_EXPRESSION_KINDS: readonly [
+  GraphExpressionKindKey,
+  string,
+][] = [
+  ['blog', 'Blog'],
+  ['linkedin', 'LinkedIn'],
+  ['x', 'X'],
+  ['article', 'Article'],
+  ['presentation', 'Presentation'],
 ];
 
 export const GRAPH_PLAN_LEVELS: readonly [string, string][] = [
@@ -133,6 +151,9 @@ export interface GraphNodeLike {
   raw: boolean;
   rawRole: 'index' | 'chapter' | 'course-index' | 'lesson' | null;
   concept: boolean;
+  expression?: boolean;
+  expressionKind?: GraphExpressionKindKey | null;
+  expressionStatus?: GraphExpressionStatusKey | null;
   course?: string | null;
   stage: string | null;
   distill: {
@@ -161,6 +182,7 @@ export function bucketOfNode(n: GraphNodeLike): GraphBucketKey {
 }
 
 export function kindOfNode(n: GraphNodeLike): GraphKindKey {
+  if (n.expression) return 'expression';
   if (n.concept) return 'concept';
   if (n.raw) return 'raw';
   if (n.plan) return 'plan';
@@ -194,6 +216,14 @@ export function planGlyphOf(level: string | null | undefined): string {
 }
 
 export function entityKindLabelOf(n: GraphNodeLike): string {
+  if (n.expression) {
+    if (n.expressionKind === 'blog') return 'Blog post';
+    if (n.expressionKind === 'linkedin') return 'LinkedIn post';
+    if (n.expressionKind === 'x') return 'X post';
+    if (n.expressionKind === 'article') return 'Article';
+    if (n.expressionKind === 'presentation') return 'Presentation';
+    return 'Expression';
+  }
   if (n.rawRole === 'index') return 'Book';
   if (n.rawRole === 'chapter') return 'Chapter';
   if (n.rawRole === 'course-index') return 'Video course';
@@ -221,13 +251,22 @@ export function nodeMatchesLens(
   n: GraphNodeLike,
   lens: GraphLensKey,
   isBookLinked = false,
+  isExpressionLineage = false,
 ): boolean {
   if (lens === 'all') return true;
   if (lens === 'learning') {
     return Boolean(
-      n.raw || n.concept || n.bucket === 'resources' || isBookLinked,
+      n.raw ||
+      n.concept ||
+      n.expression ||
+      n.bucket === 'resources' ||
+      isBookLinked,
     );
   }
+  if (lens === 'expression') {
+    return Boolean(n.expression || isExpressionLineage);
+  }
+  if (n.expression) return false;
   if (n.rawRole === 'course-index' || n.rawRole === 'lesson') return false;
   return Boolean(
     n.project ||
@@ -240,6 +279,7 @@ export function nodeMatchesLens(
 }
 
 export function fillOfNode(n: GraphNodeLike): string {
+  if (n.expression) return 'var(--expression)';
   if (n.rawRole === 'course-index' || n.rawRole === 'lesson') {
     return 'var(--courses)';
   }

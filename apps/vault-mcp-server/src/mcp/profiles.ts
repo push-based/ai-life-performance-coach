@@ -102,6 +102,8 @@ export const TOOL_PROFILES = {
   ],
   writing: [
     'list_notes',
+    'list_expressions',
+    'create_expression',
     'read_note',
     'search',
     'capture',

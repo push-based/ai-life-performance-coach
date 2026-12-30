@@ -11,6 +11,8 @@ tools:
   - write_file
   - edit_file
   - list_notes
+  - list_expressions
+  - create_expression
   - read_note
   - search
   - capture

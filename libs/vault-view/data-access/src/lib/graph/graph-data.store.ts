@@ -37,6 +37,17 @@ function compareConceptsByMastery(a: GraphNodeDto, b: GraphNodeDto): number {
   return a.title.localeCompare(b.title);
 }
 
+export interface ExpressionRawSource {
+  node: GraphNodeDto;
+  direct: boolean;
+  viaConcepts: GraphNodeDto[];
+}
+
+export interface ExpressionSourceSummary {
+  concepts: GraphNodeDto[];
+  rawNotes: ExpressionRawSource[];
+}
+
 @Injectable()
 export class GraphDataStore {
   private readonly api = inject(GraphApi);
@@ -80,7 +91,13 @@ export class GraphDataStore {
         const a = byId.get(e.source);
         const b = byId.get(e.target);
         if (!a || !b) continue;
-        if (a.raw || a.concept || bucketOfNode(a) !== 'resources') continue;
+        if (
+          a.raw ||
+          a.concept ||
+          a.expression ||
+          bucketOfNode(a) !== 'resources'
+        )
+          continue;
         const book =
           b.rawRole === 'index' ? b : b.book ? byId.get(b.book) : undefined;
         if (!book) continue;
@@ -229,7 +246,8 @@ export class GraphDataStore {
     const projects = this.projectByContainer();
     const map = new Map<string, GraphNodeDto[]>();
     for (const n of this.nodes()) {
-      if (bucketOfNode(n) !== 'project-notes' || !n.container) continue;
+      if (n.expression || bucketOfNode(n) !== 'project-notes' || !n.container)
+        continue;
       const parent = projects.get(n.container);
       if (!parent) continue;
       const list = map.get(parent.id) ?? [];
@@ -265,8 +283,14 @@ export class GraphDataStore {
     this.nodes().filter((n) => n.concept),
   );
 
+  public readonly expressions = computed(() =>
+    this.nodes().filter((n) => n.expression),
+  );
+
   public readonly sparrable = computed(() =>
-    this.nodes().filter((n) => n.bucket === 'resources' && !n.raw),
+    this.nodes().filter(
+      (n) => n.bucket === 'resources' && !n.raw && !n.expression,
+    ),
   );
 
   public readonly bucketStats = computed(() =>
@@ -323,8 +347,53 @@ export class GraphDataStore {
   }
 
   public parentProjectId(n: GraphNodeDto): string | null {
-    if (bucketOfNode(n) !== 'project-notes' || !n.container) return null;
+    if (n.expression || bucketOfNode(n) !== 'project-notes' || !n.container)
+      return null;
     return this.projectByContainer().get(n.container)?.id ?? null;
+  }
+
+  public expressionSources(nodeId: string): ExpressionSourceSummary {
+    const node = this.byId().get(nodeId);
+    if (!node?.expression) return { concepts: [], rawNotes: [] };
+    const byId = this.byId();
+    const adj = this.adjacency();
+    const concepts = (node.sourceConcepts ?? [])
+      .map((id) => byId.get(id))
+      .filter((n): n is GraphNodeDto => Boolean(n))
+      .sort(compareConceptsByMastery);
+    const hasDirectList = Array.isArray(node.directSourceRawNotes);
+    const directSet = new Set(node.directSourceRawNotes ?? []);
+    const rawNotes: ExpressionRawSource[] = [];
+    for (const rawId of node.sourceRawNotes ?? []) {
+      const rawNode = byId.get(rawId);
+      if (!rawNode) continue;
+      const viaConcepts = concepts.filter(
+        (c) =>
+          Boolean(adj.get(c.id)?.has(rawId)) ||
+          Boolean(rawNode.conceptsFrom?.includes(c.id)),
+      );
+      const direct = hasDirectList
+        ? directSet.has(rawId)
+        : viaConcepts.length === 0;
+      rawNotes.push({ node: rawNode, direct, viaConcepts });
+    }
+    rawNotes.sort((a, b) => a.node.title.localeCompare(b.node.title));
+    return { concepts, rawNotes };
+  }
+
+  public expressionsFor(nodeId: string): GraphNodeDto[] {
+    const node = this.byId().get(nodeId);
+    if (!node?.expressionsFrom?.length) return [];
+    const byId = this.byId();
+    return node.expressionsFrom
+      .map((id) => byId.get(id))
+      .filter((n): n is GraphNodeDto => Boolean(n))
+      .sort((a, b) => {
+        const da = a.publishedOn ?? '';
+        const db = b.publishedOn ?? '';
+        if (da !== db) return db.localeCompare(da);
+        return a.title.localeCompare(b.title);
+      });
   }
 
   public courseCounts(courseId: string): {

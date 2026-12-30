@@ -115,4 +115,51 @@ describe('graph util', () => {
     expect(nodeMatchesLens(habitNote, 'execution')).toBe(true);
     expect(nodeMatchesLens(project, 'learning', true)).toBe(true);
   });
+
+  it('classifies expressions, colors, labels, and expression lens membership', () => {
+    const blog = base({
+      bucket: 'areas',
+      expression: true,
+      expressionKind: 'blog',
+      expressionStatus: 'published',
+    });
+    const linkedin = base({
+      bucket: 'areas',
+      expression: true,
+      expressionKind: 'linkedin',
+      expressionStatus: 'draft',
+    });
+    const xPost = base({
+      bucket: 'areas',
+      expression: true,
+      expressionKind: 'x',
+    });
+    const article = base({
+      bucket: 'areas',
+      expression: true,
+      expressionKind: 'article',
+    });
+    const presentation = base({
+      bucket: 'areas',
+      expression: true,
+      expressionKind: 'presentation',
+    });
+    const concept = base({ concept: true });
+
+    expect(kindOfNode(blog)).toBe('expression');
+    expect(fillOfNode(blog)).toBe('var(--expression)');
+    expect(entityKindLabelOf(blog)).toBe('Blog post');
+    expect(entityKindLabelOf(linkedin)).toBe('LinkedIn post');
+    expect(entityKindLabelOf(xPost)).toBe('X post');
+    expect(entityKindLabelOf(article)).toBe('Article');
+    expect(entityKindLabelOf(presentation)).toBe('Presentation');
+
+    expect(nodeMatchesLens(blog, 'all')).toBe(true);
+    expect(nodeMatchesLens(blog, 'learning')).toBe(true);
+    expect(nodeMatchesLens(blog, 'expression')).toBe(true);
+    expect(nodeMatchesLens(blog, 'execution')).toBe(false);
+
+    expect(nodeMatchesLens(concept, 'expression', false, false)).toBe(false);
+    expect(nodeMatchesLens(concept, 'expression', false, true)).toBe(true);
+  });
 });

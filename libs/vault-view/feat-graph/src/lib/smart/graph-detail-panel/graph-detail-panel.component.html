@@ -29,6 +29,7 @@
         [total]="counts.total"
         [concepts]="bookConcepts(n.id)"
         [readingNotes]="bookReadingNotes(n.id)"
+        [expressions]="expressionsFor(n.id)"
         (selectNode)="store.select($event)"
       />
     } @else if (n.rawRole === 'course-index') {
@@ -44,6 +45,7 @@
         [total]="counts.total"
         [concepts]="courseConcepts(n.id)"
         [readingNotes]="courseNotes(n.id)"
+        [expressions]="expressionsFor(n.id)"
         (selectNode)="store.select($event)"
       />
     } @else if (n.distill) {
@@ -53,11 +55,22 @@
         [vaultName]="vaultName()"
         [chapterSummary]="chapterSummaryOf(n)"
         [concepts]="chapterConcepts(n.id)"
+        [expressions]="expressionsFor(n.id)"
         [bookConceptCount]="bookConceptCountForChapter(n)"
         [saveSummaryFn]="saveChapterSummaryFn(n.id)"
         (selectNode)="store.select($event)"
         (selectPage)="store.selectPage(n.id, $event)"
         (openFocus)="store.openFocus(n.id, $event)"
+      />
+    } @else if (n.expression) {
+      @let sources = expressionSourcesOf(n);
+      <vault-graph-expression-detail
+        [node]="n"
+        [vaultName]="vaultName()"
+        [neighbors]="store.selectedNeighbors()"
+        [sourceConcepts]="sources.concepts"
+        [sourceRawNotes]="sources.rawNotes"
+        (selectNode)="store.select($event)"
       />
     } @else {
       <vault-graph-note-detail
@@ -65,6 +78,7 @@
         [vaultName]="vaultName()"
         [neighbors]="store.selectedNeighbors()"
         [sourceNodes]="sourceNodesOf(n)"
+        [expressions]="expressionsFor(n.id)"
         [projectNotes]="projectNotesOf(n)"
         [workstreams]="workstreamsOf(n)"
         (selectNode)="store.select($event)"

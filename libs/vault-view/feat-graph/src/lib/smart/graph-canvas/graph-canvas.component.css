@@ -37,6 +37,33 @@
   stroke-dasharray: none;
   opacity: 0.9;
 }
+.edge.lineage {
+  stroke: var(--edge-lineage);
+  stroke-width: 2.2;
+  stroke-dasharray: none;
+  opacity: 0.95;
+}
+.edge.lineage-dim {
+  opacity: 0.18;
+}
+.node.lineage-partner {
+  opacity: 1;
+}
+.node.lineage-partner .label.quiet {
+  opacity: 1;
+}
+.node.lineage-dim {
+  opacity: 0.35;
+}
+.expression-glyph {
+  pointer-events: none;
+}
+.expression-glyph-text {
+  font: 800 10.5px/1 var(--font);
+  letter-spacing: -0.04em;
+  pointer-events: none;
+  user-select: none;
+}
 .node {
   cursor: pointer;
   outline: none;

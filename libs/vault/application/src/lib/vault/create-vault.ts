@@ -2,6 +2,7 @@ import { readNote, scanVault } from '../notes/scan.js';
 import { guardPrivacySetting } from '../privacy/privacy-store.js';
 import { searchNotes } from '../notes/search.js';
 import { createClimbSlice } from './climb-slice.js';
+import { createExpressionSlice } from './expression-slice.js';
 import { createNotesSlice } from './notes-slice.js';
 import { createVaultRuntime } from './helpers.js';
 import { createPlanningSlice } from './planning-slice.js';
@@ -30,6 +31,7 @@ export function createVault(
       return readNote(store, parse, rel);
     },
     ...createNotesSlice(rt),
+    ...createExpressionSlice(rt),
     ...createReadingSlice(rt),
     ...createClimbSlice(rt),
     ...createPlanningSlice(rt),

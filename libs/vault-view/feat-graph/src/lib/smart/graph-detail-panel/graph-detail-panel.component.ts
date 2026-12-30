@@ -4,7 +4,11 @@ import {
   computed,
   inject,
 } from '@angular/core';
-import { GraphStore, type GraphNodeDto } from '@askesis/vault-view-data-access';
+import {
+  GraphStore,
+  type ExpressionSourceSummary,
+  type GraphNodeDto,
+} from '@askesis/vault-view-data-access';
 import {
   DetailDrawerMoleculeComponent,
   type MetricTileItem,
@@ -19,6 +23,7 @@ import {
 } from '@askesis/vault-view-util';
 import { GraphBookDetailCompositeComponent } from '../../composite/graph-book-detail/graph-book-detail.component.js';
 import { GraphChapterDetailCompositeComponent } from '../../composite/graph-chapter-detail/graph-chapter-detail.component.js';
+import { GraphExpressionDetailCompositeComponent } from '../../composite/graph-expression-detail/graph-expression-detail.component.js';
 import { GraphNoteDetailCompositeComponent } from '../../composite/graph-note-detail/graph-note-detail.component.js';
 import {
   GraphOverviewDetailCompositeComponent,
@@ -32,6 +37,7 @@ import { GraphPageDetailCompositeComponent } from '../../composite/graph-page-de
     DetailDrawerMoleculeComponent,
     GraphBookDetailCompositeComponent,
     GraphChapterDetailCompositeComponent,
+    GraphExpressionDetailCompositeComponent,
     GraphNoteDetailCompositeComponent,
     GraphOverviewDetailCompositeComponent,
     GraphPageDetailCompositeComponent,
@@ -166,6 +172,14 @@ export class GraphDetailPanelSmartComponent {
 
   public bookConceptCountForChapter(n: GraphNodeDto): number {
     return n.book ? (this.store.conceptsByBook().get(n.book)?.length ?? 0) : 0;
+  }
+
+  public expressionSourcesOf(n: GraphNodeDto): ExpressionSourceSummary {
+    return this.store.expressionSources(n.id);
+  }
+
+  public expressionsFor(nodeId: string): GraphNodeDto[] {
+    return this.store.expressionsFor(nodeId);
   }
 
   public sourceNodesOf(n: GraphNodeDto): GraphNodeDto[] {

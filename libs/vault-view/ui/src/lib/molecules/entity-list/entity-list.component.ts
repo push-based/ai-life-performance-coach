@@ -9,7 +9,8 @@ import {
 import { ButtonAtomComponent } from '../../atoms/button/button.component.js';
 import { StatusPillAtomComponent } from '../../atoms/status-pill/status-pill.component.js';
 
-export type EntityListShape = 'circle' | 'square' | 'diamond' | 'hexagon';
+export type EntityListShape =
+  'circle' | 'square' | 'diamond' | 'hexagon' | 'pill';
 
 export interface EntityListItem {
   id: string;
@@ -40,6 +41,7 @@ export interface EntityListItem {
                 [class.sq]="item.shape === 'square'"
                 [class.dia]="item.shape === 'diamond'"
                 [class.hex]="item.shape === 'hexagon'"
+                [class.pill]="item.shape === 'pill'"
                 [style.background]="item.color"
                 aria-hidden="true"
               ></i>

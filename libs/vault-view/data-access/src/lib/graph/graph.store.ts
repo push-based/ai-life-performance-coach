@@ -3,13 +3,17 @@ import type {
   BookConceptLayoutMode,
   DistillMarkOp,
   GraphBucketKey,
+  GraphExpressionKindKey,
   GraphKindKey,
   GraphLensKey,
   GraphMasteryKey,
   GraphWorkstreamStateKey,
 } from '@askesis/vault-view-util';
 import { DistillStore, type SelectedPageRef } from './distill.store.js';
-import { GraphDataStore } from './graph-data.store.js';
+import {
+  GraphDataStore,
+  type ExpressionSourceSummary,
+} from './graph-data.store.js';
 import { GraphFilterStore } from './graph-filter.store.js';
 import type {
   BookPageDto,
@@ -54,6 +58,7 @@ export class GraphStore {
   public readonly projectNotesByProject = this.data.projectNotesByProject;
   public readonly workstreamsByProject = this.data.workstreamsByProject;
   public readonly concepts = this.data.concepts;
+  public readonly expressions = this.data.expressions;
   public readonly sparrable = this.data.sparrable;
   public readonly bucketStats = this.data.bucketStats;
   public readonly masteryStats = this.data.masteryStats;
@@ -66,6 +71,8 @@ export class GraphStore {
   public readonly hasActiveFilters = this.filters.hasActiveFilters;
   public readonly hiddenBuckets = this.filters.hiddenBuckets;
   public readonly hiddenKinds = this.filters.hiddenKinds;
+  public readonly hiddenExpressionKinds = this.filters.hiddenExpressionKinds;
+  public readonly expressionLineageIds = this.filters.expressionLineageIds;
   public readonly hiddenPlanLevels = this.filters.hiddenPlanLevels;
   public readonly hiddenWorkstreamStates = this.filters.hiddenWorkstreamStates;
   public readonly hiddenMastery = this.filters.hiddenMastery;
@@ -129,6 +136,14 @@ export class GraphStore {
     this.filters.toggleKind(key);
   }
 
+  public toggleExpressionKind(key: GraphExpressionKindKey): void {
+    this.filters.toggleExpressionKind(key);
+  }
+
+  public clearExpressionKinds(): void {
+    this.filters.clearExpressionKinds();
+  }
+
   public togglePlanLevel(key: string): void {
     this.filters.togglePlanLevel(key);
   }
@@ -167,6 +182,14 @@ export class GraphStore {
 
   public parentProjectId(node: GraphNodeDto): string | null {
     return this.data.parentProjectId(node);
+  }
+
+  public expressionSources(nodeId: string): ExpressionSourceSummary {
+    return this.data.expressionSources(nodeId);
+  }
+
+  public expressionsFor(nodeId: string): GraphNodeDto[] {
+    return this.data.expressionsFor(nodeId);
   }
 
   public courseCounts(courseId: string): {
