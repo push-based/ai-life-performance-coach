@@ -162,4 +162,43 @@ describe('graph util', () => {
     expect(nodeMatchesLens(concept, 'expression', false, false)).toBe(false);
     expect(nodeMatchesLens(concept, 'expression', false, true)).toBe(true);
   });
+
+  it('classifies slides, presentation project independence, fills, and lens membership', () => {
+    const presInProject = base({
+      bucket: 'projects',
+      project: false,
+      expression: true,
+      expressionKind: 'presentation',
+    });
+    const slideIdea = base({
+      bucket: 'projects',
+      project: false,
+      slide: true,
+      slideStatus: 'idea',
+    });
+    const slidePrompted = base({
+      bucket: 'areas',
+      slide: true,
+      slideStatus: 'prompted',
+    });
+    const slideReady = base({
+      bucket: 'areas',
+      slide: true,
+      slideStatus: 'ready',
+    });
+
+    expect(bucketOfNode(presInProject)).toBe('projects');
+    expect(bucketOfNode(slideIdea)).toBe('projects');
+    expect(kindOfNode(slideIdea)).toBe('expression');
+    expect(entityKindLabelOf(slideIdea)).toBe('Slide');
+
+    expect(fillOfNode(slideIdea)).toBe('var(--expression)');
+    expect(fillOfNode(slidePrompted)).toBe('var(--bold)');
+    expect(fillOfNode(slideReady)).toBe('var(--complete)');
+
+    expect(nodeMatchesLens(slideIdea, 'all')).toBe(true);
+    expect(nodeMatchesLens(slideIdea, 'learning')).toBe(true);
+    expect(nodeMatchesLens(slideIdea, 'expression')).toBe(true);
+    expect(nodeMatchesLens(slideIdea, 'execution')).toBe(false);
+  });
 });

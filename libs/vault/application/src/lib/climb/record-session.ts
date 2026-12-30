@@ -100,6 +100,12 @@ export function planSession(
       );
       return;
     }
+    if (note.slide) {
+      errors.push(
+        `${at}: ${note.path} is a slide note; slide notes are presentation outputs and are not sparred`,
+      );
+      return;
+    }
     const onWhole =
       kind === 'generate' &&
       (note.rawRole === 'chapter' || structureOf(note) !== null);

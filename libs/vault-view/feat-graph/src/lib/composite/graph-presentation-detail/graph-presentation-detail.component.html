@@ -1,0 +1,186 @@
+<vault-section-card>
+  <vault-eyebrow label="Presentation" color="var(--expression)" />
+  <h2>{{ node().title }}</h2>
+  <div class="path">{{ node().id }}</div>
+
+  <div class="meta-pills">
+    <vault-status-pill label="Presentation" color="var(--expression)" />
+    <vault-status-pill [label]="statusLabel()" [color]="statusColor()" />
+  </div>
+
+  <div class="actions">
+    @if (slides().length > 0) {
+      <vault-button variant="primary" (clicked)="toggleExpand.emit(node().id)">
+        {{
+          expanded()
+            ? 'Collapse ' + slides().length + ' slides'
+            : 'Expand ' + slides().length + ' slides'
+        }}
+      </vault-button>
+    }
+    <vault-note-links
+      variant="button"
+      [vaultName]="vaultName()"
+      [notePath]="obsidianNotePath()"
+    />
+    @if (node().expressionUrl; as url) {
+      <vault-button [href]="url" target="_blank" rel="noopener noreferrer">
+        Open published ↗
+      </vault-button>
+    }
+  </div>
+</vault-section-card>
+
+<vault-section-card heading="Slide progress">
+  <vault-status-pill
+    vaultCardHeaderEnd
+    [label]="progressPct() + '%'"
+    [color]="progressColor()"
+  />
+
+  <div
+    class="progress-track"
+    role="progressbar"
+    [attr.aria-valuenow]="progressPct()"
+    aria-valuemin="0"
+    aria-valuemax="100"
+    [attr.aria-label]="progressAriaLabel()"
+  >
+    @if (readyPct() > 0) {
+      <div class="seg-ready" [style.width.%]="readyPct()"></div>
+    }
+    @if (promptedPct() > 0) {
+      <div class="seg-prompted" [style.width.%]="promptedPct()"></div>
+    }
+  </div>
+
+  <div class="tiles-wrap">
+    <vault-metric-tiles [tiles]="progressTiles()" [columns]="3" />
+  </div>
+
+  @if (node().publishedOn || node().repoPath) {
+    <dl class="rows">
+      @if (node().publishedOn; as pub) {
+        <dt>Published on</dt>
+        <dd class="tabular">{{ pub }}</dd>
+      }
+      @if (node().repoPath; as repo) {
+        <dt>Repo path</dt>
+        <dd class="mono-truncate" [title]="repo">{{ repo }}</dd>
+      }
+      <dt>PARA</dt>
+      <dd>{{ bucketLabel() }}</dd>
+    </dl>
+  }
+</vault-section-card>
+
+<vault-section-card heading="Slides">
+  <vault-status-pill
+    vaultCardHeaderEnd
+    [label]="progressedCount() + '/' + slides().length"
+    color="var(--expression)"
+  />
+
+  @if (slides().length === 0) {
+    <p class="empty-copy">
+      No slides yet. Create ordered slide notes with a ## Personal Note to start
+      building this presentation.
+    </p>
+  } @else {
+    <div class="phase-groups">
+      @for (
+        group of phaseGroups();
+        track (group.phase ?? 'all') + '-' + $index
+      ) {
+        <div class="phase-group">
+          @if (group.phase) {
+            <div class="phase-heading">
+              {{ group.phase }} · {{ group.slides.length }}
+            </div>
+          }
+          <div class="slide-list">
+            @for (slide of group.slides; track slide.id; let idx = $index) {
+              <button
+                type="button"
+                class="slide-row"
+                [title]="slide.title"
+                (click)="selectNode.emit(slide.id)"
+              >
+                <span class="slide-order">{{
+                  slideOrderLabel(slide, idx)
+                }}</span>
+                <span
+                  class="slide-mark"
+                  [class.ready]="slide.slideStatus === 'ready'"
+                  [class.prompted]="slide.slideStatus === 'prompted'"
+                  [class.idea]="
+                    slide.slideStatus !== 'ready' &&
+                    slide.slideStatus !== 'prompted'
+                  "
+                  aria-hidden="true"
+                ></span>
+                <span class="slide-body">
+                  <span class="slide-title">{{ slide.title }}</span>
+                  <span
+                    class="slide-note-meta"
+                    [class.missing]="!slide.hasPersonalNote"
+                  >
+                    {{
+                      slide.hasPersonalNote
+                        ? 'Personal note ✓'
+                        : 'Needs personal note'
+                    }}
+                  </span>
+                </span>
+                <vault-status-pill
+                  class="slide-pill"
+                  [label]="slideStatusLabel(slide)"
+                  [color]="slideStatusColor(slide)"
+                />
+              </button>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  }
+</vault-section-card>
+
+<vault-section-card heading="Source concepts">
+  @if (sourceConceptItems().length > 0) {
+    <vault-status-pill
+      vaultCardHeaderEnd
+      [label]="'' + sourceConceptItems().length"
+      color="var(--resources)"
+    />
+  }
+  <vault-entity-list
+    [items]="sourceConceptItems()"
+    emptyText="No source concepts linked yet."
+    (selectItem)="selectNode.emit($event)"
+  />
+</vault-section-card>
+
+<vault-section-card heading="Source raw notes">
+  @if (sourceRawItems().length > 0) {
+    <vault-status-pill
+      vaultCardHeaderEnd
+      [label]="'' + sourceRawItems().length"
+      color="var(--resources)"
+    />
+  }
+  <vault-entity-list
+    [items]="sourceRawItems()"
+    emptyText="No raw sources linked directly or via concepts."
+    (selectItem)="selectNode.emit($event)"
+  />
+</vault-section-card>
+
+@if (linkedItems().length > 0) {
+  <vault-section-card heading="Linked">
+    <vault-entity-list
+      [items]="linkedItems()"
+      (selectItem)="selectNode.emit($event)"
+    />
+  </vault-section-card>
+}

@@ -154,4 +154,64 @@ describe('checkNoteWrite', () => {
       checkNoteWrite(project, null, '---\n: nope\n---\n# Meetup\n', parse),
     ).toEqual([`${project}: its frontmatter does not parse`]);
   });
+
+  it('uses expression and slide statuses before area/project path statuses', () => {
+    const pres = '2.Areas/Public Speaking/Talk/index.md';
+    expect(
+      checkNoteWrite(
+        pres,
+        null,
+        '---\ntype: expression\nexpression_kind: presentation\nstatus: draft\n---\n# Talk\n',
+        parse,
+      ),
+    ).toEqual([]);
+    expect(
+      checkNoteWrite(
+        pres,
+        null,
+        '---\ntype: expression\nexpression_kind: presentation\nstatus: todo\n---\n# Talk\n',
+        parse,
+      ),
+    ).toEqual([`${pres}: its status "todo" is not one of draft, published`]);
+
+    const slide = '2.Areas/Public Speaking/Talk/01-hook.md';
+    expect(
+      checkNoteWrite(
+        slide,
+        null,
+        '---\ntype: slide\nstatus: idea\n---\n# Hook\n\n## Personal Note\n',
+        parse,
+      ),
+    ).toEqual([]);
+    expect(
+      checkNoteWrite(
+        slide,
+        null,
+        '---\ntype: slide\nstatus: todo\n---\n# Hook\n\n## Personal Note\n',
+        parse,
+      ),
+    ).toEqual([
+      `${slide}: its status "todo" is not one of idea, prompted, ready`,
+    ]);
+  });
+
+  it('enforces slide personal-note gate on both frontmatter and body-only writes', () => {
+    const slide = '2.Areas/Public Speaking/Talk/01-hook.md';
+    const promptedValid =
+      '---\ntype: slide\nstatus: prompted\n---\n# Hook\n\n## Personal Note\n\nMy core point.\n';
+    const bodyCleared =
+      '---\ntype: slide\nstatus: prompted\n---\n# Hook\n\n## Personal Note\n\n';
+    expect(checkNoteWrite(slide, promptedValid, bodyCleared, parse)).toEqual([
+      `${slide}: slides require a non-empty ## Personal Note before setting status to prompted/ready or writing a ## Slide Prompt`,
+    ]);
+
+    const ideaWithoutNote =
+      '---\ntype: slide\nstatus: idea\n---\n# Hook\n\n## Personal Note\n\n';
+    const addedPromptOnly = `${ideaWithoutNote}## Slide Prompt\n\nDraw a box.\n`;
+    expect(
+      checkNoteWrite(slide, ideaWithoutNote, addedPromptOnly, parse),
+    ).toEqual([
+      `${slide}: slides require a non-empty ## Personal Note before setting status to prompted/ready or writing a ## Slide Prompt`,
+    ]);
+  });
 });

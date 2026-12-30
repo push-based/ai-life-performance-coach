@@ -10,7 +10,7 @@ export interface MetricTileItem {
   selector: 'vault-metric-tiles',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="vault-tiles">
+    <div class="vault-tiles" [class.cols-3]="columns() === 3">
       @for (tile of tiles(); track tile.label) {
         <div class="tile" [class.wide]="tile.wide">
           <b>{{ tile.value }}</b>
@@ -23,4 +23,5 @@ export interface MetricTileItem {
 })
 export class MetricTilesMoleculeComponent {
   public readonly tiles = input.required<readonly MetricTileItem[]>();
+  public readonly columns = input<2 | 3>(2);
 }

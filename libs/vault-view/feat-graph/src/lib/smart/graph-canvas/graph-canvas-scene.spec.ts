@@ -308,4 +308,147 @@ describe('buildRenderedNodes semantic visual grammar', () => {
       titleTooltip: 'Blog post (draft) · Post\n1 concept · 1 raw source',
     });
   });
+
+  it('renders presentation hubs, folded slide cards, and slide-level lineage', () => {
+    const concept = makeNode({
+      id: '3.Resources/Concepts/Spacing.md',
+      title: 'Spacing',
+      label: 'Spacing',
+      concept: true,
+      expressionsFrom: ['2.Areas/Public Speaking/Talk/index.md'],
+    });
+    const pres = makeNode({
+      id: '2.Areas/Public Speaking/Talk/index.md',
+      title: 'Talk',
+      label: 'Talk',
+      bucket: 'areas',
+      expression: true,
+      expressionKind: 'presentation',
+      expressionStatus: 'draft',
+      sourceConcepts: [concept.id],
+      slideCount: 2,
+      slidesPrompted: 1,
+      slidesReady: 1,
+    });
+    const slide1 = makeNode({
+      id: '2.Areas/Public Speaking/Talk/01-hook.md',
+      title: 'Hook',
+      label: 'Hook',
+      bucket: 'areas',
+      slide: true,
+      presentation: pres.id,
+      slideOrder: 1,
+      slidePhase: 'Problem',
+      slideStatus: 'ready',
+      hasPersonalNote: true,
+      sourceConcepts: [concept.id],
+    });
+    const slide2 = makeNode({
+      id: '2.Areas/Public Speaking/Talk/02-idea.md',
+      title: 'Idea',
+      label: 'Idea',
+      bucket: 'areas',
+      slide: true,
+      presentation: pres.id,
+      slideOrder: 2,
+      slidePhase: 'Solution',
+      slideStatus: 'idea',
+      hasPersonalNote: false,
+    });
+
+    const nodes = [concept, pres, slide1, slide2];
+    const byId = new Map(nodes.map((n) => [n.id, n]));
+    const positions = new Map([
+      [concept.id, { x: 0, y: 0 }],
+      [pres.id, { x: 200, y: 0 }],
+      [slide1.id, { x: 140, y: 50, angle: 0.5 }],
+      [slide2.id, { x: 260, y: 50, angle: 1.5 }],
+    ]);
+    const expandedPres = new Set([pres.id]);
+    const slidesByPres = new Map([[pres.id, [slide1, slide2]]]);
+
+    const activeLineage = computeActiveLineage(
+      slide1.id,
+      byId,
+      new Set(),
+      new Set(),
+      undefined,
+      expandedPres,
+      slidesByPres,
+    );
+    expect(activeLineage?.nodeIds.has(concept.id)).toBe(true);
+    expect(activeLineage?.nodeIds.has(slide1.id)).toBe(true);
+    expect(activeLineage?.nodeIds.has(pres.id)).toBe(true);
+    expect(activeLineage?.nodeIds.has(slide2.id)).toBe(false);
+
+    const { edges, adj } = buildRenderedEdges({
+      edges: [
+        { source: concept.id, target: slide1.id, kind: 'wikilink' },
+        { source: pres.id, target: slide1.id, kind: 'wikilink' },
+        { source: pres.id, target: slide2.id, kind: 'wikilink' },
+      ],
+      byId,
+      shown: new Set([concept.id, pres.id, slide1.id, slide2.id]),
+      expanded: new Set(),
+      expandedPresentations: expandedPres,
+      positions,
+      readChapters: new Set(),
+      query: '',
+      activeLineage,
+      isReadingEdge: () => false,
+      matchesQuery: () => true,
+    });
+
+    const readySpoke = edges.find(
+      (e) =>
+        (e.aId === pres.id && e.bId === slide1.id) ||
+        (e.aId === slide1.id && e.bId === pres.id),
+    );
+    expect(readySpoke?.spoke).toBe(true);
+    expect(readySpoke?.slideProgressed).toBe(true);
+    expect(readySpoke?.lineage).toBe(true);
+
+    const rendered = buildRenderedNodes({
+      nodes,
+      shown: new Set([concept.id, pres.id, slide1.id, slide2.id]),
+      positions,
+      adj,
+      selectedId: slide1.id,
+      hasSelectedPage: false,
+      query: '',
+      zoom: 1,
+      activeLens: 'all',
+      activeLineage,
+      expanded: new Set(),
+      expandedPresentations: expandedPres,
+      readersByBook: new Map(),
+      matchesQuery: () => true,
+      bookCounts: () => ({ total: 0, complete: 0, progress: 0 }),
+      presentationCounts: () => ({ total: 2, progressed: 1, ready: 1 }),
+    });
+
+    const renderedPres = rendered.find((r) => r.node.id === pres.id);
+    expect(renderedPres).toMatchObject({
+      isPresentation: true,
+      isHub: true,
+      r: 15,
+      slideTotal: 2,
+      slideProgressed: 1,
+      slideReady: 1,
+      slideProgressedPct: 50,
+      slideReadyPct: 50,
+      presentationExpanded: true,
+      labelText: 'Talk  ·  1/2',
+    });
+
+    const renderedSlide2 = rendered.find((r) => r.node.id === slide2.id);
+    expect(renderedSlide2).toMatchObject({
+      isSlide: true,
+      r: 7,
+      slideStatus: 'idea',
+      hasPersonalNote: false,
+      lineageDim: true,
+      masteryRingColor: null,
+    });
+  });
 });

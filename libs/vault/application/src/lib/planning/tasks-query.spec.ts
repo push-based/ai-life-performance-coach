@@ -23,6 +23,12 @@ const note = (path: string, body: string): VaultNote => ({
   expressionUrl: null,
   repoPath: null,
   publishedOn: null,
+  slide: false,
+  slideStatus: null,
+  slideOrder: null,
+  slidePhase: null,
+  slideOf: null,
+  hasPersonalNote: false,
   pageRange: null,
 });
 

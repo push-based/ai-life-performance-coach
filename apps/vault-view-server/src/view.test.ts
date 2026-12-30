@@ -943,6 +943,124 @@ describe('graph labels and book folding', () => {
     expect(hasEdge(concept, blog)).toBe(true);
     expect(hasEdge(standaloneRaw, xPost)).toBe(true);
   });
+
+  it('serves presentation hubs, folded slides, progress counts, aggregated lineage, and 1.Projects independence in /graph.json', async () => {
+    const raw = '3.Resources/0.Raw/Article.md';
+    const conceptA = '3.Resources/Concepts/Spacing.md';
+    const conceptB = '3.Resources/Concepts/Retrieval.md';
+    const projectNote = '1.Projects/Conf2026/Conf2026.md';
+    const pres = '1.Projects/Conf2026/Stop Chatting/index.md';
+    const slide1 = '1.Projects/Conf2026/Stop Chatting/01-hook.md';
+    const slide2 = '1.Projects/Conf2026/Stop Chatting/02-demo.md';
+
+    put(raw, '---\ntitle: "Article"\n---\n# Article\n');
+    put(
+      conceptA,
+      `---\ntitle: "Spacing"\ntype: "concept"\nfrom_notes:\n  - "${raw}"\n---\n# Spacing\n`,
+    );
+    put(
+      conceptB,
+      '---\ntitle: "Retrieval"\ntype: "concept"\n---\n# Retrieval\n',
+    );
+    put(
+      projectNote,
+      '---\ntitle: "Conf2026"\nstatus: in-progress\n---\n# Conf2026\n',
+    );
+    put(
+      pres,
+      [
+        '---',
+        'title: "Stop Chatting"',
+        'type: "expression"',
+        'expression_kind: "presentation"',
+        'status: "draft"',
+        'from_concepts:',
+        `  - "${conceptA}"`,
+        '---',
+        '# Stop Chatting',
+        '',
+        'Part of [[Conf2026]].',
+      ].join('\n'),
+    );
+    put(
+      slide1,
+      [
+        '---',
+        'title: "The Hook"',
+        'type: "slide"',
+        `slide_of: "${pres}"`,
+        'order: 1',
+        'phase: "Problem"',
+        'status: "ready"',
+        'from_concepts:',
+        `  - "${conceptB}"`,
+        '---',
+        '# The Hook',
+        '',
+        '## Personal Note',
+        '',
+        'My angle.',
+      ].join('\n'),
+    );
+    put(
+      slide2,
+      [
+        '---',
+        'title: "Live Demo"',
+        'type: "slide"',
+        `slide_of: "${pres}"`,
+        'order: 2',
+        'phase: "Solution"',
+        'status: "idea"',
+        '---',
+        '# Live Demo',
+        '',
+        '## Personal Note',
+        '',
+      ].join('\n'),
+    );
+
+    const res = await get('/graph.json');
+    expect(res.status).toBe(200);
+    const graph = JSON.parse(res.body) as Awaited<
+      ReturnType<Vault['viewGraph']>
+    >;
+    const node = (id: string) => graph.nodes.find((n) => n.id === id)!;
+
+    expect(node(pres)).toMatchObject({
+      expression: true,
+      expressionKind: 'presentation',
+      project: false,
+      slide: false,
+      slideCount: 2,
+      slidesPrompted: 1,
+      slidesReady: 1,
+      sourceConcepts: [conceptB, conceptA],
+      sourceRawNotes: [raw],
+    });
+    expect(node(slide1)).toMatchObject({
+      slide: true,
+      project: false,
+      raw: false,
+      presentation: pres,
+      slideOrder: 1,
+      slidePhase: 'Problem',
+      slideStatus: 'ready',
+      hasPersonalNote: true,
+      sourceConcepts: [conceptB],
+    });
+    expect(node(slide2)).toMatchObject({
+      slide: true,
+      project: false,
+      presentation: pres,
+      slideOrder: 2,
+      slideStatus: 'idea',
+      hasPersonalNote: false,
+    });
+    expect(node(conceptA).expressionsFrom).toEqual([pres]);
+    expect(node(conceptB).expressionsFrom).toEqual([pres]);
+    expect(node(raw).expressionsFrom).toEqual([pres]);
+  });
 });
 
 describe('the graph file', () => {

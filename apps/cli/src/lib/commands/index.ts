@@ -15,6 +15,7 @@ export { study } from './learn/study.js';
 export { sourceAgent } from './source/agent.js';
 export { group } from './source/group.js';
 export { ingest } from './source/ingest.js';
+export { slidesExport } from './slides/export.js';
 export { synthesize } from './source/synthesize.js';
 export { teach } from './teach/teach.js';
 export { teachAgent } from './teach/agent.js';

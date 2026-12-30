@@ -62,6 +62,29 @@
         (selectPage)="store.selectPage(n.id, $event)"
         (openFocus)="store.openFocus(n.id, $event)"
       />
+    } @else if (n.slide) {
+      <vault-graph-slide-detail
+        [node]="n"
+        [parentPresentation]="parentPresentationOf(n)"
+        [vaultName]="vaultName()"
+        [concepts]="slideConceptsOf(n.id)"
+        [prevSlideId]="adjacentSlideId(n, -1)"
+        [nextSlideId]="adjacentSlideId(n, 1)"
+        (selectNode)="selectAndExpand($event)"
+      />
+    } @else if (n.expression && n.expressionKind === 'presentation') {
+      @let sources = expressionSourcesOf(n);
+      <vault-graph-presentation-detail
+        [node]="n"
+        [vaultName]="vaultName()"
+        [slides]="presentationSlidesOf(n.id)"
+        [expanded]="presentationExpanded(n.id)"
+        [neighbors]="store.selectedNeighbors()"
+        [sourceConcepts]="sources.concepts"
+        [sourceRawNotes]="sources.rawNotes"
+        (toggleExpand)="store.togglePresentation($event)"
+        (selectNode)="selectAndExpand($event)"
+      />
     } @else if (n.expression) {
       @let sources = expressionSourcesOf(n);
       <vault-graph-expression-detail

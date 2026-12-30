@@ -45,7 +45,7 @@ export function listRaw(tree: VaultTree, notes: VaultNote[]): RawItem[] {
   );
   const generated = new Set(notes.filter((n) => n.rawRole).map((n) => n.path));
   const expressions = new Set(
-    notes.filter((n) => n.expression).map((n) => n.path),
+    notes.filter((n) => n.expression || n.slide).map((n) => n.path),
   );
   const assetPrefixes = [...indexFor.keys()].map(
     (p) => `${posix.join(posix.dirname(p), RAW_ASSETS)}/`,

@@ -95,6 +95,7 @@ export class GraphDataStore {
           a.raw ||
           a.concept ||
           a.expression ||
+          a.slide ||
           bucketOfNode(a) !== 'resources'
         )
           continue;
@@ -246,7 +247,12 @@ export class GraphDataStore {
     const projects = this.projectByContainer();
     const map = new Map<string, GraphNodeDto[]>();
     for (const n of this.nodes()) {
-      if (n.expression || bucketOfNode(n) !== 'project-notes' || !n.container)
+      if (
+        n.expression ||
+        n.slide ||
+        bucketOfNode(n) !== 'project-notes' ||
+        !n.container
+      )
         continue;
       const parent = projects.get(n.container);
       if (!parent) continue;
@@ -287,9 +293,36 @@ export class GraphDataStore {
     this.nodes().filter((n) => n.expression),
   );
 
+  public readonly presentations = computed(() =>
+    this.nodes().filter(
+      (n) => n.expression && n.expressionKind === 'presentation',
+    ),
+  );
+
+  public readonly slidesByPresentation = computed<
+    ReadonlyMap<string, GraphNodeDto[]>
+  >(() => {
+    const map = new Map<string, GraphNodeDto[]>();
+    for (const n of this.nodes()) {
+      if (!n.slide || !n.presentation) continue;
+      const list = map.get(n.presentation) ?? [];
+      list.push(n);
+      map.set(n.presentation, list);
+    }
+    for (const list of map.values()) {
+      list.sort(
+        (a, b) =>
+          (a.slideOrder ?? Number.POSITIVE_INFINITY) -
+            (b.slideOrder ?? Number.POSITIVE_INFINITY) ||
+          a.id.localeCompare(b.id),
+      );
+    }
+    return map;
+  });
+
   public readonly sparrable = computed(() =>
     this.nodes().filter(
-      (n) => n.bucket === 'resources' && !n.raw && !n.expression,
+      (n) => n.bucket === 'resources' && !n.raw && !n.expression && !n.slide,
     ),
   );
 
@@ -347,7 +380,13 @@ export class GraphDataStore {
   }
 
   public parentProjectId(n: GraphNodeDto): string | null {
-    if (n.expression || bucketOfNode(n) !== 'project-notes' || !n.container)
+    if (
+      n.expression ||
+      n.slide ||
+      n.presentation ||
+      bucketOfNode(n) !== 'project-notes' ||
+      !n.container
+    )
       return null;
     return this.projectByContainer().get(n.container)?.id ?? null;
   }
@@ -394,6 +433,40 @@ export class GraphDataStore {
         if (da !== db) return db.localeCompare(da);
         return a.title.localeCompare(b.title);
       });
+  }
+
+  public presentationCounts(presId: string): {
+    slides: GraphNodeDto[];
+    total: number;
+    progressed: number;
+    ready: number;
+    promptedOnly: number;
+    idea: number;
+  } {
+    const slides = this.slidesByPresentation().get(presId) ?? [];
+    const ready = slides.filter((s) => s.slideStatus === 'ready').length;
+    const promptedOnly = slides.filter(
+      (s) => s.slideStatus === 'prompted',
+    ).length;
+    const progressed = ready + promptedOnly;
+    return {
+      slides,
+      total: slides.length,
+      progressed,
+      ready,
+      promptedOnly,
+      idea: Math.max(0, slides.length - progressed),
+    };
+  }
+
+  public conceptsForSlide(slideId: string): GraphNodeDto[] {
+    const slide = this.byId().get(slideId);
+    if (!slide?.sourceConcepts?.length) return [];
+    const byId = this.byId();
+    return slide.sourceConcepts
+      .map((id) => byId.get(id))
+      .filter((n): n is GraphNodeDto => Boolean(n))
+      .sort(compareConceptsByMastery);
   }
 
   public courseCounts(courseId: string): {

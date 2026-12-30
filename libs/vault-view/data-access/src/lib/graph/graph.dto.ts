@@ -3,6 +3,7 @@ import type {
   GraphExpressionKindKey,
   GraphExpressionStatusKey,
   GraphMasteryKey,
+  GraphSlideStatusKey,
   GraphWorkstreamStateKey,
   PlanLevelName,
 } from '@askesis/vault-view-util';
@@ -45,6 +46,15 @@ export interface GraphNodeDto {
   sourceRawNotes?: string[] | null;
   directSourceRawNotes?: string[] | null;
   expressionsFrom?: string[] | null;
+  slide?: boolean;
+  presentation?: string | null;
+  slideOrder?: number | null;
+  slidePhase?: string | null;
+  slideStatus?: GraphSlideStatusKey | null;
+  hasPersonalNote?: boolean;
+  slideCount?: number | null;
+  slidesPrompted?: number | null;
+  slidesReady?: number | null;
   book: string | null;
   course: string | null;
   chapterCount: number | null;

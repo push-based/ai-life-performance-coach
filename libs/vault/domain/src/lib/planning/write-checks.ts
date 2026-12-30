@@ -1,5 +1,14 @@
+import {
+  EXPRESSION_STATUSES,
+  EXPRESSION_TYPE,
+} from '../expression/expression.js';
 import { PARA_FOLDERS } from '../note/para.js';
 import type { FrontmatterParser } from '../note/md.js';
+import {
+  SLIDE_STATUSES,
+  SLIDE_TYPE,
+  slideWriteProblems,
+} from '../presentation/presentation.js';
 import {
   isProjectNotePath,
   isWorkstreamPath,
@@ -101,11 +110,17 @@ function frontmatterProblems(
     return ['its frontmatter does not parse'];
   }
   const problems: string[] = [];
-  const statuses = isWorkstreamPath(path)
-    ? WORKSTREAM_STATUSES
-    : isProjectNotePath(path) || path.startsWith(`${PARA_FOLDERS.areas}/`)
-      ? STATUSES
-      : null;
+  const type = data['type'];
+  const statuses =
+    type === EXPRESSION_TYPE
+      ? EXPRESSION_STATUSES
+      : type === SLIDE_TYPE
+        ? SLIDE_STATUSES
+        : isWorkstreamPath(path)
+          ? WORKSTREAM_STATUSES
+          : isProjectNotePath(path) || path.startsWith(`${PARA_FOLDERS.areas}/`)
+            ? STATUSES
+            : null;
   const status = data['status'];
   if (
     statuses &&
@@ -159,5 +174,8 @@ export function checkNoteWrite(
   if (fm !== null && fm !== frontmatterBlock(before ?? ''))
     for (const p of frontmatterProblems(path, after, parse))
       problems.push(`${path}: ${p}`);
+  for (const p of slideWriteProblems(path, before, after, parse)) {
+    if (!problems.includes(p)) problems.push(p);
+  }
   return problems;
 }

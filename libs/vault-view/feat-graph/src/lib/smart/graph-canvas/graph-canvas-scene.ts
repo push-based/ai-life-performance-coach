@@ -16,6 +16,7 @@ import {
   type GraphExpressionKindKey,
   type GraphLensKey,
   type GraphPositionedPoint,
+  type GraphSlideStatusKey,
 } from '@askesis/vault-view-util';
 
 export interface ActiveLineage {
@@ -29,6 +30,7 @@ export interface RenderedEdge {
   bId: string;
   d: string;
   spoke: boolean;
+  slideProgressed: boolean;
   read: boolean;
   reading: boolean;
   lineage: boolean;
@@ -46,9 +48,19 @@ export interface RenderedNode {
   isCourse: boolean;
   isProject: boolean;
   isExpression: boolean;
+  isPresentation: boolean;
+  isSlide: boolean;
   expressionKind: GraphExpressionKindKey | null;
   expressionDraft: boolean;
   expressionGlyphInk: string;
+  presentationExpanded: boolean;
+  slideTotal: number;
+  slideProgressed: number;
+  slideReady: number;
+  slideProgressedPct: number;
+  slideReadyPct: number;
+  slideStatus: GraphSlideStatusKey | null;
+  hasPersonalNote: boolean;
   lineagePartner: boolean;
   lineageDim: boolean;
   projectExpanded: boolean;
@@ -118,6 +130,7 @@ export interface EdgeBuildInput {
   expanded: ReadonlySet<string>;
   expandedCourses?: ReadonlySet<string>;
   expandedProjects?: ReadonlySet<string>;
+  expandedPresentations?: ReadonlySet<string>;
   projectNotesByProject?: ReadonlyMap<string, readonly GraphNodeDto[]>;
   parentProjectId?: (n: GraphNodeDto) => string | null;
   positions: ReadonlyMap<string, GraphPositionedPoint>;
@@ -142,6 +155,7 @@ export interface NodeBuildInput {
   expanded: ReadonlySet<string>;
   expandedCourses?: ReadonlySet<string>;
   expandedProjects?: ReadonlySet<string>;
+  expandedPresentations?: ReadonlySet<string>;
   projectNotesByProject?: ReadonlyMap<string, readonly GraphNodeDto[]>;
   parentProjectId?: (n: GraphNodeDto) => string | null;
   readersByBook: ReadonlyMap<string, readonly GraphNodeDto[]>;
@@ -155,6 +169,11 @@ export interface NodeBuildInput {
     total: number;
     complete: number;
     progress: number;
+  };
+  presentationCounts?: (id: string) => {
+    total: number;
+    progressed: number;
+    ready: number;
   };
 }
 
@@ -174,7 +193,8 @@ function undirectedEdgeKey(a: string, b: string): string {
 function lineageRank(n: GraphNodeDto): number {
   if (n.raw) return 0;
   if (n.concept) return 1;
-  if (n.expression) return 2;
+  if (n.slide) return 2;
+  if (n.expression) return 3;
   return 1;
 }
 
@@ -189,13 +209,19 @@ function trimmedLineagePath(
   if (dist < 1) return `M${from.x},${from.y}L${to.x},${to.y}`;
   const ux = dx / dist;
   const uy = dy / dist;
-  const clearance = targetNode.expression
-    ? 1 / Math.hypot(ux / 14, uy / 10) + 3
-    : targetNode.concept
-      ? 12
-      : targetNode.rawRole === 'index' || targetNode.rawRole === 'course-index'
-        ? 18
-        : 11;
+  const clearance =
+    targetNode.expression && targetNode.expressionKind === 'presentation'
+      ? 1 / Math.hypot(ux / 25, uy / 19) + 3
+      : targetNode.expression
+        ? 1 / Math.hypot(ux / 14, uy / 10) + 3
+        : targetNode.slide
+          ? 1 / Math.hypot(ux / 9, uy / 6.5) + 3
+          : targetNode.concept
+            ? 12
+            : targetNode.rawRole === 'index' ||
+                targetNode.rawRole === 'course-index'
+              ? 18
+              : 11;
   if (dist <= clearance + 4) {
     return `M${from.x},${from.y}L${to.x},${to.y}`;
   }
@@ -210,6 +236,8 @@ export function computeActiveLineage(
   expandedBooks: ReadonlySet<string>,
   expandedCourses: ReadonlySet<string>,
   adj?: ReadonlyMap<string, ReadonlySet<string>>,
+  expandedPresentations?: ReadonlySet<string>,
+  slidesByPresentation?: ReadonlyMap<string, readonly GraphNodeDto[]>,
 ): ActiveLineage | null {
   if (!focalId) return null;
   const focal = byId.get(focalId);
@@ -235,13 +263,81 @@ export function computeActiveLineage(
     );
   };
 
-  if (focal.expression) {
+  if (focal.slide) {
     const nodeIds = new Set<string>([focal.id]);
     const edgeKeys = new Set<string>();
+    if (focal.presentation) {
+      nodeIds.add(focal.presentation);
+      edgeKeys.add(undirectedEdgeKey(focal.id, focal.presentation));
+    }
     const concepts = focal.sourceConcepts ?? [];
     for (const cId of concepts) {
       nodeIds.add(cId);
       edgeKeys.add(undirectedEdgeKey(cId, focal.id));
+    }
+    const directRaw = new Set(focal.directSourceRawNotes ?? []);
+    const hasDirectList = Array.isArray(focal.directSourceRawNotes);
+    for (const rId of focal.sourceRawNotes ?? []) {
+      const rAnchored = anchorId(rId);
+      nodeIds.add(rAnchored);
+      let linkedViaConcept = false;
+      for (const cId of concepts) {
+        if (conceptLinkedToRaw(cId, rId)) {
+          edgeKeys.add(undirectedEdgeKey(rAnchored, cId));
+          linkedViaConcept = true;
+        }
+      }
+      if (directRaw.has(rId) || (!hasDirectList && !linkedViaConcept)) {
+        edgeKeys.add(undirectedEdgeKey(rAnchored, focal.id));
+      }
+    }
+    return { nodeIds, edgeKeys };
+  }
+
+  if (focal.expression) {
+    const nodeIds = new Set<string>([focal.id]);
+    const edgeKeys = new Set<string>();
+    const presExpanded =
+      focal.expressionKind === 'presentation' &&
+      Boolean(expandedPresentations?.has(focal.id));
+    const slides = presExpanded
+      ? (slidesByPresentation?.get(focal.id) ?? [])
+      : [];
+    const slideConcepts = new Set<string>();
+    for (const slide of slides) {
+      const sConcepts = slide.sourceConcepts ?? [];
+      const sRaw = slide.sourceRawNotes ?? [];
+      if (!sConcepts.length && !sRaw.length) continue;
+      nodeIds.add(slide.id);
+      edgeKeys.add(undirectedEdgeKey(slide.id, focal.id));
+      for (const cId of sConcepts) {
+        slideConcepts.add(cId);
+        nodeIds.add(cId);
+        edgeKeys.add(undirectedEdgeKey(cId, slide.id));
+      }
+      const sDirectRaw = new Set(slide.directSourceRawNotes ?? []);
+      const sHasDirect = Array.isArray(slide.directSourceRawNotes);
+      for (const rId of sRaw) {
+        const rAnchored = anchorId(rId);
+        nodeIds.add(rAnchored);
+        let linkedViaConcept = false;
+        for (const cId of sConcepts) {
+          if (conceptLinkedToRaw(cId, rId)) {
+            edgeKeys.add(undirectedEdgeKey(rAnchored, cId));
+            linkedViaConcept = true;
+          }
+        }
+        if (sDirectRaw.has(rId) || (!sHasDirect && !linkedViaConcept)) {
+          edgeKeys.add(undirectedEdgeKey(rAnchored, slide.id));
+        }
+      }
+    }
+    const concepts = focal.sourceConcepts ?? [];
+    for (const cId of concepts) {
+      nodeIds.add(cId);
+      if (!presExpanded || !slideConcepts.has(cId)) {
+        edgeKeys.add(undirectedEdgeKey(cId, focal.id));
+      }
     }
     const directRaw = new Set(focal.directSourceRawNotes ?? []);
     const hasDirectList = Array.isArray(focal.directSourceRawNotes);
@@ -324,6 +420,12 @@ export function buildRenderedEdges(input: EdgeBuildInput): {
     if (n.course && !(input.expandedCourses?.has(n.course) ?? false)) {
       return input.byId.get(n.course);
     }
+    if (
+      n.presentation &&
+      !(input.expandedPresentations?.has(n.presentation) ?? false)
+    ) {
+      return input.byId.get(n.presentation);
+    }
     const proj = input.parentProjectId?.(n) ?? null;
     if (proj && !(input.expandedProjects?.has(proj) ?? false)) {
       return input.byId.get(proj);
@@ -360,8 +462,16 @@ export function buildRenderedEdges(input: EdgeBuildInput): {
       b.book === a.id ||
       a.course === b.id ||
       b.course === a.id ||
+      a.presentation === b.id ||
+      b.presentation === a.id ||
       input.parentProjectId?.(a) === b.id ||
       input.parentProjectId?.(b) === a.id;
+    const slideNode = spoke ? (a.slide ? a : b.slide ? b : null) : null;
+    const slideProgressed = Boolean(
+      slideNode &&
+      (slideNode.slideStatus === 'prompted' ||
+        slideNode.slideStatus === 'ready'),
+    );
     const reading = !spoke && input.isReadingEdge(a, b);
     const lineage = Boolean(input.activeLineage?.edgeKeys.has(key));
     const lineageDim = Boolean(input.activeLineage && !lineage);
@@ -384,6 +494,7 @@ export function buildRenderedEdges(input: EdgeBuildInput): {
           bId: b.id,
           d: `M${pa.x + nx},${pa.y + ny}L${pb.x + nx},${pb.y + ny}`,
           spoke: true,
+          slideProgressed: false,
           read: true,
           reading: false,
           lineage: false,
@@ -397,6 +508,7 @@ export function buildRenderedEdges(input: EdgeBuildInput): {
           bId: b.id,
           d: `M${pa.x - nx},${pa.y - ny}L${pb.x - nx},${pb.y - ny}`,
           spoke: true,
+          slideProgressed: false,
           read: true,
           reading: false,
           lineage: false,
@@ -425,6 +537,7 @@ export function buildRenderedEdges(input: EdgeBuildInput): {
       bId: b.id,
       d,
       spoke,
+      slideProgressed,
       read,
       reading,
       lineage,
@@ -465,6 +578,7 @@ export function buildRenderedEdges(input: EdgeBuildInput): {
         bId: child.id,
         d: edgePathD(pa, pb, false, projectId, child.id),
         spoke: true,
+        slideProgressed: false,
         read: false,
         reading: false,
         lineage: false,
@@ -485,7 +599,13 @@ export function buildRenderedNodes(input: NodeBuildInput): RenderedNode[] {
   }
   const projectChildren = new Map<string, number>();
   for (const n of input.nodes) {
-    if (n.bucket === 'projects' && n.container && !n.project && !n.expression) {
+    if (
+      n.bucket === 'projects' &&
+      n.container &&
+      !n.project &&
+      !n.expression &&
+      !n.slide
+    ) {
       projectChildren.set(
         n.container,
         (projectChildren.get(n.container) ?? 0) + 1,
@@ -507,18 +627,39 @@ export function buildRenderedNodes(input: NodeBuildInput): RenderedNode[] {
     const isProject = n.project && n.bucket === 'projects';
     const isExpression = Boolean(n.expression);
     const expressionKind = n.expressionKind ?? null;
+    const isPresentation = isExpression && expressionKind === 'presentation';
+    const isSlide = Boolean(n.slide);
     const expressionDraft = isExpression && n.expressionStatus === 'draft';
     const expressionGlyphInk = expressionDraft
       ? 'var(--expression)'
       : 'var(--expression-ink)';
+    const presentationExpanded =
+      isPresentation && (input.expandedPresentations?.has(n.id) ?? false);
+    const presCounts = isPresentation
+      ? (input.presentationCounts?.(n.id) ?? {
+          total: n.slideCount ?? 0,
+          progressed: n.slidesPrompted ?? 0,
+          ready: n.slidesReady ?? 0,
+        })
+      : { total: 0, progressed: 0, ready: 0 };
+    const slideTotal = presCounts.total;
+    const slideProgressed = presCounts.progressed;
+    const slideReady = presCounts.ready;
+    const slideProgressedPct =
+      slideTotal > 0 ? Math.round((slideProgressed / slideTotal) * 100) : 0;
+    const slideReadyPct =
+      slideTotal > 0 ? Math.round((slideReady / slideTotal) * 100) : 0;
+    const slideStatus = isSlide ? (n.slideStatus ?? 'idea') : null;
+    const hasPersonalNote = isSlide ? Boolean(n.hasPersonalNote) : false;
     const isArea =
       n.bucket === 'areas' &&
       !n.raw &&
       !n.concept &&
       !n.plan &&
       !n.workstream &&
-      !n.expression;
-    const isHub = isBook || isCourse || isProject || isArea;
+      !n.expression &&
+      !n.slide;
+    const isHub = isBook || isCourse || isProject || isArea || isPresentation;
     const habitCount = n.habitCount ?? 0;
     const projectChildCount =
       isProject && n.container ? (projectChildren.get(n.container) ?? 0) : 0;
@@ -530,7 +671,7 @@ export function buildRenderedNodes(input: NodeBuildInput): RenderedNode[] {
     const parentProject = input.parentProjectId?.(n) ?? null;
     const planGlyph = n.plan ? planGlyphOf(n.planLevel) : null;
     const r =
-      isBook || isCourse
+      isBook || isCourse || isPresentation
         ? 15
         : isProject
           ? 14
@@ -538,17 +679,19 @@ export function buildRenderedNodes(input: NodeBuildInput): RenderedNode[] {
             ? 13
             : isExpression
               ? 12
-              : n.plan
-                ? planRadiusOf(n.planLevel)
-                : n.workstream && n.bucket === 'projects'
-                  ? habitCount > 0
-                    ? 9
-                    : 8
-                  : n.concept
-                    ? 7
-                    : n.book || n.course || parentProject
-                      ? 6.5
-                      : 5 + Math.min(7, degree) * 0.85;
+              : isSlide
+                ? 7
+                : n.plan
+                  ? planRadiusOf(n.planLevel)
+                  : n.workstream && n.bucket === 'projects'
+                    ? habitCount > 0
+                      ? 9
+                      : 8
+                    : n.concept
+                      ? 7
+                      : n.book || n.course || parentProject
+                        ? 6.5
+                        : 5 + Math.min(7, degree) * 0.85;
     const selected = input.selectedId === n.id && !input.hasSelectedPage;
     const lineagePartner = Boolean(
       input.activeLineage && input.activeLineage.nodeIds.has(n.id) && !selected,
@@ -566,7 +709,7 @@ export function buildRenderedNodes(input: NodeBuildInput): RenderedNode[] {
         : 'var(--halo)';
     const strokeWidth = selected || hit ? 2.5 : 2;
     const masteryRingColor =
-      !n.raw && !n.expression && GRAPH_MASTERY_RING[n.mastery]
+      !n.raw && !n.expression && !n.slide && GRAPH_MASTERY_RING[n.mastery]
         ? (GRAPH_MASTERY_RING[n.mastery] ?? null)
         : null;
 
@@ -607,23 +750,28 @@ export function buildRenderedNodes(input: NodeBuildInput): RenderedNode[] {
       (!crowded &&
         (!n.book || input.expanded.has(n.book)) &&
         (!n.course || (input.expandedCourses?.has(n.course) ?? false)) &&
+        (!n.presentation ||
+          (input.expandedPresentations?.has(n.presentation) ?? false)) &&
         (!parentProject ||
           (input.expandedProjects?.has(parentProject) ?? false)));
-    const reader = !n.book && !n.course && readersSet.has(n.id);
+    const reader =
+      !n.book && !n.course && !n.presentation && readersSet.has(n.id);
     const hasAngle =
       p.angle !== undefined &&
       (Boolean(n.book) ||
         Boolean(n.course) ||
+        Boolean(n.presentation) ||
         Boolean(parentProject) ||
         n.concept);
     const cos = hasAngle ? Math.cos(p.angle ?? 0) : reader ? -1 : 1;
     const sin = hasAngle ? Math.sin(p.angle ?? 0) : 0;
     const steep = hasAngle && Math.abs(cos) < 0.35;
-    const off = isBook || isCourse ? r + 16 : r + 7;
+    const off = isBook || isCourse ? r + 16 : isSlide ? r + 8 : r + 7;
     const centred = isHub || isExpression || (steep && Math.abs(cos) < 0.06);
     const labelX = centred ? 0 : cos < 0 ? -off : off;
-    const labelY =
-      isBook || isCourse
+    const labelY = isPresentation
+      ? r + 26
+      : isBook || isCourse
         ? r + 32
         : isHub
           ? r + 18
@@ -640,39 +788,58 @@ export function buildRenderedNodes(input: NodeBuildInput): RenderedNode[] {
         ? 'end'
         : 'start';
     const baseFont =
-      isBook || isCourse ? 13.5 : isHub || isExpression ? 13 : 12;
+      isBook || isCourse || isPresentation
+        ? 13.5
+        : isHub || isExpression
+          ? 13
+          : 12;
     const labelFontSize = `${((baseFont * Math.min(1.25, Math.max(1, k))) / k).toFixed(2)}px`;
     const labelText =
-      isBook && n.chapterCount
-        ? `${n.label}  ·  ${n.chaptersComplete ?? 0}/${n.chapterCount}`
-        : isCourse && n.lessonCount
-          ? `${n.label}  ·  ${n.lessonsComplete ?? 0}/${n.lessonCount}`
-          : isProject && projectChildCount > 0
-            ? `${n.label}  ·  ${projectChildCount}`
-            : n.label;
+      isPresentation && slideTotal > 0
+        ? `${n.label}  ·  ${slideProgressed}/${slideTotal}`
+        : isBook && n.chapterCount
+          ? `${n.label}  ·  ${n.chaptersComplete ?? 0}/${n.chapterCount}`
+          : isCourse && n.lessonCount
+            ? `${n.label}  ·  ${n.lessonsComplete ?? 0}/${n.lessonCount}`
+            : isProject && projectChildCount > 0
+              ? `${n.label}  ·  ${projectChildCount}`
+              : n.label;
     const kindBadge = entityKindLabelOf(n);
     const habitSuffix =
       habitCount > 0
         ? ` · ↻ ${habitCount} ${habitCount === 1 ? 'habit' : 'habits'}`
         : '';
     const expressionStatus = n.expressionStatus ?? 'published';
-    const hint = isExpression
-      ? `${pluralize(n.sourceConcepts?.length ?? 0, 'concept')} · ${pluralize(n.sourceRawNotes?.length ?? 0, 'raw source')}`
-      : isBook
-        ? 'Click to open or close the book'
-        : isCourse
-          ? 'Click to open or close the course'
-          : isProject && projectFoldedCount > 0
-            ? `Click to expand or collapse ${projectFoldedCount} ${projectFoldedCount === 1 ? 'note' : 'notes'}`
-            : n.distill
-              ? 'Click to show or hide its pages'
-              : '';
-    const header = isExpression
-      ? `${kindBadge} (${expressionStatus}) · ${n.title}`
-      : `${kindBadge} · ${n.title}${habitSuffix}`;
-    const ariaLabel = isExpression
-      ? `${n.title}, ${kindBadge}, ${expressionStatus}`
-      : n.title;
+    const personalNoteBadge = hasPersonalNote
+      ? 'Personal note ✓'
+      : 'Needs personal note';
+    const hint = isPresentation
+      ? `${slideProgressed}/${slideTotal} slides prompted · ${pluralize(n.sourceConcepts?.length ?? 0, 'concept')}`
+      : isSlide
+        ? `${n.slidePhase ? `Phase: ${n.slidePhase} · ` : ''}Personal note: ${hasPersonalNote ? '✓' : 'Missing'}`
+        : isExpression
+          ? `${pluralize(n.sourceConcepts?.length ?? 0, 'concept')} · ${pluralize(n.sourceRawNotes?.length ?? 0, 'raw source')}`
+          : isBook
+            ? 'Click to open or close the book'
+            : isCourse
+              ? 'Click to open or close the course'
+              : isProject && projectFoldedCount > 0
+                ? `Click to expand or collapse ${projectFoldedCount} ${projectFoldedCount === 1 ? 'note' : 'notes'}`
+                : n.distill
+                  ? 'Click to show or hide its pages'
+                  : '';
+    const header = isSlide
+      ? `Slide ${n.slideOrder ?? '?'} (${slideStatus ?? 'idea'}) · ${n.title}`
+      : isExpression
+        ? `${kindBadge} (${expressionStatus}) · ${n.title}`
+        : `${kindBadge} · ${n.title}${habitSuffix}`;
+    const ariaLabel = isPresentation
+      ? `${n.title}, Presentation, ${expressionStatus}, ${slideProgressed} of ${slideTotal} slides`
+      : isSlide
+        ? `Slide ${n.slideOrder ?? ''}, ${n.title}, ${slideStatus ?? 'idea'}, ${personalNoteBadge}`
+        : isExpression
+          ? `${n.title}, ${kindBadge}, ${expressionStatus}`
+          : n.title;
 
     result.push({
       node: n,
@@ -683,9 +850,19 @@ export function buildRenderedNodes(input: NodeBuildInput): RenderedNode[] {
       isCourse,
       isProject,
       isExpression,
+      isPresentation,
+      isSlide,
       expressionKind,
       expressionDraft,
       expressionGlyphInk,
+      presentationExpanded,
+      slideTotal,
+      slideProgressed,
+      slideReady,
+      slideProgressedPct,
+      slideReadyPct,
+      slideStatus,
+      hasPersonalNote,
       lineagePartner,
       lineageDim,
       projectExpanded,

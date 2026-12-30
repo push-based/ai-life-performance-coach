@@ -624,4 +624,110 @@ describe('Graph focused stores', () => {
     expect(facade.hiddenExpressionKinds().size).toBe(0);
     expect(facade.hasActiveFilters()).toBe(false);
   });
+
+  it('folds presentation slides, enforces 1.Projects independence, and auto-expands on selection', () => {
+    const project = makeNode({
+      id: '1.Projects/Conf/Conf.md',
+      title: 'Conf',
+      bucket: 'projects',
+      container: 'Conf',
+      project: true,
+    });
+    const concept = makeNode({
+      id: '3.Resources/Concepts/Spacing.md',
+      title: 'Spacing',
+      concept: true,
+      expressionsFrom: ['1.Projects/Conf/Talk/index.md'],
+    });
+    const pres = makeNode({
+      id: '1.Projects/Conf/Talk/index.md',
+      title: 'Talk',
+      bucket: 'projects',
+      container: 'Conf',
+      project: false,
+      expression: true,
+      expressionKind: 'presentation',
+      expressionStatus: 'draft',
+      sourceConcepts: [concept.id],
+      slideCount: 2,
+      slidesPrompted: 1,
+      slidesReady: 1,
+    });
+    const slide1 = makeNode({
+      id: '1.Projects/Conf/Talk/01-hook.md',
+      title: 'Hook',
+      bucket: 'projects',
+      container: 'Conf',
+      project: false,
+      slide: true,
+      presentation: pres.id,
+      slideOrder: 1,
+      slidePhase: 'Problem',
+      slideStatus: 'ready',
+      hasPersonalNote: true,
+      sourceConcepts: [concept.id],
+    });
+    const slide2 = makeNode({
+      id: '1.Projects/Conf/Talk/02-idea.md',
+      title: 'Idea',
+      bucket: 'projects',
+      container: 'Conf',
+      project: false,
+      slide: true,
+      presentation: pres.id,
+      slideOrder: 2,
+      slidePhase: 'Solution',
+      slideStatus: 'idea',
+      hasPersonalNote: false,
+    });
+    const graph: VaultGraphDto = {
+      generatedAt: '2026-12-30T00:00:00Z',
+      vaultName: 'Test Vault',
+      nodes: [project, concept, pres, slide1, slide2],
+      edges: [
+        { source: pres.id, target: slide1.id, kind: 'wikilink' },
+        { source: pres.id, target: slide2.id, kind: 'wikilink' },
+        { source: concept.id, target: slide1.id, kind: 'wikilink' },
+      ],
+      unresolved: 0,
+    };
+
+    const { facade, filters } = setupGraphStores({
+      api: { getGraph: vi.fn(() => of(graph)) },
+    });
+    TestBed.tick();
+
+    expect(facade.parentProjectId(pres)).toBeNull();
+    expect(facade.parentProjectId(slide1)).toBeNull();
+    expect(facade.projectNotesByProject().get(project.id)).toBeUndefined();
+    expect(facade.sparrable().map((n) => n.id)).toEqual([concept.id]);
+    expect(facade.presentationCounts(pres.id)).toMatchObject({
+      total: 2,
+      progressed: 1,
+      ready: 1,
+      promptedOnly: 0,
+      idea: 1,
+    });
+
+    expect(facade.canvasVisibleIds().has(pres.id)).toBe(true);
+    expect(facade.canvasVisibleIds().has(slide1.id)).toBe(false);
+
+    facade.togglePresentation(pres.id);
+    expect(facade.canvasVisibleIds().has(slide1.id)).toBe(true);
+    expect(facade.canvasVisibleIds().has(slide2.id)).toBe(true);
+
+    filters.toggleMastery('unsparred');
+    expect(facade.canvasVisibleIds().has(slide1.id)).toBe(true);
+    filters.resetFilters();
+
+    facade.toggleExpressionKind('presentation');
+    expect(facade.canvasVisibleIds().has(pres.id)).toBe(false);
+    expect(facade.canvasVisibleIds().has(slide1.id)).toBe(false);
+    facade.clearExpressionKinds();
+
+    facade.togglePresentation(pres.id);
+    expect(facade.expandedPresentations().has(pres.id)).toBe(false);
+    filters.expandContainerForNode(slide1);
+    expect(facade.expandedPresentations().has(pres.id)).toBe(true);
+  });
 });

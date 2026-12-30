@@ -13,6 +13,7 @@ import {
   type ExpressionStatus,
   isPlanPath,
   isPlanTemplatePath,
+  isPresentationNote,
   isProjectNotePath,
   isWorkstreamPath,
   type Mastery,
@@ -27,9 +28,14 @@ import {
   planOf,
   planPathIn,
   planPathOf,
+  presentationSourcesOf,
   RAW_TEXT,
   type RawRole,
   type ReadingStage,
+  slideOf,
+  slidesOfPresentation,
+  slideSourcesOf,
+  type SlideStatus,
   sourceOf,
   type VaultNote,
   workstreamMainNotePath,
@@ -71,6 +77,16 @@ export interface VaultViewGraph {
     sourceRawNotes: string[] | null;
     directSourceRawNotes: string[] | null;
     expressionsFrom: string[] | null;
+
+    slide: boolean;
+    presentation: string | null;
+    slideOrder: number | null;
+    slidePhase: string | null;
+    slideStatus: SlideStatus | null;
+    hasPersonalNote: boolean;
+    slideCount: number | null;
+    slidesPrompted: number | null;
+    slidesReady: number | null;
 
     book: string | null;
     course: string | null;
@@ -128,7 +144,7 @@ export function shortLabel(
 }
 
 function isCourseIndexNote(note: VaultNote): boolean {
-  if (note.expression) return false;
+  if (note.expression || note.slide) return false;
   if (note.rawRole === 'course-index') return true;
   if (
     note.raw &&
@@ -193,6 +209,7 @@ export async function writeViewGraph(
       courseIndexIds.has(note.path) ||
       note.concept ||
       note.expression ||
+      note.slide ||
       note.rawRole === 'index' ||
       note.rawRole === 'chapter'
     ) {
@@ -268,7 +285,7 @@ export async function writeViewGraph(
         if (courseByLesson.has(dst.path)) {
           addSet(lessonConcepts, dst.path, src.path);
         }
-      } else if (!src.raw && !src.expression) {
+      } else if (!src.raw && !src.expression && !src.slide) {
         addSet(courseNotes, targetCourse, src.path);
       }
     }
@@ -293,11 +310,44 @@ export async function writeViewGraph(
   }
 
   const resolver = noteResolver(notes);
+  const slidesByPresentation = new Map<string, VaultNote[]>();
+  const presentationBySlide = new Map<string, string>();
+  const slideSources = new Map<string, ExpressionSources>();
+  for (const note of notes) {
+    if (!isPresentationNote(note)) continue;
+    const slides = slidesOfPresentation(note, notes, resolver);
+    slidesByPresentation.set(note.path, slides);
+    for (const slide of slides) {
+      presentationBySlide.set(slide.path, note.path);
+      addEdge(note.path, slide.path, 'wikilink');
+    }
+  }
+  for (const note of notes) {
+    if (!note.slide) continue;
+    slideSources.set(note.path, slideSourcesOf(note, notes, resolver));
+    const parsed = slideOf(note);
+    if (parsed) {
+      for (const c of parsed.fields.fromConcepts) {
+        if (c !== note.path && byPath.has(c)) addEdge(c, note.path, 'wikilink');
+      }
+      for (const r of parsed.fields.fromNotes) {
+        if (r !== note.path && byPath.has(r)) addEdge(r, note.path, 'wikilink');
+      }
+    }
+  }
+
   const expressionSources = new Map<string, ExpressionSources>();
   const expressionsFrom = new Map<string, Set<string>>();
   for (const note of notes) {
     if (!note.expression) continue;
-    const sources = expressionSourcesOf(note, notes, resolver);
+    const sources = isPresentationNote(note)
+      ? presentationSourcesOf(
+          note,
+          slidesByPresentation.get(note.path) ?? [],
+          notes,
+          resolver,
+        )
+      : expressionSourcesOf(note, notes, resolver);
     expressionSources.set(note.path, sources);
     const parsed = expressionOf(note);
     if (parsed) {
@@ -342,7 +392,10 @@ export async function writeViewGraph(
           ? posix.join(posix.dirname(posix.dirname(n.id)), RAW_TEXT)
           : null;
       const workstream =
-        !isCourseNode && !note.expression && isWorkstreamPath(n.id);
+        !isCourseNode &&
+        !note.expression &&
+        !note.slide &&
+        isWorkstreamPath(n.id);
       const mainWorkstream = workstream
         ? byPath.get(workstreamMainNotePath(n.id) ?? '')
         : undefined;
@@ -370,19 +423,31 @@ export async function writeViewGraph(
                 ? 'notes'
                 : 'unread'
         : null;
+      const presSlides = isPresentationNote(note)
+        ? (slidesByPresentation.get(n.id) ?? [])
+        : null;
+      const nodeSources = note.expression
+        ? expressionSources.get(n.id)
+        : note.slide
+          ? slideSources.get(n.id)
+          : undefined;
       return {
         id: n.id,
         title: n.title,
         label: shortLabel(note),
         bucket: n.bucket,
         container: n.container,
-        project: !isCourseNode && !note.expression && isProjectNotePath(n.id),
+        project:
+          !isCourseNode &&
+          !note.expression &&
+          !note.slide &&
+          isProjectNotePath(n.id),
         workstream,
         workstreamStatus,
         habitCount: isPlanPath(n.id) ? 0 : parseHabits(note.body).habits.length,
         plan: isPlanPath(n.id),
         planLevel: planOf(n.id)?.level ?? null,
-        raw: !note.expression && (n.raw || isCourseNode),
+        raw: !note.expression && !note.slide && (n.raw || isCourseNode),
         rawRole: effectiveRawRole,
         concept: note.concept,
         expression: note.expression,
@@ -391,17 +456,28 @@ export async function writeViewGraph(
         expressionUrl: note.expressionUrl,
         repoPath: note.repoPath,
         publishedOn: note.publishedOn,
-        sourceConcepts: note.expression
-          ? (expressionSources.get(n.id)?.sourceConcepts ?? [])
-          : null,
-        sourceRawNotes: note.expression
-          ? (expressionSources.get(n.id)?.sourceRawNotes ?? [])
-          : null,
-        directSourceRawNotes: note.expression
-          ? (expressionSources.get(n.id)?.directSourceRawNotes ?? [])
+        sourceConcepts: nodeSources ? nodeSources.sourceConcepts : null,
+        sourceRawNotes: nodeSources ? nodeSources.sourceRawNotes : null,
+        directSourceRawNotes: nodeSources
+          ? nodeSources.directSourceRawNotes
           : null,
         expressionsFrom: expressionsFrom.has(n.id)
           ? [...expressionsFrom.get(n.id)!].sort()
+          : null,
+        slide: note.slide,
+        presentation: presentationBySlide.get(n.id) ?? null,
+        slideOrder: note.slideOrder,
+        slidePhase: note.slidePhase,
+        slideStatus: note.slideStatus,
+        hasPersonalNote: note.hasPersonalNote,
+        slideCount: presSlides ? presSlides.length : null,
+        slidesPrompted: presSlides
+          ? presSlides.filter(
+              (s) => s.slideStatus === 'prompted' || s.slideStatus === 'ready',
+            ).length
+          : null,
+        slidesReady: presSlides
+          ? presSlides.filter((s) => s.slideStatus === 'ready').length
           : null,
         book: book && byPath.has(book) ? book : null,
         course,

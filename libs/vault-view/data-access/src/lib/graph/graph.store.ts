@@ -59,6 +59,8 @@ export class GraphStore {
   public readonly workstreamsByProject = this.data.workstreamsByProject;
   public readonly concepts = this.data.concepts;
   public readonly expressions = this.data.expressions;
+  public readonly presentations = this.data.presentations;
+  public readonly slidesByPresentation = this.data.slidesByPresentation;
   public readonly sparrable = this.data.sparrable;
   public readonly bucketStats = this.data.bucketStats;
   public readonly masteryStats = this.data.masteryStats;
@@ -79,6 +81,7 @@ export class GraphStore {
   public readonly expandedBooks = this.filters.expandedBooks;
   public readonly expandedCourses = this.filters.expandedCourses;
   public readonly expandedProjects = this.filters.expandedProjects;
+  public readonly expandedPresentations = this.filters.expandedPresentations;
   public readonly openChapters = this.filters.openChapters;
   public readonly selectedNode = this.filters.selectedNode;
   public readonly selectedNeighbors = this.filters.selectedNeighbors;
@@ -168,6 +171,10 @@ export class GraphStore {
     return this.filters.toggleProject(projectId);
   }
 
+  public togglePresentation(presId: string): boolean {
+    return this.filters.togglePresentation(presId);
+  }
+
   public toggleChapterPages(chapterId: string): boolean {
     return this.filters.toggleChapterPages(chapterId);
   }
@@ -190,6 +197,21 @@ export class GraphStore {
 
   public expressionsFor(nodeId: string): GraphNodeDto[] {
     return this.data.expressionsFor(nodeId);
+  }
+
+  public presentationCounts(presId: string): {
+    slides: GraphNodeDto[];
+    total: number;
+    progressed: number;
+    ready: number;
+    promptedOnly: number;
+    idea: number;
+  } {
+    return this.data.presentationCounts(presId);
+  }
+
+  public conceptsForSlide(slideId: string): GraphNodeDto[] {
+    return this.data.conceptsForSlide(slideId);
   }
 
   public courseCounts(courseId: string): {

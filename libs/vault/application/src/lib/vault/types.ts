@@ -8,8 +8,11 @@ import type {
   MarkOp,
   NoteHistory,
   Planning,
+  PresentationCreateInput,
+  PresentationExport,
   ReadingIntegrityReport,
   SessionRecord,
+  SlideUpsertInput,
   Tier2Payload,
   VaultNote,
 } from '@askesis/vault-domain';
@@ -39,6 +42,11 @@ import type {
   ExpressionPlan,
   ExpressionSummary,
 } from '../expression/expression-plan.js';
+import type {
+  CreatePresentationPlan,
+  PresentationSummary,
+  UpsertSlidePlan,
+} from '../presentation/presentation-plan.js';
 import { editNote, type EditNoteInput } from '../notes/edit-note.js';
 import type {
   ArchiveOptions,
@@ -247,6 +255,19 @@ export interface Vault {
     input: ExpressionInput,
     execute: boolean,
   ): Promise<Omit<ExpressionPlan, 'content'> & { executed: boolean }>;
+  listPresentations(): Promise<PresentationSummary[]>;
+  createPresentation(
+    input: PresentationCreateInput,
+    execute: boolean,
+  ): Promise<WriteOutcome<CreatePresentationPlan>>;
+  upsertSlide(
+    input: SlideUpsertInput,
+    execute: boolean,
+    versions?: Versions,
+  ): Promise<WriteOutcome<UpsertSlidePlan>>;
+  exportPresentationSlides(
+    presentation: string,
+  ): Promise<PresentationExport | { error: string }>;
   readingProgress(): Promise<BookProgress[]>;
   readingIntegrity(): Promise<ReadingIntegrityReport>;
   markedPassages(target: string): Promise<MarkedPassage[] | null>;
