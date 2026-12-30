@@ -37,6 +37,7 @@ export interface LayoutNodeInput extends GraphNodeLike {
   id: string;
   book: string | null;
   course?: string | null;
+  presentation?: string | null;
   parentProjectId?: string | null;
 }
 
@@ -46,6 +47,8 @@ export interface ContainerLayoutInput {
   conceptsByCourse?: ReadonlyMap<string, readonly { id: string }[]>;
   projectNotesByProject?: ReadonlyMap<string, readonly { id: string }[]>;
   expandedProjects?: ReadonlySet<string>;
+  slidesByPresentation?: ReadonlyMap<string, readonly { id: string }[]>;
+  expandedPresentations?: ReadonlySet<string>;
 }
 
 export interface LayoutEdgeInput {
@@ -114,7 +117,8 @@ export function computeForceLayout(
   const simById = new Map<string, SimNode>();
 
   for (const n of nodes) {
-    const foldedParent = n.book ?? n.course ?? n.parentProjectId ?? null;
+    const foldedParent =
+      n.book ?? n.course ?? n.presentation ?? n.parentProjectId ?? null;
     if (foldedParent) {
       parentOfId.set(n.id, foldedParent);
       continue;
@@ -125,7 +129,10 @@ export function computeForceLayout(
       id: n.id,
       bucket,
       isBook:
-        n.rawRole === 'index' || n.rawRole === 'course-index' || n.project,
+        n.rawRole === 'index' ||
+        n.rawRole === 'course-index' ||
+        n.project ||
+        (Boolean(n.expression) && n.expressionKind === 'presentation'),
       x: anchor.x + (rng() - 0.5) * 80,
       y: anchor.y + (rng() - 0.5) * 80,
       vx: 0,
@@ -223,7 +230,7 @@ export function placeBookChaptersAndReaders(
 ): Map<string, GraphPositionedPoint> {
   const pos = new Map<string, GraphPositionedPoint>();
   for (const n of nodes) {
-    if (n.book || n.course || n.parentProjectId) continue;
+    if (n.book || n.course || n.presentation || n.parentProjectId) continue;
     const h = homePositions.get(n.id);
     if (h) pos.set(n.id, { x: h.x, y: h.y });
   }
@@ -426,9 +433,51 @@ export function placeBookChaptersAndReaders(
       if (
         n.book ||
         n.course ||
+        n.presentation ||
         n.parentProjectId ||
         n.id === projectId ||
         childIds.has(n.id)
+      ) {
+        continue;
+      }
+      const p = pos.get(n.id);
+      if (!p) continue;
+      const dx = p.x - pr.x;
+      const dy = p.y - pr.y;
+      const e = Math.hypot(dx / ox, dy / oy);
+      if (e >= 1) continue;
+      const a = e < 1e-6 ? -Math.PI / 2 : Math.atan2(dy / oy, dx / ox);
+      p.x = pr.x + Math.cos(a) * ox;
+      p.y = pr.y + Math.sin(a) * oy;
+    }
+  }
+
+  for (const [presId, slides] of containers?.slidesByPresentation ?? []) {
+    if (!slides.length) continue;
+    const pr = pos.get(presId);
+    if (!pr) continue;
+    const { rx, ry } = chapterRingOf(slides.length);
+    slides.forEach((slide, i) => {
+      const a = ((i + 0.5) / slides.length) * Math.PI * 2 - Math.PI / 2;
+      pos.set(slide.id, {
+        x: pr.x + Math.cos(a) * rx,
+        y: pr.y + Math.sin(a) * ry,
+        angle: a,
+      });
+    });
+
+    if (!containers?.expandedPresentations?.has(presId)) continue;
+    const ox = rx + 240;
+    const oy = ry + 60;
+    const slideIds = new Set(slides.map((s) => s.id));
+    for (const n of nodes) {
+      if (
+        n.book ||
+        n.course ||
+        n.presentation ||
+        n.parentProjectId ||
+        n.id === presId ||
+        slideIds.has(n.id)
       ) {
         continue;
       }

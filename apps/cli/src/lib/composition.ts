@@ -13,7 +13,10 @@ import {
   OllamaSynthesisPartner,
   OllamaTeachPartner,
 } from '@askesis/adapter-ollama';
-import { McpVault } from '@askesis/adapter-vault-mcp';
+import {
+  McpVault,
+  type PresentationSlidesExport,
+} from '@askesis/adapter-vault-mcp';
 import {
   Climbing,
   Deciding,
@@ -88,6 +91,10 @@ export interface AdapterOverrides {
   teachToolbox?: (config: CoachConfig) => Promise<AgentToolbox>;
   writingModel?: (config: CoachConfig) => ToolModel;
   writingToolbox?: (config: CoachConfig) => Promise<AgentToolbox>;
+  slidesExporter?: (
+    config: CoachConfig,
+    presentation: string,
+  ) => Promise<PresentationSlidesExport>;
 }
 
 export async function composeCoach(

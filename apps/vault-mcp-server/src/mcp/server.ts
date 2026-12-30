@@ -31,6 +31,15 @@ const INSTRUCTIONS: InstructionLine[][] = [
       text: `- 'list_expressions', 'create_expression' — list and create first-class expression notes (type: expression, expression_kind: blog | linkedin | x | article | presentation) with validated source provenance (from_concepts, from_notes); preview first, execute: true writes`,
     },
     {
+      tools: [
+        'list_presentations',
+        'create_presentation',
+        'upsert_slide',
+        'export_presentation_slides',
+      ],
+      text: `- 'list_presentations', 'create_presentation', 'upsert_slide', 'export_presentation_slides' — manage presentation expressions and ordered slide notes (every slide requires a non-empty ## Personal Note before status prompted/ready or ## Slide Prompt); preview first, execute: true with versions writes`,
+    },
+    {
       tools: ['read_note'],
       text: `- 'read_note' — one note by vault-relative path, with its resolved links`,
     },

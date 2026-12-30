@@ -30,6 +30,8 @@ import {
   type BookOverviewItem,
 } from '../../composite/graph-overview-detail/graph-overview-detail.component.js';
 import { GraphPageDetailCompositeComponent } from '../../composite/graph-page-detail/graph-page-detail.component.js';
+import { GraphPresentationDetailCompositeComponent } from '../../composite/graph-presentation-detail/graph-presentation-detail.component.js';
+import { GraphSlideDetailCompositeComponent } from '../../composite/graph-slide-detail/graph-slide-detail.component.js';
 
 @Component({
   selector: 'vault-graph-detail-panel-smart',
@@ -41,6 +43,8 @@ import { GraphPageDetailCompositeComponent } from '../../composite/graph-page-de
     GraphNoteDetailCompositeComponent,
     GraphOverviewDetailCompositeComponent,
     GraphPageDetailCompositeComponent,
+    GraphPresentationDetailCompositeComponent,
+    GraphSlideDetailCompositeComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './graph-detail-panel.component.html',
@@ -176,6 +180,38 @@ export class GraphDetailPanelSmartComponent {
 
   public expressionSourcesOf(n: GraphNodeDto): ExpressionSourceSummary {
     return this.store.expressionSources(n.id);
+  }
+
+  public presentationSlidesOf(presId: string): GraphNodeDto[] {
+    return this.store.slidesByPresentation().get(presId) ?? [];
+  }
+
+  public presentationExpanded(presId: string): boolean {
+    return this.store.expandedPresentations().has(presId);
+  }
+
+  public parentPresentationOf(n: GraphNodeDto): GraphNodeDto | null {
+    return n.presentation
+      ? (this.store.byId().get(n.presentation) ?? null)
+      : null;
+  }
+
+  public slideConceptsOf(slideId: string): GraphNodeDto[] {
+    return this.store.conceptsForSlide(slideId);
+  }
+
+  public adjacentSlideId(n: GraphNodeDto, dir: -1 | 1): string | null {
+    if (!n.presentation) return null;
+    const list = this.store.slidesByPresentation().get(n.presentation) ?? [];
+    const idx = list.findIndex((s) => s.id === n.id);
+    if (idx < 0) return null;
+    return list[idx + dir]?.id ?? null;
+  }
+
+  public selectAndExpand(nodeId: string): void {
+    const target = this.store.byId().get(nodeId);
+    if (target) this.store.expandContainerForNode(target);
+    this.store.select(nodeId);
   }
 
   public expressionsFor(nodeId: string): GraphNodeDto[] {

@@ -47,6 +47,11 @@ describe('cli', () => {
     const bare = new ScriptedTerminal();
     expect(await run(['source'], { term: bare })).toBe(0);
     expect(bare.text()).toBe(formatDomainUsage(sourceDomain));
+
+    const slidesDomain = DOMAINS.find((d) => d.name === 'slides')!;
+    const slidesHelp = new ScriptedTerminal();
+    expect(await run(['help', 'slides'], { term: slidesHelp })).toBe(0);
+    expect(slidesHelp.text()).toBe(formatDomainUsage(slidesDomain));
   });
 
   it('returns exit code 2 for unknown command, unknown subcommand, or invalid options', async () => {

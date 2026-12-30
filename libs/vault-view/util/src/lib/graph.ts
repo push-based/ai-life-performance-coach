@@ -18,6 +18,8 @@ export type GraphExpressionKindKey =
 
 export type GraphExpressionStatusKey = 'draft' | 'published';
 
+export type GraphSlideStatusKey = 'idea' | 'prompted' | 'ready';
+
 export type GraphWorkstreamStateKey =
   'draft' | 'ready' | 'in-progress' | 'finished' | 'migrated';
 
@@ -154,6 +156,15 @@ export interface GraphNodeLike {
   expression?: boolean;
   expressionKind?: GraphExpressionKindKey | null;
   expressionStatus?: GraphExpressionStatusKey | null;
+  slide?: boolean;
+  presentation?: string | null;
+  slideOrder?: number | null;
+  slidePhase?: string | null;
+  slideStatus?: GraphSlideStatusKey | null;
+  hasPersonalNote?: boolean;
+  slideCount?: number | null;
+  slidesPrompted?: number | null;
+  slidesReady?: number | null;
   course?: string | null;
   stage: string | null;
   distill: {
@@ -175,6 +186,9 @@ export function bucketOfNode(n: GraphNodeLike): GraphBucketKey {
   if (n.rawRole === 'course-index' || n.rawRole === 'lesson') {
     return 'resources';
   }
+  if (n.expression || n.slide) {
+    return (n.bucket as GraphBucketKey | null) || 'none';
+  }
   if (n.workstream && n.bucket === 'projects') return 'workstreams';
   if (n.plan) return 'plans';
   if (n.bucket === 'projects' && !n.project) return 'project-notes';
@@ -182,7 +196,7 @@ export function bucketOfNode(n: GraphNodeLike): GraphBucketKey {
 }
 
 export function kindOfNode(n: GraphNodeLike): GraphKindKey {
-  if (n.expression) return 'expression';
+  if (n.expression || n.slide) return 'expression';
   if (n.concept) return 'concept';
   if (n.raw) return 'raw';
   if (n.plan) return 'plan';
@@ -216,6 +230,7 @@ export function planGlyphOf(level: string | null | undefined): string {
 }
 
 export function entityKindLabelOf(n: GraphNodeLike): string {
+  if (n.slide) return 'Slide';
   if (n.expression) {
     if (n.expressionKind === 'blog') return 'Blog post';
     if (n.expressionKind === 'linkedin') return 'LinkedIn post';
@@ -259,14 +274,15 @@ export function nodeMatchesLens(
       n.raw ||
       n.concept ||
       n.expression ||
+      n.slide ||
       n.bucket === 'resources' ||
       isBookLinked,
     );
   }
   if (lens === 'expression') {
-    return Boolean(n.expression || isExpressionLineage);
+    return Boolean(n.expression || n.slide || isExpressionLineage);
   }
-  if (n.expression) return false;
+  if (n.expression || n.slide) return false;
   if (n.rawRole === 'course-index' || n.rawRole === 'lesson') return false;
   return Boolean(
     n.project ||
@@ -279,6 +295,11 @@ export function nodeMatchesLens(
 }
 
 export function fillOfNode(n: GraphNodeLike): string {
+  if (n.slide) {
+    if (n.slideStatus === 'ready') return 'var(--complete)';
+    if (n.slideStatus === 'prompted') return 'var(--bold)';
+    return 'var(--expression)';
+  }
   if (n.expression) return 'var(--expression)';
   if (n.rawRole === 'course-index' || n.rawRole === 'lesson') {
     return 'var(--courses)';

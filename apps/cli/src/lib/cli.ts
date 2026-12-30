@@ -27,6 +27,7 @@ import {
   plan,
   progressAgent,
   rank,
+  slidesExport,
   sourceAgent,
   spar,
   study,
@@ -54,6 +55,8 @@ export interface CommandOptions {
   author?: string;
   title?: string;
   maxChars?: number;
+  format?: string;
+  out?: string;
 }
 
 export interface CliDeps extends AdapterOverrides {
@@ -72,6 +75,7 @@ export type DomainName =
   | 'plan'
   | 'organize'
   | 'write'
+  | 'slides'
   | 'vault';
 
 type CommandBase = {
@@ -99,7 +103,11 @@ export type CommandSpec =
         config: CoachConfig,
         term: Terminal,
         args: string[],
-        context: { today?: string; overrides: AdapterOverrides },
+        context: {
+          today?: string;
+          overrides: AdapterOverrides;
+          options: CommandOptions;
+        },
       ) => Promise<void>;
     });
 
@@ -369,6 +377,24 @@ export const DOMAINS: readonly DomainSpec[] = [
     ],
   },
   {
+    name: 'slides',
+    title: 'Slides',
+    summary: 'export presentation slide prompts and speaker notes offline',
+    commands: [
+      {
+        name: 'export',
+        domain: 'slides',
+        usage:
+          'askesis slides export <presentation> [--format bundle|dir|json] [--out <path>]',
+        summary:
+          'export compiled slide prompts and speaker talking points for an external slide repository',
+        needsCoach: false,
+        run: (config, term, args, context) =>
+          slidesExport(config, term, args, context),
+      },
+    ],
+  },
+  {
     name: 'vault',
     title: 'Vault',
     summary: 'organize PARA folders and open the vault graph',
@@ -474,7 +500,7 @@ function formatUsage(domains: readonly DomainSpec[]): string {
     'Short aliases work without the domain prefix (e.g. askesis spar, askesis ingest, askesis climb, askesis view).',
     'Run askesis help <domain> for a single domain. Bare askesis runs askesis exam due.',
     '',
-    'Options: --style feynman|socratic|cornell|devil, --free-recall, --rebuild, --criteria <text>, --no-context, --context, --json, --config <file>, --today YYYY-MM-DD, --help',
+    'Options: --style feynman|socratic|cornell|devil, --free-recall, --rebuild, --criteria <text>, --no-context, --context, --json, --format bundle|dir|json, --out <path>, --config <file>, --today YYYY-MM-DD, --help',
     '',
     '--free-recall opens spar on a concept note by asking you to write down everything you remember, then asks only about what you missed.',
     '',
@@ -524,6 +550,8 @@ export async function run(argv: string[], deps: CliDeps): Promise<number> {
         author: { type: 'string' },
         title: { type: 'string' },
         'max-chars': { type: 'string' },
+        format: { type: 'string' },
+        out: { type: 'string' },
         help: { type: 'boolean', short: 'h' },
       },
     });
@@ -621,12 +649,7 @@ export async function run(argv: string[], deps: CliDeps): Promise<number> {
       env: deps.env,
       cwd: deps.cwd,
     });
-    if (spec.needsCoach === false) {
-      await spec.run(config, term, args, { today, overrides: deps });
-      return 0;
-    }
-    coach = await composeCoach(config, today, deps);
-    await spec.run(coach, term, args, {
+    const options: CommandOptions = {
       style,
       freeRecall: parsed.values['free-recall'],
       rebuild: parsed.values.rebuild,
@@ -636,7 +659,15 @@ export async function run(argv: string[], deps: CliDeps): Promise<number> {
       author: parsed.values.author,
       title: parsed.values.title,
       maxChars,
-    });
+      format: parsed.values.format,
+      out: parsed.values.out,
+    };
+    if (spec.needsCoach === false) {
+      await spec.run(config, term, args, { today, overrides: deps, options });
+      return 0;
+    }
+    coach = await composeCoach(config, today, deps);
+    await spec.run(coach, term, args, options);
     return 0;
   } catch (err) {
     term.print(

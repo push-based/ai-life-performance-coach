@@ -1,0 +1,60 @@
+<vault-section-card>
+  <vault-eyebrow label="Slide" [color]="statusColor()" />
+  <h2>{{ node().title }}</h2>
+
+  @if (parentPresentation(); as parent) {
+    <div class="parent-link">
+      <vault-button size="sm" (clicked)="selectNode.emit(parent.id)">
+        ↑ {{ parent.title }}
+      </vault-button>
+    </div>
+  }
+
+  <div class="meta-pills">
+    @if (orderPhaseLabel(); as orderPhase) {
+      <vault-status-pill [label]="orderPhase" color="var(--expression)" />
+    }
+    <vault-status-pill [label]="statusLabel()" [color]="statusColor()" />
+    <vault-status-pill
+      [label]="personalNoteLabel()"
+      [color]="personalNoteColor()"
+    />
+  </div>
+
+  <div class="actions">
+    <vault-note-links
+      variant="button"
+      [vaultName]="vaultName()"
+      [notePath]="obsidianNotePath()"
+    />
+    @if (prevSlideId(); as prevId) {
+      <vault-button size="sm" (clicked)="selectNode.emit(prevId)">
+        ← Prev
+      </vault-button>
+    }
+    @if (nextSlideId(); as nextId) {
+      <vault-button size="sm" (clicked)="selectNode.emit(nextId)">
+        Next →
+      </vault-button>
+    }
+  </div>
+</vault-section-card>
+
+<vault-section-card heading="Linked concepts">
+  @if (conceptItems().length > 0) {
+    <vault-status-pill
+      vaultCardHeaderEnd
+      [label]="'' + conceptItems().length"
+      color="var(--resources)"
+    />
+  }
+  <vault-entity-list
+    [items]="conceptItems()"
+    emptyText="No concepts linked to this slide yet."
+    (selectItem)="selectNode.emit($event)"
+  />
+</vault-section-card>
+
+<vault-section-card>
+  <vault-note-reader-smart [noteId]="node().id" />
+</vault-section-card>

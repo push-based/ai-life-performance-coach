@@ -1,7 +1,11 @@
 import {
   completedWorkstreamMove,
+  EXPRESSION_STATUSES,
+  EXPRESSION_TYPE,
   isWorkstreamPath,
   noteResolver,
+  SLIDE_STATUSES,
+  SLIDE_TYPE,
   STATUSES,
   type VaultNote,
   VaultTree,
@@ -66,6 +70,15 @@ export function setFrontmatter(
   }
   const keys = Object.keys(set ?? {});
   if (!keys.length) out.errors.push('nothing to set');
+  const effectiveType = 'type' in set ? set.type : note.frontmatter.type;
+  const allowedStatuses =
+    effectiveType === SLIDE_TYPE
+      ? SLIDE_STATUSES
+      : effectiveType === EXPRESSION_TYPE
+        ? EXPRESSION_STATUSES
+        : isWorkstreamPath(note.path)
+          ? WORKSTREAM_STATUSES
+          : STATUSES;
   for (const k of keys) {
     const v = set[k];
     if (!/^[A-Za-z_][A-Za-z0-9_-]*$/.test(k))
@@ -74,9 +87,6 @@ export function setFrontmatter(
       );
     if (MACHINE_KEYS.includes(k))
       out.errors.push(`${k} is written by the vault tools, not by hand`);
-    const allowedStatuses = isWorkstreamPath(note.path)
-      ? WORKSTREAM_STATUSES
-      : STATUSES;
     if (
       k === 'status' &&
       v !== null &&

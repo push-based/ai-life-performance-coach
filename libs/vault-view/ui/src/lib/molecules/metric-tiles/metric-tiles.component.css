@@ -8,6 +8,10 @@
   gap: 8px;
 }
 
+.vault-tiles.cols-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
 .tile {
   padding: 12px 14px;
   border-radius: 13px;

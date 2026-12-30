@@ -40,6 +40,7 @@
           <path
             class="edge"
             [class.spoke]="e.spoke"
+            [class.slide-progressed]="e.slideProgressed"
             [class.read]="e.read"
             [class.reading]="e.reading"
             [class.lineage]="e.lineage"
@@ -135,10 +136,39 @@
             (mouseleave)="onNodeHover(null)"
           >
             <title>{{ item.titleTooltip }}</title>
-            <circle [attr.r]="item.r + 10" fill="transparent" />
+            <circle
+              [attr.r]="
+                item.isPresentation ? 27 : item.isSlide ? 17 : item.r + 10
+              "
+              fill="transparent"
+            />
 
             @if (item.selected) {
-              @if (item.isExpression) {
+              @if (item.isPresentation) {
+                <rect
+                  x="-29"
+                  y="-23"
+                  width="58"
+                  height="46"
+                  rx="23"
+                  fill="none"
+                  stroke="var(--accent)"
+                  stroke-width="2"
+                  class="pulse"
+                />
+              } @else if (item.isSlide) {
+                <rect
+                  x="-13"
+                  y="-10.5"
+                  width="26"
+                  height="21"
+                  rx="6"
+                  fill="none"
+                  stroke="var(--accent)"
+                  stroke-width="2"
+                  class="pulse"
+                />
+              } @else if (item.isExpression) {
                 <rect
                   x="-19"
                   y="-15"
@@ -161,7 +191,31 @@
               }
             }
             @if (item.lineagePartner) {
-              @if (item.isExpression) {
+              @if (item.isPresentation) {
+                <rect
+                  x="-27"
+                  y="-21"
+                  width="54"
+                  height="42"
+                  rx="21"
+                  fill="none"
+                  stroke="var(--expression)"
+                  stroke-width="1.5"
+                  opacity="0.55"
+                />
+              } @else if (item.isSlide) {
+                <rect
+                  x="-11.5"
+                  y="-9"
+                  width="23"
+                  height="18"
+                  rx="5"
+                  fill="none"
+                  stroke="var(--expression)"
+                  stroke-width="1.5"
+                  opacity="0.55"
+                />
+              } @else if (item.isExpression) {
                 <rect
                   x="-18"
                   y="-14"
@@ -261,6 +315,209 @@
                   stroke-width="1.4"
                   stroke-linejoin="round"
                   opacity="0.85"
+                />
+              }
+            } @else if (item.isPresentation) {
+              <rect
+                x="-28"
+                y="-22"
+                width="56"
+                height="44"
+                rx="22"
+                fill="var(--expression)"
+                opacity="0.1"
+              />
+              <rect
+                x="-23"
+                y="-17"
+                width="46"
+                height="34"
+                rx="17"
+                fill="none"
+                stroke="var(--line-strong)"
+                stroke-width="4"
+                pathLength="100"
+              />
+              @if (item.slideProgressedPct > 0) {
+                <rect
+                  x="-23"
+                  y="-17"
+                  width="46"
+                  height="34"
+                  rx="17"
+                  fill="none"
+                  stroke="var(--bold)"
+                  stroke-width="4"
+                  pathLength="100"
+                  [attr.stroke-dasharray]="item.slideProgressedPct + ' 100'"
+                  stroke-linecap="round"
+                />
+              }
+              @if (item.slideReadyPct > 0) {
+                <rect
+                  x="-23"
+                  y="-17"
+                  width="46"
+                  height="34"
+                  rx="17"
+                  fill="none"
+                  stroke="var(--complete)"
+                  stroke-width="4"
+                  pathLength="100"
+                  [attr.stroke-dasharray]="item.slideReadyPct + ' 100'"
+                  stroke-linecap="round"
+                />
+              }
+              <rect
+                class="shape"
+                x="-17"
+                y="-11"
+                width="34"
+                height="22"
+                rx="11"
+                fill="var(--expression)"
+                [attr.fill-opacity]="item.expressionDraft ? 0.18 : 1"
+                [attr.stroke]="
+                  item.expressionDraft
+                    ? item.selected
+                      ? 'var(--text)'
+                      : item.hit
+                        ? 'var(--accent)'
+                        : 'var(--expression)'
+                    : item.stroke
+                "
+                [attr.stroke-width]="item.strokeWidth"
+                [attr.stroke-dasharray]="item.expressionDraft ? '4 3' : null"
+                [attr.filter]="item.selected ? 'url(#vault-glow)' : null"
+              />
+              <rect
+                class="expression-glyph"
+                x="-6.5"
+                y="-5"
+                width="13"
+                height="8"
+                rx="1.4"
+                fill="none"
+                [attr.stroke]="item.expressionGlyphInk"
+                stroke-width="1.6"
+              />
+              <path
+                class="expression-glyph"
+                d="M0,3V6M-3.5,6H3.5"
+                fill="none"
+                [attr.stroke]="item.expressionGlyphInk"
+                stroke-width="1.6"
+                stroke-linecap="round"
+              />
+              @if (item.slideTotal > 0) {
+                <g
+                  class="slide-count-badge"
+                  [attr.transform]="
+                    item.habitCount > 0
+                      ? 'translate(21,15)'
+                      : 'translate(21,-15)'
+                  "
+                >
+                  <rect
+                    [attr.x]="item.slideTotal > 9 ? -11 : -8.5"
+                    y="-7"
+                    [attr.width]="item.slideTotal > 9 ? 22 : 17"
+                    height="14"
+                    rx="7"
+                    [attr.fill]="
+                      item.presentationExpanded
+                        ? 'var(--expression)'
+                        : 'var(--panel-solid)'
+                    "
+                    [attr.stroke]="
+                      item.presentationExpanded
+                        ? 'var(--halo)'
+                        : 'var(--expression)'
+                    "
+                    stroke-width="1.4"
+                  />
+                  <text
+                    class="slide-count-glyph"
+                    x="0"
+                    y="3.1"
+                    text-anchor="middle"
+                    [attr.fill]="
+                      item.presentationExpanded
+                        ? 'var(--expression-ink)'
+                        : 'var(--text)'
+                    "
+                  >
+                    {{ item.slideTotal }}
+                  </text>
+                </g>
+              }
+            } @else if (item.isSlide) {
+              @if (item.slideStatus === 'idea') {
+                <rect
+                  class="shape"
+                  x="-8"
+                  y="-5.5"
+                  width="16"
+                  height="11"
+                  rx="2.5"
+                  fill="var(--expression)"
+                  fill-opacity="0.14"
+                  [attr.stroke]="
+                    item.selected
+                      ? 'var(--text)'
+                      : item.hit
+                        ? 'var(--accent)'
+                        : 'var(--expression)'
+                  "
+                  stroke-width="1.5"
+                  stroke-dasharray="2.5 2"
+                  [attr.filter]="item.selected ? 'url(#vault-glow)' : null"
+                />
+              } @else if (item.slideStatus === 'prompted') {
+                <rect
+                  class="shape"
+                  x="-8"
+                  y="-5.5"
+                  width="16"
+                  height="11"
+                  rx="2.5"
+                  fill="var(--bold)"
+                  [attr.stroke]="item.stroke"
+                  stroke-width="1.8"
+                  [attr.filter]="item.selected ? 'url(#vault-glow)' : null"
+                />
+              } @else {
+                <rect
+                  class="shape"
+                  x="-8"
+                  y="-5.5"
+                  width="16"
+                  height="11"
+                  rx="2.5"
+                  fill="var(--complete)"
+                  [attr.stroke]="item.stroke"
+                  stroke-width="1.8"
+                  [attr.filter]="item.selected ? 'url(#vault-glow)' : null"
+                />
+                <path
+                  class="expression-glyph"
+                  d="M-2.8,0.2L-0.6,2.4L3.2,-2"
+                  fill="none"
+                  stroke="var(--halo)"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              }
+              @if (!item.hasPersonalNote) {
+                <circle
+                  class="slide-note-dot"
+                  cx="7.5"
+                  cy="-5"
+                  r="2.4"
+                  fill="var(--panel-solid)"
+                  stroke="var(--slip)"
+                  stroke-width="1.3"
                 />
               }
             } @else if (item.isExpression) {

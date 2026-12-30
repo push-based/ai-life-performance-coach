@@ -83,6 +83,8 @@ export class GraphCanvasSmartComponent {
         conceptsByCourse: this.store.conceptsByCourse(),
         projectNotesByProject: this.store.projectNotesByProject(),
         expandedProjects: this.store.expandedProjects(),
+        slidesByPresentation: this.store.slidesByPresentation(),
+        expandedPresentations: this.store.expandedPresentations(),
       },
     ),
   );
@@ -94,6 +96,8 @@ export class GraphCanvasSmartComponent {
       this.store.expandedBooks(),
       this.store.expandedCourses(),
       this.store.adjacency(),
+      this.store.expandedPresentations(),
+      this.store.slidesByPresentation(),
     ),
   );
 
@@ -105,6 +109,7 @@ export class GraphCanvasSmartComponent {
       expanded: this.store.expandedBooks(),
       expandedCourses: this.store.expandedCourses(),
       expandedProjects: this.store.expandedProjects(),
+      expandedPresentations: this.store.expandedPresentations(),
       projectNotesByProject: this.store.projectNotesByProject(),
       parentProjectId: (n) => this.store.parentProjectId(n),
       positions: this.positions(),
@@ -133,12 +138,14 @@ export class GraphCanvasSmartComponent {
       expanded: this.store.expandedBooks(),
       expandedCourses: this.store.expandedCourses(),
       expandedProjects: this.store.expandedProjects(),
+      expandedPresentations: this.store.expandedPresentations(),
       projectNotesByProject: this.store.projectNotesByProject(),
       parentProjectId: (n) => this.store.parentProjectId(n),
       readersByBook: this.store.readersByBook(),
       matchesQuery: (n) => this.store.matchesQuery(n),
       bookCounts: (id) => this.store.bookCounts(id),
       courseCounts: (id) => this.store.courseCounts(id),
+      presentationCounts: (id) => this.store.presentationCounts(id),
     }),
   );
 
@@ -184,7 +191,7 @@ export class GraphCanvasSmartComponent {
     const total = this.store.nodes().length;
     const focal = this.store.selectedNode();
     if (!focal) return `${shown} of ${total} notes`;
-    if (focal.expression) {
+    if (focal.expression || focal.slide) {
       return `${shown} of ${total} notes · lineage of ${focal.title} · Esc shows all`;
     }
     return `${shown} of ${total} notes · linked to ${focal.title} · Esc shows all`;
@@ -303,6 +310,14 @@ export class GraphCanvasSmartComponent {
       this.frameProject(nodeId, ms);
       return;
     }
+    if (
+      node.expression &&
+      node.expressionKind === 'presentation' &&
+      this.store.expandedPresentations().has(nodeId)
+    ) {
+      this.framePresentation(nodeId, ms);
+      return;
+    }
     this.camera.framePoint(p, 180, 140, 1.6, this.store.filtersOpen(), ms);
   }
 
@@ -393,6 +408,22 @@ export class GraphCanvasSmartComponent {
       }
       return;
     }
+    if (
+      node.expression &&
+      node.expressionKind === 'presentation' &&
+      (this.store.slidesByPresentation().get(node.id)?.length ?? 0) > 0
+    ) {
+      const expanded = this.store.togglePresentation(node.id);
+      this.store.select(node.id);
+      const pr = this.positions().get(node.id);
+      if (!pr) return;
+      if (expanded) {
+        this.framePresentation(node.id);
+      } else {
+        this.camera.framePoint(pr, 260, 200, 1.2, this.store.filtersOpen());
+      }
+      return;
+    }
     if (node.distill) {
       const opened = this.store.toggleChapterPages(node.id);
       this.store.select(node.id);
@@ -473,5 +504,22 @@ export class GraphCanvasSmartComponent {
       return;
     }
     this.camera.framePoint(pr, 220, 180, 1.3, this.store.filtersOpen(), ms);
+  }
+
+  private framePresentation(presId: string, ms = 700): void {
+    const pos = this.positions();
+    const pr = pos.get(presId);
+    if (!pr) return;
+    const pts: GraphPoint[] = [pr];
+    for (const slide of this.store.slidesByPresentation().get(presId) ?? []) {
+      const p = pos.get(slide.id);
+      if (p) pts.push(p);
+    }
+    if (pts.length > 1) {
+      this.camera.fitPoints(pts, this.store.filtersOpen(), ms);
+      return;
+    }
+    const slides = this.store.slidesByPresentation().get(presId) ?? [];
+    this.camera.frameBookRing(pr, slides.length, this.store.filtersOpen(), ms);
   }
 }

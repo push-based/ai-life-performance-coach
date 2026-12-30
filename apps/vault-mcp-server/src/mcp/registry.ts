@@ -6,6 +6,12 @@ import {
   listExpressionsTool,
   createExpressionTool,
 } from './notes/expressions.js';
+import {
+  listPresentationsTool,
+  createPresentationTool,
+  upsertSlideTool,
+  exportPresentationSlidesTool,
+} from './notes/presentations.js';
 import { readNoteTool } from './notes/read-note.js';
 import { searchNotesTool } from './notes/search-notes.js';
 import { vaultGraphTool } from './notes/vault-graph.js';
@@ -63,6 +69,10 @@ export function createVaultTools(vault: Vault): ToolDef[] {
     listNotesTool(vault),
     listExpressionsTool(vault),
     createExpressionTool(vault),
+    listPresentationsTool(vault),
+    createPresentationTool(vault),
+    upsertSlideTool(vault),
+    exportPresentationSlidesTool(vault),
     readNoteTool(vault),
     searchNotesTool(vault),
     vaultGraphTool(vault),

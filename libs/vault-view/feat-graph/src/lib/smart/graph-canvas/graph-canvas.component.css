@@ -37,6 +37,12 @@
   stroke-dasharray: none;
   opacity: 0.9;
 }
+.edge.spoke.slide-progressed {
+  stroke: var(--expression);
+  stroke-width: 1.5;
+  stroke-dasharray: none;
+  opacity: 0.65;
+}
 .edge.lineage {
   stroke: var(--edge-lineage);
   stroke-width: 2.2;
@@ -44,6 +50,9 @@
   opacity: 0.95;
 }
 .edge.lineage-dim {
+  opacity: 0.18;
+}
+.edge.spoke.slide-progressed.lineage-dim {
   opacity: 0.18;
 }
 .node.lineage-partner {
@@ -110,6 +119,15 @@
 .habit-glyph {
   font: 700 8.5px/1 var(--font);
   fill: var(--text);
+  pointer-events: none;
+  user-select: none;
+}
+.slide-count-badge,
+.slide-note-dot {
+  pointer-events: none;
+}
+.slide-count-glyph {
+  font: 700 8.5px/1 var(--mono);
   pointer-events: none;
   user-select: none;
 }

@@ -6,6 +6,7 @@ import { createExpressionSlice } from './expression-slice.js';
 import { createNotesSlice } from './notes-slice.js';
 import { createVaultRuntime } from './helpers.js';
 import { createPlanningSlice } from './planning-slice.js';
+import { createPresentationSlice } from './presentation-slice.js';
 import { createReadingSlice } from './reading-slice.js';
 import type { Vault, VaultDeps, VaultOptions } from './types.js';
 import { writeViewGraph } from './view-graph.js';
@@ -32,6 +33,7 @@ export function createVault(
     },
     ...createNotesSlice(rt),
     ...createExpressionSlice(rt),
+    ...createPresentationSlice(rt),
     ...createReadingSlice(rt),
     ...createClimbSlice(rt),
     ...createPlanningSlice(rt),
