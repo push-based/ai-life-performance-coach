@@ -5,7 +5,7 @@ import {
   input,
   output,
 } from '@angular/core';
-import type { GraphNodeDto } from '@ai-coach/vault-view-data-access';
+import type { GraphNodeDto } from '@askesis/vault-view-data-access';
 import {
   ButtonAtomComponent,
   EntityListMoleculeComponent,
@@ -16,7 +16,7 @@ import {
   StatusPillAtomComponent,
   type EntityListItem,
   type ProgressGridCell,
-} from '@ai-coach/vault-view-ui';
+} from '@askesis/vault-view-ui';
 import {
   chapterFillOf,
   fillOfNode,
@@ -26,7 +26,7 @@ import {
   GRAPH_MASTERY_RING,
   labelOf,
   pluralize,
-} from '@ai-coach/vault-view-util';
+} from '@askesis/vault-view-util';
 import { SummaryEditorCompositeComponent } from '../summary-editor/summary-editor.component.js';
 
 @Component({

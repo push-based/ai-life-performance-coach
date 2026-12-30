@@ -1,5 +1,5 @@
-import { SystemClock } from '@ai-coach/adapter-local-state';
-import { McpAgentToolbox } from '@ai-coach/adapter-vault-mcp';
+import { SystemClock } from '@askesis/adapter-local-state';
+import { McpAgentToolbox } from '@askesis/adapter-vault-mcp';
 import {
   buildLocalAgentSystemPrompt,
   LocalAgentSession,
@@ -8,7 +8,7 @@ import {
   type ExecutedWrite,
   type ToolModel,
   type WritePreview,
-} from '@ai-coach/application';
+} from '@askesis/application';
 import type { CoachConfig } from '../config.js';
 import { confirm, paint, type Terminal } from '../terminal/index.js';
 import { loadAgentDefinition } from './definition.js';

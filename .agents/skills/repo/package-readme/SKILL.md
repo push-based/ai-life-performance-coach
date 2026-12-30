@@ -1,6 +1,6 @@
 ---
 name: package-readme
-description: Author, refactor, or review package READMEs (apps/*/README.md and libs/*/*/README.md) in the ai-performance-coach monorepo following the eight-section architectural blueprint (DEC-AIC-0060). Use when creating a new app or library, refactoring an existing package, updating a package README, or checking README quality and Docusaurus compatibility. Do NOT use for the root README.md, which is the user-facing product front door.
+description: Author, refactor, or review package READMEs (apps/*/README.md and libs/*/*/README.md) in the askesis monorepo following the eight-section architectural blueprint (DEC-AIC-0060). Use when creating a new app or library, refactoring an existing package, updating a package README, or checking README quality and Docusaurus compatibility. Do NOT use for the root README.md, which is the user-facing product front door.
 ---
 
 # Package README Standard
@@ -15,9 +15,9 @@ Keep the two strictly separate:
 
 | Document                                                       | Audience                                           | Role                                                                                                                                                          |
 | -------------------------------------------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Root `README.md`**                                           | New users deciding whether to try `ai-coach`       | Product front door and user-facing story: what `ai-coach` is, how it works, how to start, where to read on. Fits on one screen; holds no reference tables.    |
+| **Root `README.md`**                                           | New users deciding whether to try `askesis`        | Product front door and user-facing story: what `askesis` is, how it works, how to start, where to read on. Fits on one screen; holds no reference tables.     |
 | **Package READMEs** (`apps/*/README.md`, `libs/*/*/README.md`) | Contributors and AI agents working on the codebase | Architectural story of one package: purpose, boundaries, placement, internal rules, public contract, extension recipe, verified commands, and governing ADRs. |
-| **`docs/guide/*.md`**                                          | Users operating `ai-coach`                         | Full command, flag, configuration, privacy, and troubleshooting references, plus the [glossary](../../../../docs/guide/glossary.md).                          |
+| **`docs/guide/*.md`**                                          | Users operating `askesis`                          | Full command, flag, configuration, privacy, and troubleshooting references, plus the [glossary](../../../../docs/guide/glossary.md).                          |
 
 Never duplicate full CLI command lists, configuration tables, or glossary definitions inside a package README—link to `docs/guide/*` instead.
 
@@ -36,14 +36,14 @@ Every package README must include all eight sections in this exact order, ending
 
 ### 1. What it is doing
 
-- Start with `# @ai-coach/<name>` (single H1 matching `package.json` `name`).
+- Start with `# @askesis/<name>` (single H1 matching `package.json` `name`).
 - Follow with a clear, human-readable explanation of the package's purpose and core responsibilities.
 - Open with plain words so a newcomer immediately understands why this package exists and when they would touch it.
 
 ### 2. What it deliberately does NOT do (Non-goals & Boundaries)
 
 - State explicit constraints that prevent architectural drift.
-- Examples: forbidden imports (`scope:coach` cannot import `scope:vault`), no direct disk/network I/O or Node built-ins in `domain`/`application`/`util`, no `data-access` imports in `ui`, no business rules in adapters or presentation components, no shared backend types in frontend-owned DTOs.
+- Examples: forbidden imports (`scope:askesis` cannot import `scope:vault`), no direct disk/network I/O or Node built-ins in `domain`/`application`/`util`, no `data-access` imports in `ui`, no business rules in adapters or presentation components, no shared backend types in frontend-owned DTOs.
 
 ### 3. How it connects to the main architecture
 
@@ -93,7 +93,7 @@ Follow these rules:
 - **Plain words, newcomer-friendly**: use "you", short sentences, and active voice.
 - **Scannable length**: aim for **1–2 screens max** (~60–140 lines). Cut fluff and move exhaustive reference material to `docs/guide/`.
 - **Link, don't duplicate**: link domain terms to `docs/guide/glossary.md`, user workflows to `docs/guide/*.md`, and architectural rationale to `reasonry/source/initiatives/ai-coach/decisions/*.md`.
-- **Single H1 and clean H2s**: use one `# @ai-coach/<name>` heading at the top and standard `##` headings for the eight sections. Do not skip heading levels.
+- **Single H1 and clean H2s**: use one `# @askesis/<name>` heading at the top and standard `##` headings for the eight sections. Do not skip heading levels.
 - **Relative links from the README's own folder**:
   - From `apps/<app>/README.md`, repo root is `../../` (e.g. `../../docs/guide/glossary.md`, `../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0051-...md`).
   - From `libs/<scope>/<lib>/README.md`, repo root is `../../../` (e.g. `../../../docs/guide/glossary.md`, `../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0051-...md`).
@@ -105,7 +105,7 @@ Follow these rules:
 Use this skeleton and adapt Section 7 for **Library** or **App**:
 
 ````markdown
-# @ai-coach/<name>
+# @askesis/<name>
 
 **<One-sentence summary of what this package owns>.** <1–2 short sentences explaining its purpose in plain words and when you would change it.>
 
@@ -122,7 +122,7 @@ Use this skeleton and adapt Section 7 for **Library** or **App**:
 - **Used by:** <callers>
 
 ```text
-[Upstream caller] ──▶ [@ai-coach/<name>] ──▶ [Downstream dependency / Port]
+[Upstream caller] ──▶ [@askesis/<name>] ──▶ [Downstream dependency / Port]
 ```
 
 ## Internal architecture & rules

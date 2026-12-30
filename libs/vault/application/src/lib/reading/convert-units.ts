@@ -1,4 +1,4 @@
-import { posix } from '@ai-coach/util-path';
+import { posix } from '@askesis/util-path';
 import {
   classify,
   HANDWRITTEN_ROOT,
@@ -6,7 +6,7 @@ import {
   RAW_ROOT,
   type VaultNote,
   VaultTree,
-} from '@ai-coach/vault-domain';
+} from '@askesis/vault-domain';
 
 export const MAX_UNIT_CHARS = 20_000;
 export const CONVERTIBLE = /\.(pdf|epub)$/i;

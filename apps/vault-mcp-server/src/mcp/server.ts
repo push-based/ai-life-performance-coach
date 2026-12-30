@@ -1,5 +1,5 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import type { Vault } from '@ai-coach/vault-application';
+import type { Vault } from '@askesis/vault-application';
 import { createVaultTools } from './registry.js';
 import { profileAllows, type ToolProfile } from './profiles.js';
 
@@ -132,7 +132,7 @@ const INSTRUCTIONS: InstructionLine[][] = [
   [
     {
       tools: ['due_for_review', 'record_session', 'tier2_payload'],
-      text: `Only notes under 3.Resources are sparred, raw resources included. Sessions live in Coach/sessions/; a note's coach_id ties it to its sessions wherever it moves.`,
+      text: `Only notes under 3.Resources are sparred, raw resources included. Sessions live in Askesis/sessions/; a note's askesis_id ties it to its sessions wherever it moves.`,
     },
   ],
   [

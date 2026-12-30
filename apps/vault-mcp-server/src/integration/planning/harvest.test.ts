@@ -13,8 +13,8 @@ import {
   harvestWorkstream,
   resetChecklist,
   workstreamPrefix,
-} from '@ai-coach/vault-application';
-import { buildVaultGraph, planning } from '@ai-coach/vault-domain';
+} from '@askesis/vault-application';
+import { buildVaultGraph, planning } from '@askesis/vault-domain';
 
 let dir: string;
 

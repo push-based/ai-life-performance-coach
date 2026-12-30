@@ -8,12 +8,12 @@ import type {
   GoalNodeDto,
   PlanColumnDto,
   PlanRowDto,
-} from '@ai-coach/vault-view-data-access';
+} from '@askesis/vault-view-data-access';
 import {
   columnShortLabel,
   pluralize,
   worstGoalStatus,
-} from '@ai-coach/vault-view-util';
+} from '@askesis/vault-view-util';
 
 @Component({
   selector: 'vault-effort-timeline',

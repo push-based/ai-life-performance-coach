@@ -1,10 +1,10 @@
-import { posix } from '@ai-coach/util-path';
+import { posix } from '@askesis/util-path';
 import {
   RAW_ASSETS,
   RAW_CHAPTERS,
   RAW_TEXT,
   yamlString,
-} from '@ai-coach/vault-domain';
+} from '@askesis/vault-domain';
 import { safeName } from '../shared/names.js';
 import type { PdfImage, PdfText, Unit, UnitPlan } from './convert-units.js';
 

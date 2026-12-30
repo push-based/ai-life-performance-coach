@@ -12,7 +12,7 @@ import {
   SectionCardAtomComponent,
   type EntityListItem,
   type MetricTileItem,
-} from '@ai-coach/vault-view-ui';
+} from '@askesis/vault-view-ui';
 
 export interface StatBarItem {
   key: string;

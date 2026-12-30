@@ -1,4 +1,4 @@
-import type { ClimbStepName } from '@ai-coach/vault-view-util';
+import type { ClimbStepName } from '@askesis/vault-view-util';
 
 export interface ClimbStepRecordDto {
   date: string;

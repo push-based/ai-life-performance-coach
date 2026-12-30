@@ -12,7 +12,9 @@ export const PARA_BUCKETS = Object.keys(PARA_FOLDERS) as ParaBucket[];
 
 export const RAW_FOLDER = '0.Raw';
 
-export const COACH_ROOT = 'Coach';
+export const ASKESIS_ROOT = 'Askesis';
+
+export const LEGACY_COACH_ROOT = 'Coach';
 
 export const PLANS_ROOT = 'Plans';
 

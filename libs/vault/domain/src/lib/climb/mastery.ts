@@ -53,8 +53,8 @@ export function histories(sessions: SessionRecord[]): Map<string, NoteHistory> {
   >();
   for (const session of [...sessions].sort(bySessionDate)) {
     for (const item of session.items) {
-      if (!item.coach_id) continue;
-      const entry = latest.get(item.coach_id) ?? {
+      if (!item.askesis_id) continue;
+      const entry = latest.get(item.askesis_id) ?? {
         any: null,
         byTier: {},
         entries: [],
@@ -77,7 +77,7 @@ export function histories(sessions: SessionRecord[]): Map<string, NoteHistory> {
           next_review: item.next_review,
         });
       }
-      latest.set(item.coach_id, entry);
+      latest.set(item.askesis_id, entry);
     }
   }
   const out = new Map<string, NoteHistory>();

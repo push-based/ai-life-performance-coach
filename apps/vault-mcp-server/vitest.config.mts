@@ -4,7 +4,7 @@ export default defineConfig(() => ({
   root: import.meta.dirname,
   cacheDir: '../../node_modules/.vite/apps/vault-mcp-server',
   test: {
-    name: '@ai-coach/vault-mcp-server',
+    name: '@askesis/vault-mcp-server',
     watch: false,
     passWithNoTests: true,
     globals: true,

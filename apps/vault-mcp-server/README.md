@@ -1,23 +1,23 @@
-# @ai-coach/vault-mcp-server
+# @askesis/vault-mcp-server
 
-**The vault MCP server.** It is the standalone stdio process that opens your Obsidian [vault](../../docs/guide/glossary.md), composes [`vault-application`](../../libs/vault/application/README.md) with its adapters, and exposes vault capabilities to `ai-coach` and AI agents over the [Model Context Protocol](https://modelcontextprotocol.io).
+**The vault MCP server.** It is the standalone stdio process that opens your Obsidian [vault](../../docs/guide/glossary.md), composes [`vault-application`](../../libs/vault/application/README.md) with its adapters, and exposes vault capabilities to `askesis` and AI agents over the [Model Context Protocol](https://modelcontextprotocol.io).
 
 ## What it does not do
 
 - **No vault business rules or query projections.** Filtering, period math, planning projections, and write planning live in [`vault-domain`](../../libs/vault/domain/README.md) and [`vault-application`](../../libs/vault/application/README.md); handlers here stay thin transport wrappers.
 - **No HTTP or browser UI hosting.** The local web UI backend lives in [`vault-view-server`](../vault-view-server/README.md), keeping Angular and HTTP adapters out of this app's dependency graph ([DEC-AIC-0061](../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0061-split-vault-server-into-pure-vault-mcp-server-and-dedicated-vault-view-server.md)).
-- **No coaching, LLM, or terminal UI logic.** Nothing in `scope:coach` may be imported here, and nothing in the workspace may import this app (enforced by Nx/ESLint boundary tags).
+- **No coaching, LLM, or terminal UI logic.** Nothing in `scope:askesis` may be imported here, and nothing in the workspace may import this app (enforced by Nx/ESLint boundary tags).
 - **No unpreviewed writes.** Every mutating MCP tool previews first and writes only when called again with `execute: true` and matching version hashes.
 
 ## Architecture fit
 
 - **Scope:** `scope:vault`
 - **Style:** `architecture:hexagonal` (`type:app`, `app:vault-mcp-server`)
-- **Depends on:** `@ai-coach/vault-application`, `@ai-coach/vault-domain`, `@ai-coach/vault-adapter-fs`, `@ai-coach/vault-adapter-markdown`, `@ai-coach/vault-adapter-pdf`, `@ai-coach/vault-adapter-search`, `@modelcontextprotocol/sdk`, `zod` (and `@ai-coach/vault-adapter-view` in its view integration tests)
-- **Used by:** `coach` CLI (via [`adapter-vault-mcp`](../../libs/coach/adapter-vault-mcp/README.md) over stdio MCP) and external AI agents configured with `life-vault`
+- **Depends on:** `@askesis/vault-application`, `@askesis/vault-domain`, `@askesis/vault-adapter-fs`, `@askesis/vault-adapter-markdown`, `@askesis/vault-adapter-pdf`, `@askesis/vault-adapter-search`, `@modelcontextprotocol/sdk`, `zod` (and `@askesis/vault-adapter-view` in its view integration tests)
+- **Used by:** `askesis` CLI (via [`adapter-vault-mcp`](../../libs/askesis/adapter-vault-mcp/README.md) over stdio MCP) and external AI agents configured with `life-vault`
 
 ```text
-[coach CLI / AI agent] ──MCP stdio──▶ [@ai-coach/vault-mcp-server] ──▶ [vault-application] ──▶ [vault-domain]
+[coach CLI / AI agent] ──MCP stdio──▶ [@askesis/vault-mcp-server] ──▶ [vault-application] ──▶ [vault-domain]
                                                     │
                                                     └──▶ [vault-adapter-* (fs, markdown, pdf, search)]
 ```
@@ -31,25 +31,25 @@
 
 ## Public surface
 
-- **`coach-vault-mcp serve`** — starts the MCP server on stdio for `coach` and AI agents (see [Setup](../../docs/guide/setup.md) and [Configuration](../../docs/guide/configuration.md)).
+- **`askesis-vault-mcp serve`** — starts the MCP server on stdio for `askesis` and AI agents (see [Setup](../../docs/guide/setup.md) and [Configuration](../../docs/guide/configuration.md)).
 - **MCP tool groups** — reading and searching notes (`list_notes`, `read_note`, `search`, `vault_graph`), sparring and [the climb](../../docs/guide/the-climb.md) (`due_for_review`, `tier2_payload`, `record_session`, `climb`, `rebuild_climb`, `write_structure`, `list_topics`, `save_guideline`), filing and raw books (`init_vault`, `capture`, `file_note`, `archive_project`, `list_raw`, `convert_raw`, `reading_progress`, `mark_read`, `write_summary`, `add_reading_notes`, `find_passages`, `marked_passages`, `create_concept`, `extend_concept`), and [planning](../../docs/guide/planning.md) (`planning_overview`, `plan_period`, `plan_days`, `add_tasks`, `add_habits`, `update_task`, `set_frontmatter`, `edit_note`, `create_workstream`, `roll_over`, `review_period`, `harvest_workstream`).
 
 ## How to extend it
 
 1. Implement the domain rule or use case in [`vault-domain`](../../libs/vault/domain/README.md) or [`vault-application`](../../libs/vault/application/README.md) with unit tests.
 2. Add a thin MCP tool under the matching domain folder in `src/mcp/` (`notes/`, `reading/`, `climb/`, or `planning/`) reusing primitives from `src/mcp/shared/schemas.ts`, and register it in `src/mcp/registry.ts`.
-3. If `coach` or a planning skill calls the tool, wrap it in [`adapter-vault-mcp`](../../libs/coach/adapter-vault-mcp/README.md), add it to its session's tool profile in `src/mcp/profiles.ts`, and update [`skills/planning/vault-planning/tools.md`](../../skills/planning/vault-planning/tools.md) if it has a trap the tool's description can't carry.
-4. Add handler/MCP tests in `src/mcp/mcp.test.ts` and run `npm exec nx run @ai-coach/vault-mcp-server:lint`, `typecheck`, `test`, and `build`.
+3. If `askesis` or a planning skill calls the tool, wrap it in [`adapter-vault-mcp`](../../libs/askesis/adapter-vault-mcp/README.md), add it to its session's tool profile in `src/mcp/profiles.ts`, and update [`skills/planning/vault-planning/tools.md`](../../skills/planning/vault-planning/tools.md) if it has a trap the tool's description can't carry.
+4. Add handler/MCP tests in `src/mcp/mcp.test.ts` and run `npm exec nx run @askesis/vault-mcp-server:lint`, `typecheck`, `test`, and `build`.
 
 ## Running & testing
 
-The build outputs `dist/main.js` (the `coach-vault-mcp` binary). The vault path comes from `--vault`, `DOCS_MCP_VAULT`, or `~/.config/docs-mcp/config.json`:
+The build outputs `dist/main.js` (the `askesis-vault-mcp` binary). The vault path comes from `--vault`, `DOCS_MCP_VAULT`, or `~/.config/docs-mcp/config.json`:
 
 ```sh
 node apps/vault-mcp-server/dist/main.js serve --vault ~/Documents/my-vault
 ```
 
-`serve` takes two more flags. `--local-agent` marks a launch by an agent whose model runs on this machine; a vault in private mode (`.ai-coach.json` at its root) refuses any launch without it, with exit code 3. `--profile planning|organizing|filing|reading` serves only that kind of session's tools. The `privacy` command shows or sets the vault's mode:
+`serve` takes two more flags. `--local-agent` marks a launch by an agent whose model runs on this machine; a vault in private mode (`.askesis.json` at its root) refuses any launch without it, with exit code 3. `--profile planning|organizing|filing|reading` serves only that kind of session's tools. The `privacy` command shows or sets the vault's mode:
 
 ```sh
 node apps/vault-mcp-server/dist/main.js privacy private --vault ~/Documents/my-vault
@@ -59,10 +59,10 @@ node apps/vault-mcp-server/dist/main.js serve --vault ~/Documents/my-vault --loc
 See [Setup](../../docs/guide/setup.md) and the [planning skills](../../skills/README.md#set-it-up) for full usage. Run `npm run agents:sync` (or `npm run agents:check`) to regenerate or verify `.agents/agents/` and `.claude/agents/` against `.agents/definitions/` and `src/mcp/profiles.ts`.
 
 ```sh
-npm exec nx lint @ai-coach/vault-mcp-server
-npm exec nx typecheck @ai-coach/vault-mcp-server
-npm exec nx test @ai-coach/vault-mcp-server
-npm exec nx build @ai-coach/vault-mcp-server
+npm exec nx lint @askesis/vault-mcp-server
+npm exec nx typecheck @askesis/vault-mcp-server
+npm exec nx test @askesis/vault-mcp-server
+npm exec nx build @askesis/vault-mcp-server
 ```
 
 ### Tests

@@ -4,7 +4,7 @@ export default defineConfig(() => ({
   root: import.meta.dirname,
   cacheDir: '../../../node_modules/.vite/libs/vault/adapter-pdf',
   test: {
-    name: '@ai-coach/vault-adapter-pdf',
+    name: '@askesis/vault-adapter-pdf',
     watch: false,
     passWithNoTests: true,
     globals: true,

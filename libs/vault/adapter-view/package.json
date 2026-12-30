@@ -1,5 +1,5 @@
 {
-  "name": "@ai-coach/vault-adapter-view",
+  "name": "@askesis/vault-adapter-view",
   "version": "0.0.1",
   "private": true,
   "type": "module",
@@ -26,14 +26,14 @@
       "build": {
         "dependsOn": [
           "^build",
-          "@ai-coach/vault-view:build"
+          "@askesis/vault-view:build"
         ]
       }
     }
   },
   "dependencies": {
-    "@ai-coach/vault-application": "*",
-    "@ai-coach/vault-domain": "*",
+    "@askesis/vault-application": "*",
+    "@askesis/vault-domain": "*",
     "tslib": "^2.3.0"
   },
   "files": [

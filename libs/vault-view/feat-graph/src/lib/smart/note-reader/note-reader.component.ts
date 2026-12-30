@@ -6,8 +6,8 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { GraphStore } from '@ai-coach/vault-view-data-access';
-import { parseNoteBlocks, type NoteBlock } from '@ai-coach/vault-view-util';
+import { GraphStore } from '@askesis/vault-view-data-access';
+import { parseNoteBlocks, type NoteBlock } from '@askesis/vault-view-util';
 import { NoteBlocksCompositeComponent } from '../../composite/note-blocks/note-blocks.component.js';
 
 @Component({

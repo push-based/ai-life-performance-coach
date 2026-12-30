@@ -1,5 +1,6 @@
 export {
   PRIVACY_FILE,
+  LEGACY_PRIVACY_FILE,
   PRIVACY_MODES,
   decideLaunch,
   isPrivacyMode,

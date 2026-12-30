@@ -1,4 +1,4 @@
-import type { FilingPlan, FilingRequest } from '@ai-coach/application';
+import type { FilingPlan, FilingRequest } from '@askesis/application';
 import type { Coach } from '../../composition.js';
 import { confirm, paint, type Terminal } from '../../terminal/index.js';
 

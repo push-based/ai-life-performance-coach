@@ -11,7 +11,7 @@ import {
   GRAPH_BUCKETS,
   GRAPH_MASTERY,
   GRAPH_MASTERY_RING,
-} from '@ai-coach/vault-view-util';
+} from '@askesis/vault-view-util';
 import { firstValueFrom } from 'rxjs';
 import { GraphApi } from './graph.api.js';
 import type {

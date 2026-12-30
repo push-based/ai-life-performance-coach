@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { LocalAgentDefinition } from '@ai-coach/application';
+import type { LocalAgentDefinition } from '@askesis/application';
 import { z } from 'zod';
 import { ConfigError } from '../config.js';
 

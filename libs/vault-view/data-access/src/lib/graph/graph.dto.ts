@@ -3,7 +3,7 @@ import type {
   GraphMasteryKey,
   GraphWorkstreamStateKey,
   PlanLevelName,
-} from '@ai-coach/vault-view-util';
+} from '@askesis/vault-view-util';
 
 export interface GraphPageMarkDto {
   page: number;

@@ -1,7 +1,7 @@
-import { posix } from '@ai-coach/util-path';
+import { posix } from '@askesis/util-path';
 import type { FrontmatterParser } from '../note/md.js';
 import { noteFromContent, type VaultNote } from '../note/note.js';
-import { COACH_ROOT } from '../note/para.js';
+import { ASKESIS_ROOT } from '../note/para.js';
 import type { VaultListing } from './listing.js';
 
 export type EntryKind = 'file' | 'dir';
@@ -96,7 +96,7 @@ export class VaultTree implements VaultListing {
         if (e.name.startsWith('.')) continue;
         const child = dir ? `${dir}/${e.name}` : e.name;
         if (e.isDirectory()) {
-          if (child !== COACH_ROOT) walk(child);
+          if (child !== ASKESIS_ROOT) walk(child);
         } else if (e.isFile() && e.name.endsWith('.md')) out.push(child);
       }
     };

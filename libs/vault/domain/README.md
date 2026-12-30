@@ -1,4 +1,4 @@
-# @ai-coach/vault-domain
+# @askesis/vault-domain
 
 **Pure rules and models of the life vault.** This package defines how a vault is laid out and what its notes mean: the PARA folders, wikilinks and link graphs, how a book is read and distilled into concept notes, sparring sessions, mastery and the climb, habits, Obsidian Tasks lines, and how projects, workstreams, areas, and plans fit together. Change this package when a vault rule or data model changes.
 
@@ -6,23 +6,23 @@
 
 - **No I/O or Node built-ins.** Never read files, spawn processes, or import Node built-ins or external npm packages here; ESLint enforces this boundary.
 - **No YAML parsing, PDF reading, or full-text search.** Callers pass a `FrontmatterParser`, `VaultListing`, or `VaultTree` in from adapters.
-- **No cross-scope imports.** Only `@ai-coach/util-path` is allowed; `scope:coach` and `scope:vault-view` cannot be imported here.
+- **No cross-scope imports.** Only `@askesis/util-path` is allowed; `scope:askesis` and `scope:vault-view` cannot be imported here.
 
 ## Architecture fit
 
 - **Scope:** `scope:vault`
 - **Style:** `architecture:hexagonal` (`type:domain`)
-- **Depends on:** `@ai-coach/util-path`
-- **Used by:** `@ai-coach/vault-application`, `@ai-coach/vault-adapter-markdown`, `@ai-coach/vault-adapter-view`, `@ai-coach/vault-mcp-server`
+- **Depends on:** `@askesis/util-path`
+- **Used by:** `@askesis/vault-application`, `@askesis/vault-adapter-markdown`, `@askesis/vault-adapter-view`, `@askesis/vault-mcp-server`
 
 ```text
-[Vault application & adapters] ──▶ [@ai-coach/vault-domain] ──▶ [@ai-coach/util-path]
+[Vault application & adapters] ──▶ [@askesis/vault-domain] ──▶ [@askesis/util-path]
 ```
 
 ## Internal architecture & rules
 
 - **Five folders under `src/lib/`, named after the vault server's tool groups ([DEC-AIC-0064](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0064-group-the-vault-domain-and-application-by-the-mcp-tool-groups-and-move-pure-reading-and-climb-rules-into-the-domain.md)), each re-exported through its own `index.ts`:**
-  - `note/` — one note: PARA location (`para`), frontmatter (`md`), links, `coach_id` identity, and `VaultNote` parsing.
+  - `note/` — one note: PARA location (`para`), frontmatter (`md`), links, `askesis_id` identity, and `VaultNote` parsing.
   - `vault/` — the whole vault: `VaultListing`, `VaultTree` snapshots, and the link graph.
   - `reading/` — raw-resource paths, mark parsing and editing, reading progress, quote location and passage checks, and the concept-note format.
   - `climb/` — sparring sessions, mastery, the tier-2 payload, and the climb's evidence, progress and structure rules.
@@ -46,15 +46,15 @@ See the [glossary](../../../docs/guide/glossary.md) for definitions of vault ter
 1. Add or update the pure domain rule and its TypeScript types in the matching folder under `src/lib/` (`note/`, `vault/`, `reading/`, `climb/` or `planning/`), and export it from that folder's `index.ts`.
 2. Re-export the new symbols from `src/index.ts`.
 3. Add unit tests next to the rule (`src/lib/<folder>/*.spec.ts`) covering normal and edge cases.
-4. Run `npm exec nx test @ai-coach/vault-domain` and `npm exec nx lint @ai-coach/vault-domain`.
+4. Run `npm exec nx test @askesis/vault-domain` and `npm exec nx lint @askesis/vault-domain`.
 
 ## Running & testing
 
 ```sh
-npm exec nx test @ai-coach/vault-domain
-npm exec nx lint @ai-coach/vault-domain
-npm exec nx typecheck @ai-coach/vault-domain
-npm exec nx build @ai-coach/vault-domain
+npm exec nx test @askesis/vault-domain
+npm exec nx lint @askesis/vault-domain
+npm exec nx typecheck @askesis/vault-domain
+npm exec nx build @askesis/vault-domain
 ```
 
 Tests run in memory with Vitest using plain strings and in-memory `VaultListing` fixtures, with zero disk access.

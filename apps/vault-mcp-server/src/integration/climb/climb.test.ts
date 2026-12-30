@@ -15,8 +15,8 @@ import {
   interleave,
   parseSession,
   sharesRun,
-} from '@ai-coach/vault-domain';
-import type { RecordSessionInput, Vault } from '@ai-coach/vault-application';
+} from '@askesis/vault-domain';
+import type { RecordSessionInput, Vault } from '@askesis/vault-application';
 
 let dir: string;
 let vault: Vault;
@@ -592,7 +592,7 @@ describe('Generate: try before you look', () => {
         },
       ],
     });
-    expect(read(CH)).not.toContain('coach_id');
+    expect(read(CH)).not.toContain('askesis_id');
     expect((await stored(COMPONENTS))!.generate).toBe('2026-11-09');
   });
 });

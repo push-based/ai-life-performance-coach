@@ -1,4 +1,4 @@
-# @ai-coach/vault-adapter-markdown
+# @askesis/vault-adapter-markdown
 
 **Reads a note's YAML frontmatter.** `parseMatter` is the `FrontmatterParser` the vault uses, built on [gray-matter](https://www.npmjs.com/package/gray-matter). It splits a note into its frontmatter and its body. You change this package only if notes need to be parsed differently.
 
@@ -12,8 +12,8 @@
 
 - **Scope:** `scope:vault`
 - **Style:** `architecture:hexagonal` (`type:adapter`, `adapter:vault-markdown`)
-- **Depends on:** `@ai-coach/vault-domain` (the `FrontmatterParser` port)
-- **Used by:** `@ai-coach/vault-mcp-server`, `@ai-coach/vault-view-server` (their composition roots)
+- **Depends on:** `@askesis/vault-domain` (the `FrontmatterParser` port)
+- **Used by:** `@askesis/vault-mcp-server`, `@askesis/vault-view-server` (their composition roots)
 
 ```text
 [composeVault] ──▶ parseMatter ──implements──▶ FrontmatterParser (vault-domain)
@@ -34,15 +34,15 @@
 1. Change the port in `vault-domain` first if the parser's contract changes.
 2. Adjust `parseMatter` in `src/lib/markdown.ts`.
 3. Cover the case in `src/lib/markdown.spec.ts`.
-4. Run `npm exec nx test @ai-coach/vault-adapter-markdown` and `npm exec nx lint @ai-coach/vault-adapter-markdown`.
+4. Run `npm exec nx test @askesis/vault-adapter-markdown` and `npm exec nx lint @askesis/vault-adapter-markdown`.
 
 ## Running & testing
 
 ```sh
-npm exec nx test @ai-coach/vault-adapter-markdown
-npm exec nx lint @ai-coach/vault-adapter-markdown
-npm exec nx typecheck @ai-coach/vault-adapter-markdown
-npm exec nx build @ai-coach/vault-adapter-markdown
+npm exec nx test @askesis/vault-adapter-markdown
+npm exec nx lint @askesis/vault-adapter-markdown
+npm exec nx typecheck @askesis/vault-adapter-markdown
+npm exec nx build @askesis/vault-adapter-markdown
 ```
 
 The specs parse note strings in memory with Vitest.

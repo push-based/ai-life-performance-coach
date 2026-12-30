@@ -1,4 +1,4 @@
-import { posix } from '@ai-coach/util-path';
+import { posix } from '@askesis/util-path';
 import {
   locateQuote,
   type MarkChar,
@@ -7,7 +7,7 @@ import {
   sourceOf,
   type VaultNote,
   withoutSummaries,
-} from '@ai-coach/vault-domain';
+} from '@askesis/vault-domain';
 
 export const MAX_PASSAGE_CHARS = 600;
 

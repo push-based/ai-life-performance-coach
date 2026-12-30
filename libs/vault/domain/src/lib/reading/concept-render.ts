@@ -1,4 +1,4 @@
-import { posix } from '@ai-coach/util-path';
+import { posix } from '@askesis/util-path';
 import { yamlString } from '../note/md.js';
 import type { VaultNote } from '../note/note.js';
 import { CONCEPT_TYPE, type Passage } from './passages.js';

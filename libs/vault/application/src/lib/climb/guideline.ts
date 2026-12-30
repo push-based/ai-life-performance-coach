@@ -1,4 +1,4 @@
-import { posix } from '@ai-coach/util-path';
+import { posix } from '@askesis/util-path';
 import {
   classify,
   GUIDELINE_TYPE,
@@ -6,7 +6,7 @@ import {
   type VaultNote,
   VaultTree,
   yamlString,
-} from '@ai-coach/vault-domain';
+} from '@askesis/vault-domain';
 import { safeName } from '../shared/names.js';
 import { type ClimbWritePlan, emptyClimbPlan, put } from './climb-plan.js';
 

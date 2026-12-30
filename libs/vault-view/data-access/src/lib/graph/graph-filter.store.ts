@@ -10,7 +10,7 @@ import {
   type GraphLensKey,
   type GraphMasteryKey,
   type GraphWorkstreamStateKey,
-} from '@ai-coach/vault-view-util';
+} from '@askesis/vault-view-util';
 import { GraphDataStore } from './graph-data.store.js';
 import type { GraphNodeDto } from './graph.dto.js';
 import { UrlHashService } from '../shell/url-hash.service.js';

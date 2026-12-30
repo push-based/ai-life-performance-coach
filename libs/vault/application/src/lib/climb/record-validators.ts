@@ -1,4 +1,4 @@
-import { posix } from '@ai-coach/util-path';
+import { posix } from '@askesis/util-path';
 import {
   conceptOf,
   drawnGroupsIn,
@@ -14,7 +14,7 @@ import {
   type TeachDetail,
   type VaultNote,
   wordCount,
-} from '@ai-coach/vault-domain';
+} from '@askesis/vault-domain';
 import type { SessionItemInput } from './record-types.js';
 
 const CAUSAL =

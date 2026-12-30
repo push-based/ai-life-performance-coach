@@ -5,7 +5,7 @@ import {
   planOf,
   type Task,
   type VaultNote,
-} from '@ai-coach/vault-domain';
+} from '@askesis/vault-domain';
 import { findNote } from '../shared/note-edits.js';
 
 export interface TaskAddress {

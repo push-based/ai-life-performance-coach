@@ -1,4 +1,4 @@
-import type { GoalStatusName, PlanLevelName } from '@ai-coach/vault-view-util';
+import type { GoalStatusName, PlanLevelName } from '@askesis/vault-view-util';
 
 export interface PlanPeriodDto {
   level: PlanLevelName;

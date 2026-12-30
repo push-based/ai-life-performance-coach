@@ -1,6 +1,6 @@
 ---
 name: implement
-description: Execute an approved phased implementation plan cleanly in ai-coach — following Nx workflows, Reasonry ADR rules, no-comment source conventions, and phase-by-phase verification gates. Use when the user says "implement this plan", "build phase 1", "execute the approved plan", or hands off a shaped issue and plan to build.
+description: Execute an approved phased implementation plan cleanly in Askesis — following Nx workflows, Reasonry ADR rules, no-comment source conventions, and phase-by-phase verification gates. Use when the user says "implement this plan", "build phase 1", "execute the approved plan", or hands off a shaped issue and plan to build.
 ---
 
 # Implement

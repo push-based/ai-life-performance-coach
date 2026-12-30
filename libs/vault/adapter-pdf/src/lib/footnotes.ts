@@ -1,4 +1,4 @@
-import type { PdfFootnote } from '@ai-coach/vault-application';
+import type { PdfFootnote } from '@askesis/vault-application';
 
 export interface PdfRawTextItem {
   str: string;

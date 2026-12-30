@@ -1,5 +1,5 @@
 {
-  "name": "@ai-coach/vault-adapter-markdown",
+  "name": "@askesis/vault-adapter-markdown",
   "version": "0.0.1",
   "private": true,
   "type": "module",
@@ -24,7 +24,7 @@
     ]
   },
   "dependencies": {
-    "@ai-coach/vault-domain": "*",
+    "@askesis/vault-domain": "*",
     "gray-matter": "^4.0.3",
     "tslib": "^2.3.0"
   }

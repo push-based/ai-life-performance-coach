@@ -1,12 +1,12 @@
 import { parseArgs } from 'node:util';
-import { OfflineViolationError } from '@ai-coach/adapter-ollama';
-import { ApplicationError } from '@ai-coach/application';
+import { OfflineViolationError } from '@askesis/adapter-ollama';
+import { ApplicationError } from '@askesis/application';
 import {
   COACHING_STYLES,
   DomainError,
   isCoachingStyle,
   type CoachingStyle,
-} from '@ai-coach/domain';
+} from '@askesis/domain';
 import {
   archive,
   capture,
@@ -22,6 +22,7 @@ import {
   judge,
   learnAgent,
   list,
+  migrateVaultCommand,
   organize,
   plan,
   progressAgent,
@@ -122,7 +123,7 @@ export const DOMAINS: readonly DomainSpec[] = [
         name: 'progress',
         domain: 'progress',
         aliases: ['climb'],
-        usage: 'coach progress [note ...]',
+        usage: 'askesis progress [note ...]',
         summary:
           'the seven learning steps done on each concept note, and the next one',
         extra:
@@ -132,7 +133,7 @@ export const DOMAINS: readonly DomainSpec[] = [
       {
         name: 'agent',
         domain: 'progress',
-        usage: 'coach progress agent [prompt ...]',
+        usage: 'askesis progress agent [prompt ...]',
         summary:
           'start a local learning-progress conversation with Ollama and the progress profile',
         needsCoach: false,
@@ -150,7 +151,7 @@ export const DOMAINS: readonly DomainSpec[] = [
         name: 'ingest',
         domain: 'source',
         usage:
-          'coach source ingest [file] [--author <name>] [--title <title>] [--max-chars <n>]',
+          'askesis source ingest [file] [--author <name>] [--title <title>] [--max-chars <n>]',
         summary:
           'convert a raw PDF or EPUB under 3.Resources/0.Raw into chapter Markdown notes',
         run: ingest,
@@ -158,7 +159,7 @@ export const DOMAINS: readonly DomainSpec[] = [
       {
         name: 'synthesize',
         domain: 'source',
-        usage: 'coach source synthesize [book] [chapter]',
+        usage: 'askesis source synthesize [book] [chapter]',
         summary:
           'turn your marks and reading notes on a book into concept notes',
         run: synthesize,
@@ -166,7 +167,7 @@ export const DOMAINS: readonly DomainSpec[] = [
       {
         name: 'group',
         domain: 'source',
-        usage: 'coach source group [book]',
+        usage: 'askesis source group [book]',
         summary:
           "sort a book's concepts into your own groups and say what builds on what",
         run: group,
@@ -174,7 +175,7 @@ export const DOMAINS: readonly DomainSpec[] = [
       {
         name: 'agent',
         domain: 'source',
-        usage: 'coach source agent [prompt ...]',
+        usage: 'askesis source agent [prompt ...]',
         summary:
           'start a local source intake and distillation conversation with Ollama and the source profile',
         needsCoach: false,
@@ -191,7 +192,7 @@ export const DOMAINS: readonly DomainSpec[] = [
       {
         name: 'generate',
         domain: 'learn',
-        usage: 'coach learn generate <note>',
+        usage: 'askesis learn generate <note>',
         summary:
           'guess a concept, or a chapter before reading it, then check and correct the guess',
         run: generate,
@@ -199,7 +200,7 @@ export const DOMAINS: readonly DomainSpec[] = [
       {
         name: 'elaborate',
         domain: 'learn',
-        usage: 'coach learn elaborate <note>',
+        usage: 'askesis learn elaborate <note>',
         summary:
           'say why a concept matters, what it connects to, and where you would use it',
         run: elaborate,
@@ -207,14 +208,14 @@ export const DOMAINS: readonly DomainSpec[] = [
       {
         name: 'study',
         domain: 'learn',
-        usage: 'coach learn study <ref>',
+        usage: 'askesis learn study <ref>',
         summary: "work through the gaps of a chapter's latest failed session",
         run: study,
       },
       {
         name: 'agent',
         domain: 'learn',
-        usage: 'coach learn agent [prompt ...]',
+        usage: 'askesis learn agent [prompt ...]',
         summary:
           'start a local active-learning conversation with Ollama and the learn profile',
         needsCoach: false,
@@ -231,36 +232,36 @@ export const DOMAINS: readonly DomainSpec[] = [
       {
         name: 'due',
         domain: 'exam',
-        usage: 'coach exam due',
+        usage: 'askesis exam due',
         summary: 'what is due for review, and what was never sparred',
         run: (coach, term) => due(coach, term),
       },
       {
         name: 'list',
         domain: 'exam',
-        usage: 'coach exam list',
+        usage: 'askesis exam list',
         summary: 'every Resources note with its mastery',
         run: (coach, term) => list(coach, term),
       },
       {
         name: 'spar',
         domain: 'exam',
-        usage: 'coach exam spar [ref ...]',
+        usage: 'askesis exam spar [ref ...]',
         summary:
-          'Tier 1, offline: spar due notes, or notes by path or coach_id',
+          'Tier 1, offline: spar due notes, or notes by path or askesis_id',
         run: spar,
       },
       {
         name: 'judge',
         domain: 'exam',
-        usage: 'coach exam judge [session ...]',
+        usage: 'askesis exam judge [session ...]',
         summary: 'Tier 2, online: judge the Tier 1 sessions waiting for it',
         run: judge,
       },
       {
         name: 'agent',
         domain: 'exam',
-        usage: 'coach exam agent [prompt ...]',
+        usage: 'askesis exam agent [prompt ...]',
         summary:
           'start a local Tier 1 retrieval-sparring conversation with Ollama and the exam profile',
         needsCoach: false,
@@ -278,7 +279,7 @@ export const DOMAINS: readonly DomainSpec[] = [
       {
         name: 'teach',
         domain: 'teach',
-        usage: 'coach teach <note>',
+        usage: 'askesis teach <note>',
         summary:
           'teach a concept to a student who knows only its title, after a passed spaced review',
         run: teach,
@@ -286,7 +287,7 @@ export const DOMAINS: readonly DomainSpec[] = [
       {
         name: 'agent',
         domain: 'teach',
-        usage: 'coach teach agent [prompt ...]',
+        usage: 'askesis teach agent [prompt ...]',
         summary:
           'start a local teaching-mastery conversation with Ollama and the teach profile',
         needsCoach: false,
@@ -303,7 +304,7 @@ export const DOMAINS: readonly DomainSpec[] = [
       {
         name: 'rank',
         domain: 'decide',
-        usage: 'coach decide rank <option> <option> [...]',
+        usage: 'askesis decide rank <option> <option> [...]',
         summary:
           'rank generic candidate options (books, tasks, plans, topics) with optional criteria',
         extra:
@@ -321,7 +322,7 @@ export const DOMAINS: readonly DomainSpec[] = [
       {
         name: 'plan',
         domain: 'plan',
-        usage: 'coach plan [prompt ...]',
+        usage: 'askesis plan [prompt ...]',
         summary:
           'start a local planning conversation with Ollama and the planning profile',
         needsCoach: false,
@@ -339,7 +340,7 @@ export const DOMAINS: readonly DomainSpec[] = [
       {
         name: 'organize',
         domain: 'organize',
-        usage: 'coach organize [prompt ...]',
+        usage: 'askesis organize [prompt ...]',
         summary:
           'start a local project-organizing conversation with Ollama and the organizing profile',
         needsCoach: false,
@@ -358,7 +359,7 @@ export const DOMAINS: readonly DomainSpec[] = [
       {
         name: 'write',
         domain: 'write',
-        usage: 'coach write [prompt ...]',
+        usage: 'askesis write [prompt ...]',
         summary:
           'start a local writing conversation with Ollama and the writing profile',
         needsCoach: false,
@@ -375,38 +376,48 @@ export const DOMAINS: readonly DomainSpec[] = [
       {
         name: 'capture',
         domain: 'vault',
-        usage: 'coach vault capture <title>',
+        usage: 'askesis vault capture <title>',
         summary: 'write a new note into 0.Inbox',
         run: capture,
       },
       {
         name: 'file',
         domain: 'vault',
-        usage: 'coach vault file <note> <folder>',
+        usage: 'askesis vault file <note> <folder>',
         summary: 'move a note into a PARA folder (shows a preview first)',
         run: file,
       },
       {
         name: 'archive',
         domain: 'vault',
-        usage: 'coach vault archive <project>',
+        usage: 'askesis vault archive <project>',
         summary: 'move a project from 1.Projects into 4.Archive',
         run: archive,
       },
       {
         name: 'init',
         domain: 'vault',
-        usage: 'coach vault init',
+        usage: 'askesis vault init',
         summary: 'bring the vault onto the five PARA folders',
         run: (coach, term) => init(coach, term),
       },
       {
         name: 'view',
         domain: 'vault',
-        usage: 'coach vault view',
+        usage: 'askesis vault view',
         summary: 'open the vault graph in the browser',
         needsCoach: false,
         run: (config, term) => view(config, term),
+      },
+      {
+        name: 'migrate',
+        domain: 'vault',
+        aliases: ['migrate-vault'],
+        usage: 'askesis migrate-vault [vault]',
+        summary:
+          'preview and migrate a legacy Coach/ vault to Askesis/ and askesis_id',
+        needsCoach: false,
+        run: (config, term, args) => migrateVaultCommand(config, term, args),
       },
     ],
   },
@@ -441,7 +452,7 @@ function formatCommands(
 export function formatDomainUsage(domain: DomainSpec): string {
   const width = Math.max(...domain.commands.map((c) => c.usage.length)) + 2;
   return [
-    `coach ${domain.name}: ${domain.summary}`,
+    `askesis ${domain.name}: ${domain.summary}`,
     '',
     ...formatCommands(domain.commands, width),
   ].join('\n');
@@ -457,11 +468,11 @@ function formatUsage(domains: readonly DomainSpec[]): string {
     '',
   ]);
   return [
-    'coach: a Socratic sparring partner for your notes',
+    'askesis: deliberate mental training for your Obsidian vault',
     '',
     ...sections,
-    'Short aliases work without the domain prefix (e.g. coach spar, coach ingest, coach climb, coach view).',
-    'Run coach help <domain> for a single domain. Bare coach runs coach exam due.',
+    'Short aliases work without the domain prefix (e.g. askesis spar, askesis ingest, askesis climb, askesis view).',
+    'Run askesis help <domain> for a single domain. Bare askesis runs askesis exam due.',
     '',
     'Options: --style feynman|socratic|cornell|devil, --free-recall, --rebuild, --criteria <text>, --no-context, --context, --json, --config <file>, --today YYYY-MM-DD, --help',
     '',

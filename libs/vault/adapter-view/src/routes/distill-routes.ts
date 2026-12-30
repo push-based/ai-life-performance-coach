@@ -1,4 +1,4 @@
-import type { MarkOp } from '@ai-coach/vault-domain';
+import type { MarkOp } from '@askesis/vault-domain';
 import type { RouteContext } from '../http-helpers.js';
 
 export async function handleDistillWriteRoute(

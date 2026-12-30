@@ -12,7 +12,7 @@ import {
   TaskLine,
   type VaultNote,
   VaultTree,
-} from '@ai-coach/vault-domain';
+} from '@askesis/vault-domain';
 import {
   byPathOf,
   DAY,

@@ -1,5 +1,5 @@
 {
-  "name": "@ai-coach/vault-adapter-search",
+  "name": "@askesis/vault-adapter-search",
   "version": "0.0.1",
   "private": true,
   "type": "module",
@@ -24,7 +24,7 @@
     ]
   },
   "dependencies": {
-    "@ai-coach/vault-application": "*",
+    "@askesis/vault-application": "*",
     "flexsearch": "^0.8.212",
     "tslib": "^2.3.0"
   }

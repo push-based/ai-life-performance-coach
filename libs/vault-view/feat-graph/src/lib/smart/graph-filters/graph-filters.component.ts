@@ -6,7 +6,7 @@ import {
   output,
   viewChild,
 } from '@angular/core';
-import { GraphStore } from '@ai-coach/vault-view-data-access';
+import { GraphStore } from '@askesis/vault-view-data-access';
 import {
   bucketOfNode,
   GRAPH_BUCKETS,
@@ -20,7 +20,7 @@ import {
   type GraphKindKey,
   type GraphMasteryKey,
   type GraphWorkstreamStateKey,
-} from '@ai-coach/vault-view-util';
+} from '@askesis/vault-view-util';
 
 @Component({
   selector: 'vault-graph-filters-smart',

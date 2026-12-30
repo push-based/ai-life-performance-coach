@@ -9,11 +9,8 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import {
-  GraphStore,
-  type GraphNodeDto,
-} from '@ai-coach/vault-view-data-access';
-import { ButtonAtomComponent } from '@ai-coach/vault-view-ui';
+import { GraphStore, type GraphNodeDto } from '@askesis/vault-view-data-access';
+import { ButtonAtomComponent } from '@askesis/vault-view-ui';
 import {
   computeForceLayout,
   diamondPath,
@@ -23,7 +20,7 @@ import {
   type GraphLensKey,
   type GraphPoint,
   type GraphPositionedPoint,
-} from '@ai-coach/vault-view-util';
+} from '@askesis/vault-view-util';
 import { GraphCanvasControlsCompositeComponent } from '../../composite/graph-canvas-controls/graph-canvas-controls.component.js';
 import { GraphCameraController } from './graph-camera.controller.js';
 import {

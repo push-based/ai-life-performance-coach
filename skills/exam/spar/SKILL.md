@@ -6,7 +6,7 @@ argument-hint: '[note ...]'
 
 # Offline Tier 1 retrieval sparring
 
-Test recall locally on due or selected concept notes without sending any note content off the machine, record the Tier 1 verdict and next review date, and hand off to `coach exam judge` when the user wants online Tier 2 grading.
+Test recall locally on due or selected concept notes without sending any note content off the machine, record the Tier 1 verdict and next review date, and hand off to `askesis exam judge` when the user wants online Tier 2 grading.
 
 ## Flow
 
@@ -19,10 +19,10 @@ Test recall locally on due or selected concept notes without sending any note co
 4. **Preview, confirm, execute.** Call `record_session` with `kind: "spar"`, `tier: 1`, and the items (`note`, `challenge`, `answer`, `verdict`, `gaps`, `next_review`) using `execute: false`. Show the preview, **ask** for confirmation, and only then call `record_session` with `execute: true`.
 5. **Tier 2 boundary.**
    - If the user wants to inspect exactly what would be sent to the online judge for a recorded session, call `tier2_payload` (read-only; returns only challenges, answers, and optional `core_assertions`, never note bodies).
-   - Direct the user to run `coach exam judge` explicitly in their terminal when they want online Tier 2 grading by Gemini.
+   - Direct the user to run `askesis exam judge` explicitly in their terminal when they want online Tier 2 grading by Gemini.
 
 ## Rules
 
 - Tier 1 sparring stays strictly local — never send full notes, paths, titles, or vault bodies to any online judge or external service.
-- Never record a Tier 2 verdict (`tier: 2`) from a local sparring session; Tier 2 grading belongs exclusively to `coach exam judge`.
+- Never record a Tier 2 verdict (`tier: 2`) from a local sparring session; Tier 2 grading belongs exclusively to `askesis exam judge`.
 - Reach the vault only through the `life-vault` MCP tools and never write before the user confirms.

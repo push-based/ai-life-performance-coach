@@ -9,8 +9,8 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import type { Vault } from '@ai-coach/vault-application';
-import { buildVaultGraph, parseTasks, TaskLine } from '@ai-coach/vault-domain';
+import type { Vault } from '@askesis/vault-application';
+import { buildVaultGraph, parseTasks, TaskLine } from '@askesis/vault-domain';
 
 let dir: string;
 let vault: Vault;
@@ -751,7 +751,7 @@ describe('set_frontmatter', () => {
         .errors[0],
     ).toMatch(/not one of todo/);
     expect(
-      (await vault.setFrontmatter(note, { coach_id: 'x' }, false)).errors[0],
+      (await vault.setFrontmatter(note, { askesis_id: 'x' }, false)).errors[0],
     ).toMatch(/written by the vault tools/);
   });
 

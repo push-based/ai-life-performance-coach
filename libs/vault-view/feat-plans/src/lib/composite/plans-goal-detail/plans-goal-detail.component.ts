@@ -4,15 +4,12 @@ import {
   computed,
   input,
 } from '@angular/core';
-import type { GoalNodeDto } from '@ai-coach/vault-view-data-access';
+import type { GoalNodeDto } from '@askesis/vault-view-data-access';
 import {
   NoteLinksMoleculeComponent,
   TagAtomComponent,
-} from '@ai-coach/vault-view-ui';
-import {
-  goalDisplayText,
-  type GoalStatusName,
-} from '@ai-coach/vault-view-util';
+} from '@askesis/vault-view-ui';
+import { goalDisplayText, type GoalStatusName } from '@askesis/vault-view-util';
 
 @Component({
   selector: 'vault-plans-goal-detail',

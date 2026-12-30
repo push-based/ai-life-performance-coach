@@ -1,4 +1,4 @@
-import { posix } from '@ai-coach/util-path';
+import { posix } from '@askesis/util-path';
 import { extractLinks, type RawLink } from './links.js';
 import { extractBody, type FrontmatterParser, parseFrontmatter } from './md.js';
 import { classify, type ParaLocation } from './para.js';
@@ -48,7 +48,7 @@ export function noteFromContent(
     ? extractBody(content, parse)
     : content;
   const coachId =
-    typeof frontmatter.coach_id === 'string' ? frontmatter.coach_id : null;
+    typeof frontmatter.askesis_id === 'string' ? frontmatter.askesis_id : null;
   const convertedFrom =
     typeof frontmatter.converted_from === 'string'
       ? frontmatter.converted_from

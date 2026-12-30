@@ -5,7 +5,7 @@ import {
   input,
   output,
 } from '@angular/core';
-import type { GraphNodeDto } from '@ai-coach/vault-view-data-access';
+import type { GraphNodeDto } from '@askesis/vault-view-data-access';
 import {
   ButtonAtomComponent,
   EntityListMoleculeComponent,
@@ -20,7 +20,7 @@ import {
   type MetricTileItem,
   type ProgressGridCell,
   type StepperItem,
-} from '@ai-coach/vault-view-ui';
+} from '@askesis/vault-view-ui';
 import {
   chapterFillOf,
   climbBookHref,
@@ -30,7 +30,7 @@ import {
   GRAPH_STAGES,
   labelOf,
   pluralize,
-} from '@ai-coach/vault-view-util';
+} from '@askesis/vault-view-util';
 
 @Component({
   selector: 'vault-graph-book-detail',

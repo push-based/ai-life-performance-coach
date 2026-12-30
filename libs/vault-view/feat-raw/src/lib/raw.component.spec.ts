@@ -19,7 +19,7 @@ import {
   type RawFilterTab,
   type RawHandwrittenNoteDto,
   type RawMonthGroup,
-} from '@ai-coach/vault-view-data-access';
+} from '@askesis/vault-view-data-access';
 import { RawNoteInspectorCompositeComponent } from './composite/raw-note-inspector/raw-note-inspector.component.js';
 import { RawFeatureComponent } from './raw.component.js';
 

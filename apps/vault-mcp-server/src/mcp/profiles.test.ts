@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
-import type { Vault } from '@ai-coach/vault-application';
+import type { Vault } from '@askesis/vault-application';
 import { profileFlag } from '../cli/serve.js';
 import { composeVault } from '../compose.js';
 import { resolveSkillFolder } from './agents.js';

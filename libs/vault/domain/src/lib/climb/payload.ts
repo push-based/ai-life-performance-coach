@@ -19,7 +19,8 @@ export function tier2Payload(
       ...(assertions
         ? {
             core_assertions: [
-              ...((i.coach_id ? assertions.get(i.coach_id) : undefined) ?? []),
+              ...((i.askesis_id ? assertions.get(i.askesis_id) : undefined) ??
+                []),
             ],
           }
         : {}),

@@ -9,7 +9,7 @@ import {
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
-import { planInit } from '@ai-coach/vault-application';
+import { planInit } from '@askesis/vault-application';
 
 import {
   parseTasks,
@@ -17,7 +17,7 @@ import {
   planPathIn,
   planPathOf,
   planning,
-} from '@ai-coach/vault-domain';
+} from '@askesis/vault-domain';
 
 let dir: string;
 

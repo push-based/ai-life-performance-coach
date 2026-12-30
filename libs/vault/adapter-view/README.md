@@ -1,10 +1,10 @@
-# @ai-coach/vault-adapter-view
+# @askesis/vault-adapter-view
 
 **Local loopback HTTP adapter for the vault browser UI.** This package turns a `Vault` instance into a `127.0.0.1`-only HTTP server that serves the Angular vault-view app and exposes read/write JSON endpoints for the graph, plans, climb, and distillation views. Change this package when adding or updating HTTP routes, headers, or token checks for the browser UI.
 
 ## What it does not do
 
-- **No vault business rules.** All planning, climb, distillation, and graph logic stays in `@ai-coach/vault-application` and `@ai-coach/vault-domain`.
+- **No vault business rules.** All planning, climb, distillation, and graph logic stays in `@askesis/vault-application` and `@askesis/vault-domain`.
 - **No external network exposure.** Binds strictly to `127.0.0.1`, validates `Host` and `Origin` headers, and serves a strict Content-Security-Policy with zero remote assets.
 - **No Angular UI source code.** The frontend bundle is built by [`apps/vault-view`](../../../apps/vault-view/README.md) and served as static files from its build output.
 
@@ -12,14 +12,14 @@
 
 - **Scope:** `scope:vault`
 - **Style:** `architecture:hexagonal` (`type:adapter`, `adapter:vault-view`)
-- **Depends on:** `@ai-coach/vault-application`, `@ai-coach/vault-domain` (and build output of `apps/vault-view`)
-- **Used by:** [`@ai-coach/vault-view-server`](../../../apps/vault-view-server/README.md), and the view integration tests in `@ai-coach/vault-mcp-server`
+- **Depends on:** `@askesis/vault-application`, `@askesis/vault-domain` (and build output of `apps/vault-view`)
+- **Used by:** [`@askesis/vault-view-server`](../../../apps/vault-view-server/README.md), and the view integration tests in `@askesis/vault-mcp-server`
 
 ```text
 [Browser (apps/vault-view)]
         │ HTTP (127.0.0.1 + x-vault-token)
         ▼
-[@ai-coach/vault-adapter-view] ──▶ [@ai-coach/vault-application]
+[@askesis/vault-adapter-view] ──▶ [@askesis/vault-application]
 ```
 
 ## Internal architecture & rules
@@ -40,15 +40,15 @@
 1. Add or update the route handler in the matching module under `src/routes/` (or create a new route module if adding a new view domain).
 2. Wire the handler into `createVaultViewServer` in `src/view.ts` and register any new `POST` path in `WRITES` so token and origin checks apply automatically.
 3. Add asset or route coverage in `src/assets.spec.ts` and end-to-end HTTP tests in [`vault-view-server`](../../../apps/vault-view-server/README.md).
-4. Run `npm exec nx test @ai-coach/vault-adapter-view` and `npm exec nx lint @ai-coach/vault-adapter-view`.
+4. Run `npm exec nx test @askesis/vault-adapter-view` and `npm exec nx lint @askesis/vault-adapter-view`.
 
 ## Running & testing
 
 ```sh
-npm exec nx test @ai-coach/vault-adapter-view
-npm exec nx lint @ai-coach/vault-adapter-view
-npm exec nx typecheck @ai-coach/vault-adapter-view
-npm exec nx build @ai-coach/vault-adapter-view
+npm exec nx test @askesis/vault-adapter-view
+npm exec nx lint @askesis/vault-adapter-view
+npm exec nx typecheck @askesis/vault-adapter-view
+npm exec nx build @askesis/vault-adapter-view
 ```
 
 Unit tests run with Vitest to verify that served UI assets stay strictly local and preserve theme/graph styles. Full HTTP route tests live in [`vault-view-server`](../../../apps/vault-view-server/README.md).
@@ -56,5 +56,5 @@ Unit tests run with Vitest to verify that served UI assets stay strictly local a
 ## Key ADRs
 
 - [DEC-AIC-0061](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0061-split-vault-server-into-pure-vault-mcp-server-and-dedicated-vault-view-server.md) — Establishes the dedicated local view server hosted by this adapter.
-- [DEC-AIC-0052](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0052-split-the-vault-into-hexagonal-domain-application-and-adapter-libraries.md) — Defines the adapter boundary around `@ai-coach/vault-application`.
+- [DEC-AIC-0052](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0052-split-the-vault-into-hexagonal-domain-application-and-adapter-libraries.md) — Defines the adapter boundary around `@askesis/vault-application`.
 - [DEC-AIC-0060](../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0060-standardize-documentation-roles-and-package-readmes-with-an-eight-section-blueprint-and-agent-skill.md) — Governs the eight-section package README structure.

@@ -3,8 +3,8 @@ import {
   CLIMB_STEPS,
   climbOf,
   type ClimbSteps,
-  declaresCoachId,
-  insertCoachId,
+  declaresAskesisId,
+  insertAskesisId,
   isConceptNote,
   isDate,
   renderSession,
@@ -15,7 +15,7 @@ import {
   type SessionRecord,
   structureOf,
   withClimb,
-} from '@ai-coach/vault-domain';
+} from '@askesis/vault-domain';
 import type { NoteStore } from '../ports/note-store.js';
 import {
   localDate,
@@ -81,16 +81,16 @@ export function planSession(
 
   input.items.forEach((it, n) => {
     const at = `items[${n}]`;
-    if (!!it.note === !!it.coach_id) {
+    if (!!it.note === !!it.askesis_id) {
       errors.push(
-        `${at}: name the note by path or by coach_id, not both or neither`,
+        `${at}: name the note by path or by askesis_id, not both or neither`,
       );
       return;
     }
-    const note = it.note ? byPath.get(it.note) : byCoachId.get(it.coach_id!);
+    const note = it.note ? byPath.get(it.note) : byCoachId.get(it.askesis_id!);
     if (!note) {
       errors.push(
-        `${at}: no note ${it.note ?? `with coach_id ${it.coach_id}`}`,
+        `${at}: no note ${it.note ?? `with askesis_id ${it.askesis_id}`}`,
       );
       return;
     }
@@ -191,10 +191,10 @@ export function planSession(
       do coachId = ctx.newCoachId();
       while (taken.has(coachId));
       taken.add(coachId);
-      newIds.push({ path: note.path, coach_id: coachId });
+      newIds.push({ path: note.path, askesis_id: coachId });
     }
     items.push({
-      coach_id: onWhole ? null : coachId,
+      askesis_id: onWhole ? null : coachId,
       note_path: note.path,
       title: note.title,
       challenge: challenge ?? '',
@@ -219,7 +219,7 @@ export function planSession(
   if (ctx.exists(sessionFile)) errors.push(`${sessionFile} already exists`);
   if (errors.length) return empty();
 
-  const idOf = new Map(newIds.map((x) => [x.path, x.coach_id]));
+  const idOf = new Map(newIds.map((x) => [x.path, x.askesis_id]));
   const after = ctx.notes.map((n) =>
     idOf.has(n.path) ? { ...n, coachId: idOf.get(n.path)! } : n,
   );
@@ -246,7 +246,7 @@ export function planSession(
   for (const path of [...touched].sort()) {
     const original = ctx.tree.text(path);
     let content = original;
-    if (idOf.has(path)) content = insertCoachId(content, idOf.get(path)!);
+    if (idOf.has(path)) content = insertAskesisId(content, idOf.get(path)!);
     const e = elaborations.find((x) => x.path === path);
     if (e) content = appendElaborations(content, e.text);
     if (reached.has(path)) {
@@ -283,9 +283,9 @@ export async function executeSession(
   for (const { path, original, content } of plan.changes) {
     const now = await store.readText(path);
     if (now !== original) {
-      if (plan.newIds.some((x) => x.path === path) && declaresCoachId(now))
+      if (plan.newIds.some((x) => x.path === path) && declaresAskesisId(now))
         throw new Error(
-          `${path} gained a coach_id since the preview; re-run record_session`,
+          `${path} gained an askesis_id since the preview; re-run record_session`,
         );
       throw new Error(
         `${path} changed since the preview; re-run record_session`,

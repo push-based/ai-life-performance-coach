@@ -1,4 +1,4 @@
-import { posix } from '@ai-coach/util-path';
+import { posix } from '@askesis/util-path';
 import {
   checkPassages,
   classify,
@@ -14,7 +14,7 @@ import {
   type VaultNote,
   VaultTree,
   withoutSummaries,
-} from '@ai-coach/vault-domain';
+} from '@askesis/vault-domain';
 import type { NoteStore } from '../ports/note-store.js';
 import { safeName } from '../shared/names.js';
 

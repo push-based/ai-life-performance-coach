@@ -6,10 +6,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import {
-  GraphStore,
-  type GraphNodeDto,
-} from '@ai-coach/vault-view-data-access';
+import { GraphStore, type GraphNodeDto } from '@askesis/vault-view-data-access';
 import {
   ButtonAtomComponent,
   EntityListMoleculeComponent,
@@ -20,7 +17,7 @@ import {
   StatusPillAtomComponent,
   type EntityListItem,
   type ProgressGridCell,
-} from '@ai-coach/vault-view-ui';
+} from '@askesis/vault-view-ui';
 import {
   chapterFillOf,
   climbNoteHref,
@@ -34,7 +31,7 @@ import {
   pluralize,
   splitPageSummary,
   stripWikilinks,
-} from '@ai-coach/vault-view-util';
+} from '@askesis/vault-view-util';
 import { PassageEditorSmartComponent } from '../passage-editor/passage-editor.component.js';
 import { SummaryEditorCompositeComponent } from '../../composite/summary-editor/summary-editor.component.js';
 

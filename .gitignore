@@ -53,6 +53,7 @@ Thumbs.db
 vitest.config.*.timestamp*
 .vitest
 
+askesis.config.json
 coach.config.json
 .mcp.json
 

@@ -1,4 +1,4 @@
-import { posix } from '@ai-coach/util-path';
+import { posix } from '@askesis/util-path';
 import {
   folderWorkstreamOf,
   isRecurrence,
@@ -10,7 +10,7 @@ import {
   type VaultNote,
   VaultTree,
   WORKSTREAMS_FOLDER,
-} from '@ai-coach/vault-domain';
+} from '@askesis/vault-domain';
 import type { NoteEdit } from '../shared/note-edits.js';
 
 export interface TaskFields {

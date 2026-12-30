@@ -1,4 +1,4 @@
-import { OllamaToolModel } from '@ai-coach/adapter-ollama';
+import { OllamaToolModel } from '@askesis/adapter-ollama';
 import type {
   AgentMessage,
   AgentToolbox,
@@ -6,7 +6,7 @@ import type {
   ToolDefinition,
   ToolModel,
   ToolModelReply,
-} from '@ai-coach/application';
+} from '@askesis/application';
 import { run } from '../../cli.js';
 import type { Terminal } from '../../terminal/index.js';
 
@@ -285,6 +285,6 @@ describe('coach write', () => {
     const { term, out } = fakeTerm([]);
     const code = await run(['help', 'write'], { term });
     expect(code).toBe(0);
-    expect(out.join('\n')).toContain('coach write [prompt ...]');
+    expect(out.join('\n')).toContain('askesis write [prompt ...]');
   });
 });

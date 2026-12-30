@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
-import type { Vault } from '@ai-coach/vault-application';
+import type { Vault } from '@askesis/vault-application';
 import { composeVault } from '../compose.js';
 import { createVaultTools } from './registry.js';
 import { createVaultServer } from './server.js';
@@ -38,7 +38,7 @@ beforeEach(() => {
   put('1.Projects/Expo2026/Talk.md', '# Talk\n\nBuilds on [[Event loop]].\n');
   put(
     '3.Resources/TypeScript/Event loop.md',
-    '---\ncoach_id: c-1\n---\nMicrotasks first. [[Gone]]\n',
+    '---\naskesis_id: c-1\n---\nMicrotasks first. [[Gone]]\n',
   );
   put(
     '3.Resources/TypeScript/Promises.md',
@@ -184,7 +184,7 @@ describe('read_note', () => {
       title: 'Event loop',
       bucket: 'resources',
       coachId: 'c-1',
-      frontmatter: { coach_id: 'c-1' },
+      frontmatter: { askesis_id: 'c-1' },
     });
     expect(data.body).toContain('Microtasks first.');
     expect(data.links).toEqual([
@@ -327,7 +327,7 @@ describe('sparring tools', () => {
     const preview = await session(false);
     expect(preview.data).toMatchObject({
       executed: false,
-      new_coach_ids: [{ path: '3.Resources/TypeScript/Promises.md' }],
+      new_askesis_ids: [{ path: '3.Resources/TypeScript/Promises.md' }],
     });
     expect(
       (await call('read_note', { path: '3.Resources/TypeScript/Promises.md' }))
@@ -339,7 +339,7 @@ describe('sparring tools', () => {
     const note = (
       await call('read_note', { path: '3.Resources/TypeScript/Promises.md' })
     ).data;
-    expect(note.coachId).toBe(written.items[0].coach_id);
+    expect(note.coachId).toBe(written.items[0].askesis_id);
     expect(note.history).toMatchObject({
       mastery: 'tier1_passed',
       sessions: 1,
@@ -387,13 +387,13 @@ describe('sparring tools', () => {
 
   it('read_note history lists every session oldest first, so a scheduler can read the run at one tier', async () => {
     const t1 = (await session(true)).data;
-    const coach_id = t1.items[0].coach_id;
+    const askesis_id = t1.items[0].askesis_id;
     const t2 = (verdict: string, next_review: string) =>
       call('record_session', {
         tier: 2,
         items: [
           {
-            coach_id,
+            askesis_id,
             challenge: 'Why microtasks?',
             answer: 'They drain first.',
             verdict,

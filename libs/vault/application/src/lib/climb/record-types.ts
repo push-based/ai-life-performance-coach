@@ -8,11 +8,11 @@ import {
   type VaultNote,
   VaultTree,
   type Verdict,
-} from '@ai-coach/vault-domain';
+} from '@askesis/vault-domain';
 
 export interface SessionItemInput {
   note?: string;
-  coach_id?: string;
+  askesis_id?: string;
   challenge?: string;
   answer?: string;
   verdict?: Verdict;
@@ -59,7 +59,7 @@ export interface RecordPlan {
   warnings: string[];
   record: SessionRecord | null;
   sessionFile: string | null;
-  newIds: { path: string; coach_id: string }[];
+  newIds: { path: string; askesis_id: string }[];
   climbs: { path: string; climb: Record<string, string | null> }[];
   elaborations: { path: string; text: string }[];
   changes: NoteChange[];

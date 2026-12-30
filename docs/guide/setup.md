@@ -1,38 +1,38 @@
 # Setup
 
-This page gets ai-coach running against your vault. When you're done, `coach due` shows what to study today.
+This page gets Askesis running against your vault. When you're done, `askesis due` shows what to study today.
 
 ## What you need
 
-| You need                                                                                                    | Why                                                       |
-| ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| **[Node.js](https://nodejs.org) 24 or newer**                                                               | ai-coach is a Node command-line tool.                     |
-| **An [Obsidian](https://obsidian.md) vault**, organised in [PARA](https://fortelabs.com/blog/para/) folders | Your notes. `coach init` can create the folders for you.  |
-| **[Ollama](https://ollama.com)** with a Gemma model                                                         | Runs the sparring partner on your machine.                |
-| **A Gemini API key** (optional)                                                                             | Only for `coach judge`. Everything else works without it. |
-| **An AI coding agent** (optional), such as Antigravity or Claude Code                                       | Only for the [planning skills](../../skills/README.md).   |
+| You need                                                                                                    | Why                                                         |
+| ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| **[Node.js](https://nodejs.org) 24 or newer**                                                               | Askesis is a Node command-line tool.                        |
+| **An [Obsidian](https://obsidian.md) vault**, organised in [PARA](https://fortelabs.com/blog/para/) folders | Your notes. `askesis init` can create the folders for you.  |
+| **[Ollama](https://ollama.com)** with a Gemma model                                                         | Runs the sparring partner on your machine.                  |
+| **A Gemini API key** (optional)                                                                             | Only for `askesis judge`. Everything else works without it. |
+| **An AI coding agent** (optional), such as Antigravity or Claude Code                                       | Only for the [planning skills](../../skills/README.md).     |
 
 ### Obsidian
 
-[Download Obsidian](https://obsidian.md/download) and open a folder as a vault, or use the vault you have. A vault is a folder of plain Markdown files: ai-coach reads and writes those files, and Obsidian is where you read and mark them.
+[Download Obsidian](https://obsidian.md/download) and open a folder as a vault, or use the vault you have. A vault is a folder of plain Markdown files: Askesis reads and writes those files, and Obsidian is where you read and mark them.
 
 If you plan with an AI agent, also install two community plugins (Settings → Community plugins → Browse), then enable each one:
 
 - [Tasks](https://github.com/obsidian-tasks-group/obsidian-tasks), required. Tasks and habits are written in its syntax, the lists in your plans are its queries, and it ticks off repeating tasks for you. Without it, a plan shows its lists as raw text. You don't need to turn on JavaScript in its settings.
-- [Periodic Notes](https://github.com/liamcain/obsidian-periodic-notes), recommended. It opens today's or this week's plan from Obsidian. Set it up as [Planning](planning.md#set-it-up) shows, so the plans it creates land where ai-coach writes them.
+- [Periodic Notes](https://github.com/liamcain/obsidian-periodic-notes), recommended. It opens today's or this week's plan from Obsidian. Set it up as [Planning](planning.md#set-it-up) shows, so the plans it creates land where Askesis writes them.
 
 ### Ollama
 
-[Install Ollama](https://ollama.com/download) for your system. It's open source ([github.com/ollama/ollama](https://github.com/ollama/ollama)) and serves models on `http://127.0.0.1:11434`. ai-coach refuses any Ollama host that isn't on your own machine.
+[Install Ollama](https://ollama.com/download) for your system. It's open source ([github.com/ollama/ollama](https://github.com/ollama/ollama)) and serves models on `http://127.0.0.1:11434`. Askesis refuses any Ollama host that isn't on your own machine.
 
-## 1. Install and build ai-coach
+## 1. Install and build Askesis
 
 ```sh
 npm install
 npx nx run-many -t build
 ```
 
-This also builds the [vault server](glossary.md#vault-server), `apps/vault-mcp-server/dist/main.js` (and `apps/vault-view-server/dist/main.js` for `coach view`), the only programs that read or change your vault.
+This also builds the [vault server](glossary.md#vault-server), `apps/vault-mcp-server/dist/main.js` (and `apps/vault-view-server/dist/main.js` for `askesis view`), the only programs that read or change your vault.
 
 ## 2. Pull a Gemma model
 
@@ -42,7 +42,7 @@ ollama pull gemma3
 
 Optionally pull a larger one too, such as `gemma3:12b`, and set it as [`ollama.checkModel`](configuration.md#settings). It makes the end-of-round verdict fairer, at the cost of speed.
 
-## 3. Create `coach.config.json`
+## 3. Create `askesis.config.json`
 
 Create it in the repository root. Git ignores it, so your paths stay private. [`docs/examples/coach.config.example.json`](../examples/coach.config.example.json) is a starting point; the minimum is:
 
@@ -69,7 +69,7 @@ For the judge only. The judge runs on Gemini, `gemini-4-argon` by default. The e
 GEMINI_API_KEY=your-key-here
 ```
 
-Without a key, sparring still works. Each session waits for the judge, and `coach judge` picks them all up once you've added the key.
+Without a key, sparring still works. Each session waits for the judge, and `askesis judge` picks them all up once you've added the key.
 
 ## 5. Connect your AI agent (optional)
 
@@ -99,7 +99,7 @@ cp docs/examples/.mcp.example.json .mcp.json
     "life-vault": {
       "command": "node",
       "args": [
-        "/absolute/path/to/ai-coach/apps/vault-mcp-server/dist/main.js",
+        "/absolute/path/to/Askesis/apps/vault-mcp-server/dist/main.js",
         "serve",
         "--vault",
         "/absolute/path/to/your-vault"
@@ -118,7 +118,7 @@ cp docs/examples/.mcp.example.json .mcp.json
       "type": "stdio",
       "command": "node",
       "args": [
-        "/absolute/path/to/ai-coach/apps/vault-mcp-server/dist/main.js",
+        "/absolute/path/to/Askesis/apps/vault-mcp-server/dist/main.js",
         "serve",
         "--vault",
         "/absolute/path/to/your-vault"
@@ -131,7 +131,7 @@ cp docs/examples/.mcp.example.json .mcp.json
 **Codex** registers it from the command line:
 
 ```sh
-codex mcp add life-vault -- node /absolute/path/to/ai-coach/apps/vault-mcp-server/dist/main.js serve --vault /absolute/path/to/your-vault
+codex mcp add life-vault -- node /absolute/path/to/Askesis/apps/vault-mcp-server/dist/main.js serve --vault /absolute/path/to/your-vault
 ```
 
 **OpenCode** takes the command as one list:
@@ -143,7 +143,7 @@ codex mcp add life-vault -- node /absolute/path/to/ai-coach/apps/vault-mcp-serve
       "type": "local",
       "command": [
         "node",
-        "/absolute/path/to/ai-coach/apps/vault-mcp-server/dist/main.js",
+        "/absolute/path/to/Askesis/apps/vault-mcp-server/dist/main.js",
         "serve",
         "--vault",
         "/absolute/path/to/your-vault"
@@ -156,7 +156,7 @@ codex mcp add life-vault -- node /absolute/path/to/ai-coach/apps/vault-mcp-serve
 
 The [planning skills guide](../../skills/README.md#set-it-up) has the rest of the set-up.
 
-To let your AI agent prioritize candidate options with Basal via the `decide-rank` skill, also register `coach-mcp` (`apps/coach-mcp-server/dist/main.js serve --vault /absolute/path/to/your-vault`) as shown in `docs/examples/.mcp.example.json`.
+To let your AI agent prioritize candidate options with Basal via the `decide-rank` skill, also register `askesis-mcp` (`apps/askesis-mcp-server/dist/main.js serve --vault /absolute/path/to/your-vault`) as shown in `docs/examples/.mcp.example.json`.
 
 `docs/examples/.mcp.example.json` also has a third server, `reasonry-keeper`, which serves the project's [decision records](../../CONTRIBUTING.md#decision-records) to agents using `@push-based/reasonry`. If you only plan, you can remove that entry from your `.mcp.json`.
 
@@ -170,7 +170,7 @@ For **private** mode, only a [local agent](glossary.md#local-agent) can open the
 node apps/vault-mcp-server/dist/main.js privacy private --vault /absolute/path/to/your-vault
 ```
 
-This writes `.ai-coach.json` at the root of your vault. Run `privacy` without a mode to see the current one, and `privacy standard` to go back.
+This writes `.askesis.json` at the root of your vault. Run `privacy` without a mode to see the current one, and `privacy standard` to go back.
 
 From now on, the server refuses any agent that doesn't launch it with `--local-agent`. Add that flag only in a local agent's config. For a small local model, also add `--profile planning`, so it sees only the planning tools:
 
@@ -178,7 +178,7 @@ From now on, the server refuses any agent that doesn't launch it with `--local-a
 … dist/main.js serve --vault /absolute/path/to/your-vault --local-agent --profile planning
 ```
 
-The `coach` CLI already counts as a local agent, so its commands keep working.
+The `askesis` CLI already counts as a local agent, so its commands keep working.
 
 #### Example: OpenCode with Ollama
 
@@ -208,7 +208,7 @@ OLLAMA_CONTEXT_LENGTH=32768 ollama serve
       "type": "local",
       "command": [
         "node",
-        "/absolute/path/to/ai-coach/apps/vault-mcp-server/dist/main.js",
+        "/absolute/path/to/Askesis/apps/vault-mcp-server/dist/main.js",
         "serve",
         "--vault",
         "/absolute/path/to/your-vault",
@@ -251,18 +251,18 @@ Private mode stops cloud agents from opening the vault through the server. It do
 ## 6. Check that everything is connected
 
 ```sh
-npm run coach -- init   # preview the PARA folders, confirm to create the missing ones
-npm run coach -- due
+npm run askesis -- init   # preview the PARA folders, confirm to create the missing ones
+npm run askesis -- due
 ```
 
 You should see what's due for review and which notes have never been sparred. If you see an error instead, look it up in [Troubleshooting](troubleshooting.md).
 
 > [!TIP]
-> Try ai-coach on a **copy** of your vault first. Every change is previewed and needs your confirmation, but a copy lets you experiment freely.
+> Try Askesis on a **copy** of your vault first. Every change is previewed and needs your confirmation, but a copy lets you experiment freely.
 
 ## How your vault is laid out
 
-ai-coach expects five top-level folders, plus two the vault server manages:
+Askesis expects five top-level folders, plus two the vault server manages:
 
 ```text
 0.Inbox/        new notes land here (captures, study notes, reading notes)
@@ -276,7 +276,7 @@ Plans/          year, quarter, month, week and day plans (planning skills)
 Coach/          sparring sessions and the graph, written by the server
 ```
 
-ai-coach never opens these files itself. The vault server reads and writes them, and the coach asks it over the [Model Context Protocol](https://modelcontextprotocol.io). The [architecture](../architecture.md#the-system-around-it) shows how the pieces connect.
+Askesis never opens these files itself. The vault server reads and writes them, and the coach asks it over the [Model Context Protocol](https://modelcontextprotocol.io). The [architecture](../architecture.md#the-system-around-it) shows how the pieces connect.
 
 ## Next
 

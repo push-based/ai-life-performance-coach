@@ -9,13 +9,13 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { GraphStore } from '@ai-coach/vault-view-data-access';
+import { GraphStore } from '@askesis/vault-view-data-access';
 import {
   parsePageBlocks,
   parsePageFootnotes,
   splitPageSummary,
   type DistillMarkOp,
-} from '@ai-coach/vault-view-util';
+} from '@askesis/vault-view-util';
 import { SummaryEditorCompositeComponent } from '../../composite/summary-editor/summary-editor.component.js';
 
 interface SelectionBox {

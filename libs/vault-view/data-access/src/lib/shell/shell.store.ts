@@ -6,7 +6,7 @@ import {
   resolveInitialTheme,
   writeStoredTheme,
   type ThemeMode,
-} from '@ai-coach/vault-view-util';
+} from '@askesis/vault-view-util';
 
 @Injectable({ providedIn: 'root' })
 export class ShellStore {

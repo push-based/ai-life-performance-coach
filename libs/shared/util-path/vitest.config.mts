@@ -4,7 +4,7 @@ export default defineConfig(() => ({
   root: import.meta.dirname,
   cacheDir: '../../../node_modules/.vite/libs/shared/util-path',
   test: {
-    name: '@ai-coach/util-path',
+    name: '@askesis/util-path',
     watch: false,
     globals: true,
     environment: 'node',

@@ -1,4 +1,4 @@
-import type { Vault } from '@ai-coach/vault-application';
+import type { Vault } from '@askesis/vault-application';
 import {
   handwrittenMimeType,
   inboxMediaMimeType,
@@ -8,7 +8,7 @@ import {
   MAX_HANDWRITTEN_IMAGE_BYTES,
   maxHandwrittenUploadBytes,
   validateInboxUploadFilename,
-} from '@ai-coach/vault-domain';
+} from '@askesis/vault-domain';
 import { createVaultViewServer, listenOnLoopback } from '../view.js';
 
 describe('raw view routes', () => {
@@ -124,10 +124,10 @@ describe('raw view routes', () => {
 
       const blockedPaths = [
         '../etc/passwd',
-        '0.Inbox/../Coach/privacy.md',
+        '0.Inbox/../Askesis/privacy.md',
         '0.Inbox/.hidden.png',
         '0.Inbox/bad.svg',
-        'Coach/privacy.md',
+        'Askesis/privacy.md',
         '3.Resources/0.Raw/Books/Author/Book/cover.png',
         '3.Resources/0.Raw/Handwritten/2026-12-26/note.md',
       ];

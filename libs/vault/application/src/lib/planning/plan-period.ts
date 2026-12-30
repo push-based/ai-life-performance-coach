@@ -16,7 +16,7 @@ import {
   TaskLine,
   type VaultNote,
   VaultTree,
-} from '@ai-coach/vault-domain';
+} from '@askesis/vault-domain';
 import type { NoteStore } from '../ports/note-store.js';
 import { addToSection, type NoteEdit } from '../shared/note-edits.js';
 import { templateFor } from '../shared/plan-templates.js';

@@ -250,7 +250,7 @@ describe('noteFromContent', () => {
   it('reads the title, frontmatter and links through the given parser', () => {
     const n = note(
       '3.Resources/Book/Idea.md',
-      '---\ncoach_id: abc\ntype: concept\n---\n# The idea\nSee [[Other]].\n',
+      '---\naskesis_id: abc\ntype: concept\n---\n# The idea\nSee [[Other]].\n',
     );
     expect(n).toMatchObject({
       title: 'The idea',

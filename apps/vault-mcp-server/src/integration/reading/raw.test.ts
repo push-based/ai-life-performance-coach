@@ -15,8 +15,8 @@ import {
   pagesOf,
   planUnits,
   type PdfText,
-} from '@ai-coach/vault-application';
-import { buildVaultGraph, noteResolver } from '@ai-coach/vault-domain';
+} from '@askesis/vault-application';
+import { buildVaultGraph, noteResolver } from '@askesis/vault-domain';
 
 interface Entry {
   title: string;

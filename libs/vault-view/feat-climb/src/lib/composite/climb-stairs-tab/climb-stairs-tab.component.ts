@@ -7,14 +7,14 @@ import {
   output,
   signal,
 } from '@angular/core';
-import type { ClimbConceptDto } from '@ai-coach/vault-view-data-access';
-import { NoteLinksMoleculeComponent } from '@ai-coach/vault-view-ui';
+import type { ClimbConceptDto } from '@askesis/vault-view-data-access';
+import { NoteLinksMoleculeComponent } from '@askesis/vault-view-ui';
 import {
   CLIMB_STEP_HEADERS,
   CLIMB_STEPS,
   stairBox,
   type ClimbStepName,
-} from '@ai-coach/vault-view-util';
+} from '@askesis/vault-view-util';
 
 @Component({
   selector: 'vault-climb-stairs-tab',

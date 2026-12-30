@@ -4,7 +4,7 @@ import {
   input,
   output,
 } from '@angular/core';
-import type { NoteBlock } from '@ai-coach/vault-view-util';
+import type { NoteBlock } from '@askesis/vault-view-util';
 
 @Component({
   selector: 'vault-note-blocks',

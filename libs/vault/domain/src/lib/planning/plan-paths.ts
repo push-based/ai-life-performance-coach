@@ -1,4 +1,4 @@
-import { posix } from '@ai-coach/util-path';
+import { posix } from '@askesis/util-path';
 import { PARA_FOLDERS, PLANS_ROOT } from '../note/para.js';
 
 export const WORKSTREAMS_FOLDER = 'Workstreams';

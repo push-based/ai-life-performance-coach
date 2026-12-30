@@ -2,7 +2,7 @@ import type {
   ConvertSourceInput,
   ConvertSourceResult,
   RawSource,
-} from '@ai-coach/application';
+} from '@askesis/application';
 import type { CommandOptions } from '../../cli.js';
 import type { Coach } from '../../composition.js';
 import {
@@ -69,7 +69,7 @@ export async function ingest(
 ): Promise<void> {
   if (args.length > 1) {
     throw new UsageError(
-      'coach source ingest [file] [--author <name>] [--title <title>] [--max-chars <n>]: pass one vault-relative path or book name (quote spaces)',
+      'askesis source ingest [file] [--author <name>] [--title <title>] [--max-chars <n>]: pass one vault-relative path or book name (quote spaces)',
     );
   }
   const ingesting = coach.ingesting();
@@ -82,7 +82,7 @@ export async function ingest(
     term.print(
       paint(
         'yellow',
-        `${target.path} is already converted (${target.note}). Open it in Obsidian or run coach vault view to read and distil.`,
+        `${target.path} is already converted (${target.note}). Open it in Obsidian or run askesis vault view to read and distil.`,
       ),
     );
     return;
@@ -159,7 +159,7 @@ export async function ingest(
   term.print(
     paint(
       'dim',
-      'Next: read, bold, highlight, and summarize chapters in Obsidian or coach vault view, then run coach source synthesize.',
+      'Next: read, bold, highlight, and summarize chapters in Obsidian or askesis vault view, then run askesis source synthesize.',
     ),
   );
 }

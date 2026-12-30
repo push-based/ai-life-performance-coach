@@ -1,4 +1,4 @@
-import type { Vault } from '@ai-coach/vault-application';
+import type { Vault } from '@askesis/vault-application';
 import { createVaultViewServer, listenOnLoopback } from '../view.js';
 
 describe('vault-asset HTTP route', () => {

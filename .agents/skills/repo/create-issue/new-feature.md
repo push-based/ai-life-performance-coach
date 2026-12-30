@@ -1,6 +1,6 @@
 # New Feature Shaping & PRD Workflow
 
-Two-stage brownfield feature planning for `ai-coach`: facilitated discovery (Stage 1) followed by schema-driven GitHub Feature issue and optional brownfield PRD generation (Stage 2).
+Two-stage brownfield feature planning for `askesis`: facilitated discovery (Stage 1) followed by schema-driven GitHub Feature issue and optional brownfield PRD generation (Stage 2).
 
 Governed by [DEC-AIC-0068](../../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0068-extend-create-issue-with-a-two-stage-brownfield-new-feature-shaping-and-schema-driven-prd-workflow.md) (extending [DEC-AIC-0067](../../../../reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0067-adopt-an-issue-first-planning-workflow-with-the-create-issue-multi-agent-skill-and-zero-bloat-screenshot-attachment.md)). Validated against [references/feature-prd-schema.md](references/feature-prd-schema.md).
 
@@ -32,7 +32,7 @@ Ground yourself in the repo, then confirm:
 Confirm:
 
 - **Primary persona(s)**: who triggers or benefits from this feature (e.g., solo vault user, CLI user, Obsidian + AI agent planner, contributor).
-- **Touched surfaces & Nx packages**: select from `cli`, `vault-view`, `vault-mcp-server`, `vault-view-server`, `agent-skills`, `docs`, plus affected domain/application/adapter libraries (`libs/coach/*`, `libs/vault/*`, `libs/shared/*`).
+- **Touched surfaces & Nx packages**: select from `cli`, `vault-view`, `vault-mcp-server`, `vault-view-server`, `agent-skills`, `docs`, plus affected domain/application/adapter libraries (`libs/askesis/*`, `libs/vault/*`, `libs/shared/*`).
 - **Untouched boundaries**: explicitly note surfaces that will NOT change (for example, "CLI stays untouched; vault-view only").
 
 ### Phase 3 — Smallest Valuable Slice & Success Criteria
@@ -72,8 +72,8 @@ Challenge **every `FR-NNN`** (one targeted counter-argument per FR) to catch sco
 
 Capture:
 
-- **Business logic delta**: one clear sentence stating the domain rule being added or changed — or explicitly state _"Infrastructure / UX / workflow only — no domain rule change."_ (Per `ai-coach` house rules, enforceable rules belong in domain code, not prompts.)
-- **Backward-compatibility & migration constraints**: existing Obsidian vault notes, frontmatter, config files (`coach.config.json`), MCP tool signatures, or ADR constraints (`reasonry/`).
+- **Business logic delta**: one clear sentence stating the domain rule being added or changed — or explicitly state _"Infrastructure / UX / workflow only — no domain rule change."_ (Per `askesis` house rules, enforceable rules belong in domain code, not prompts.)
+- **Backward-compatibility & migration constraints**: existing Obsidian vault notes, frontmatter, config files (`askesis.config.json`), MCP tool signatures, or ADR constraints (`reasonry/`).
 - **Outside-observable NFRs**: only verifiable external properties (latency, offline guarantee, privacy boundary, accessibility, zero-network testability).
 
 ### Phase 7 — Non-Goals
@@ -155,7 +155,7 @@ Return to **Step 3 (Preview and Confirm)** and **Step 4 (Publish and Attach Scre
        ```
        (Alternatively, ask the user if they prefer to stash/commit their unrelated work first and switch directly to `feat/<number>-<slug>`.)
 4. **Link the pushed branch and PRD blob URL in the GitHub issue**:
-   - Resolve the repository slug (`gh repo view --json nameWithOwner -q .nameWithOwner`, e.g., `push-based/ai-life-performance-coach`).
+   - Resolve the repository slug (`gh repo view --json nameWithOwner -q .nameWithOwner`, e.g., `push-based/askesis`).
    - Update `### Mockups / references` in the published issue body so it includes clickable links to both:
      - Starting branch: `[feat/<number>-<slug>](https://github.com/<owner>/<repo>/tree/feat/<number>-<slug>)`
      - PRD: `[reasonry/output/documents/prd/<slug>.md](https://github.com/<owner>/<repo>/blob/feat/<number>-<slug>/reasonry/output/documents/prd/<slug>.md)`

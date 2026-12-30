@@ -1,4 +1,4 @@
-import { OllamaToolModel } from '@ai-coach/adapter-ollama';
+import { OllamaToolModel } from '@askesis/adapter-ollama';
 import { runLocalAgent } from '../../agent/index.js';
 import type { AdapterOverrides } from '../../composition.js';
 import { planningOllamaOptions, type CoachConfig } from '../../config.js';

@@ -4,7 +4,7 @@ export default defineConfig(() => ({
   root: import.meta.dirname,
   cacheDir: '../../node_modules/.vite/apps/cli',
   test: {
-    name: '@ai-coach/cli',
+    name: '@askesis/cli',
     watch: false,
     globals: true,
     environment: 'node',

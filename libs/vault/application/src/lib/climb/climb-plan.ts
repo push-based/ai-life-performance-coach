@@ -1,4 +1,4 @@
-import { posix } from '@ai-coach/util-path';
+import { posix } from '@askesis/util-path';
 import {
   chaptersOf,
   CLIMB_STEPS,
@@ -10,7 +10,7 @@ import {
   type VaultNote,
   VaultTree,
   withClimb,
-} from '@ai-coach/vault-domain';
+} from '@askesis/vault-domain';
 import type { NoteWrites } from '../shared/writes.js';
 
 export const READING_NOTES_FOLDER = posix.join(

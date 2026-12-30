@@ -2,7 +2,7 @@ import { snapshot, createVault } from '../fixtures.js';
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { reviewPeriod, type PeriodReview } from '@ai-coach/vault-application';
+import { reviewPeriod, type PeriodReview } from '@askesis/vault-application';
 
 let dir: string;
 

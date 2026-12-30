@@ -2,8 +2,8 @@ import { createVault } from '../fixtures.js';
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import type { ConceptInput } from '@ai-coach/vault-domain';
-import { conceptWarnings, type Vault } from '@ai-coach/vault-application';
+import type { ConceptInput } from '@askesis/vault-domain';
+import { conceptWarnings, type Vault } from '@askesis/vault-application';
 
 let dir: string;
 let vault: Vault;

@@ -3,9 +3,12 @@ import { createRequire } from 'node:module';
 import {
   resolveVaultForProcess,
   type ProcessVaultOptions,
-} from '@ai-coach/vault-adapter-fs';
-import { readPrivacySetting } from '@ai-coach/vault-application';
-import { decideLaunch } from '@ai-coach/vault-domain';
+} from '@askesis/vault-adapter-fs';
+import {
+  detectUnmigratedVault,
+  readPrivacySetting,
+} from '@askesis/vault-application';
+import { decideLaunch } from '@askesis/vault-domain';
 import { composeStore, composeVault } from '../compose.js';
 import { createVaultServer } from '../mcp/server.js';
 import {
@@ -40,17 +43,21 @@ export async function serveVault(opts: ProcessVaultOptions): Promise<number> {
   const localAgent = opts.argv.includes(LOCAL_AGENT_FLAG);
   const { profile, error } = profileFlag(opts.argv);
   if (error) {
-    console.error(`[coach-vault-mcp] ${error}`);
+    console.error(`[askesis-vault-mcp] ${error}`);
     return 2;
   }
 
-  const decision = decideLaunch(
-    await readPrivacySetting(composeStore(root)),
-    localAgent,
-  );
+  const store = composeStore(root);
+  const unmigrated = await detectUnmigratedVault(store);
+  if (unmigrated) {
+    console.error(`[askesis-vault-mcp] ${unmigrated.message}`);
+    return REFUSED_EXIT_CODE;
+  }
+
+  const decision = decideLaunch(await readPrivacySetting(store), localAgent);
   if (!decision.allowed) {
     console.error(
-      `[coach-vault-mcp] Refused to serve ${root}: ${decision.reason}`,
+      `[askesis-vault-mcp] Refused to serve ${root}: ${decision.reason}`,
     );
     return REFUSED_EXIT_CODE;
   }
@@ -58,10 +65,10 @@ export async function serveVault(opts: ProcessVaultOptions): Promise<number> {
   const { version } = createRequire(import.meta.url)('../../package.json') as {
     version: string;
   };
-  const pkg = { name: 'ai-coach', version };
+  const pkg = { name: 'askesis', version };
 
   console.error(
-    `[coach-vault-mcp] Vault: ${root} (from ${source}), ${decision.mode} mode${localAgent ? ', local agent' : ''}${profile ? `, ${profile} tools` : ''}`,
+    `[askesis-vault-mcp] Vault: ${root} (from ${source}), ${decision.mode} mode${localAgent ? ', local agent' : ''}${profile ? `, ${profile} tools` : ''}`,
   );
   const server = createVaultServer({
     vault: composeVault(root),
@@ -69,6 +76,8 @@ export async function serveVault(opts: ProcessVaultOptions): Promise<number> {
     profile,
   });
   await server.connect(new StdioServerTransport());
-  console.error(`coach-vault-mcp server started (${pkg.name} v${pkg.version})`);
+  console.error(
+    `askesis-vault-mcp server started (${pkg.name} v${pkg.version})`,
+  );
   return 0;
 }

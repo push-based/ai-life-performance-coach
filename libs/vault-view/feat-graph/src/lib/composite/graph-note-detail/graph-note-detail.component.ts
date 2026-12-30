@@ -5,7 +5,7 @@ import {
   input,
   output,
 } from '@angular/core';
-import type { GraphNodeDto } from '@ai-coach/vault-view-data-access';
+import type { GraphNodeDto } from '@askesis/vault-view-data-access';
 import {
   ButtonAtomComponent,
   EntityListMoleculeComponent,
@@ -15,7 +15,7 @@ import {
   StatusPillAtomComponent,
   type EntityListItem,
   type EntityListShape,
-} from '@ai-coach/vault-view-ui';
+} from '@askesis/vault-view-ui';
 import {
   bucketOfNode,
   climbNoteHref,
@@ -28,7 +28,7 @@ import {
   GRAPH_WORKSTREAM_STATES,
   labelOf,
   workstreamFillOf,
-} from '@ai-coach/vault-view-util';
+} from '@askesis/vault-view-util';
 import { NoteReaderSmartComponent } from '../../smart/note-reader/note-reader.component.js';
 
 @Component({

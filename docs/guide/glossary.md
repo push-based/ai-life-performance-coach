@@ -1,6 +1,6 @@
 # Glossary
 
-The words ai-coach uses, in plain language.
+The words Askesis uses, in plain language.
 
 ## Area
 
@@ -12,7 +12,7 @@ A word you may not hide behind when you explain an idea, such as "synergy" or "b
 
 ## Climb
 
-The seven steps from feeling you understand an idea to mastering it: **Read**, **Group**, **Generate**, **Retrieve**, **Elaborate**, **Space** and **Teach**. Each is harder than the last, and in each you do the work, not the model. `coach climb` shows which steps you've done on each [concept note](#concept-note). A step counts only when your vault holds the proof, such as your reading notes or a spar session. Retrieve is a [spar](#spar) session you pass; Space is a spar session at least a day after the one before. Teach opens only after you pass such spaced reviews in two different [coaching styles](coaching-styles.md), and closes while the judge's latest verdict on the idea is a fail. [The climb](the-climb.md) explains each step.
+The seven steps from feeling you understand an idea to mastering it: **Read**, **Group**, **Generate**, **Retrieve**, **Elaborate**, **Space** and **Teach**. Each is harder than the last, and in each you do the work, not the model. `askesis climb` shows which steps you've done on each [concept note](#concept-note). A step counts only when your vault holds the proof, such as your reading notes or a spar session. Retrieve is a [spar](#spar) session you pass; Space is a spar session at least a day after the one before. Teach opens only after you pass such spaced reviews in two different [coaching styles](coaching-styles.md), and closes while the judge's latest verdict on the idea is a fail. [The climb](the-climb.md) explains each step.
 
 ## Coaching style
 
@@ -20,7 +20,7 @@ How the coach pushes you: `feynman`, `socratic`, `cornell` or `devil`. See [Coac
 
 ## Concept note
 
-A note holding one idea, in your own words, with its core assertions, buzzwords and quotes from the book. Concept notes live in `3.Resources/Concepts/` and are what you spar. You make them with `coach synthesize`.
+A note holding one idea, in your own words, with its core assertions, buzzwords and quotes from the book. Concept notes live in `3.Resources/Concepts/` and are what you spar. You make them with `askesis synthesize`.
 
 ## Core assertion
 
@@ -32,15 +32,15 @@ Marking a chapter in Obsidian: bolding what matters, highlighting the best of it
 
 ## Elaborate
 
-Explaining an idea in your own words and tying it to things outside it: why it works the way it does, what you already know that it's like, and where you'd use it. `coach elaborate` asks the three questions, in the note's [coaching style](#coaching-style), and adds your answers to the [concept note](#concept-note). It is the Elaborate step of the [climb](#climb).
+Explaining an idea in your own words and tying it to things outside it: why it works the way it does, what you already know that it's like, and where you'd use it. `askesis elaborate` asks the three questions, in the note's [coaching style](#coaching-style), and adds your answers to the [concept note](#concept-note). It is the Elaborate step of the [climb](#climb).
 
 ## Free recall
 
-Writing down everything you remember about an idea, with the note closed, before any question. `coach spar --free-recall` starts this way on a [concept note](#concept-note), then asks only about the [core assertions](#core-assertion) you left out. It is the Retrieve step of the [climb](#climb).
+Writing down everything you remember about an idea, with the note closed, before any question. `askesis spar --free-recall` starts this way on a [concept note](#concept-note), then asks only about the [core assertions](#core-assertion) you left out. It is the Retrieve step of the [climb](#climb).
 
 ## Generate
 
-Trying to answer before you see the answer: explaining a [concept note](#concept-note) from its title, or saying what a chapter will teach before you read it. You then mark each point as got it, wrong or missed, and correct each wrong guess in your own words. `coach generate` runs it. It is the Generate step of the [climb](#climb), and is never graded.
+Trying to answer before you see the answer: explaining a [concept note](#concept-note) from its title, or saying what a chapter will teach before you read it. You then mark each point as got it, wrong or missed, and correct each wrong guess in your own words. `askesis generate` runs it. It is the Generate step of the [climb](#climb), and is never graded.
 
 ## Goal
 
@@ -48,7 +48,7 @@ An outcome you can check at the end of a period, such as "Talks announced", in t
 
 ## Group
 
-Sorting a book's [concept notes](#concept-note) into groups you name, and saying which group builds on which. `coach group` runs it and writes the [structure note](#structure-note). It is the Group step of the [climb](#climb).
+Sorting a book's [concept notes](#concept-note) into groups you name, and saying which group builds on which. `askesis group` runs it and writes the [structure note](#structure-note). It is the Group step of the [climb](#climb).
 
 ## Habit
 
@@ -64,15 +64,15 @@ The online model (Gemini) that gives a second, stricter verdict on your sparring
 
 ## Local agent
 
-An AI agent whose model runs on your own machine, such as OpenCode talking to Ollama, or the `coach` CLI. It launches the [vault server](#vault-server) with `--local-agent`, the only way to open a vault in private [privacy mode](#privacy-mode). See [Setup](setup.md#choose-a-privacy-mode).
+An AI agent whose model runs on your own machine, such as OpenCode talking to Ollama, or the `askesis` CLI. It launches the [vault server](#vault-server) with `--local-agent`, the only way to open a vault in private [privacy mode](#privacy-mode). See [Setup](setup.md#choose-a-privacy-mode).
 
 ## PARA
 
-The folder layout of your vault: Projects, Areas, Resources, Archive, plus an Inbox. ai-coach numbers them `0.Inbox` to `4.Archive`. See [how your vault is laid out](setup.md#how-your-vault-is-laid-out).
+The folder layout of your vault: Projects, Areas, Resources, Archive, plus an Inbox. Askesis numbers them `0.Inbox` to `4.Archive`. See [how your vault is laid out](setup.md#how-your-vault-is-laid-out).
 
 ## Privacy mode
 
-Which agents may open your vault. **Standard**, the default, lets any agent in, so the notes it reads go to its model. **Private** lets in only a [local agent](#local-agent). It is set in `.ai-coach.json` at the vault root. See [Privacy](privacy.md#two-privacy-modes).
+Which agents may open your vault. **Standard**, the default, lets any agent in, so the notes it reads go to its model. **Private** lets in only a [local agent](#local-agent). It is set in `.askesis.json` at the vault root. See [Privacy](privacy.md#two-privacy-modes).
 
 ## Project
 
@@ -84,7 +84,7 @@ Converted books and other sources under `3.Resources/0.Raw/`. You read, mark and
 
 ## Read
 
-The first step of the [climb](#climb): reading [raw material](#raw-material) and writing down, in your own words, what resonated, then summing the chapter up. `coach read` takes you through a chapter page by page. A note that copies six words in a row from the page is a quote, and only your own words count.
+The first step of the [climb](#climb): reading [raw material](#raw-material) and writing down, in your own words, what resonated, then summing the chapter up. `askesis read` takes you through a chapter page by page. A note that copies six words in a row from the page is a quote, and only your own words count.
 
 ## Retrieve
 
@@ -96,7 +96,7 @@ Coming back to an idea when it's due. A new idea comes back the next day. Each p
 
 ## Session
 
-One recorded sparring round on one note: the questions, your answers and the verdict. Sessions live in your vault under `Coach/sessions/`.
+One recorded sparring round on one note: the questions, your answers and the verdict. Sessions live in your vault under `Askesis/sessions/`.
 
 ## Space
 
@@ -108,7 +108,7 @@ Explaining an idea to the local model, which asks follow-ups and gives a verdict
 
 ## Structure note
 
-A note that holds a book's [concept notes](#concept-note) in groups you named, and which group builds on which, such as tokens → primitives → components → patterns. `coach group` writes it to `3.Resources/Concepts/Structures/`. It is the Group step of the [climb](#climb).
+A note that holds a book's [concept notes](#concept-note) in groups you named, and which group builds on which, such as tokens → primitives → components → patterns. `askesis group` writes it to `3.Resources/Concepts/Structures/`. It is the Group step of the [climb](#climb).
 
 ## Study
 
@@ -120,7 +120,7 @@ Turning your marks on a book into concept notes, one idea each.
 
 ## Teach
 
-The last step of the [climb](#climb): explaining an idea to someone who doesn't know it. In `coach teach` the coach plays a student who knows only the title and believes one wrong thing about it. You pass when you've corrected that, taught every [core assertion](#core-assertion), and explained every term you used. It's based on the [Protégé Effect](#protégé-effect). If the judge fails your latest round on an idea, Teach closes until you pass it again.
+The last step of the [climb](#climb): explaining an idea to someone who doesn't know it. In `askesis teach` the coach plays a student who knows only the title and believes one wrong thing about it. You pass when you've corrected that, taught every [core assertion](#core-assertion), and explained every term you used. It's based on the [Protégé Effect](#protégé-effect). If the judge fails your latest round on an idea, Teach closes until you pass it again.
 
 ## Protégé Effect
 
@@ -140,11 +140,11 @@ A structure of concepts from several sources on one subject, such as everything 
 
 ## Vault server
 
-The standalone programs that read or write your vault files: `apps/vault-mcp-server` (run as `coach-vault-mcp`) for the [Model Context Protocol](https://modelcontextprotocol.io) — used by ai-coach and the planning skills — and `apps/vault-view-server` (run as `coach-vault-view`) for the local browser UI started by `coach view`.
+The standalone programs that read or write your vault files: `apps/vault-mcp-server` (run as `askesis-vault-mcp`) for the [Model Context Protocol](https://modelcontextprotocol.io) — used by Askesis and the planning skills — and `apps/vault-view-server` (run as `askesis-vault-view`) for the local browser UI started by `askesis view`.
 
 ## Vault view
 
-Your vault in the browser at http://127.0.0.1:4747, opened with `coach view`: the link graph and a reader for distilling, your plans, and the climb of each idea. See [The vault view](vault-view.md).
+Your vault in the browser at http://127.0.0.1:4747, opened with `askesis view`: the link graph and a reader for distilling, your plans, and the climb of each idea. See [The vault view](vault-view.md).
 
 ## Workstream
 

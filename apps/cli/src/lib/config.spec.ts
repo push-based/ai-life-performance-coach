@@ -19,7 +19,7 @@ describe('loadConfig', () => {
   });
 
   beforeEach(async () => {
-    dir = await mkdtemp(join(tmpdir(), 'ai-coach-config-'));
+    dir = await mkdtemp(join(tmpdir(), 'askesis-config-'));
   });
 
   afterEach(async () => {
@@ -37,7 +37,7 @@ describe('loadConfig', () => {
       vaultViewBin: fileURLToPath(
         new URL('../../../vault-view-server/dist/main.js', import.meta.url),
       ),
-      stateDir: join(dir, 'home', '.local', 'state', 'ai-coach'),
+      stateDir: join(dir, 'home', '.local', 'state', 'askesis'),
       ollama: {
         model: undefined,
         checkModel: undefined,
@@ -64,7 +64,7 @@ describe('loadConfig', () => {
 
   it('resolves planningOllamaOptions from planning.model, OLLAMA_PLAN_MODEL, or falls back to ollama.model', async () => {
     await writeFile(
-      join(dir, 'coach.config.json'),
+      join(dir, 'askesis.config.json'),
       JSON.stringify({
         ollama: { model: 'gemma3:4b' },
         planning: { model: 'qwen2.5:7b' },
@@ -80,16 +80,16 @@ describe('loadConfig', () => {
     expect(planningOllamaOptions(fromEnv).model).toBe('llama3.2:8b');
 
     await writeFile(
-      join(dir, 'coach.config.json'),
+      join(dir, 'askesis.config.json'),
       JSON.stringify({ ollama: { model: 'gemma3:4b' } }),
     );
     const fallback = loadConfig(base());
     expect(planningOllamaOptions(fallback).model).toBe('gemma3:4b');
   });
 
-  it('reads coach.config.json, resolving ~ and relative paths, and lets the environment win', async () => {
+  it('reads askesis.config.json, resolving ~ and relative paths, and lets the environment win', async () => {
     await writeFile(
-      join(dir, 'coach.config.json'),
+      join(dir, 'askesis.config.json'),
       JSON.stringify({
         vault: '~/Documents/life-vault',
         docsMcpBin: './bin/docs-mcp.js',
@@ -121,7 +121,7 @@ describe('loadConfig', () => {
       },
     });
     expect(config).toMatchObject({
-      configFile: join(dir, 'coach.config.json'),
+      configFile: join(dir, 'askesis.config.json'),
       vault: join(dir, 'home', 'Documents', 'life-vault'),
       docsMcpBin: join(dir, 'bin', 'docs-mcp.js'),
       ollama: {
@@ -175,5 +175,14 @@ describe('loadConfig', () => {
     ).toThrow(/DECISION_PROVIDER/);
     await writeFile(file, JSON.stringify({ decision: { unknownField: true } }));
     expect(() => loadConfig({ ...base(), file })).toThrow(ConfigError);
+  });
+
+  it('fails fast with migration instructions when coach.config.json exists without askesis.config.json', async () => {
+    await writeFile(
+      join(dir, 'coach.config.json'),
+      JSON.stringify({ vault: '~/Documents/life-vault' }),
+    );
+    expect(() => loadConfig(base())).toThrow(/askesis\.config\.json/);
+    expect(() => loadConfig(base())).toThrow(/askesis migrate-vault/);
   });
 });

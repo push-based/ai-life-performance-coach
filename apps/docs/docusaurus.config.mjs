@@ -19,9 +19,9 @@ const [owner, project] = REPOSITORY.split('/');
 const github = `https://github.com/${REPOSITORY}`;
 
 export default {
-  title: 'ai-coach',
+  title: 'Askesis',
   tagline:
-    'An AI coach that holds you to your goals and makes what you read stick, inside your Obsidian vault.',
+    'Deliberate mental training that holds you to your goals and makes what you read stick, inside your Obsidian vault.',
   favicon: 'img/favicon.svg',
   url: `https://${owner}.github.io`,
   baseUrl: `/${project}/`,
@@ -57,9 +57,9 @@ export default {
         blog: {
           path: join(repoRoot, 'docs/blog'),
           routeBasePath: 'blog',
-          blogTitle: 'ai-coach Blog',
+          blogTitle: 'Askesis Blog',
           blogDescription:
-            'Deep dives, mental models, and curated series behind ai-coach.',
+            'Deep dives, mental models, and curated series behind Askesis.',
           showReadingTime: true,
           postsPerPage: 10,
           blogSidebarTitle: 'Recent posts',
@@ -96,8 +96,8 @@ export default {
     image: 'img/social-preview.png',
     colorMode: { respectPrefersColorScheme: true },
     navbar: {
-      title: 'ai-coach',
-      logo: { alt: 'ai-coach', src: 'img/favicon.svg' },
+      title: 'Askesis',
+      logo: { alt: 'Askesis', src: 'img/favicon.svg' },
       items: [
         {
           to: '/',

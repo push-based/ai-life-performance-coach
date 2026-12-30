@@ -7,7 +7,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { ButtonAtomComponent } from '@ai-coach/vault-view-ui';
+import { ButtonAtomComponent } from '@askesis/vault-view-ui';
 
 @Component({
   selector: 'vault-summary-editor',

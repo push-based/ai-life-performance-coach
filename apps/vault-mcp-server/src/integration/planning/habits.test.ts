@@ -16,14 +16,14 @@ import {
   type PeriodReview,
   rollOver,
   addHabits,
-} from '@ai-coach/vault-application';
+} from '@askesis/vault-application';
 
 import {
   habitDays,
   isHabitDue,
   parseHabits,
   planning,
-} from '@ai-coach/vault-domain';
+} from '@askesis/vault-domain';
 
 let dir: string;
 

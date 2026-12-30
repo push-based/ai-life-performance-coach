@@ -1,4 +1,4 @@
-import { posix } from '@ai-coach/util-path';
+import { posix } from '@askesis/util-path';
 import {
   bookOf,
   conceptBooks,
@@ -15,7 +15,7 @@ import {
   type VaultNote,
   VaultTree,
   yamlString,
-} from '@ai-coach/vault-domain';
+} from '@askesis/vault-domain';
 import { safeName } from '../shared/names.js';
 import {
   type ClimbWritePlan,

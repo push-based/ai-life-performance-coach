@@ -22,5 +22,6 @@ export { archive } from './vault/archive.js';
 export { capture } from './vault/capture.js';
 export { file } from './vault/file.js';
 export { init } from './vault/init.js';
+export { migrateVaultCommand } from './vault/migrate.js';
 export { view } from './vault/view.js';
 export { write } from './write/write.js';

@@ -1,10 +1,10 @@
 # Contributing
 
-How to build, test and change ai-coach. For how it's put together, read [docs/architecture.md](docs/architecture.md) first; for why, the [decision records](reasonry/README.md).
+How to build, test and change Askesis. For how it's put together, read [docs/architecture.md](docs/architecture.md) first; for why, the [decision records](reasonry/README.md).
 
 ## Issues
 
-Start every change from a [GitHub issue](https://github.com/push-based/ai-life-performance-coach/issues/new/choose). Issues are the planning entry point for both contributors and maintainers, so work stays scoped and verifiable before code is written.
+Start every change from a [GitHub issue](https://github.com/push-based/askesis/issues/new/choose). Issues are the planning entry point for both contributors and maintainers, so work stays scoped and verifiable before code is written.
 
 Blank issues are disabled (`.github/ISSUE_TEMPLATE/config.yml`). Pick the form that matches what you want to change:
 
@@ -38,7 +38,7 @@ For the post-issue engineering loop, the repository provides four dedicated cont
 | `reviewer`         | `plan-review`, `impl-review`, `rule-review`                                                            | Read-only pre-coding plan critiques, post-implementation diff audits, and agent-rule health scoring.                                    |
 | `builder`          | `implement`, `nx-generate`, `nx-run-tasks`, `link-workspace-packages`, `package-readme`, `root-readme` | Execute approved plans phase by phase with Nx verification gates and implementing `DEC-AIC-*` records.                                  |
 
-Contributor agents never bind `life-vault` MCP tools and are rejected by the local `coach <agent>` CLI runner. All contributor skills live under `.agents/skills/repo/` and `.agents/skills/nx/`, registered in `.agents/skills.json` and symlinked in `.claude/skills/`.
+Contributor agents never bind `life-vault` MCP tools and are rejected by the local `askesis <agent>` CLI runner. All contributor skills live under `.agents/skills/repo/` and `.agents/skills/nx/`, registered in `.agents/skills.json` and symlinked in `.claude/skills/`.
 
 ## Build and test
 
@@ -49,9 +49,9 @@ npx nx run-many -t build          # build everything
 npx nx run-many -t test           # run every test
 npx nx run-many -t lint typecheck # check style, types and package boundaries
 npx nx format:check               # check formatting
-npx nx test @ai-coach/domain      # test one package
+npx nx test @askesis/domain      # test one package
 npx nx graph                      # see how the packages depend on each other
-npm run build:board -w @ai-coach/climb-board   # rebuild the climb page's drawing board, then commit its output
+npm run build:board -w @askesis/climb-board   # rebuild the climb page's drawing board, then commit its output
 ```
 
 Tests don't need Ollama, Gemini or a real vault: each layer is tested with fakes, a local stub server or a temporary vault. The vault adapter has no automated tests yet ([DEC-AIC-0010](reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0010-test-each-layer-and-drop-server-dependent-tests-for-now.md)), so try changes to it against a copy of a vault.
@@ -70,21 +70,21 @@ If any check fails, the push is blocked locally so you can fix the issue before 
 
 ## Documentation
 
-The [documentation site](https://push-based.github.io/ai-life-performance-coach/) is built from the Markdown in this repository and deploys from `main` ([DEC-AIC-0032](reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0032-publish-the-docs-with-docusaurus-from-the-markdown-where-it-lives.md)). Edit the files where they are; `apps/docs` only arranges them.
+The [documentation site](https://push-based.github.io/askesis/) is built from the Markdown in this repository and deploys from `main` ([DEC-AIC-0032](reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0032-publish-the-docs-with-docusaurus-from-the-markdown-where-it-lives.md)). Edit the files where they are; `apps/docs` only arranges them.
 
 ```sh
 npx nx serve docs                 # preview the site while you edit
 npx nx build docs                 # build it and check every link
 ```
 
-| What you're writing            | Where it goes                                                            |
-| ------------------------------ | ------------------------------------------------------------------------ |
-| What ai-coach is, how to start | [`README.md`](README.md): keep it to one screen                          |
-| How to use it                  | [`docs/guide/`](docs/guide/setup.md)                                     |
-| How to work on it              | this file                                                                |
-| How it's built                 | [`docs/architecture.md`](docs/architecture.md) and each package's README |
-| Why it's built that way        | [`reasonry/`](reasonry/README.md)                                        |
-| Planning with an AI agent      | [`skills/README.md`](skills/README.md)                                   |
+| What you're writing           | Where it goes                                                            |
+| ----------------------------- | ------------------------------------------------------------------------ |
+| What Askesis is, how to start | [`README.md`](README.md): keep it to one screen                          |
+| How to use it                 | [`docs/guide/`](docs/guide/setup.md)                                     |
+| How to work on it             | this file                                                                |
+| How it's built                | [`docs/architecture.md`](docs/architecture.md) and each package's README |
+| Why it's built that way       | [`reasonry/`](reasonry/README.md)                                        |
+| Planning with an AI agent     | [`skills/README.md`](skills/README.md)                                   |
 
 Write for someone new: say who a page is for and what they'll be able to do, use short sentences and "you", and link a term to the [glossary](docs/guide/glossary.md) instead of explaining it twice ([DEC-AIC-0060](reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0060-standardize-documentation-roles-and-package-readmes-with-an-eight-section-blueprint-and-agent-skill.md)). For the root `README.md`, follow the seven-section product front-door blueprint in the `root-readme` skill (`.agents/skills/repo/root-readme/SKILL.md`, [DEC-AIC-0066](reasonry/source/initiatives/ai-coach/decisions/DEC-AIC-0066-standardize-the-root-readme-with-a-seven-section-product-front-door-blueprint-and-agent-skill.md)). For package READMEs (`apps/*/README.md`, `libs/*/*/README.md`), follow the eight-section blueprint in the `package-readme` skill (`.agents/skills/repo/package-readme/SKILL.md`).
 
@@ -99,7 +99,7 @@ Every important change ships with a decision record in the same commit. [DEC-AIC
 | `reasonry/source/raw/`                  | untrusted raw inputs (transcripts, benchmark logs, pasted threads) kept outside document folders           |
 | `reasonry/source/reports/`              | corpus defect or contradiction reports (`RPT-*`)                                                           |
 
-The `ai-coach` initiative follows Reasonry v2's **Decision – Question – Evidence** lifecycle:
+The `askesis` initiative follows Reasonry v2's **Decision – Question – Evidence** lifecycle:
 
 - **Decisions (`DEC-AIC-*`, `kind/decision`)**: durable architectural, domain, privacy, or workflow choices. Include `## Alternatives Considered` on new decisions.
 - **Questions (`Q-AIC-*`, `kind/question`)**: cross-cutting architectural unknowns framed with the lean template (`## Summary`, `## Problem Statement`, `## Open Questions`) before committing to a decision.
@@ -125,11 +125,11 @@ The `reasonry/` folder, where the [decision records](#decision-records) live. It
 
 #### Decision record
 
-A short document that records one decision about how ai-coach is built, and why (an ADR). The coach's records are numbered `DEC-AIC-0001` onwards; the vault server's earlier ones are `DEC-KI-0058` to `DEC-KI-0072`. They live in `reasonry/` and on the documentation site under **Decisions**.
+A short document that records one decision about how Askesis is built, and why (an ADR). The coach's records are numbered `DEC-AIC-0001` onwards; the vault server's earlier ones are `DEC-KI-0058` to `DEC-KI-0072`. They live in `reasonry/` and on the documentation site under **Decisions**.
 
 #### kb-template
 
-A separate, private documentation project by [Kirill](https://github.com/Karnaukhov-kh), now publicly released as [Reasonry](https://github.com/push-based/reasonry). The vault server was written for ai-coach in a branch of it, then moved into ai-coach in November 2026 (DEC-AIC-0048). Only three small files come from kb-template itself: see [Code from kb-template](docs/architecture.md#code-from-kb-template). Decision records numbered KI, such as DEC-KI-0058, were written there and moved here too (DEC-AIC-0049).
+A separate, private documentation project by [Kirill](https://github.com/Karnaukhov-kh), now publicly released as [Reasonry](https://github.com/push-based/reasonry). The vault server was written for Askesis in a branch of it, then moved into Askesis in November 2026 (DEC-AIC-0048). Only three small files come from kb-template itself: see [Code from kb-template](docs/architecture.md#code-from-kb-template). Decision records numbered KI, such as DEC-KI-0058, were written there and moved here too (DEC-AIC-0049).
 
 ## House rules
 

@@ -9,7 +9,7 @@ import {
   planPathOf,
   type VaultNote,
   VaultTree,
-} from '@ai-coach/vault-domain';
+} from '@askesis/vault-domain';
 import { addToSection, type NoteEdit } from '../shared/note-edits.js';
 import { templateFor } from '../shared/plan-templates.js';
 import type { NoteWrites } from '../shared/writes.js';

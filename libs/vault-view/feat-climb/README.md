@@ -1,10 +1,10 @@
-# @ai-coach/vault-view-feat-climb
+# @askesis/vault-view-feat-climb
 
 **Seven-step learning climb ladder, `ng-diagram` structure drawing board, and freehand sketch pad for the [vault view](../../../docs/guide/vault-view.md).** It is lazy-loaded at `/climb` and connects `ClimbStore` to the Stairs, Draw, and Sketch tabs.
 
 ## What it does not do
 
-- **No direct HTTP calls.** Structure, reveal, generate, and sketch endpoints are invoked through `ClimbStore` in [`@ai-coach/vault-view-data-access`](../data-access/README.md).
+- **No direct HTTP calls.** Structure, reveal, generate, and sketch endpoints are invoked through `ClimbStore` in [`@askesis/vault-view-data-access`](../data-access/README.md).
 - **No sibling feature imports.** `@nx/enforce-module-boundaries` restricts `type:feat` to `type:ui`, `type:data-access`, `type:util`, and `scope:shared`.
 - **No leaked internal sub-components.** Only `ClimbFeatureComponent` is exported from `src/index.ts`; smart tabs, diagram board, and composite views stay private to this library.
 
@@ -12,8 +12,8 @@
 
 - **Scope:** `scope:vault-view`
 - **Style:** `architecture:layered` (`type:feat`)
-- **Depends on:** [`@ai-coach/vault-view-data-access`](../data-access/README.md), [`@ai-coach/vault-view-ui`](../ui/README.md), [`@ai-coach/vault-view-util`](../util/README.md), `ng-diagram`
-- **Used by:** [`@ai-coach/vault-view`](../../../apps/vault-view/README.md) (lazy-loaded on `/climb`)
+- **Depends on:** [`@askesis/vault-view-data-access`](../data-access/README.md), [`@askesis/vault-view-ui`](../ui/README.md), [`@askesis/vault-view-util`](../util/README.md), `ng-diagram`
+- **Used by:** [`@askesis/vault-view`](../../../apps/vault-view/README.md) (lazy-loaded on `/climb`)
 
 ```text
 [apps/vault-view route '/climb']
@@ -22,7 +22,7 @@
      [ClimbFeatureComponent] ──provides──▶ [ClimbStore]
        │       │       │
        ▼       ▼       ▼
-  [StairsTab] [DrawTab → Board + RevealPanel] [SketchTab] ──▶ [@ai-coach/vault-view-ui]
+  [StairsTab] [DrawTab → Board + RevealPanel] [SketchTab] ──▶ [@askesis/vault-view-ui]
 ```
 
 ## Internal architecture & rules
@@ -38,19 +38,19 @@
 
 ## How to extend it
 
-1. Add any new climb API calls or state signals to `ClimbStore` in `@ai-coach/vault-view-data-access` and pure climb step helpers to `@ai-coach/vault-view-util`.
-2. Create or update a private `OnPush` component in `src/lib/smart/<name>/` (`*SmartComponent`) or `src/lib/composite/<name>/` (`*CompositeComponent`) using `@ai-coach/vault-view-ui` atoms and molecules.
+1. Add any new climb API calls or state signals to `ClimbStore` in `@askesis/vault-view-data-access` and pure climb step helpers to `@askesis/vault-view-util`.
+2. Create or update a private `OnPush` component in `src/lib/smart/<name>/` (`*SmartComponent`) or `src/lib/composite/<name>/` (`*CompositeComponent`) using `@askesis/vault-view-ui` atoms and molecules.
 3. Wire it into `ClimbFeatureComponent` or the owning tab without exporting private components from `src/index.ts`.
-4. Run `npm exec nx lint @ai-coach/vault-view-feat-climb`, `npm exec nx typecheck @ai-coach/vault-view-feat-climb`, and `npm exec nx test @ai-coach/vault-view-feat-climb`.
+4. Run `npm exec nx lint @askesis/vault-view-feat-climb`, `npm exec nx typecheck @askesis/vault-view-feat-climb`, and `npm exec nx test @askesis/vault-view-feat-climb`.
 
 ## Running & testing
 
 Unit tests run in Vitest; `ngc` type-checks all templates, `ng-diagram` node templates, and strict signal bindings.
 
 ```sh
-npm exec nx test @ai-coach/vault-view-feat-climb
-npm exec nx lint @ai-coach/vault-view-feat-climb
-npm exec nx typecheck @ai-coach/vault-view-feat-climb
+npm exec nx test @askesis/vault-view-feat-climb
+npm exec nx lint @askesis/vault-view-feat-climb
+npm exec nx typecheck @askesis/vault-view-feat-climb
 ```
 
 ## Key ADRs

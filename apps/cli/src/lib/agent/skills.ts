@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { SkillStore, SkillSummary } from '@ai-coach/application';
+import type { SkillStore, SkillSummary } from '@askesis/application';
 
 interface LoadedSkill {
   summary: SkillSummary;

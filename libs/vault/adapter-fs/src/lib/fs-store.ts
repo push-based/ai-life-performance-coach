@@ -17,7 +17,7 @@ import type {
   NoteStore,
   StoreEntry,
   WriteOptions,
-} from '@ai-coach/vault-application';
+} from '@askesis/vault-application';
 
 export function createFsNoteStore(root: string): NoteStore {
   const abs = (path: string) => join(root, path);

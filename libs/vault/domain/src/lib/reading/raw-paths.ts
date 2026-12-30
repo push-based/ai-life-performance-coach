@@ -1,4 +1,4 @@
-import { posix } from '@ai-coach/util-path';
+import { posix } from '@askesis/util-path';
 import { PARA_FOLDERS, RAW_FOLDER } from '../note/para.js';
 
 export const RAW_ROOT = posix.join(PARA_FOLDERS.resources, RAW_FOLDER);

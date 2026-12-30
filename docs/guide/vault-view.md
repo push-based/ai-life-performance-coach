@@ -5,7 +5,7 @@ This page is for you if you want to see your vault instead of listing it: how yo
 ## Open it
 
 ```sh
-npm run coach -- view
+npm run askesis -- view
 ```
 
 Then open http://127.0.0.1:4747 in your browser. The view runs on your machine only: it listens on loopback, loads nothing from the internet, and your notes never leave the computer.
@@ -67,7 +67,7 @@ A table of your concept notes with a column for each of the seven steps (Read, G
 A board where you draw how a source's ideas build on each other. Pick the source at the top, then one of two modes:
 
 - **From memory** is the [Generate](glossary.md#generate) step for a source's structure. Without looking, add groups, name them, drag concepts into them, and draw arrows: drag from a group's bottom handle to another group's top handle to say the first builds on the second. Then press **Reveal**. The board compares your drawing with your structure note and suggests a mark for each group and arrow: got it, wrong or missed. Check each one, write a correction in your own words for each wrong one, and record it. If you can't draw anything, **I don't know** records that too. The drawing is saved before the reveal, so it counts as a real guess.
-- **Structure** draws and saves the source's [structure note](glossary.md#structure-note): the [Group](glossary.md#group) step, the same as `coach group`.
+- **Structure** draws and saves the source's [structure note](glossary.md#structure-note): the [Group](glossary.md#group) step, the same as `askesis group`.
 
 **Topics** gather concepts from several sources into one structure, such as everything you read on one subject. Type a name under **New topic** and press **Start**. A concept belongs to one topic at most. When ideas are due for review, the coach mixes them by topic as well as by source.
 
@@ -81,4 +81,4 @@ A drawing pad for a free-hand sketch of a concept. Pick the concept, draw with t
 
 - [The climb](the-climb.md) explains each of the seven steps.
 - [Planning and habits](planning.md) explains the plans behind `/plans`.
-- [Commands](commands.md) lists every `coach` command.
+- [Commands](commands.md) lists every `askesis` command.

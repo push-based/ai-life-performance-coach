@@ -4,7 +4,7 @@ export default defineConfig(() => ({
   root: import.meta.dirname,
   cacheDir: '../../../node_modules/.vite/libs/vault/adapter-markdown',
   test: {
-    name: '@ai-coach/vault-adapter-markdown',
+    name: '@askesis/vault-adapter-markdown',
     watch: false,
     globals: true,
     environment: 'node',

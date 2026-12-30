@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { OllamaToolModel } from '@ai-coach/adapter-ollama';
+import { OllamaToolModel } from '@askesis/adapter-ollama';
 import type {
   DecisionModel,
   DecisionRankRequest,
@@ -12,7 +12,7 @@ import type {
   ToolDefinition,
   ToolModel,
   ToolModelReply,
-} from '@ai-coach/application';
+} from '@askesis/application';
 import { run } from '../../cli.js';
 import type { Terminal } from '../../terminal/index.js';
 
@@ -364,7 +364,7 @@ describe('coach plan', () => {
     const vaultDir = await mkdtemp(join(tmpdir(), 'ai-coach-private-plan-'));
     try {
       await writeFile(
-        join(vaultDir, '.ai-coach.json'),
+        join(vaultDir, '.askesis.json'),
         JSON.stringify({ privacy: 'private' }),
       );
       const projectNote = join(vaultDir, '1.Projects', 'Demo', 'Demo.md');

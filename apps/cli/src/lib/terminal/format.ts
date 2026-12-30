@@ -1,5 +1,5 @@
-import type { NoteDetails } from '@ai-coach/application';
-import type { Mastery } from '@ai-coach/domain';
+import type { NoteDetails } from '@askesis/application';
+import type { Mastery } from '@askesis/domain';
 import { paint, type Style } from './io.js';
 
 export const MASTERY_STYLE: Record<Mastery, Style> = {

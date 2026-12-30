@@ -1,11 +1,11 @@
-import { posix } from '@ai-coach/util-path';
+import { posix } from '@askesis/util-path';
 import {
   bookProgress,
   buildVaultGraph,
   chapterProgress,
   type ChapterState,
   citations,
-  COACH_ROOT,
+  ASKESIS_ROOT,
   isPlanPath,
   isPlanTemplatePath,
   isProjectNotePath,
@@ -27,11 +27,11 @@ import {
   type VaultNote,
   workstreamMainNotePath,
   type WorkstreamStatus,
-} from '@ai-coach/vault-domain';
+} from '@askesis/vault-domain';
 import type { NoteStore } from '../ports/note-store.js';
 import type { Vault } from './types.js';
 
-export const GRAPH_FILE = posix.join(COACH_ROOT, 'graph.json');
+export const GRAPH_FILE = posix.join(ASKESIS_ROOT, 'graph.json');
 
 export interface VaultViewGraph {
   generatedAt: string;

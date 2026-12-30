@@ -1,4 +1,4 @@
-import { posix } from '@ai-coach/util-path';
+import { posix } from '@askesis/util-path';
 import {
   HANDWRITTEN_PDF_MIME,
   HANDWRITTEN_ROOT,
@@ -25,7 +25,7 @@ import {
   type HandwrittenNoteSummary,
   type VaultNote,
   type VaultTree,
-} from '@ai-coach/vault-domain';
+} from '@askesis/vault-domain';
 import type { NoteStore } from '../ports/note-store.js';
 import type { PdfPageRenderer } from './pdf-page-renderer.js';
 

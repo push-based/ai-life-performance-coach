@@ -1,8 +1,10 @@
 export {
   declaresKey,
   insertKey,
-  declaresCoachId,
-  insertCoachId,
+  declaresAskesisId,
+  insertAskesisId,
+  declaresLegacyCoachId,
+  migrateLegacyCoachId,
 } from './identity.js';
 
 export { extractLinks, LinkResolver, type RawLink } from './links.js';
@@ -22,7 +24,8 @@ export {
   PARA_FOLDERS,
   PARA_BUCKETS,
   RAW_FOLDER,
-  COACH_ROOT,
+  ASKESIS_ROOT,
+  LEGACY_COACH_ROOT,
   PLANS_ROOT,
   classify,
   type ParaBucket,

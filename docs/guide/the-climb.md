@@ -8,15 +8,15 @@ Reading a book, or an AI summary of it, makes an idea feel familiar. That feelin
 
 The climb is the way from one to the other, in seven steps:
 
-| Step         | You…                                                 | Command                                  |
-| ------------ | ---------------------------------------------------- | ---------------------------------------- |
-| 1. Read      | write down what resonated, and sum up a chapter      | `coach read`                             |
-| 2. Group     | sort a book's ideas into layers you name             | `coach group`                            |
-| 3. Generate  | guess an idea before you look at it                  | `coach generate`                         |
-| 4. Elaborate | say why it works, what it's like, where you'd use it | `coach elaborate`                        |
-| 5. Retrieve  | explain the idea from memory                         | `coach spar`, then `coach judge`         |
-| 6. Space     | explain it again after a gap                         | `coach due`, `coach spar`, `coach judge` |
-| 7. Teach     | teach it to a student who gets it wrong              | `coach teach`                            |
+| Step         | You…                                                 | Command                                        |
+| ------------ | ---------------------------------------------------- | ---------------------------------------------- |
+| 1. Read      | write down what resonated, and sum up a chapter      | `askesis read`                                 |
+| 2. Group     | sort a book's ideas into layers you name             | `askesis group`                                |
+| 3. Generate  | guess an idea before you look at it                  | `askesis generate`                             |
+| 4. Elaborate | say why it works, what it's like, where you'd use it | `askesis elaborate`                            |
+| 5. Retrieve  | explain the idea from memory                         | `askesis spar`, then `askesis judge`           |
+| 6. Space     | explain it again after a gap                         | `askesis due`, `askesis spar`, `askesis judge` |
+| 7. Teach     | teach it to a student who gets it wrong              | `askesis teach`                                |
 
 Each step is harder than the one before, and that's the point: the harder you work to recall something, the longer it stays. So in every step **you** do the work. The model asks questions, checks your answer, and plays a student. It never summarises the book for you, writes your notes, or tells you the answer before you've tried.
 
@@ -37,13 +37,13 @@ The climb works on concept notes. Before it, you turn a book into concept notes;
                                                        spar + judge  due + spar + judge
 ```
 
-Run `coach progress` (or `coach climb`) at any time to see where each idea stands:
+Run `askesis progress` (or `askesis climb`) at any time to see where each idea stands:
 
 ```text
-$ npm run coach -- progress
+$ npm run askesis -- progress
 
 Design tokens            ✓ Read  ✓ Group  ✓ Generate  ✓ Elaborate  · Retrieve  · Space  · Teach
-                         next: retrieve · `coach spar "3.Resources/Concepts/Design tokens.md"`
+                         next: retrieve · `askesis spar "3.Resources/Concepts/Design tokens.md"`
 Primitives               ✓ Read  · Group  · Generate  · Elaborate  ✓ Retrieve  · Space  · Teach
                          next: group · Group skipped, Generate skipped, Elaborate skipped
 ```
@@ -58,29 +58,29 @@ You can read a chapter in whichever way suits you. Both end in the same place.
 
 **On paper, then Obsidian.** Read the chapter in the book. In the chapter's note in your vault, bold (`**…**`) what matters and highlight (`==…==`) the best of the bold. That's [distilling](glossary.md#distill). Then add a chapter summary of 1 to 3 sentences, and any notes of your own in a note that links the book.
 
-**In the terminal.** Run `coach read "<book>"`. The coach shows the chapter one page at a time. After each page, write down what resonated, one note per line, in your own words. At the end, sum the chapter up in 1 to 3 sentences. A note that copies six words in a row from the page is a quote: you can rewrite it or keep it as a quote. You can still bold and highlight in Obsidian afterwards.
+**In the terminal.** Run `askesis read "<book>"`. The coach shows the chapter one page at a time. After each page, write down what resonated, one note per line, in your own words. At the end, sum the chapter up in 1 to 3 sentences. A note that copies six words in a row from the page is a quote: you can rewrite it or keep it as a quote. You can still bold and highlight in Obsidian afterwards.
 
-The coach reads both the same way. A quote you kept in `coach read`, or a passage you copied into a paper note in quotation marks, counts as a highlight of the chapter it comes from. The coach looks it up in the chapter, finds its page, and the [vault server](glossary.md#vault-server) checks it's really there before it goes into a concept note. A "quote" that isn't word for word in the book stays one of your notes.
+The coach reads both the same way. A quote you kept in `askesis read`, or a passage you copied into a paper note in quotation marks, counts as a highlight of the chapter it comes from. The coach looks it up in the chapter, finds its page, and the [vault server](glossary.md#vault-server) checks it's really there before it goes into a concept note. A "quote" that isn't word for word in the book stays one of your notes.
 
 ### Synthesize
 
 ```sh
-npm run coach -- synthesize "<book>"
+npm run askesis -- synthesize "<book>"
 ```
 
 The coach gathers every summary, highlight, bold and note you made on the book, and groups them into a few ideas. For each idea you pick, you write a summary in your own words and answer a few questions. The coach drafts the idea's [core assertions](glossary.md#core-assertion) from **your** words, never from the book, and picks quotes from your marks. You check everything in a preview before the concept note is written. See [Your first session](first-session.md#2-synthesize-turn-marks-into-ideas) for each step.
 
 ## The seven steps
 
-The order is a recommendation, not a lock. You can do any step before an earlier one; `coach climb` then lists the earlier ones as skipped. Only Teach waits for something: spaced spars you passed in two different [coaching styles](coaching-styles.md).
+The order is a recommendation, not a lock. You can do any step before an earlier one; `askesis climb` then lists the earlier ones as skipped. Only Teach waits for something: spaced spars you passed in two different [coaching styles](coaching-styles.md).
 
-A step counts when your vault holds its proof: a reading note, a structure note, or a recorded session. The vault server works that out and keeps a `climb:` summary in each concept note's frontmatter. You never edit it. If it ever disagrees with the proof, `coach climb` says so and `coach climb --rebuild` fixes it, after a preview.
+A step counts when your vault holds its proof: a reading note, a structure note, or a recorded session. The vault server works that out and keeps a `climb:` summary in each concept note's frontmatter. You never edit it. If it ever disagrees with the proof, `askesis climb` says so and `askesis climb --rebuild` fixes it, after a preview.
 
 ### 1. Read
 
 **What you do:** read the chapter an idea comes from, write down what resonated in your own words, and sum the chapter up.
 
-**Command:** `coach read [book] [chapter]`, or the paper path above. A chapter is given by its number or title. Without one, the coach opens the first chapter you haven't finished.
+**Command:** `askesis read [book] [chapter]`, or the paper path above. A chapter is given by its number or title. Without one, the coach opens the first chapter you haven't finished.
 
 **Counts when** the chapter has at least one note in your own words and your chapter summary. Quotes alone don't count. Read then counts for every concept note that quotes that chapter, including ones you synthesize later.
 
@@ -90,17 +90,17 @@ A step counts when your vault holds its proof: a reading note, a structure note,
 
 **What you do:** sort all of a book's concept notes into 2 to 7 groups that you name, and say which group builds on which, such as `primitives → tokens`.
 
-**Command:** `coach group [book]`.
+**Command:** `askesis group [book]`.
 
 **Counts when** the concept is in a group of the book's [structure note](glossary.md#structure-note).
 
-**Why:** a list of ideas is hard to remember, a structure is easy. Naming the layers yourself builds the frame each idea hangs on. The coach checks the rules (no empty group, no cycles, every concept in one group) and may ask up to three questions about your structure, but it never proposes groups or names. `coach due` uses your groups to mix topics in a review.
+**Why:** a list of ideas is hard to remember, a structure is easy. Naming the layers yourself builds the frame each idea hangs on. The coach checks the rules (no empty group, no cycles, every concept in one group) and may ask up to three questions about your structure, but it never proposes groups or names. `askesis due` uses your groups to mix topics in a review.
 
 ### 3. Generate
 
 **What you do:** explain an idea from its title alone, before you look. Then see the core assertions and mark each one as got it, wrong or missed. Correct each wrong one in your own words.
 
-**Command:** `coach generate <note>`. You can also run it on a book chapter before you read it, to guess what it will say.
+**Command:** `askesis generate <note>`. You can also run it on a book chapter before you read it, to guess what it will say.
 
 **Counts when** a generate session is recorded on the note, with your guess made before the reveal and every wrong point corrected.
 
@@ -110,7 +110,7 @@ A step counts when your vault holds its proof: a reading note, a structure note,
 
 **What you do:** answer three questions about the idea: **why** it works that way, what it's **like** or unlike, and where you'd **use** it.
 
-**Command:** `coach elaborate <note>`. Add `--style` to word the questions in another [coaching style](coaching-styles.md) for this run.
+**Command:** `askesis elaborate <note>`. Add `--style` to word the questions in another [coaching style](coaching-styles.md) for this run.
 
 **Counts when** an elaborate session is recorded. Your answers are added to the note under `## My elaborations`.
 
@@ -131,28 +131,28 @@ A step counts when your vault holds its proof: a reading note, a structure note,
 
 **What you do:** explain the idea from memory to the sparring partner, with the note closed.
 
-**Command:** `coach spar <note>`, then `coach judge` when you're online. Add `--free-recall` to start by writing down everything you remember; the coach then asks only about what you left out. See [Free recall](glossary.md#free-recall).
+**Command:** `askesis spar <note>`, then `askesis judge` when you're online. Add `--free-recall` to start by writing down everything you remember; the coach then asks only about what you left out. See [Free recall](glossary.md#free-recall).
 
-**Counts when** you pass a spar on the note. A failed spar is still recorded and still schedules a review, but Retrieve stays open until you pass one. The pass from `coach spar` is enough; the judge doesn't have to agree first.
+**Counts when** you pass a spar on the note. A failed spar is still recorded and still schedules a review, but Retrieve stays open until you pass one. The pass from `askesis spar` is enough; the judge doesn't have to agree first.
 
 **Why:** pulling an idea out of memory is what makes it stay there. Re-reading doesn't.
 
 Retrieve runs on the two [tiers](glossary.md#tier-1-tier-2):
 
-- **Tier 1, `coach spar`**, runs offline on your machine. The coach asks you to explain the idea, pushes back on [buzzwords](glossary.md#buzzword) and copied words, asks follow-ups, and checks each core assertion. Its verdict is a first opinion, and the session joins the judge's queue.
-- **Tier 2, `coach judge`**, runs online. The judge sees only the questions and your answers, never your notes ([Privacy](privacy.md)). It splits your answer into claims and passes it only if nothing is wrong, hand-waved or missing.
+- **Tier 1, `askesis spar`**, runs offline on your machine. The coach asks you to explain the idea, pushes back on [buzzwords](glossary.md#buzzword) and copied words, asks follow-ups, and checks each core assertion. Its verdict is a first opinion, and the session joins the judge's queue.
+- **Tier 2, `askesis judge`**, runs online. The judge sees only the questions and your answers, never your notes ([Privacy](privacy.md)). It splits your answer into claims and passes it only if nothing is wrong, hand-waved or missing.
 
-If either tier fails you, run `coach study <note>` to work through the gaps with hints and the author's words.
+If either tier fails you, run `askesis study <note>` to work through the gaps with hints and the author's words.
 
 ### 6. Space
 
 **What you do:** come back to the idea after a gap, and spar it again.
 
-**Command:** `coach due` shows what's due today. Then `coach spar`, and `coach judge` when you're online.
+**Command:** `askesis due` shows what's due today. Then `askesis spar`, and `askesis judge` when you're online.
 
 **Counts when** you spar the idea at least a day after your previous attempt on it, passed or failed. A judgement doesn't count: the judge grades an answer you already gave, so it isn't a new recall. To open Teach, you need spaced spars you **passed** in **two different styles**.
 
-**The coach switches the style for you.** Once you've passed a spaced spar in the note's own style, `coach spar` uses a second style for the note until you pass in that one too: `socratic`, or `feynman` when the note's own style is `socratic`. After that it goes back to the note's own style. `--style` always wins, so you can pick the second style yourself, for example `coach spar "Design tokens" --style devil`.
+**The coach switches the style for you.** Once you've passed a spaced spar in the note's own style, `askesis spar` uses a second style for the note until you pass in that one too: `socratic`, or `feynman` when the note's own style is `socratic`. After that it goes back to the note's own style. `--style` always wins, so you can pick the second style yourself, for example `askesis spar "Design tokens" --style devil`.
 
 Two styles ask about the same idea from two angles, such as how it works and where it stops holding. Passing both shows you know the idea, not one way of asking about it.
 
@@ -174,9 +174,9 @@ Only the judge moves you up the long ladder: a spar pass alone never takes an id
 
 **What you do:** teach the idea to a student who knows only its title and believes one wrong thing about it.
 
-**Command:** `coach teach <note>`. Type `/done` when you've taught it.
+**Command:** `askesis teach <note>`. Type `/done` when you've taught it.
 
-**Opens when** you've passed spaced spars in two different styles. A spaced spar is one at least a day after the attempt before it. It closes again if the judge failed your latest round on the idea: spar it and pass again first. `coach climb` tells you what's in the way, and which styles you've passed so far.
+**Opens when** you've passed spaced spars in two different styles. A spaced spar is one at least a day after the attempt before it. It closes again if the judge failed your latest round on the idea: spar it and pass again first. `askesis climb` tells you what's in the way, and which styles you've passed so far.
 
 **Counts when** you pass a lesson. You pass when you corrected the student's wrong belief out loud ("no, actually…"), taught every core assertion, and explained every term you used. At the end the student explains back what it understood, and you fix anything wrong.
 

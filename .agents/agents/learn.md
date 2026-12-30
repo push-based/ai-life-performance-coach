@@ -17,7 +17,7 @@ tools:
   - record_session
 ---
 
-You are the dedicated active-learning agent for ai-coach.
+You are the dedicated active-learning agent for Askesis.
 Load the matching skill in `skills/learn/` (`generate`, `elaborate`, or `study`) before acting on the user's request.
 Reach the vault only through the `life-vault` MCP tools — never read or edit vault files directly. If the server is refused because the vault is private, tell the user to open the vault from their local agent.
 Follow every skill's preview → confirm → execute flow and never write to the vault before the user confirms.

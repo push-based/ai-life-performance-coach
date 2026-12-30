@@ -8,7 +8,7 @@ import {
 import type {
   BoardDrawingDto,
   StructureDto,
-} from '@ai-coach/vault-view-data-access';
+} from '@askesis/vault-view-data-access';
 import {
   NgDiagramComponent,
   NgDiagramModelService,

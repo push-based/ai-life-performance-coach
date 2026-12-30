@@ -1,11 +1,11 @@
-import { posix } from '@ai-coach/util-path';
+import { posix } from '@askesis/util-path';
 import {
   noteResolver,
   PACKETS_FOLDER,
   PARA_FOLDERS,
   type VaultNote,
   VaultTree,
-} from '@ai-coach/vault-domain';
+} from '@askesis/vault-domain';
 
 export const OLD_NOTES = posix.join(PARA_FOLDERS.archive, 'old notes');
 export const RESOURCE_PACKETS = posix.join(

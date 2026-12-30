@@ -1,4 +1,4 @@
-import { posix } from '@ai-coach/util-path';
+import { posix } from '@askesis/util-path';
 import { yamlString } from '../note/md.js';
 import type { VaultNote } from '../note/note.js';
 import {
@@ -41,10 +41,10 @@ function attemptsOf(
   for (const s of [...sessions].sort(bySessionDate)) {
     for (const item of s.items) {
       const mine =
-        concept.coachId !== null && item.coach_id === concept.coachId;
+        concept.coachId !== null && item.askesis_id === concept.coachId;
       const onWhole =
         s.kind === 'generate' &&
-        item.coach_id === null &&
+        item.askesis_id === null &&
         around.includes(item.note_path);
       if (mine || onWhole)
         out.push({

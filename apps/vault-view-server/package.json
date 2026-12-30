@@ -1,5 +1,5 @@
 {
-  "name": "@ai-coach/vault-view-server",
+  "name": "@askesis/vault-view-server",
   "version": "0.0.1",
   "private": true,
   "type": "module",
@@ -24,15 +24,15 @@
     ]
   },
   "dependencies": {
-    "@ai-coach/vault-adapter-fs": "*",
-    "@ai-coach/vault-adapter-markdown": "*",
-    "@ai-coach/vault-adapter-pdf": "*",
-    "@ai-coach/vault-adapter-search": "*",
-    "@ai-coach/vault-adapter-view": "*",
-    "@ai-coach/vault-application": "*",
+    "@askesis/vault-adapter-fs": "*",
+    "@askesis/vault-adapter-markdown": "*",
+    "@askesis/vault-adapter-pdf": "*",
+    "@askesis/vault-adapter-search": "*",
+    "@askesis/vault-adapter-view": "*",
+    "@askesis/vault-application": "*",
     "tslib": "^2.3.0"
   },
   "bin": {
-    "coach-vault-view": "./dist/main.js"
+    "askesis-vault-view": "./dist/main.js"
   }
 }

@@ -1,8 +1,8 @@
-import { posix } from '@ai-coach/util-path';
+import { posix } from '@askesis/util-path';
 import { yamlString } from '../note/md.js';
-import { COACH_ROOT } from '../note/para.js';
+import { ASKESIS_ROOT } from '../note/para.js';
 
-export const SESSIONS_DIR = posix.join(COACH_ROOT, 'sessions');
+export const SESSIONS_DIR = posix.join(ASKESIS_ROOT, 'sessions');
 
 export type Tier = 1 | 2;
 export type Verdict = 'pass' | 'fail';
@@ -56,7 +56,7 @@ export interface TeachDetail {
 }
 
 export interface SessionItem {
-  coach_id: string | null;
+  askesis_id: string | null;
 
   note_path: string;
   title: string;
@@ -89,7 +89,7 @@ export interface InvalidSession {
   error: string;
 }
 
-const FENCE = /^```json coach-session\n([\s\S]*?)\n```$/gm;
+const FENCE = /^```json (?:askesis|coach)-session\n([\s\S]*?)\n```$/gm;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 export const isDate = (s: unknown): s is string =>
@@ -117,14 +117,14 @@ export function renderSession(r: SessionRecord): string {
     `date: ${yamlString(r.date)}`,
     `recorded_at: ${yamlString(r.recorded_at)}`,
     `notes: [${r.items
-      .filter((i) => i.coach_id)
-      .map((i) => yamlString(i.coach_id!))
+      .filter((i) => i.askesis_id)
+      .map((i) => yamlString(i.askesis_id!))
       .join(', ')}]`,
     '---',
     '',
     `# ${HEADINGS[r.kind]}, Tier ${r.tier}, ${r.date}`,
     '',
-    'Written by the coach. Edits to this file are not read back; the record is the block at the end.',
+    'Written by Askesis. Edits to this file are not read back; the record is the block at the end.',
   ];
   for (const i of r.items) {
     lines.push(
@@ -146,7 +146,7 @@ export function renderSession(r: SessionRecord): string {
   }
   lines.push(
     '',
-    '```json coach-session',
+    '```json askesis-session',
     JSON.stringify(r, null, 2),
     '```',
     '',
@@ -189,12 +189,17 @@ function checkRecord(v: unknown): SessionRecord {
       if (typeof i?.[k] !== 'string')
         throw new Error(`${at}.${k} must be a string`);
     }
+    const raw = i as SessionItem & { coach_id?: string | null };
+    if (raw.askesis_id === undefined && 'coach_id' in raw) {
+      raw.askesis_id = raw.coach_id ?? null;
+      delete raw.coach_id;
+    }
     const graded = r.kind === 'spar' || r.kind === 'teach';
     if (
-      typeof i.coach_id !== 'string' &&
-      !(r.kind === 'generate' && i.coach_id === null)
+      typeof i.askesis_id !== 'string' &&
+      !(r.kind === 'generate' && i.askesis_id === null)
     )
-      throw new Error(`${at}.coach_id must be a string`);
+      throw new Error(`${at}.askesis_id must be a string`);
     if (
       graded
         ? i.verdict !== 'pass' && i.verdict !== 'fail'
@@ -221,13 +226,13 @@ function checkRecord(v: unknown): SessionRecord {
 
 export function parseSession(content: string): SessionRecord {
   const fences = [...content.replace(/\r\n/g, '\n').matchAll(FENCE)];
-  if (!fences.length) throw new Error('no json coach-session block');
+  if (!fences.length) throw new Error('no json askesis-session block');
   let parsed: unknown;
   try {
     parsed = JSON.parse(fences[fences.length - 1][1]);
   } catch (err) {
     throw new Error(
-      `coach-session block is not JSON: ${err instanceof Error ? err.message : String(err)}`,
+      `askesis-session block is not JSON: ${err instanceof Error ? err.message : String(err)}`,
     );
   }
   return checkRecord(parsed);

@@ -12,7 +12,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
-import { TEMPLATES, type Vault } from '@ai-coach/vault-application';
+import { TEMPLATES, type Vault } from '@askesis/vault-application';
 
 let dir: string;
 let vault: Vault;
@@ -386,10 +386,10 @@ describe('init_vault', () => {
     expect(read('Plans/Daily/2026/11-November/2026-11-24.md')).toBe(edited);
   });
 
-  it('never touches Coach/', async () => {
-    put('Coach/sessions/s.md', 'session');
+  it('never touches Askesis/', async () => {
+    put('Askesis/sessions/s.md', 'session');
     await vault.initVault(true);
-    expect(read('Coach/sessions/s.md')).toBe('session');
+    expect(read('Askesis/sessions/s.md')).toBe('session');
   });
 });
 
@@ -580,7 +580,7 @@ describe('archive_project', () => {
         '---\ntype: "concept"\ncore_assertions: ["x"]\n---\nAn idea.\n',
       );
       put('1.Projects/Talk/Quoting.md', 'From [[Clipped]].\n');
-      put('1.Projects/Talk/Sparred.md', '---\ncoach_id: c-9\n---\nKnown.\n');
+      put('1.Projects/Talk/Sparred.md', '---\naskesis_id: c-9\n---\nKnown.\n');
       put('1.Projects/Talk/Shared.md', 'Used elsewhere.\n');
       put(
         '2.Areas/Health/Log.md',

@@ -1,7 +1,7 @@
 import type {
   GraphEdgeDto,
   GraphNodeDto,
-} from '@ai-coach/vault-view-data-access';
+} from '@askesis/vault-view-data-access';
 import {
   chapterFillOf,
   computePageRing,
@@ -13,7 +13,7 @@ import {
   planGlyphOf,
   planRadiusOf,
   type GraphPositionedPoint,
-} from '@ai-coach/vault-view-util';
+} from '@askesis/vault-view-util';
 
 export interface RenderedEdge {
   key: string;

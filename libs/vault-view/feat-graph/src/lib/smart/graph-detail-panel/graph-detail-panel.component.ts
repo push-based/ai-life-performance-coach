@@ -4,14 +4,11 @@ import {
   computed,
   inject,
 } from '@angular/core';
-import {
-  GraphStore,
-  type GraphNodeDto,
-} from '@ai-coach/vault-view-data-access';
+import { GraphStore, type GraphNodeDto } from '@askesis/vault-view-data-access';
 import {
   DetailDrawerMoleculeComponent,
   type MetricTileItem,
-} from '@ai-coach/vault-view-ui';
+} from '@askesis/vault-view-ui';
 import {
   distillMarkLabel,
   fillOfNode,
@@ -19,7 +16,7 @@ import {
   GRAPH_STAGES,
   labelOf,
   pluralize,
-} from '@ai-coach/vault-view-util';
+} from '@askesis/vault-view-util';
 import { GraphBookDetailCompositeComponent } from '../../composite/graph-book-detail/graph-book-detail.component.js';
 import { GraphChapterDetailCompositeComponent } from '../../composite/graph-chapter-detail/graph-chapter-detail.component.js';
 import { GraphNoteDetailCompositeComponent } from '../../composite/graph-note-detail/graph-note-detail.component.js';

@@ -13,7 +13,7 @@ import {
   type VaultNote,
   VaultTree,
   type WorkstreamStatus,
-} from '@ai-coach/vault-domain';
+} from '@askesis/vault-domain';
 
 const ORDER = Object.keys(PLAN_LEVELS) as PlanLevel[];
 

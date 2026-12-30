@@ -1,5 +1,5 @@
-import { BasalDecisionModel } from '@ai-coach/adapter-basal';
-import { SystemClock } from '@ai-coach/adapter-local-state';
+import { BasalDecisionModel } from '@askesis/adapter-basal';
+import { SystemClock } from '@askesis/adapter-local-state';
 import {
   ApplicationError,
   Deciding,
@@ -11,12 +11,12 @@ import {
   type NoteSummary,
   type RawToolResult,
   type ToolDefinition,
-} from '@ai-coach/application';
+} from '@askesis/application';
 import {
   DomainError,
   type DecisionCandidate,
   type ParaBucket,
-} from '@ai-coach/domain';
+} from '@askesis/domain';
 import { z } from 'zod';
 import { basalOptions, type CoachConfig } from '../config.js';
 
@@ -132,7 +132,7 @@ function parseNoteListing(text: string): NoteListing {
           ? n['bucket']
           : null) as ParaBucket | null,
         container: typeof n['container'] === 'string' ? n['container'] : null,
-        coachId: typeof n['coach_id'] === 'string' ? n['coach_id'] : null,
+        coachId: typeof n['askesis_id'] === 'string' ? n['askesis_id'] : null,
         mastery: 'unsparred',
         nextReview: null,
       }));

@@ -2,8 +2,8 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import {
   MAX_HANDWRITTEN_PDF_BYTES,
   type DrawnStructure,
-} from '@ai-coach/vault-domain';
-import { MAX_SKETCH_BYTES, type Vault } from '@ai-coach/vault-application';
+} from '@askesis/vault-domain';
+import { MAX_SKETCH_BYTES, type Vault } from '@askesis/vault-application';
 import type { ObsidianUriLauncher } from './routes/obsidian-route.js';
 
 export const HEADERS = {

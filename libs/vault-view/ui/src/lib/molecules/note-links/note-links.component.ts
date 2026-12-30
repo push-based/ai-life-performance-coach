@@ -7,7 +7,7 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { graphNoteHref, obsidianUri } from '@ai-coach/vault-view-util';
+import { graphNoteHref, obsidianUri } from '@askesis/vault-view-util';
 import { ButtonAtomComponent } from '../../atoms/button/button.component.js';
 
 export type NoteLinksVariant = 'link' | 'button' | 'icon';

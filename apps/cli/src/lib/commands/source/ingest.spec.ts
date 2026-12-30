@@ -4,7 +4,7 @@ import {
   type ConvertSourceResult,
   type Library,
   type RawSource,
-} from '@ai-coach/application';
+} from '@askesis/application';
 import type { Coach } from '../../composition.js';
 import type { Terminal } from '../../terminal/index.js';
 import { ingest } from './ingest.js';
@@ -102,7 +102,7 @@ describe('coach source ingest', () => {
     const text = out.join('\n');
     expect(text).toContain('Ingest: 3.Resources/0.Raw/Books/Deep Work.epub');
     expect(text).toContain('Converted 1 chapter(s)');
-    expect(text).toContain('coach vault view');
+    expect(text).toContain('askesis vault view');
   });
 
   it('aborts without executing when the user declines confirmation', async () => {

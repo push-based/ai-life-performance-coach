@@ -1,4 +1,4 @@
-import { candidatesFromLabels, defaultDecisionTitle } from '@ai-coach/domain';
+import { candidatesFromLabels, defaultDecisionTitle } from '@askesis/domain';
 import type { CommandOptions } from '../../cli.js';
 import type { Coach } from '../../composition.js';
 import {
@@ -16,7 +16,7 @@ export async function rank(
 ): Promise<void> {
   if (args.length < 2) {
     throw new UsageError(
-      'Provide at least two candidates to rank, e.g. coach decide rank "Option A" "Option B" --criteria "Highest impact this week"',
+      'Provide at least two candidates to rank, e.g. askesis decide rank "Option A" "Option B" --criteria "Highest impact this week"',
     );
   }
 

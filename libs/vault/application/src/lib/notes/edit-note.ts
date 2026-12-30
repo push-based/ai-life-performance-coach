@@ -1,4 +1,4 @@
-import { parseTasks, type VaultNote, VaultTree } from '@ai-coach/vault-domain';
+import { parseTasks, type VaultNote, VaultTree } from '@askesis/vault-domain';
 import {
   bodyStartOf,
   byPathOf,

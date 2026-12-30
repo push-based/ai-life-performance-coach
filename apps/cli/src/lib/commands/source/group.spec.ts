@@ -1,6 +1,6 @@
 import { stripVTControlCharacters } from 'node:util';
-import { GroupSession, type StructureInput } from '@ai-coach/application';
-import { sparringRules } from '@ai-coach/domain';
+import { GroupSession, type StructureInput } from '@askesis/application';
+import { sparringRules } from '@askesis/domain';
 import type { Coach } from '../../composition.js';
 import { group } from './group.js';
 import type { Terminal } from '../../terminal/index.js';
@@ -98,7 +98,7 @@ describe('coach group', () => {
       concepts: ['3.Resources/Concepts/Design tokens.md'],
     });
     expect(written[1]!.input.buildsOn).toHaveLength(3);
-    expect(term.text()).toContain('See the climb: coach progress');
+    expect(term.text()).toContain('See the climb: askesis progress');
   });
 
   it('shows the rule broken and asks again, then asks the questions and lets the learner revise', async () => {

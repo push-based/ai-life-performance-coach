@@ -1,4 +1,4 @@
-import { OllamaToolModel } from '@ai-coach/adapter-ollama';
+import { OllamaToolModel } from '@askesis/adapter-ollama';
 import type {
   AgentMessage,
   AgentToolbox,
@@ -6,7 +6,7 @@ import type {
   ToolDefinition,
   ToolModel,
   ToolModelReply,
-} from '@ai-coach/application';
+} from '@askesis/application';
 import { run } from '../../cli.js';
 import type { Terminal } from '../../terminal/index.js';
 
@@ -275,8 +275,8 @@ describe('coach source agent', () => {
     const code = await run(['help', 'source'], { term });
     expect(code).toBe(0);
     const text = out.join('\n');
-    expect(text).toContain('coach source agent [prompt ...]');
-    expect(text).toContain('coach source synthesize [book]');
-    expect(text).toContain('coach source group [book]');
+    expect(text).toContain('askesis source agent [prompt ...]');
+    expect(text).toContain('askesis source synthesize [book]');
+    expect(text).toContain('askesis source group [book]');
   });
 });

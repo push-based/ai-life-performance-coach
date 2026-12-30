@@ -1,4 +1,4 @@
-import { posix } from '@ai-coach/util-path';
+import { posix } from '@askesis/util-path';
 import type { VaultNote } from '../note/note.js';
 import { PARA_FOLDERS, PLANS_ROOT } from '../note/para.js';
 import { noteResolver } from '../vault/graph.js';
