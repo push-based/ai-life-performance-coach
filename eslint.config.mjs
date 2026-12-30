@@ -60,8 +60,8 @@ export default [
           allow: ['^.*/eslint(\\.base)?\\.config\\.[cm]?[jt]s$'],
           depConstraints: [
             {
-              sourceTag: 'scope:coach',
-              onlyDependOnLibsWithTags: ['scope:coach', 'scope:shared'],
+              sourceTag: 'scope:askesis',
+              onlyDependOnLibsWithTags: ['scope:askesis', 'scope:shared'],
             },
             {
               sourceTag: 'scope:vault',
@@ -197,7 +197,7 @@ export default [
               allowedExternalImports: ['zod', ...NODE],
             },
             {
-              sourceTag: 'app:coach-mcp-server',
+              sourceTag: 'app:askesis-mcp-server',
               allowedExternalImports: [
                 '@modelcontextprotocol/sdk/*',
                 'zod',

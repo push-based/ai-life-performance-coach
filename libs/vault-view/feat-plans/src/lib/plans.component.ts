@@ -5,13 +5,13 @@ import {
   type PlanColumnDto,
   type PlanRowDto,
   type PlansViewDto,
-} from '@ai-coach/vault-view-data-access';
+} from '@askesis/vault-view-data-access';
 import {
   ButtonAtomComponent,
   SegmentedGroupMoleculeComponent,
   type SegmentedOption,
-} from '@ai-coach/vault-view-ui';
-import { isGlobalShortcut, PLAN_ZOOM_OPTIONS } from '@ai-coach/vault-view-util';
+} from '@askesis/vault-view-ui';
+import { isGlobalShortcut, PLAN_ZOOM_OPTIONS } from '@askesis/vault-view-util';
 import { EffortTimelineCompositeComponent } from './composite/effort-timeline/effort-timeline.component.js';
 import { GoalTreeCompositeComponent } from './composite/goal-tree/goal-tree.component.js';
 import { PlansDetailPanelCompositeComponent } from './composite/plans-detail-panel/plans-detail-panel.component.js';

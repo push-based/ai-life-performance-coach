@@ -9,11 +9,11 @@ import type {
   AssertionMarkValue,
   GenerateResultDto,
   RevealResultDto,
-} from '@ai-coach/vault-view-data-access';
+} from '@askesis/vault-view-data-access';
 import {
   ButtonAtomComponent,
   ResultPanelAtomComponent,
-} from '@ai-coach/vault-view-ui';
+} from '@askesis/vault-view-ui';
 
 export interface MarkRowState {
   assertion: string;

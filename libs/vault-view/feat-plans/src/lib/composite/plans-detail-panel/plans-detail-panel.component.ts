@@ -8,9 +8,9 @@ import type {
   GoalNodeDto,
   PlanColumnDto,
   PlansSelection,
-} from '@ai-coach/vault-view-data-access';
-import { DetailDrawerMoleculeComponent } from '@ai-coach/vault-view-ui';
-import type { GoalStatusName } from '@ai-coach/vault-view-util';
+} from '@askesis/vault-view-data-access';
+import { DetailDrawerMoleculeComponent } from '@askesis/vault-view-ui';
+import type { GoalStatusName } from '@askesis/vault-view-util';
 import { PlansGoalDetailCompositeComponent } from '../plans-goal-detail/plans-goal-detail.component.js';
 import { PlansRowDetailCompositeComponent } from '../plans-row-detail/plans-row-detail.component.js';
 

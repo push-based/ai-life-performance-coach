@@ -24,7 +24,7 @@ import {
   type BookPageDto,
   type GraphNodeDto,
   type SelectedPageRef,
-} from '@ai-coach/vault-view-data-access';
+} from '@askesis/vault-view-data-access';
 import { SummaryEditorCompositeComponent } from '../../composite/summary-editor/summary-editor.component.js';
 import { FocusReaderSmartComponent } from './focus-reader.component.js';
 

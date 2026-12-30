@@ -8,12 +8,12 @@ import type {
   PlanColumnDto,
   PlanRowDto,
   PlanTaskRefDto,
-} from '@ai-coach/vault-view-data-access';
+} from '@askesis/vault-view-data-access';
 import {
   NoteLinksMoleculeComponent,
   TagAtomComponent,
-} from '@ai-coach/vault-view-ui';
-import { stripWikilinks } from '@ai-coach/vault-view-util';
+} from '@askesis/vault-view-ui';
+import { stripWikilinks } from '@askesis/vault-view-util';
 
 @Component({
   selector: 'vault-plans-row-detail',

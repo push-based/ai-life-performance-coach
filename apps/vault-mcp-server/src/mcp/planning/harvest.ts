@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { defineTool, type ToolDef } from '../tool-types.js';
-import type { Vault } from '@ai-coach/vault-application';
+import type { Vault } from '@askesis/vault-application';
 import { json, fail } from '../shared/json.js';
 import { executeFlag, WRITES } from '../shared/schemas.js';
 

@@ -1,8 +1,8 @@
 {
-  "name": "@ai-coach/vault-view",
+  "name": "@askesis/vault-view",
   "version": "0.0.1",
   "private": true,
-  "description": "Angular layered frontend for the vault view, built as an Nx dependency of @ai-coach/vault-adapter-view",
+  "description": "Angular layered frontend for the vault view, built as an Nx dependency of @askesis/vault-adapter-view",
   "license": "MIT",
   "type": "module",
   "scripts": {
@@ -10,13 +10,13 @@
     "serve": "ng serve"
   },
   "dependencies": {
-    "@ai-coach/vault-view-data-access": "*",
-    "@ai-coach/vault-view-feat-climb": "*",
-    "@ai-coach/vault-view-feat-graph": "*",
-    "@ai-coach/vault-view-feat-plans": "*",
-    "@ai-coach/vault-view-feat-raw": "*",
-    "@ai-coach/vault-view-ui": "*",
-    "@ai-coach/vault-view-util": "*",
+    "@askesis/vault-view-data-access": "*",
+    "@askesis/vault-view-feat-climb": "*",
+    "@askesis/vault-view-feat-graph": "*",
+    "@askesis/vault-view-feat-plans": "*",
+    "@askesis/vault-view-feat-raw": "*",
+    "@askesis/vault-view-ui": "*",
+    "@askesis/vault-view-util": "*",
     "@angular/common": "21.2.25",
     "@angular/compiler": "21.2.25",
     "@angular/core": "21.2.25",

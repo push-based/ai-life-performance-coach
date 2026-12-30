@@ -12,15 +12,11 @@ import { request } from 'node:http';
 import type { Server } from 'node:http';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import {
-  type Vault,
-  shortLabel,
-  GRAPH_FILE,
-} from '@ai-coach/vault-application';
+import { type Vault, shortLabel, GRAPH_FILE } from '@askesis/vault-application';
 import {
   createVaultViewServer,
   listenOnLoopback,
-} from '@ai-coach/vault-adapter-view';
+} from '@askesis/vault-adapter-view';
 
 let dir: string;
 let vault: Vault;
@@ -134,7 +130,7 @@ describe('vault view server', () => {
     expect((await get('/app/../package.json')).status).toBe(404);
   });
 
-  it('serves the graph with PARA buckets and mastery, written to Coach/graph.json, and no note body', async () => {
+  it('serves the graph with PARA buckets and mastery, written to Askesis/graph.json, and no note body', async () => {
     const res = await get('/graph.json');
     expect(res.status).toBe(200);
     const graph = JSON.parse(res.body);
@@ -167,8 +163,8 @@ describe('vault view server', () => {
   it('answers nothing else: no notes, no sessions, no traversal, no writes', async () => {
     for (const path of [
       '/3.Resources/TS/Event%20loop.md',
-      '/Coach/graph.json',
-      '/Coach/sessions/',
+      '/Askesis/graph.json',
+      '/Askesis/sessions/',
       '/..%2f..%2fetc%2fpasswd',
       '/graph.json/../vault-view.js.map',
       '/favicon.ico',
@@ -204,7 +200,7 @@ describe('vault view server', () => {
       [ch, 0],
       ['3.Resources/TS/Event loop.md', 1],
       ['../../etc/passwd', 1],
-      ['Coach/graph.json', 1],
+      ['Askesis/graph.json', 1],
     ] as const) {
       expect((await q(note, page)).status, `${note} ${page}`).toBe(404);
     }
@@ -214,7 +210,7 @@ describe('vault view server', () => {
   it('serves any note in the graph read-only, without its frontmatter, and nothing outside it', async () => {
     put(
       '3.Resources/Concepts/Idea.md',
-      '---\ncoach_id: "c-1"\ntype: "concept"\n---\n# Idea\n\nMy **own** words.\n',
+      '---\naskesis_id: "c-1"\ntype: "concept"\n---\n# Idea\n\nMy **own** words.\n',
     );
     const q = (note: string) =>
       get(`/note.json?note=${encodeURIComponent(note)}`);
@@ -231,10 +227,10 @@ describe('vault view server', () => {
     expect(
       JSON.parse((await q('3.Resources/Concepts/Idea.md')).body).text,
     ).toBe('# Idea\n\nMy **own** words.\n');
-    const session = `Coach/sessions/${readdirSync(join(dir, 'Coach/sessions'))[0]}`;
+    const session = `Askesis/sessions/${readdirSync(join(dir, 'Askesis/sessions'))[0]}`;
     for (const note of [
       session,
-      'Coach/graph.json',
+      'Askesis/graph.json',
       '../../etc/passwd',
       '3.Resources/TS/Missing.md',
       '3.Resources/TS',
@@ -820,11 +816,11 @@ describe('graph labels and book folding', () => {
     );
     put(
       concept1,
-      `---\ntype: concept\ncoach_id: c-one\nsource_passages:\n  - quote: "A real passage from chapter one"\n    note: "${ch1}"\n    pages: "1"\n---\n# Idea One\n\nCore idea.\n`,
+      `---\ntype: concept\naskesis_id: c-one\nsource_passages:\n  - quote: "A real passage from chapter one"\n    note: "${ch1}"\n    pages: "1"\n---\n# Idea One\n\nCore idea.\n`,
     );
     put(
       concept2,
-      `---\ntype: concept\ncoach_id: c-two\n---\n# Idea Two\n\nSee [[${ch1.replace(/\.md$/, '')}]].\n`,
+      `---\ntype: concept\naskesis_id: c-two\n---\n# Idea Two\n\nSee [[${ch1.replace(/\.md$/, '')}]].\n`,
     );
     const graph = await vault.viewGraph();
     const node = (id: string) => graph.nodes.find((n) => n.id === id)!;

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { defineTool, type ToolDef, type ToolResult } from '../tool-types.js';
-import type { Vault, FilingResult } from '@ai-coach/vault-application';
+import type { Vault, FilingResult } from '@askesis/vault-application';
 import { json, fail } from '../shared/json.js';
 import { executeFlag, WRITES } from '../shared/schemas.js';
 
@@ -68,7 +68,7 @@ export function fileNoteTool(vault: Vault): ToolDef {
   return defineTool({
     name: 'file_note',
     description:
-      "Move one note into a folder under one of the five PARA folders, e.g. '3.Resources/TypeScript'. Content is untouched and sparring history follows the note by coach_id. Refuses a target that exists. The preview warns about relative markdown links the move would break; wikilinks resolve by name and survive. Previews by default.",
+      "Move one note into a folder under one of the five PARA folders, e.g. '3.Resources/TypeScript'. Content is untouched and sparring history follows the note by askesis_id. Refuses a target that exists. The preview warns about relative markdown links the move would break; wikilinks resolve by name and survive. Previews by default.",
     annotations: WRITES,
     schema: {
       path: z.string().describe('Vault-relative path of the note'),

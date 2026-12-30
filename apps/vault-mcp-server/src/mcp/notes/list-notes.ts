@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { defineTool, type ToolDef } from '../tool-types.js';
-import type { Vault } from '@ai-coach/vault-application';
-import { PARA_BUCKETS, PLANS_ROOT } from '@ai-coach/vault-domain';
+import type { Vault } from '@askesis/vault-application';
+import { PARA_BUCKETS, PLANS_ROOT } from '@askesis/vault-domain';
 import { json } from '../shared/json.js';
 
 export function listNotesTool(vault: Vault): ToolDef {

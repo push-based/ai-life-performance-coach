@@ -7,7 +7,7 @@ import {
   VaultTree,
   WORKSTREAM_KINDS,
   WORKSTREAM_STATUSES,
-} from '@ai-coach/vault-domain';
+} from '@askesis/vault-domain';
 import {
   bodyStartOf,
   byPathOf,
@@ -25,6 +25,7 @@ import { rewriteLinksForMoves } from './rewrite-links.js';
 export type FrontmatterValue = string | number | boolean | string[] | null;
 
 const MACHINE_KEYS = [
+  'askesis_id',
   'coach_id',
   'converted_from',
   'raw_role',

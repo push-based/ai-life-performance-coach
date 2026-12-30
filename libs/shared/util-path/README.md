@@ -1,4 +1,4 @@
-# @ai-coach/util-path
+# @askesis/util-path
 
 **Paths without Node.** Pure `posix` path helpers for code that may not import `node:path`, such as a domain or application library. You change this package only if a library needs a path helper it doesn't have yet.
 
@@ -13,10 +13,10 @@
 - **Scope:** `scope:shared`
 - **Style:** `type:util`
 - **Depends on:** nothing
-- **Used by:** `@ai-coach/vault-domain`, `@ai-coach/vault-application`
+- **Used by:** `@askesis/vault-domain`, `@askesis/vault-application`
 
 ```text
-[vault-domain / vault-application] ──▶ [@ai-coach/util-path]
+[vault-domain / vault-application] ──▶ [@askesis/util-path]
 ```
 
 ## Internal architecture & rules
@@ -30,7 +30,7 @@
 - `posix` — the path helpers:
 
 ```ts
-import { posix } from '@ai-coach/util-path';
+import { posix } from '@askesis/util-path';
 
 posix.join('3.Resources', 'Book', 'Idea.md');
 // → '3.Resources/Book/Idea.md'
@@ -42,15 +42,15 @@ posix.basename('3.Resources/Book/Idea.md', '.md');
 
 1. Add the helper to `posix` in `src/lib/posix.ts`, matching `node:path`'s `posix` behaviour.
 2. Add spec cases in `src/lib/posix.spec.ts` that compare it with `node:path` for normal and edge inputs.
-3. Run `npm exec nx test @ai-coach/util-path` and `npm exec nx lint @ai-coach/util-path`.
+3. Run `npm exec nx test @askesis/util-path` and `npm exec nx lint @askesis/util-path`.
 
 ## Running & testing
 
 ```sh
-npm exec nx test @ai-coach/util-path
-npm exec nx lint @ai-coach/util-path
-npm exec nx typecheck @ai-coach/util-path
-npm exec nx build @ai-coach/util-path
+npm exec nx test @askesis/util-path
+npm exec nx lint @askesis/util-path
+npm exec nx typecheck @askesis/util-path
+npm exec nx build @askesis/util-path
 ```
 
 The specs run with Vitest and compare each helper with `node:path` itself.

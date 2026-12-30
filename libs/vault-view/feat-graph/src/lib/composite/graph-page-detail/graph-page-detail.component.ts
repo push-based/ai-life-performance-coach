@@ -11,7 +11,7 @@ import {
   PagerMoleculeComponent,
   SectionCardAtomComponent,
   StatusPillAtomComponent,
-} from '@ai-coach/vault-view-ui';
+} from '@askesis/vault-view-ui';
 import { PassageEditorSmartComponent } from '../../smart/passage-editor/passage-editor.component.js';
 
 @Component({

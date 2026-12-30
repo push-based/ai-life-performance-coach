@@ -5,7 +5,7 @@ import {
   compareStructure,
   drawingErrors,
   drawingText,
-} from '@ai-coach/vault-domain';
+} from '@askesis/vault-domain';
 import { drawingOf, type RouteContext } from '../http-helpers.js';
 
 export async function handleClimbReadRoute(

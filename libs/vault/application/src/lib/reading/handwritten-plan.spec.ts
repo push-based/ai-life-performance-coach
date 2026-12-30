@@ -1,4 +1,4 @@
-import type { FrontmatterParser } from '@ai-coach/vault-domain';
+import type { FrontmatterParser } from '@askesis/vault-domain';
 import { createMemoryNoteStore } from '../../testing/memory-store.js';
 import { extendConcept } from '../climb/extend-concept.js';
 import { loadTree, scanVault } from '../notes/scan.js';

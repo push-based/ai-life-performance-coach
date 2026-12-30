@@ -11,10 +11,10 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import type { Vault, RecordSessionInput } from '@ai-coach/vault-application';
+import type { Vault, RecordSessionInput } from '@askesis/vault-application';
 import {
-  insertCoachId,
-  declaresCoachId,
+  insertAskesisId,
+  declaresAskesisId,
   renderSession,
   parseSession,
   type SessionRecord,
@@ -22,7 +22,7 @@ import {
   tier2Payload,
   PAYLOAD_ITEM_KEYS,
   PAYLOAD_OPTIONAL_KEYS,
-} from '@ai-coach/vault-domain';
+} from '@askesis/vault-domain';
 
 let dir: string;
 let vault: Vault;
@@ -72,38 +72,38 @@ const item = (
   ...over,
 });
 
-describe('insertCoachId', () => {
+describe('insertAskesisId', () => {
   it('adds the key as the first line of existing frontmatter and changes nothing else', () => {
     const before = '---\ntags: [llm]\ntitle: "X"\n---\nBody\n\n- list\n';
-    expect(insertCoachId(before, 'c-1')).toBe(
-      '---\ncoach_id: "c-1"\ntags: [llm]\ntitle: "X"\n---\nBody\n\n- list\n',
+    expect(insertAskesisId(before, 'c-1')).toBe(
+      '---\naskesis_id: "c-1"\ntags: [llm]\ntitle: "X"\n---\nBody\n\n- list\n',
     );
   });
 
   it('creates a block holding only the key when the note has none', () => {
-    expect(insertCoachId('# Title\n\nBody\n', 'c-1')).toBe(
-      '---\ncoach_id: "c-1"\n---\n# Title\n\nBody\n',
+    expect(insertAskesisId('# Title\n\nBody\n', 'c-1')).toBe(
+      '---\naskesis_id: "c-1"\n---\n# Title\n\nBody\n',
     );
   });
 
   it('keeps CRLF line endings and handles an empty block', () => {
-    expect(insertCoachId('---\r\na: 1\r\n---\r\nBody\r\n', 'c-1')).toBe(
-      '---\r\ncoach_id: "c-1"\r\na: 1\r\n---\r\nBody\r\n',
+    expect(insertAskesisId('---\r\na: 1\r\n---\r\nBody\r\n', 'c-1')).toBe(
+      '---\r\naskesis_id: "c-1"\r\na: 1\r\n---\r\nBody\r\n',
     );
-    expect(insertCoachId('---\n---\nBody\n', 'c-1')).toBe(
-      '---\ncoach_id: "c-1"\n---\nBody\n',
+    expect(insertAskesisId('---\n---\nBody\n', 'c-1')).toBe(
+      '---\naskesis_id: "c-1"\n---\nBody\n',
     );
   });
 
   it('treats a leading horizontal rule without a closing fence as body', () => {
-    expect(insertCoachId('---\nNot frontmatter\n', 'c-1')).toBe(
-      '---\ncoach_id: "c-1"\n---\n---\nNot frontmatter\n',
+    expect(insertAskesisId('---\nNot frontmatter\n', 'c-1')).toBe(
+      '---\naskesis_id: "c-1"\n---\n---\nNot frontmatter\n',
     );
   });
 
-  it('refuses a note that already declares coach_id', () => {
-    expect(declaresCoachId('---\ncoach_id: 42\n---\n')).toBe(true);
-    expect(() => insertCoachId('---\ncoach_id: c-0\n---\n', 'c-1')).toThrow(
+  it('refuses a note that already declares askesis_id', () => {
+    expect(declaresAskesisId('---\naskesis_id: 42\n---\n')).toBe(true);
+    expect(() => insertAskesisId('---\naskesis_id: c-0\n---\n', 'c-1')).toThrow(
       /already declares/,
     );
   });
@@ -119,10 +119,10 @@ describe('session files', () => {
     recorded_at: '2026-10-24T10:00:00.000Z',
     items: [
       {
-        coach_id: 'c-1',
+        askesis_id: 'c-1',
         note_path: '3.Resources/a.md',
         title: 'A',
-        challenge: 'Why?\n```json coach-session\n{}\n```',
+        challenge: 'Why?\n```json askesis-session\n{}\n```',
         answer: 'Because.',
         verdict: 'fail',
         gaps: ['timing'],
@@ -141,8 +141,8 @@ describe('session files', () => {
   });
 
   it('rejects a file without a valid record', () => {
-    expect(() => parseSession('# nothing')).toThrow(/no json coach-session/);
-    expect(() => parseSession('```json coach-session\n{ nope\n```')).toThrow(
+    expect(() => parseSession('# nothing')).toThrow(/no json askesis-session/);
+    expect(() => parseSession('```json askesis-session\n{ nope\n```')).toThrow(
       /not JSON/,
     );
     expect(() =>
@@ -169,7 +169,7 @@ describe('histories', () => {
     recorded_at: at,
     items: [
       {
-        coach_id: 'c-1',
+        askesis_id: 'c-1',
         note_path: 'p',
         title: 't',
         challenge: 'c',
@@ -261,16 +261,16 @@ describe('recordSession', () => {
     expect(plan).toMatchObject({
       errors: [],
       executed: false,
-      sessionFile: 'Coach/sessions/s-test-1.md',
+      sessionFile: 'Askesis/sessions/s-test-1.md',
     });
     expect(plan.newIds).toEqual([
-      { path: '3.Resources/TypeScript/Event loop.md', coach_id: 'c-test-2' },
+      { path: '3.Resources/TypeScript/Event loop.md', askesis_id: 'c-test-2' },
     ]);
     expect(read('3.Resources/TypeScript/Event loop.md')).toBe(before);
     expect(existsSync(join(dir, 'Coach'))).toBe(false);
   });
 
-  it('writes the session and gives a first-time note a coach_id, its only edit', async () => {
+  it('writes the session and gives a first-time note a askesis_id, its only edit', async () => {
     const before = read('3.Resources/LLM/Judge.md');
     const r = await vault.recordSession(
       {
@@ -286,18 +286,20 @@ describe('recordSession', () => {
     );
     expect(r.executed).toBe(true);
     expect(read('3.Resources/LLM/Judge.md')).toBe(
-      before.replace('---\n', '---\ncoach_id: "c-test-2"\n'),
+      before.replace('---\n', '---\naskesis_id: "c-test-2"\n'),
     );
-    const session = parseSession(read('Coach/sessions/s-test-1.md'));
+    const session = parseSession(read('Askesis/sessions/s-test-1.md'));
     expect(session).toMatchObject({
       session_id: 's-test-1',
       tier: 1,
       date: '2026-10-24',
-      items: [{ coach_id: 'c-test-2', verdict: 'fail', gaps: ['calibration'] }],
+      items: [
+        { askesis_id: 'c-test-2', verdict: 'fail', gaps: ['calibration'] },
+      ],
     });
   });
 
-  it('covers several notes in one session and reuses an existing coach_id', async () => {
+  it('covers several notes in one session and reuses an existing askesis_id', async () => {
     await vault.recordSession(
       { tier: 1, items: [item('3.Resources/LLM/Judge.md')] },
       true,
@@ -306,7 +308,7 @@ describe('recordSession', () => {
       {
         tier: 2,
         items: [
-          { ...item('x'), note: undefined, coach_id: 'c-test-2' },
+          { ...item('x'), note: undefined, askesis_id: 'c-test-2' },
           item('3.Resources/TypeScript/Event loop.md'),
         ],
       },
@@ -316,7 +318,7 @@ describe('recordSession', () => {
     expect(r.newIds.map((n) => n.path)).toEqual([
       '3.Resources/TypeScript/Event loop.md',
     ]);
-    expect(r.record!.items.map((i) => i.coach_id)).toEqual([
+    expect(r.record!.items.map((i) => i.askesis_id)).toEqual([
       'c-test-2',
       'c-test-4',
     ]);
@@ -331,7 +333,10 @@ describe('recordSession', () => {
           item('3.Resources/Nope.md'),
           item('3.Resources/LLM/Judge.md'),
           item('3.Resources/LLM/Judge.md'),
-          { ...item('3.Resources/TypeScript/Event loop.md'), coach_id: 'c-x' },
+          {
+            ...item('3.Resources/TypeScript/Event loop.md'),
+            askesis_id: 'c-x',
+          },
         ],
       },
       true,
@@ -352,14 +357,14 @@ describe('recordSession', () => {
   });
 
   it('never overwrites an existing session file', async () => {
-    put('Coach/sessions/s-test-1.md', 'mine');
+    put('Askesis/sessions/s-test-1.md', 'mine');
     const r = await vault.recordSession(
       { tier: 1, items: [item('3.Resources/LLM/Judge.md')] },
       true,
     );
     expect(r.errors.join()).toMatch(/already exists/);
-    expect(read('Coach/sessions/s-test-1.md')).toBe('mine');
-    expect(read('3.Resources/LLM/Judge.md')).not.toContain('coach_id');
+    expect(read('Askesis/sessions/s-test-1.md')).toBe('mine');
+    expect(read('3.Resources/LLM/Judge.md')).not.toContain('askesis_id');
   });
 });
 
@@ -455,15 +460,15 @@ describe('Phase 2 exit: history follows the note, not its path', () => {
       '3.Resources/TypeScript/Event loop.md',
     ]);
     rmSync(join(dir, '3.Resources/LLM/Judge.md'));
-    put('Coach/sessions/broken.md', 'no record here');
+    put('Askesis/sessions/broken.md', 'no record here');
     due = await vault.dueForReview('2026-10-24');
     expect(due.orphaned).toEqual([
       { coachId: 'c-test-2', lastSession: 's-test-1' },
     ]);
     expect(due.invalidSessions).toEqual([
       {
-        file: 'Coach/sessions/broken.md',
-        error: 'no json coach-session block',
+        file: 'Askesis/sessions/broken.md',
+        error: 'no json askesis-session block',
       },
     ]);
   });
@@ -571,7 +576,7 @@ describe('Phase 2 exit: the judge-tier payload leaks nothing but challenges and 
       recorded_at: '2026-10-24T00:00:00Z',
       items: [
         {
-          coach_id: 'c',
+          askesis_id: 'c',
           note_path: 'p',
           title: 't',
           challenge: 'q',

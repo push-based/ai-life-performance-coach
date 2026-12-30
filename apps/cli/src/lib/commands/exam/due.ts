@@ -31,7 +31,7 @@ export async function due(coach: Coach, term: Terminal): Promise<void> {
     term.print(
       paint(
         'cyan',
-        `Waiting for the judge: ${report.waitingForJudge} session(s). Run coach judge when online.`,
+        `Waiting for the judge: ${report.waitingForJudge} session(s). Run askesis judge when online.`,
       ),
     );
   }

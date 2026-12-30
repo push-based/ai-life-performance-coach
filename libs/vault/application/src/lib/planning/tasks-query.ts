@@ -1,4 +1,4 @@
-import { posix } from '@ai-coach/util-path';
+import { posix } from '@askesis/util-path';
 import {
   isPlanTemplatePath,
   lines,
@@ -7,7 +7,7 @@ import {
   periodOf,
   type Task,
   type VaultNote,
-} from '@ai-coach/vault-domain';
+} from '@askesis/vault-domain';
 
 type GroupKey = 'folder' | 'filename';
 

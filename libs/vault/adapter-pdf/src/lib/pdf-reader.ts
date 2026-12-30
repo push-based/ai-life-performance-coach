@@ -2,7 +2,7 @@ import type {
   OutlineEntry,
   PdfImage,
   PdfReader,
-} from '@ai-coach/vault-application';
+} from '@askesis/vault-application';
 import { encodePng } from './png-encode.js';
 import { isEpubZip, readEpub } from './epub-reader.js';
 import {

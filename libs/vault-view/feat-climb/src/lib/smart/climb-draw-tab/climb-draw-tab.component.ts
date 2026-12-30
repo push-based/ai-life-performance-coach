@@ -12,13 +12,13 @@ import {
   type GenerateResultDto,
   type RevealResultDto,
   type StructurePreviewDto,
-} from '@ai-coach/vault-view-data-access';
+} from '@askesis/vault-view-data-access';
 import {
   ButtonAtomComponent,
   ResultPanelAtomComponent,
   SegmentedGroupMoleculeComponent,
   type SegmentedOption,
-} from '@ai-coach/vault-view-ui';
+} from '@askesis/vault-view-ui';
 import { ClimbBoardSmartComponent } from '../climb-board/climb-board.component.js';
 import {
   ClimbRevealPanelCompositeComponent,

@@ -1,7 +1,7 @@
-import { posix } from '@ai-coach/util-path';
+import { posix } from '@askesis/util-path';
 import {
   classify,
-  COACH_ROOT,
+  ASKESIS_ROOT,
   flatDay,
   PARA_BUCKETS,
   PARA_FOLDERS,
@@ -10,7 +10,7 @@ import {
   PLANS_ROOT,
   VaultTree,
   WORKSTREAMS_FOLDER,
-} from '@ai-coach/vault-domain';
+} from '@askesis/vault-domain';
 import { safeName } from '../shared/names.js';
 import {
   hasOldPlanQueries,
@@ -180,7 +180,7 @@ export function planInit(tree: VaultTree, opts: InitOptions = {}): FilingPlan {
   const plan = emptyFilingPlan();
   const top = tree
     .dirsIn('')
-    .filter((n) => n !== COACH_ROOT && n !== PLANS_ROOT);
+    .filter((n) => n !== ASKESIS_ROOT && n !== PLANS_ROOT);
   const candidates = new Map<ParaBucket, string[]>();
   const consider = (rel: string, name: string) => {
     const b = bucketOfAlias(name);
@@ -247,7 +247,9 @@ export function planInit(tree: VaultTree, opts: InitOptions = {}): FilingPlan {
   };
   for (const name of tree
     .dirsIn('')
-    .filter((n) => n !== COACH_ROOT && n !== PLANS_ROOT && !CANONICAL.has(n))) {
+    .filter(
+      (n) => n !== ASKESIS_ROOT && n !== PLANS_ROOT && !CANONICAL.has(n),
+    )) {
     if (renames.some((r) => r.from === name)) continue;
     if (walk(name)) plan.actions.push({ op: 'remove_empty', from: name });
   }

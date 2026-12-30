@@ -1,5 +1,5 @@
-import type { ElaborateSession, ElaborationDraft } from '@ai-coach/application';
-import { ELABORATION_KINDS, type ElaborationKind } from '@ai-coach/domain';
+import type { ElaborateSession, ElaborationDraft } from '@askesis/application';
+import { ELABORATION_KINDS, type ElaborationKind } from '@askesis/domain';
 import type { Coach } from '../../composition.js';
 import type { CommandOptions } from '../../cli.js';
 import { UsageError } from '../../terminal/index.js';
@@ -155,7 +155,7 @@ export async function elaborate(
   term.print(
     paint(
       'dim',
-      `See the climb: coach climb ${JSON.stringify(session.note.title)}`,
+      `See the climb: askesis climb ${JSON.stringify(session.note.title)}`,
     ),
   );
 }

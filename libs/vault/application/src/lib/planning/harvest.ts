@@ -1,4 +1,4 @@
-import { posix } from '@ai-coach/util-path';
+import { posix } from '@askesis/util-path';
 import {
   DATED_SIGNIFIER,
   noteResolver,
@@ -10,7 +10,7 @@ import {
   type VaultNote,
   VaultTree,
   type Workstream,
-} from '@ai-coach/vault-domain';
+} from '@askesis/vault-domain';
 import type { NoteStore } from '../ports/note-store.js';
 import { setFrontmatter } from '../shared/frontmatter.js';
 import { safeName } from '../shared/names.js';

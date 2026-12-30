@@ -1,4 +1,4 @@
-import { posix } from '@ai-coach/util-path';
+import { posix } from '@askesis/util-path';
 import {
   CLIMB_STEPS,
   climbOf,
@@ -13,7 +13,7 @@ import {
   type VaultNote,
   VaultTree,
   withClimb,
-} from '@ai-coach/vault-domain';
+} from '@askesis/vault-domain';
 import { safeName } from '../shared/names.js';
 import {
   type ClimbWritePlan,

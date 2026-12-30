@@ -3,12 +3,12 @@ import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { request, type Server } from 'node:http';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { plansView, type PlansView } from '@ai-coach/vault-application';
+import { plansView, type PlansView } from '@askesis/vault-application';
 
 import {
   createVaultViewServer,
   listenOnLoopback,
-} from '@ai-coach/vault-adapter-view';
+} from '@askesis/vault-adapter-view';
 
 let dir: string;
 

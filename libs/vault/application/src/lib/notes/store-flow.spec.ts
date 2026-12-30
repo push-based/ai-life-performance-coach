@@ -20,7 +20,7 @@ describe('reading the vault through a NoteStore', () => {
     const store = createMemoryNoteStore({
       '1.Projects/Expo/Expo.md': '---\nstatus: todo\n---\n# Expo\n',
       '.obsidian/app.md': 'hidden',
-      'Coach/sessions/x.md': 'session',
+      'Askesis/sessions/x.md': 'session',
     });
     await store.makeDir('1.Projects/Empty');
     const [tree, notes] = await snapshot(store, parse);
@@ -41,11 +41,11 @@ describe('reading the vault through a NoteStore', () => {
 
   it('reports a session that does not parse instead of failing', async () => {
     const store = createMemoryNoteStore({
-      'Coach/sessions/bad.md': 'no record here',
+      'Askesis/sessions/bad.md': 'no record here',
     });
     const { sessions, invalid } = await loadSessions(store);
     expect(sessions).toEqual([]);
-    expect(invalid[0].file).toBe('Coach/sessions/bad.md');
+    expect(invalid[0].file).toBe('Askesis/sessions/bad.md');
   });
 });
 

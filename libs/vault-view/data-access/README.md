@@ -1,4 +1,4 @@
-# @ai-coach/vault-view-data-access
+# @askesis/vault-view-data-access
 
 **Frontend-owned DTOs, typed HTTP API services, browser platform adapters, and focused Angular signal stores for the [vault view](../../../docs/guide/vault-view.md).** It owns every HTTP call to the local view server and holds reactive state for the shell, Graph, Plans, and Climb features.
 
@@ -12,8 +12,8 @@
 
 - **Scope:** `scope:vault-view`
 - **Style:** `architecture:layered` (`type:data-access`)
-- **Depends on:** `@ai-coach/vault-view-util`
-- **Used by:** [`@ai-coach/vault-view`](../../../apps/vault-view/README.md), `@ai-coach/vault-view-feat-graph`, `@ai-coach/vault-view-feat-plans`, `@ai-coach/vault-view-feat-climb`
+- **Depends on:** `@askesis/vault-view-util`
+- **Used by:** [`@askesis/vault-view`](../../../apps/vault-view/README.md), `@askesis/vault-view-feat-graph`, `@askesis/vault-view-feat-plans`, `@askesis/vault-view-feat-climb`
 
 ```text
 [feat-graph / feat-plans / feat-climb / app shell]
@@ -47,16 +47,16 @@
 1. Define the request and response DTO interfaces in the matching `*.dto.ts` file.
 2. Add the typed endpoint method to `GraphApi`, `PlansApi`, or `ClimbApi` (returning an `Observable`).
 3. Wire the call into the owning focused store using `normalizeHttpError` and `createLatestRequestRunner` for cancelable loads, then export any new public symbol from `src/index.ts`.
-4. Add Vitest unit tests covering the API call, error normalization, and store state transitions, then run `npm exec nx lint @ai-coach/vault-view-data-access`, `npm exec nx typecheck @ai-coach/vault-view-data-access`, and `npm exec nx test @ai-coach/vault-view-data-access`.
+4. Add Vitest unit tests covering the API call, error normalization, and store state transitions, then run `npm exec nx lint @askesis/vault-view-data-access`, `npm exec nx typecheck @askesis/vault-view-data-access`, and `npm exec nx test @askesis/vault-view-data-access`.
 
 ## Running & testing
 
 Unit tests run in Vitest with Angular's zoneless `TestBed`, `HttpTestingController`, and injected fake `DOCUMENT`/`UrlHashService` stubs—no real browser or server is required.
 
 ```sh
-npm exec nx test @ai-coach/vault-view-data-access
-npm exec nx lint @ai-coach/vault-view-data-access
-npm exec nx typecheck @ai-coach/vault-view-data-access
+npm exec nx test @askesis/vault-view-data-access
+npm exec nx lint @askesis/vault-view-data-access
+npm exec nx typecheck @askesis/vault-view-data-access
 ```
 
 ## Key ADRs

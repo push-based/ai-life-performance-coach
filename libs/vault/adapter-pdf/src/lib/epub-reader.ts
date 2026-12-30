@@ -1,10 +1,10 @@
 import { inflateRawSync } from 'node:zlib';
-import { posix } from '@ai-coach/util-path';
+import { posix } from '@askesis/util-path';
 import type {
   OutlineEntry,
   PdfImage,
   PdfText,
-} from '@ai-coach/vault-application';
+} from '@askesis/vault-application';
 
 const ZIP_LOCAL_SIG = 0x04034b50;
 const ZIP_EOCD_SIG = 0x06054b50;

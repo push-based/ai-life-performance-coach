@@ -1,6 +1,6 @@
 import { stripVTControlCharacters } from 'node:util';
-import type { BookProgress, Synthesizing, Idea } from '@ai-coach/application';
-import { conceptDraft, type ConceptDraft } from '@ai-coach/domain';
+import type { BookProgress, Synthesizing, Idea } from '@askesis/application';
+import { conceptDraft, type ConceptDraft } from '@askesis/domain';
 import type { Coach } from '../../composition.js';
 import { synthesize } from './synthesize.js';
 import type { Terminal } from '../../terminal/index.js';
@@ -146,7 +146,7 @@ describe('coach synthesize', () => {
     expect(text).toContain('Why bold before you highlight?');
     expect(text).toContain('found');
     expect(text).toContain(
-      '1 concept note(s) written. Next: group them with coach source group "Building a Second Brain", or spar them with coach exam spar.',
+      '1 concept note(s) written. Next: group them with askesis source group "Building a Second Brain", or spar them with askesis exam spar.',
     );
   });
 

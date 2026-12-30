@@ -5,7 +5,7 @@ import {
   renderPrivacySetting,
   type PrivacyMode,
   type PrivacySetting,
-} from '@ai-coach/vault-domain';
+} from '@askesis/vault-domain';
 import type { NoteStore } from '../ports/note-store.js';
 
 export const PRIVACY_WRITE_REFUSED = `${PRIVACY_FILE} is the vault's privacy setting; no vault tool may change it`;

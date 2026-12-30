@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { defineTool, type ToolDef } from '../tool-types.js';
-import type { Vault } from '@ai-coach/vault-application';
+import type { Vault } from '@askesis/vault-application';
 import { EXECUTE, VERSIONS, WRITES, writeOutcome } from '../shared/schemas.js';
 
 export function extendConceptTool(vault: Vault): ToolDef {

@@ -1,4 +1,4 @@
-import type { VaultNote } from '@ai-coach/vault-domain';
+import type { VaultNote } from '@askesis/vault-domain';
 import { expandTasksQueries } from './tasks-query.js';
 
 const note = (path: string, body: string): VaultNote => ({

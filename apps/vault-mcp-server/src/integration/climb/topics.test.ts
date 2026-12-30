@@ -9,8 +9,8 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { chaptersOf, type ConceptClimb } from '@ai-coach/vault-domain';
-import type { Vault } from '@ai-coach/vault-application';
+import { chaptersOf, type ConceptClimb } from '@askesis/vault-domain';
+import type { Vault } from '@askesis/vault-application';
 
 let dir: string;
 let vault: Vault;

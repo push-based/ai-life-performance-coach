@@ -1,4 +1,4 @@
-# @ai-coach/vault-adapter-fs
+# @askesis/vault-adapter-fs
 
 **The vault's files on your disk.** `createFsNoteStore(root)` is the `NoteStore` the vault reads and writes through; it is the only code that opens vault files. The package also decides which folder is your vault, and makes note versions and new ids. You change it when the vault's file handling or root resolution changes.
 
@@ -12,8 +12,8 @@
 
 - **Scope:** `scope:vault`
 - **Style:** `architecture:hexagonal` (`type:adapter`, `adapter:vault-fs`)
-- **Depends on:** `@ai-coach/vault-application` (the `NoteStore` port)
-- **Used by:** `@ai-coach/vault-mcp-server`, `@ai-coach/vault-view-server` (their composition roots)
+- **Depends on:** `@askesis/vault-application` (the `NoteStore` port)
+- **Used by:** `@askesis/vault-mcp-server`, `@askesis/vault-view-server` (their composition roots)
 
 ```text
 [server compose.ts] ──▶ resolveVaultForProcess ──▶ vault root
@@ -41,15 +41,15 @@ How you point the servers at your vault is in the [configuration guide](../../..
 1. Change the `NoteStore` port in `vault-application` first if the store needs a new operation.
 2. Implement it in `src/lib/fs-store.ts`, keeping writes refuse-if-present and moves link-then-unlink.
 3. Cover it in `src/lib/fs-store.spec.ts` against a temporary directory.
-4. Run `npm exec nx test @ai-coach/vault-adapter-fs` and `npm exec nx lint @ai-coach/vault-adapter-fs`.
+4. Run `npm exec nx test @askesis/vault-adapter-fs` and `npm exec nx lint @askesis/vault-adapter-fs`.
 
 ## Running & testing
 
 ```sh
-npm exec nx test @ai-coach/vault-adapter-fs
-npm exec nx lint @ai-coach/vault-adapter-fs
-npm exec nx typecheck @ai-coach/vault-adapter-fs
-npm exec nx build @ai-coach/vault-adapter-fs
+npm exec nx test @askesis/vault-adapter-fs
+npm exec nx lint @askesis/vault-adapter-fs
+npm exec nx typecheck @askesis/vault-adapter-fs
+npm exec nx build @askesis/vault-adapter-fs
 ```
 
 Each spec runs against its own temporary directory, never a real vault.

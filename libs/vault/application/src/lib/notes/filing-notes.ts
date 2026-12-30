@@ -1,4 +1,4 @@
-import { posix } from '@ai-coach/util-path';
+import { posix } from '@askesis/util-path';
 import {
   classify,
   noteResolver,
@@ -6,7 +6,7 @@ import {
   PARA_FOLDERS,
   type VaultNote,
   VaultTree,
-} from '@ai-coach/vault-domain';
+} from '@askesis/vault-domain';
 import { safeName } from '../shared/names.js';
 import {
   type ArchiveOptions,

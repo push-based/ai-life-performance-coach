@@ -7,28 +7,28 @@
       "path": "./libs/shared/util-path"
     },
     {
-      "path": "./libs/coach/domain"
+      "path": "./libs/askesis/domain"
     },
     {
-      "path": "./libs/coach/application"
+      "path": "./libs/askesis/application"
     },
     {
-      "path": "./libs/coach/adapter-vault-mcp"
+      "path": "./libs/askesis/adapter-vault-mcp"
     },
     {
-      "path": "./libs/coach/adapter-ollama"
+      "path": "./libs/askesis/adapter-ollama"
     },
     {
-      "path": "./libs/coach/adapter-gemini"
+      "path": "./libs/askesis/adapter-gemini"
     },
     {
-      "path": "./libs/coach/adapter-local-state"
+      "path": "./libs/askesis/adapter-local-state"
     },
     {
       "path": "./apps/cli"
     },
     {
-      "path": "./apps/coach-mcp-server"
+      "path": "./apps/askesis-mcp-server"
     },
     {
       "path": "./libs/vault/domain"
@@ -58,7 +58,7 @@
       "path": "./apps/vault-view-server"
     },
     {
-      "path": "./libs/coach/adapter-basal"
+      "path": "./libs/askesis/adapter-basal"
     }
   ],
   "compilerOptions": {}

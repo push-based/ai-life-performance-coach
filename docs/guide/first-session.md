@@ -6,7 +6,7 @@ Say you've read _Building a Second Brain_, and the vault server has turned it in
 
 ## 1. Distill: mark what matters
 
-In Obsidian, or in the graph view (`npm run coach -- view`):
+In Obsidian, or in the graph view (`npm run askesis -- view`):
 
 1. **Bold** the sentences that matter.
 2. ==Highlight== the best of them with `==…==`.
@@ -20,7 +20,7 @@ In Obsidian, or in the graph view (`npm run coach -- view`):
 ## 2. Synthesize: turn marks into ideas
 
 ```sh
-npm run coach -- synthesize
+npm run askesis -- synthesize
 ```
 
 The coach lists your books, groups your marks into a few ideas and lets you pick one. For each idea:
@@ -29,13 +29,13 @@ The coach lists your books, groups your marks into a few ideas and lets you pick
 2. The coach asks up to two questions about anything your marks say that your summary leaves out, then always asks why the idea matters. `/skip` passes.
 3. It drafts the idea's **[core assertions](glossary.md#core-assertion)**, the key points you'll be tested on, from _your_ summary and answers, never from the book. You keep, drop (`d`) or rewrite each one.
 4. It suggests **[buzzwords](glossary.md#buzzword)** you won't be allowed to hide behind.
-5. It picks **quotes** from your highlights and bolds, or from the quotes you kept while reading with `coach read`, and the vault server checks they really are in the book.
+5. It picks **quotes** from your highlights and bolds, or from the quotes you kept while reading with `askesis read`, and the vault server checks they really are in the book.
 6. You see a preview. The [concept note](glossary.md#concept-note) is written to `3.Resources/Concepts/` only if you say yes.
 
 ## 3. Spar: explain it
 
 ```sh
-npm run coach -- spar
+npm run askesis -- spar
 ```
 
 Pick a note. The coach asks you to explain the idea. Type your answer; **an empty line sends it**. The coach may then:
@@ -53,7 +53,7 @@ Sparring runs on your machine and needs no internet. How hard the coach pushes d
 When you're online:
 
 ```sh
-npm run coach -- judge
+npm run askesis -- judge
 ```
 
 The judge checks every recorded session that is still waiting. It passes an answer only if no claim is wrong or hand-waved and nothing the question asked is missing. It never sees your notes; [Privacy](privacy.md) lists exactly what it gets.
@@ -61,7 +61,7 @@ The judge checks every recorded session that is still waiting. It passes an answ
 ## 5. Study what you missed
 
 ```sh
-npm run coach -- study <note>
+npm run askesis -- study <note>
 ```
 
 You work through the gaps from the note's latest failed session. Type `/hint` or "teach me" for a clue and the author's own words; asking for help never costs you a try.
@@ -69,7 +69,7 @@ You work through the gaps from the note's latest failed session. Type `/hint` or
 ## 6. Come back when it's due
 
 ```sh
-npm run coach -- due
+npm run askesis -- due
 ```
 
 Every result moves the next review:
@@ -81,19 +81,19 @@ Every result moves the next review:
 | Passed sparring (Tier 1)  | in 3 days                                                     |
 | Passed the judge (Tier 2) | 7 days, then 14, 30, 60, 120, 240 and 365 as you keep passing |
 
-A new concept note is due the day after you made it, marked "first review" in `coach due`. When several ideas are due, the coach mixes their topics, so two ideas from the same group or book don't come one after the other. You can change every number in [`ladder`](configuration.md#settings).
+A new concept note is due the day after you made it, marked "first review" in `askesis due`. When several ideas are due, the coach mixes their topics, so two ideas from the same group or book don't come one after the other. You can change every number in [`ladder`](configuration.md#settings).
 
 ## 7. Climb the rest of the way
 
-Sparring and coming back after a gap are two of the seven steps of the [climb](glossary.md#climb). The others each have a command, and `coach climb` shows where each idea stands. [The climb](the-climb.md) explains every step, what counts as done, and how sparring and the judge fit in:
+Sparring and coming back after a gap are two of the seven steps of the [climb](glossary.md#climb). The others each have a command, and `askesis climb` shows where each idea stands. [The climb](the-climb.md) explains every step, what counts as done, and how sparring and the judge fit in:
 
 ```sh
-npm run coach -- read "Building a Second Brain"     # read a chapter and note what resonates
-npm run coach -- group "Building a Second Brain"    # sort its concepts into your own layers
-npm run coach -- generate "Progressive Summarization"  # guess before you look
-npm run coach -- elaborate "Progressive Summarization" # why, what it's like, where you'd use it
-npm run coach -- teach "Progressive Summarization"     # teach it, after a passed review on a later day
-npm run coach -- climb
+npm run askesis -- read "Building a Second Brain"     # read a chapter and note what resonates
+npm run askesis -- group "Building a Second Brain"    # sort its concepts into your own layers
+npm run askesis -- generate "Progressive Summarization"  # guess before you look
+npm run askesis -- elaborate "Progressive Summarization" # why, what it's like, where you'd use it
+npm run askesis -- teach "Progressive Summarization"     # teach it, after a passed review on a later day
+npm run askesis -- climb
 ```
 
 ## Why it's strict

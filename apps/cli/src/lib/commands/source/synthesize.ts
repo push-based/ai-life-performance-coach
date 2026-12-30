@@ -4,14 +4,14 @@ import {
   type ConceptCheck,
   type Synthesizing,
   type Idea,
-} from '@ai-coach/application';
+} from '@askesis/application';
 import {
   DomainError,
   MAX_ASSERTIONS,
   type ConceptDraft,
   type Exchange,
   type MaterialItem,
-} from '@ai-coach/domain';
+} from '@askesis/domain';
 import type { Coach } from '../../composition.js';
 import { selectMany, selectOne } from '../../terminal/index.js';
 import {
@@ -335,7 +335,7 @@ export async function synthesize(
   const material = report.items;
   if (!material.length) {
     term.print(
-      `Nothing marked in ${book.title} yet: read, bold, and highlight passages in Obsidian or coach vault view, then come back.`,
+      `Nothing marked in ${book.title} yet: read, bold, and highlight passages in Obsidian or askesis vault view, then come back.`,
     );
     return;
   }
@@ -363,7 +363,7 @@ export async function synthesize(
   }
   term.print(
     written
-      ? `${written} concept note(s) written. Next: group them with coach source group ${JSON.stringify(book.title)}, or spar them with coach exam spar.`
+      ? `${written} concept note(s) written. Next: group them with askesis source group ${JSON.stringify(book.title)}, or spar them with askesis exam spar.`
       : 'No concept note written.',
   );
 }

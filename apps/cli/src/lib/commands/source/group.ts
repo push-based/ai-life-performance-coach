@@ -1,4 +1,4 @@
-import type { GroupSession } from '@ai-coach/application';
+import type { GroupSession } from '@askesis/application';
 import {
   DomainError,
   MAX_GROUPS,
@@ -7,7 +7,7 @@ import {
   parseGroupLine,
   type BuildsOn,
   type ConceptGroup,
-} from '@ai-coach/domain';
+} from '@askesis/domain';
 import type { Coach } from '../../composition.js';
 import { formatNumbered } from '../../terminal/index.js';
 import { selectOne } from '../../terminal/index.js';
@@ -66,7 +66,7 @@ async function pickBook(coach: Coach, term: Terminal): Promise<string | null> {
   const books = await coach.grouping().books();
   if (!books.length) {
     term.print(
-      'No book has two or more concept notes yet. Make them with coach source synthesize.',
+      'No book has two or more concept notes yet. Make them with askesis source synthesize.',
     );
     return null;
   }
@@ -139,5 +139,5 @@ export async function group(
   }
   const done = await session.record(plan);
   term.print(paint('green', `Wrote ${done.path}.`));
-  term.print(paint('dim', 'See the climb: coach progress'));
+  term.print(paint('dim', 'See the climb: askesis progress'));
 }

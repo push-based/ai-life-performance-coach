@@ -1,6 +1,6 @@
 import { stripVTControlCharacters } from 'node:util';
-import type { ClimbStatus } from '@ai-coach/application';
-import { CLIMB_STEPS, type ClimbStep, type ClimbSteps } from '@ai-coach/domain';
+import type { ClimbStatus } from '@askesis/application';
+import { CLIMB_STEPS, type ClimbStep, type ClimbSteps } from '@askesis/domain';
 import { climb } from './climb.js';
 import type { Coach } from '../../composition.js';
 import type { Terminal } from '../../terminal/index.js';
@@ -67,7 +67,7 @@ describe('coach climb', () => {
     expect(term.text()).toBe(
       [
         'Design tokens            ✓ Read  ✓ Group  ✓ Generate  ✓ Elaborate  · Retrieve  · Space  · Teach',
-        `                         next: retrieve · \`coach exam spar "${TOKENS}"\``,
+        `                         next: retrieve · \`askesis exam spar "${TOKENS}"\``,
       ].join('\n'),
     );
   });
@@ -95,7 +95,9 @@ describe('coach climb', () => {
     expect(text).toContain(
       'next: group · Group skipped, Generate skipped, Retrieve skipped',
     );
-    expect(text).toContain(`next: retrieve · \`coach exam spar "${TOKENS}"\``);
+    expect(text).toContain(
+      `next: retrieve · \`askesis exam spar "${TOKENS}"\``,
+    );
   });
 
   it('explains why teach is locked, and paints a finished climb', async () => {
@@ -138,13 +140,13 @@ describe('coach climb', () => {
   it('warns when the stored summary disagrees with the evidence', async () => {
     const term = new ScriptedTerminal();
     await climb(coachWith([tokens({ current: false })]), term, []);
-    expect(term.text()).toContain('coach progress --rebuild');
+    expect(term.text()).toContain('askesis progress --rebuild');
   });
 
   it('says how to get concept notes when there are none', async () => {
     const term = new ScriptedTerminal();
     await climb(coachWith([]), term, []);
-    expect(term.text()).toContain('coach source synthesize');
+    expect(term.text()).toContain('askesis source synthesize');
   });
 });
 
@@ -153,7 +155,7 @@ describe('coach climb and the judge', () => {
     const term = new ScriptedTerminal();
     await climb(coachWith([tokens({ waitingForJudge: true })]), term, []);
     expect(term.text()).toContain(
-      `next: retrieve · \`coach exam spar "${TOKENS}"\` · a round waits for the judge: \`coach judge\``,
+      `next: retrieve · \`askesis exam spar "${TOKENS}"\` · a round waits for the judge: \`askesis judge\``,
     );
   });
 });

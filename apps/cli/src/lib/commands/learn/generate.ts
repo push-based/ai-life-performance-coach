@@ -1,5 +1,5 @@
-import type { GenerateSession } from '@ai-coach/application';
-import { DomainError, parseMark, type MarkedAssertion } from '@ai-coach/domain';
+import type { GenerateSession } from '@askesis/application';
+import { DomainError, parseMark, type MarkedAssertion } from '@askesis/domain';
 import type { Coach } from '../../composition.js';
 import { UsageError } from '../../terminal/index.js';
 import { formatNumbered } from '../../terminal/index.js';
@@ -163,7 +163,7 @@ export async function generate(
     term.print(
       paint(
         'dim',
-        `See the climb: coach climb ${JSON.stringify(session.note.title)}`,
+        `See the climb: askesis climb ${JSON.stringify(session.note.title)}`,
       ),
     );
 }

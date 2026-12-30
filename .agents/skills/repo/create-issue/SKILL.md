@@ -1,6 +1,6 @@
 ---
 name: create-issue
-description: Guide contributors and maintainers through an issue-first GitHub workflow for ai-coach — routing between Bug Reports, Enhancements, and facilitated brownfield New Feature shaping & PRD generation, capturing screenshots when relevant, previewing the full issue, and publishing via gh issue create (DEC-AIC-0067, DEC-AIC-0068). Use when the user says "create an issue", "file a bug", "report a bug", "something is broken", "open an enhancement", "improve this UI/feature", "propose a new feature", "shape a feature", "write a feature PRD", or wants to turn a problem or idea into a GitHub issue before implementing it.
+description: Guide contributors and maintainers through an issue-first GitHub workflow for Askesis — routing between Bug Reports, Enhancements, and facilitated brownfield New Feature shaping & PRD generation, capturing screenshots when relevant, previewing the full issue, and publishing via gh issue create (DEC-AIC-0067, DEC-AIC-0068). Use when the user says "create an issue", "file a bug", "report a bug", "something is broken", "open an enhancement", "improve this UI/feature", "propose a new feature", "shape a feature", "write a feature PRD", or wants to turn a problem or idea into a GitHub issue before implementing it.
 ---
 
 # Create Issue
@@ -128,7 +128,7 @@ Present a single, complete preview to the user:
    If an older `gh` CLI fails with a classic Projects GraphQL deprecation error (`projectCards`), fall back to the REST API:
 
    ```sh
-   gh api -X POST repos/push-based/ai-life-performance-coach/issues \
+   gh api -X POST repos/push-based/askesis/issues \
      -f title="<title>" \
      -F body=@/tmp/issue-body.md \
      -f "labels[]=<label1>" \

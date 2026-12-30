@@ -1,5 +1,5 @@
 import { stripVTControlCharacters } from 'node:util';
-import type { FilingPlan, FilingRequest } from '@ai-coach/application';
+import type { FilingPlan, FilingRequest } from '@askesis/application';
 import type { Coach } from '../../composition.js';
 import type { Terminal } from '../../terminal/index.js';
 import { archive } from './archive.js';

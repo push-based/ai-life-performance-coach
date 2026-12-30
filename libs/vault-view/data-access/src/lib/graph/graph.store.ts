@@ -7,7 +7,7 @@ import type {
   GraphLensKey,
   GraphMasteryKey,
   GraphWorkstreamStateKey,
-} from '@ai-coach/vault-view-util';
+} from '@askesis/vault-view-util';
 import { DistillStore, type SelectedPageRef } from './distill.store.js';
 import { GraphDataStore } from './graph-data.store.js';
 import { GraphFilterStore } from './graph-filter.store.js';

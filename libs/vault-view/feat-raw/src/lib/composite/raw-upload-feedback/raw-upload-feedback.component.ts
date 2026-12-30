@@ -4,8 +4,8 @@ import {
   input,
   output,
 } from '@angular/core';
-import type { RawUploadProgress } from '@ai-coach/vault-view-data-access';
-import { ButtonAtomComponent } from '@ai-coach/vault-view-ui';
+import type { RawUploadProgress } from '@askesis/vault-view-data-access';
+import { ButtonAtomComponent } from '@askesis/vault-view-ui';
 
 @Component({
   selector: 'vault-raw-upload-feedback',

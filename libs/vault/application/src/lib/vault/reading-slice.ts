@@ -12,7 +12,7 @@ import {
   RAW_ROOT,
   setChapterSummary,
   setPageSummary,
-} from '@ai-coach/vault-domain';
+} from '@askesis/vault-domain';
 import {
   conceptsQuoting,
   emptyClimbPlan,

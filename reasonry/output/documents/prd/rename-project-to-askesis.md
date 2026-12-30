@@ -83,6 +83,6 @@ The project originated as an offline cognitive sparring partner and was named `a
 
 ## 9. Open Questions
 
-- [ ] Should the GitHub repository rename (`push-based/ai-life-performance-coach` → `push-based/askesis`) happen in the same release PR (updating all links/badges/Pages URLs) or as a coordinated manual step immediately after merge? — _Needed before: PR merge_
-- [ ] Should `askesis` fail fast with migration instructions if `coach.config.json` is found without `askesis.config.json`, or print a deprecation warning while reading `coach.config.json`? — _Needed before: implementation_
-- [ ] Should the MCP server registration key in `.mcp.json` and agent skills stay `life-vault` or be renamed to `askesis-vault`? — _Needed before: implementation_
+- [x] Should the GitHub repository rename (`push-based/ai-life-performance-coach` → `push-based/askesis`) happen in the same release PR (updating all links/badges/Pages URLs) or as a coordinated manual step immediately after merge? — _Resolved: Update all links, badges, and Docusaurus/Pages URLs to `push-based/askesis` in this PR._
+- [x] Should `askesis` fail fast with migration instructions if `coach.config.json` is found without `askesis.config.json`, or print a deprecation warning while reading `coach.config.json`? — _Resolved: Fail fast with clear migration instructions._
+- [x] Should the MCP server registration key in `.mcp.json` and agent skills stay `life-vault` or be renamed to `askesis-vault`? — _Resolved: Keep `life-vault`._

@@ -1,4 +1,4 @@
-import type { JudgedSession } from '@ai-coach/application';
+import type { JudgedSession } from '@askesis/application';
 import type { Coach } from '../../composition.js';
 import type { CommandOptions } from '../../cli.js';
 import { confirm, paint, type Terminal } from '../../terminal/index.js';

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { Vault } from '@ai-coach/vault-application';
+import type { Vault } from '@askesis/vault-application';
 import { defineTool, type ToolDef } from '../tool-types.js';
 import { fail, json } from '../shared/json.js';
 import {

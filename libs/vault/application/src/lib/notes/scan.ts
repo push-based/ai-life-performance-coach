@@ -1,10 +1,10 @@
-import { posix } from '@ai-coach/util-path';
+import { posix } from '@askesis/util-path';
 import {
   type FrontmatterParser,
   type TreeEntry,
   type VaultNote,
   VaultTree,
-} from '@ai-coach/vault-domain';
+} from '@askesis/vault-domain';
 import type { NoteStore } from '../ports/note-store.js';
 
 export async function loadTree(

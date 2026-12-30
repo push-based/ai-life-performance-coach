@@ -1,4 +1,4 @@
-import { parseFrontmatter } from '@ai-coach/vault-domain';
+import { parseFrontmatter } from '@askesis/vault-domain';
 import { parseMatter } from './markdown.js';
 
 describe('parseMatter', () => {

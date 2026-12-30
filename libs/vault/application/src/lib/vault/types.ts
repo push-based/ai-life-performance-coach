@@ -11,7 +11,7 @@ import type {
   SessionRecord,
   Tier2Payload,
   VaultNote,
-} from '@ai-coach/vault-domain';
+} from '@askesis/vault-domain';
 import type { ClimbWritePlan } from '../climb/climb-plan.js';
 import {
   type ClimbView,

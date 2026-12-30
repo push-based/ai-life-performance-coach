@@ -1,4 +1,4 @@
-# @ai-coach/vault-view-ui
+# @askesis/vault-view-ui
 
 **Reusable, accessible, presentational Angular UI atoms, molecules, and layout shells for the [vault view](../../../docs/guide/vault-view.md).** It centralizes shared visual patterns—buttons, cards, detail drawers, tags, eyebrows, pagers, steppers, metric tiles, segmented groups, result panels, note action links, and the top shell header—so feature libraries stay focused on state wiring.
 
@@ -12,18 +12,18 @@
 
 - **Scope:** `scope:vault-view`
 - **Style:** `architecture:layered` (`type:ui`)
-- **Depends on:** `@ai-coach/vault-view-util`
-- **Used by:** [`@ai-coach/vault-view`](../../../apps/vault-view/README.md), `@ai-coach/vault-view-feat-graph`, `@ai-coach/vault-view-feat-plans`, `@ai-coach/vault-view-feat-climb`
+- **Depends on:** `@askesis/vault-view-util`
+- **Used by:** [`@askesis/vault-view`](../../../apps/vault-view/README.md), `@askesis/vault-view-feat-graph`, `@askesis/vault-view-feat-plans`, `@askesis/vault-view-feat-climb`
 
 ```text
 [app shell / feat-graph / feat-plans / feat-climb]
                         │
           input() / output() bindings
                         ▼
-    [@ai-coach/vault-view-ui: atoms / molecules / shell]
+    [@askesis/vault-view-ui: atoms / molecules / shell]
                         │
                         ▼
-            [@ai-coach/vault-view-util]
+            [@askesis/vault-view-util]
 ```
 
 ## Internal architecture & rules
@@ -48,16 +48,16 @@
 1. Choose the tier (`src/lib/atoms/<name>/`, `src/lib/molecules/<name>/`, or `src/lib/shell/<name>/`) and create `<name>.component.ts` and `<name>.component.css` (plus `<name>.component.html` if the template exceeds ~40 lines) with `ChangeDetectionStrategy.OnPush`, a `vault-*` selector, matching `*AtomComponent`/`*MoleculeComponent`/`*ShellComponent` class suffix, and signal `input()`/`output()` APIs only.
 2. Style using CSS custom properties from `apps/vault-view/src/styles.css` so dark and light themes work automatically.
 3. Re-export the component and its public option/item interfaces from `src/index.ts`.
-4. Add Vitest unit tests in `src/lib/ui-primitives.spec.ts`, then run `npm exec nx lint @ai-coach/vault-view-ui`, `npm exec nx typecheck @ai-coach/vault-view-ui`, and `npm exec nx test @ai-coach/vault-view-ui`.
+4. Add Vitest unit tests in `src/lib/ui-primitives.spec.ts`, then run `npm exec nx lint @askesis/vault-view-ui`, `npm exec nx typecheck @askesis/vault-view-ui`, and `npm exec nx test @askesis/vault-view-ui`.
 
 ## Running & testing
 
 Unit tests run in Vitest with Angular's zoneless `TestBed` and component resource resolution—no real browser or backend server is required.
 
 ```sh
-npm exec nx test @ai-coach/vault-view-ui
-npm exec nx lint @ai-coach/vault-view-ui
-npm exec nx typecheck @ai-coach/vault-view-ui
+npm exec nx test @askesis/vault-view-ui
+npm exec nx lint @askesis/vault-view-ui
+npm exec nx typecheck @askesis/vault-view-ui
 ```
 
 ## Key ADRs

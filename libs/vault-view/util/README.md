@@ -1,4 +1,4 @@
-# @ai-coach/vault-view-util
+# @askesis/vault-view-util
 
 **Pure, framework-free TypeScript helpers for the [vault view](../../../docs/guide/vault-view.md).** It holds graph force-layout and camera math, markdown/distillation parsers, Obsidian and graph URI builders, plan/climb formatters, theme constants, and keyboard shortcut guards.
 
@@ -6,20 +6,20 @@
 
 - **No Angular, RxJS, or DOM side effects.** Everything here is pure TypeScript with zero framework dependencies so it can be imported by any `scope:vault-view` layer and tested directly in Node.
 - **No `data-access`, `ui`, or `feat` imports.** `@nx/enforce-module-boundaries` restricts `type:util` to `type:util` only.
-- **No network or filesystem I/O.** HTTP calls belong in [`@ai-coach/vault-view-data-access`](../data-access/README.md).
+- **No network or filesystem I/O.** HTTP calls belong in [`@askesis/vault-view-data-access`](../data-access/README.md).
 
 ## Architecture fit
 
 - **Scope:** `scope:vault-view`
 - **Style:** `architecture:layered` (`type:util`)
 - **Depends on:** nothing
-- **Used by:** [`@ai-coach/vault-view`](../../../apps/vault-view/README.md), [`@ai-coach/vault-view-data-access`](../data-access/README.md), [`@ai-coach/vault-view-ui`](../ui/README.md), [`@ai-coach/vault-view-feat-graph`](../feat-graph/README.md), [`@ai-coach/vault-view-feat-plans`](../feat-plans/README.md), [`@ai-coach/vault-view-feat-climb`](../feat-climb/README.md)
+- **Used by:** [`@askesis/vault-view`](../../../apps/vault-view/README.md), [`@askesis/vault-view-data-access`](../data-access/README.md), [`@askesis/vault-view-ui`](../ui/README.md), [`@askesis/vault-view-feat-graph`](../feat-graph/README.md), [`@askesis/vault-view-feat-plans`](../feat-plans/README.md), [`@askesis/vault-view-feat-climb`](../feat-climb/README.md)
 
 ```text
 [app / data-access / ui / feat-graph / feat-plans / feat-climb]
                              │
                              ▼
-                 [@ai-coach/vault-view-util]
+                 [@askesis/vault-view-util]
 ```
 
 ## Internal architecture & rules
@@ -40,16 +40,16 @@
 1. Add a pure function or constant to the matching module under `src/lib/` (or create a new focused module).
 2. Re-export it from `src/index.ts`.
 3. Add Vitest unit tests in a sibling `<module>.spec.ts` file covering normal and edge cases.
-4. Run `npm exec nx test @ai-coach/vault-view-util`, `npm exec nx lint @ai-coach/vault-view-util`, and `npm exec nx typecheck @ai-coach/vault-view-util`.
+4. Run `npm exec nx test @askesis/vault-view-util`, `npm exec nx lint @askesis/vault-view-util`, and `npm exec nx typecheck @askesis/vault-view-util`.
 
 ## Running & testing
 
 Unit tests run directly in Vitest with no DOM, Angular TestBed, or network mocks required.
 
 ```sh
-npm exec nx test @ai-coach/vault-view-util
-npm exec nx lint @ai-coach/vault-view-util
-npm exec nx typecheck @ai-coach/vault-view-util
+npm exec nx test @askesis/vault-view-util
+npm exec nx lint @askesis/vault-view-util
+npm exec nx typecheck @askesis/vault-view-util
 ```
 
 ## Key ADRs

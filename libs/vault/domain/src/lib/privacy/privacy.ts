@@ -1,4 +1,6 @@
-export const PRIVACY_FILE = '.ai-coach.json';
+export const PRIVACY_FILE = '.askesis.json';
+
+export const LEGACY_PRIVACY_FILE = '.ai-coach.json';
 
 export const PRIVACY_MODES = ['standard', 'private'] as const;
 
@@ -64,5 +66,7 @@ export function decideLaunch(
 
 export function isPrivacySettingPath(path: string): boolean {
   const parts = path.split(/[\\/]+/).filter((p) => p !== '' && p !== '.');
-  return parts.length === 1 && parts[0].toLowerCase() === PRIVACY_FILE;
+  if (parts.length !== 1) return false;
+  const lower = parts[0].toLowerCase();
+  return lower === PRIVACY_FILE || lower === LEGACY_PRIVACY_FILE;
 }

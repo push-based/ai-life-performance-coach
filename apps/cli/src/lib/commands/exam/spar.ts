@@ -4,7 +4,7 @@ import {
   type SparredNote,
   type Sparring,
   type Turn,
-} from '@ai-coach/application';
+} from '@askesis/application';
 import type { Coach } from '../../composition.js';
 import type { CommandOptions } from '../../cli.js';
 import { formatNoteWhere } from '../../terminal/index.js';
@@ -132,7 +132,7 @@ export async function spar(
   }
   const recorded = await sparring.record(plan);
   term.print(
-    `Recorded ${recorded.sessionId}. Run ${paint('bold', 'coach judge')} when you are back online.`,
+    `Recorded ${recorded.sessionId}. Run ${paint('bold', 'askesis judge')} when you are back online.`,
   );
   const failed = recorded.items
     .map((item, i) => ({

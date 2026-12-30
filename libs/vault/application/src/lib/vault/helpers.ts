@@ -1,7 +1,7 @@
-import { posix } from '@ai-coach/util-path';
+import { posix } from '@askesis/util-path';
 import {
   checkNoteWrite,
-  COACH_ROOT,
+  ASKESIS_ROOT,
   type EditResult,
   histories,
   historyOf,
@@ -9,7 +9,7 @@ import {
   type NoteHistory,
   type VaultNote,
   VaultTree,
-} from '@ai-coach/vault-domain';
+} from '@askesis/vault-domain';
 import { executeFiling } from '../notes/filing-execute.js';
 import type { FilingPlan } from '../notes/filing-types.js';
 import {
@@ -47,7 +47,7 @@ export function notePathOf(path: string, separator = '/'): string | null {
   if (!rel.endsWith('.md') || rel.startsWith('..') || /^[A-Za-z]:/.test(rel))
     return null;
   const parts = rel.split('/');
-  if (parts.some((p) => p.startsWith('.')) || parts[0] === COACH_ROOT)
+  if (parts.some((p) => p.startsWith('.')) || parts[0] === ASKESIS_ROOT)
     return null;
   return rel;
 }

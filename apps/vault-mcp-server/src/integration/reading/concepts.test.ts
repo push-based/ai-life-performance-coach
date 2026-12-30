@@ -14,8 +14,8 @@ import {
   conceptOf,
   fold,
   noteResolver,
-} from '@ai-coach/vault-domain';
-import type { Vault } from '@ai-coach/vault-application';
+} from '@askesis/vault-domain';
+import type { Vault } from '@askesis/vault-application';
 
 let dir: string;
 let vault: Vault;

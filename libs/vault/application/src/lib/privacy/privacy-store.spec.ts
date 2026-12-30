@@ -17,7 +17,7 @@ describe('readPrivacySetting', () => {
 
   it('reads the declared mode', async () => {
     const store = createMemoryNoteStore({
-      '.ai-coach.json': '{"privacy":"private"}',
+      '.askesis.json': '{"privacy":"private"}',
     });
     expect(await readPrivacySetting(store)).toEqual({
       ok: true,
@@ -31,7 +31,7 @@ describe('writePrivacySetting', () => {
   it('creates the setting and then replaces it', async () => {
     const store = createMemoryNoteStore();
     await writePrivacySetting(store, 'private');
-    expect(store.files.get('.ai-coach.json')).toBe(
+    expect(store.files.get('.askesis.json')).toBe(
       '{\n  "privacy": "private"\n}\n',
     );
     await writePrivacySetting(store, 'standard');
@@ -46,7 +46,7 @@ describe('writePrivacySetting', () => {
 describe('guardPrivacySetting', () => {
   const setup = () => {
     const raw = createMemoryNoteStore({
-      '.ai-coach.json': '{"privacy":"private"}',
+      '.askesis.json': '{"privacy":"private"}',
       '0.Inbox/Idea.md': '# Idea\n',
     });
     return { raw, guarded: guardPrivacySetting(raw) };
@@ -55,24 +55,24 @@ describe('guardPrivacySetting', () => {
   it('refuses every way of changing the setting', async () => {
     const { raw, guarded } = setup();
     const attempts = [
-      () => guarded.writeText('.ai-coach.json', '{"privacy":"standard"}'),
-      () => guarded.writeBytes('.ai-coach.json', new Uint8Array([1])),
-      () => guarded.replaceText('./.ai-coach.json', '{}'),
-      () => guarded.moveFile('.ai-coach.json', '0.Inbox/x.json'),
-      () => guarded.moveFile('0.Inbox/Idea.md', '.ai-coach.json'),
+      () => guarded.writeText('.askesis.json', '{"privacy":"standard"}'),
+      () => guarded.writeBytes('.askesis.json', new Uint8Array([1])),
+      () => guarded.replaceText('./.askesis.json', '{}'),
+      () => guarded.moveFile('.askesis.json', '0.Inbox/x.json'),
+      () => guarded.moveFile('0.Inbox/Idea.md', '.askesis.json'),
       () => guarded.copyFile('0.Inbox/Idea.md', '.AI-COACH.json'),
-      () => guarded.moveDir('0.Inbox', '.ai-coach.json'),
-      () => guarded.makeDir('.ai-coach.json'),
+      () => guarded.moveDir('0.Inbox', '.askesis.json'),
+      () => guarded.makeDir('.askesis.json'),
     ];
     for (const attempt of attempts)
       await expect(attempt()).rejects.toThrow(PRIVACY_WRITE_REFUSED);
-    expect(raw.files.get('.ai-coach.json')).toBe('{"privacy":"private"}');
+    expect(raw.files.get('.askesis.json')).toBe('{"privacy":"private"}');
     expect(raw.files.has('0.Inbox/Idea.md')).toBe(true);
   });
 
   it('passes every other read and write through', async () => {
     const { raw, guarded } = setup();
-    expect(await guarded.readText('.ai-coach.json')).toBe(
+    expect(await guarded.readText('.askesis.json')).toBe(
       '{"privacy":"private"}',
     );
     await guarded.writeText('0.Inbox/Other.md', '# Other\n', { create: true });

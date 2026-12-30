@@ -1,4 +1,4 @@
-import { posix } from '@ai-coach/util-path';
+import { posix } from '@askesis/util-path';
 import {
   noteResolver,
   PARA_FOLDERS,
@@ -8,7 +8,7 @@ import {
   WORKSTREAM_MAIN_NOTE,
   WORKSTREAM_STATUSES,
   WORKSTREAMS_FOLDER,
-} from '@ai-coach/vault-domain';
+} from '@askesis/vault-domain';
 import {
   addToSection,
   bodyStartOf,

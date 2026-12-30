@@ -1,4 +1,4 @@
-import { posix } from '@ai-coach/util-path';
+import { posix } from '@askesis/util-path';
 import type { VaultNote } from '../note/note.js';
 import { noteResolver } from '../vault/graph.js';
 import { chaptersOf, READING_NOTES_TYPE } from './book-concepts.js';

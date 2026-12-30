@@ -1,9 +1,9 @@
-import { BasalDecisionModel } from '@ai-coach/adapter-basal';
-import { GeminiJudge } from '@ai-coach/adapter-gemini';
+import { BasalDecisionModel } from '@askesis/adapter-basal';
+import { GeminiJudge } from '@askesis/adapter-gemini';
 import {
   FilePendingJudgements,
   SystemClock,
-} from '@ai-coach/adapter-local-state';
+} from '@askesis/adapter-local-state';
 import {
   OllamaElaborationPartner,
   OllamaSparringPartner,
@@ -12,8 +12,8 @@ import {
   OllamaStyleClassifier,
   OllamaSynthesisPartner,
   OllamaTeachPartner,
-} from '@ai-coach/adapter-ollama';
-import { McpVault } from '@ai-coach/adapter-vault-mcp';
+} from '@askesis/adapter-ollama';
+import { McpVault } from '@askesis/adapter-vault-mcp';
 import {
   Climbing,
   Deciding,
@@ -41,7 +41,7 @@ import {
   type SynthesisPartner,
   type TeachPartner,
   type ToolModel,
-} from '@ai-coach/application';
+} from '@askesis/application';
 import { basalOptions, ollamaOptions, type CoachConfig } from './config.js';
 
 export interface Coach {

@@ -3,7 +3,7 @@ import {
   type ParaBucket,
   type VaultNote,
   withoutSummaries,
-} from '@ai-coach/vault-domain';
+} from '@askesis/vault-domain';
 
 export interface NoteHit {
   path: string;

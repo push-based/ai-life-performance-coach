@@ -5,7 +5,7 @@ import type {
   ToolDefinition,
   ToolModel,
   ToolModelReply,
-} from '@ai-coach/application';
+} from '@askesis/application';
 import { ConfigError, loadConfig } from '../config.js';
 import type { Terminal } from '../terminal/index.js';
 import { loadAgentDefinition } from './definition.js';

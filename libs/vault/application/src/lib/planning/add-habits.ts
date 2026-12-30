@@ -8,7 +8,7 @@ import {
   planOf,
   type VaultNote,
   VaultTree,
-} from '@ai-coach/vault-domain';
+} from '@askesis/vault-domain';
 import {
   addToSection,
   bodyStartOf,

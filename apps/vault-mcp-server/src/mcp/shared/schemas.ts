@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { normalizeVersions } from '@ai-coach/vault-application';
+import { normalizeVersions } from '@askesis/vault-application';
 import type { ToolResult } from '../tool-types.js';
 import { fail, json } from './json.js';
 

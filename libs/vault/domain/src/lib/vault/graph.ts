@@ -1,4 +1,4 @@
-import { posix } from '@ai-coach/util-path';
+import { posix } from '@askesis/util-path';
 import { LinkResolver } from '../note/links.js';
 import type { VaultNote } from '../note/note.js';
 import type { ParaBucket } from '../note/para.js';

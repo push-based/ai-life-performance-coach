@@ -5,13 +5,13 @@ This page is for you if you want to plan your work and your days in the same vau
 > [!TIP] Deep dive
 > Looking for the mental models and reasoning behind planning and vault workflows? Browse the [Blog & Series hub](/blog).
 
-You plan by talking to an AI coding agent, such as Antigravity or Claude Code. The [planning skills](../../skills/README.md) teach it how, and the [vault server](glossary.md#vault-server) does the bookkeeping. Both harnesses also ship dedicated **`planning`** and **`organize-projects`** agents (`.agents/agents/` and `.claude/agents/`) scoped to their own vault tool profiles so coding requests stay with the main agent. To keep planning on your machine, use the built-in `coach plan` command instead (see [Plan from the terminal](#plan-from-the-terminal)).
+You plan by talking to an AI coding agent, such as Antigravity or Claude Code. The [planning skills](../../skills/README.md) teach it how, and the [vault server](glossary.md#vault-server) does the bookkeeping. Both harnesses also ship dedicated **`planning`** and **`organize-projects`** agents (`.agents/agents/` and `.claude/agents/`) scoped to their own vault tool profiles so coding requests stay with the main agent. To keep planning on your machine, use the built-in `askesis plan` command instead (see [Plan from the terminal](#plan-from-the-terminal)).
 
 ## Set it up
 
 1. Connect your agent to the vault server: see [Setup](setup.md#5-connect-your-ai-agent-optional).
 2. Install the [Tasks](https://github.com/obsidian-tasks-group/obsidian-tasks) community plugin in Obsidian and enable it. Tasks and habits are written in its syntax, and the lists in your plans are its queries. Without it, the lists show as raw text.
-3. Optionally, install [Periodic Notes](https://github.com/liamcain/obsidian-periodic-notes), so you can open a plan from Obsidian. Turn on daily, weekly and monthly notes, and set each to match where ai-coach keeps plans:
+3. Optionally, install [Periodic Notes](https://github.com/liamcain/obsidian-periodic-notes), so you can open a plan from Obsidian. Turn on daily, weekly and monthly notes, and set each to match where Askesis keeps plans:
 
    | Notes   | Format                   | Template                  | Folder          |
    | ------- | ------------------------ | ------------------------- | --------------- |
@@ -19,7 +19,7 @@ You plan by talking to an AI coding agent, such as Antigravity or Claude Code. T
    | Weekly  | `gggg-[W]ww`             | `Plans/Templates/Weekly`  | `Plans/Weekly`  |
    | Monthly | `YYYY-MM`                | `Plans/Templates/Monthly` | `Plans/Monthly` |
 
-4. Run `npm run coach -- init` once. It creates `Plans/` with a template for each kind of plan.
+4. Run `npm run askesis -- init` once. It creates `Plans/` with a template for each kind of plan.
 5. Read [your planning rules](../../skills/planning/vault-planning/rules.md) and change them to suit you, for example which work goes early in the week.
 
 ## The pieces
@@ -115,7 +115,7 @@ Open a day plan and you see your day sorted by kind of work. Each task shows onc
 
 To work on a task in its project, click the link after it. That opens the workstream or area note at the task's heading. An ad-hoc task stays under `Ad-hoc` even when it links an area. Week and month plans group their tasks the same way: folder first, then note. The lists use only what Tasks offers out of the box, so you don't need to turn on JavaScript in its settings.
 
-The layout comes from `Plans/Templates/`. If your plans were made with the older layout, which had one `Today` list grouped by folder, run `npm run coach -- init`. Its preview lists every template and plan it would update. It skips any list you edited by hand and names those plans, so you can change them yourself.
+The layout comes from `Plans/Templates/`. If your plans were made with the older layout, which had one `Today` list grouped by folder, run `npm run askesis -- init`. Its preview lists every template and plan it would update. It skips any list you edited by hand and names those plans, so you can change them yourself.
 
 ## A planning session
 
@@ -142,14 +142,14 @@ A day never slips: its open tasks stay on your list until the week is closed. A 
 
 ## Plan from the terminal
 
-`coach plan` is a planning agent built into ai-coach. It runs on a local model through Ollama and talks to nothing else, so your notes never leave your machine. It works on a [private](glossary.md#privacy-mode) vault, because it counts as a [local agent](glossary.md#local-agent).
+`askesis plan` is a planning agent built into Askesis. It runs on a local model through Ollama and talks to nothing else, so your notes never leave your machine. It works on a [private](glossary.md#privacy-mode) vault, because it counts as a [local agent](glossary.md#local-agent).
 
-1. Pick a local model that can call tools, for example `qwen2.5:7b`, and set it as `planning.model` in your [configuration](configuration.md) (or `OLLAMA_PLAN_MODEL` in `.env`). Without it, `coach plan` uses `ollama.model`.
+1. Pick a local model that can call tools, for example `qwen2.5:7b`, and set it as `planning.model` in your [configuration](configuration.md) (or `OLLAMA_PLAN_MODEL` in `.env`). Without it, `askesis plan` uses `ollama.model`.
 2. Start a session. Anything after `plan` is your first message:
 
    ```bash
-   npm run coach -- plan
-   npm run coach -- plan plan my week
+   npm run askesis -- plan
+   npm run askesis -- plan plan my week
    ```
 
 3. Talk to it as in the table above, in English or Polish. It loads the planning skills it needs and shows what it reads.
@@ -169,13 +169,13 @@ To see a period at a glance, open [`/plans` in the vault view](vault-view.md#pla
 
 ## When a workstream is done
 
-Say "this workstream is done". The agent lists what in it could be reused: notes, checklists with three or more items, and files. You pick, and each becomes an **Intermediate Packet** in the project's `Intermediate Packets/` folder, with its checklists unticked and ready for next time. When you archive the project with `coach archive`, its Intermediate Packets move to Resources first, so they outlive it.
+Say "this workstream is done". The agent lists what in it could be reused: notes, checklists with three or more items, and files. You pick, and each becomes an **Intermediate Packet** in the project's `Intermediate Packets/` folder, with its checklists unticked and ready for next time. When you archive the project with `askesis archive`, its Intermediate Packets move to Resources first, so they outlive it.
 
 ## Safety
 
 - **Preview first.** Every change is previewed, and written only after your yes.
 - **Your edits win.** If you change a note in Obsidian after the preview, the write is refused and the agent previews again.
-- **The agent sees what it reads.** Planning runs on the model your agent uses, so the notes it reads go to that model. To keep planning on your machine, set your vault to private mode and plan with [`coach plan`](#plan-from-the-terminal) or another [local agent](glossary.md#local-agent). See [Privacy](privacy.md#two-privacy-modes).
+- **The agent sees what it reads.** Planning runs on the model your agent uses, so the notes it reads go to that model. To keep planning on your machine, set your vault to private mode and plan with [`askesis plan`](#plan-from-the-terminal) or another [local agent](glossary.md#local-agent). See [Privacy](privacy.md#two-privacy-modes).
 
 ## Where to go next
 

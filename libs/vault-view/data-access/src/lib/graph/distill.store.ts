@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
-import type { DistillMarkOp } from '@ai-coach/vault-view-util';
+import type { DistillMarkOp } from '@askesis/vault-view-util';
 import { firstValueFrom } from 'rxjs';
 import { GraphApi } from './graph.api.js';
 import { GraphDataStore } from './graph-data.store.js';

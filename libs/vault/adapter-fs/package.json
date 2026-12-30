@@ -1,5 +1,5 @@
 {
-  "name": "@ai-coach/vault-adapter-fs",
+  "name": "@askesis/vault-adapter-fs",
   "version": "0.0.1",
   "private": true,
   "type": "module",
@@ -24,7 +24,7 @@
     ]
   },
   "dependencies": {
-    "@ai-coach/vault-application": "*",
+    "@askesis/vault-application": "*",
     "tslib": "^2.3.0"
   }
 }

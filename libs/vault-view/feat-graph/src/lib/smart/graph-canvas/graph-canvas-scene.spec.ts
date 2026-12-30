@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { GraphNodeDto } from '@ai-coach/vault-view-data-access';
+import type { GraphNodeDto } from '@askesis/vault-view-data-access';
 import { buildRenderedNodes } from './graph-canvas-scene.js';
 
 function makeNode(overrides: Partial<GraphNodeDto>): GraphNodeDto {

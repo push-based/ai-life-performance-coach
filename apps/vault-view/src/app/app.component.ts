@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { ShellStore } from '@ai-coach/vault-view-data-access';
+import { ShellStore } from '@askesis/vault-view-data-access';
 import {
   HeaderShellComponent,
   type ShellNavItem,
-} from '@ai-coach/vault-view-ui';
+} from '@askesis/vault-view-ui';
 import { handleShellShortcut } from './shell-shortcuts.js';
 
 @Component({

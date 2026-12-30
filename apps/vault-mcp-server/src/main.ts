@@ -7,11 +7,12 @@ export interface CliIo {
 }
 
 export const USAGE = [
-  'usage: coach-vault-mcp <command> [options]',
+  'usage: askesis-vault-mcp <command> [options]',
   '',
   '  serve --vault [<path>] [--vault-config=<path>] [--local-agent] [--profile planning|organizing|filing|reading]',
   "        serve the vault over MCP on stdio; a profile exposes only that kind of session's tools",
   "  privacy [standard|private] --vault [<path>]                    show or set the vault's privacy mode",
+  '  migrate --vault [<path>] [--execute] [--json]                  preview or apply Askesis/ -> Askesis/ vault migration',
   '  sync-agents [--check]                                          generate or check .agents/agents/ and .claude/agents/ from .agents/definitions/',
   '',
   "  A private vault is served only with --local-agent, which only a local agent's config should pass.",
@@ -30,6 +31,10 @@ export async function main(
     case 'privacy': {
       const { privacyCommand } = await import('./cli/privacy.js');
       return privacyCommand({ cwd: io.cwd, argv: rest, env: process.env });
+    }
+    case 'migrate': {
+      const { migrateCommand } = await import('./cli/migrate.js');
+      return migrateCommand({ cwd: io.cwd, argv: rest, env: process.env });
     }
     case 'sync-agents': {
       const { syncAgentsCommand } = await import('./cli/sync-agents.js');

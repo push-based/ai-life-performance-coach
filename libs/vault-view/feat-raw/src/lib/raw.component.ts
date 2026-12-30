@@ -8,7 +8,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { RawStore, ShellStore } from '@ai-coach/vault-view-data-access';
+import { RawStore, ShellStore } from '@askesis/vault-view-data-access';
 import {
   ButtonAtomComponent,
   GlassCardAtomComponent,
@@ -16,8 +16,8 @@ import {
   SegmentedGroupMoleculeComponent,
   StatusPillAtomComponent,
   type SegmentedOption,
-} from '@ai-coach/vault-view-ui';
-import { isGlobalShortcut } from '@ai-coach/vault-view-util';
+} from '@askesis/vault-view-ui';
+import { isGlobalShortcut } from '@askesis/vault-view-util';
 import { ArchivedNotesGalleryCompositeComponent } from './composite/archived-notes-gallery/archived-notes-gallery.component.js';
 import { PendingInboxStripCompositeComponent } from './composite/pending-inbox-strip/pending-inbox-strip.component.js';
 import { RawNoteInspectorCompositeComponent } from './composite/raw-note-inspector/raw-note-inspector.component.js';

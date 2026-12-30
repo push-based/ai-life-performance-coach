@@ -13,16 +13,16 @@ import { dirname, join } from 'node:path';
 import {
   resolveVaultRoot,
   defaultVaultConfigFile,
-} from '@ai-coach/vault-adapter-fs';
+} from '@askesis/vault-adapter-fs';
 import { loadTree } from '../fixtures.js';
-import { notePathOf } from '@ai-coach/vault-application';
+import { notePathOf } from '@askesis/vault-application';
 
 import {
   classify,
   extractLinks,
   LinkResolver,
   buildVaultGraph,
-} from '@ai-coach/vault-domain';
+} from '@askesis/vault-domain';
 
 let dir: string;
 
@@ -41,7 +41,7 @@ function seedVault(): void {
   put('2.Areas/Health/Sleep.md', 'Eight hours.\n');
   put(
     '3.Resources/TypeScript/Event loop.md',
-    '---\ntitle: The event loop\ncoach_id: c-123\n---\nMicrotasks run before the next macrotask. [[Missing note]]\n',
+    '---\ntitle: The event loop\naskesis_id: c-123\n---\nMicrotasks run before the next macrotask. [[Missing note]]\n',
   );
   put(
     '3.Resources/LLM/LLM as judge.md',
@@ -52,7 +52,7 @@ function seedVault(): void {
   put('Stray.md', 'Outside PARA.\n');
   put('Misnamed/Note.md', 'Wrong bucket folder.\n');
   put('.obsidian/workspace.md', 'not a note\n');
-  put('Coach/sessions/2026-10-24.md', 'not a note\n');
+  put('Askesis/sessions/2026-10-24.md', 'not a note\n');
   put('3.Resources/image.png', 'binary');
 }
 
@@ -253,7 +253,7 @@ describe('links', () => {
 });
 
 describe('scanVault', () => {
-  it('reads every note outside dot-folders and Coach/, with or without frontmatter', async () => {
+  it('reads every note outside dot-folders and Askesis/, with or without frontmatter', async () => {
     seedVault();
     const notes = await scanVault(dir);
     expect(notes.map((n) => n.path)).toEqual([
@@ -304,7 +304,7 @@ describe('scanVault', () => {
     const files = [
       '3.Resources/TypeScript/Event loop.md',
       'Stray.md',
-      'Coach/sessions/2026-10-24.md',
+      'Askesis/sessions/2026-10-24.md',
     ];
     const before = files.map((f) => [
       readFileSync(join(dir, f), 'utf-8'),
@@ -325,14 +325,14 @@ describe('scanVault', () => {
 });
 
 describe('notePathOf and vault.note', () => {
-  it('accepts vault-relative markdown paths and refuses escapes, dot-folders and Coach/', () => {
+  it('accepts vault-relative markdown paths and refuses escapes, dot-folders and Askesis/', () => {
     expect(notePathOf('0.Inbox/x.md')).toBe('0.Inbox/x.md');
     expect(notePathOf('/0.Inbox/x.md')).toBe('0.Inbox/x.md');
     for (const bad of [
       '../x.md',
       '../../x.md',
       '.obsidian/a.md',
-      'Coach/sessions/s.md',
+      'Askesis/sessions/s.md',
       'x.png',
     ]) {
       expect(notePathOf(bad), bad).toBeNull();
@@ -344,7 +344,7 @@ describe('notePathOf and vault.note', () => {
     const vault = createVault(dir);
     expect((await vault.note('2.Areas/Health/Sleep.md'))?.title).toBe('Sleep');
     expect(await vault.note('2.Areas/Health/Absent.md')).toBeNull();
-    expect(await vault.note('Coach/sessions/2026-10-24.md')).toBeNull();
+    expect(await vault.note('Askesis/sessions/2026-10-24.md')).toBeNull();
     expect(await vault.note('../etc/passwd.md')).toBeNull();
   });
 });

@@ -1,4 +1,4 @@
-import { posix } from '@ai-coach/util-path';
+import { posix } from '@askesis/util-path';
 import {
   checkPassages,
   conceptListLines,
@@ -17,7 +17,7 @@ import {
   setFrontmatterLines,
   type VaultNote,
   VaultTree,
-} from '@ai-coach/vault-domain';
+} from '@askesis/vault-domain';
 import {
   type ClimbWritePlan,
   current,
@@ -152,7 +152,7 @@ export function extendConcept(
   if (plan.errors.length) return plan;
 
   const judged = note.coachId
-    ? sessions.filter((s) => s.items.some((i) => i.coach_id === note.coachId))
+    ? sessions.filter((s) => s.items.some((i) => i.askesis_id === note.coachId))
         .length
     : 0;
   if (assertions.length && judged)

@@ -1,6 +1,6 @@
 ---
 name: decide-rank
-description: Generate candidate options (books, tasks, plans, learning topics, or any choices) and rank them with Basal through the coach-mcp server. Obeys the loopback-only vault-context privacy policy and returns Basal's structured ranked list and calibrated scores. Use when the user asks "help me decide", "rank these options", "which book should I read next", "prioritize these tasks", "compare these plans", or wants Basal to score candidates.
+description: Generate candidate options (books, tasks, plans, learning topics, or any choices) and rank them with Basal through the askesis-mcp server. Obeys the loopback-only vault-context privacy policy and returns Basal's structured ranked list and calibrated scores. Use when the user asks "help me decide", "rank these options", "which book should I read next", "prioritize these tasks", "compare these plans", or wants Basal to score candidates.
 argument-hint: '[decision question or candidate list]'
 ---
 
@@ -21,12 +21,12 @@ Use this skill when the user wants to compare or prioritize options — whether 
 
 ## 3. Call `rank_decisions`
 
-Invoke `rank_decisions` on the `coach-mcp` MCP server:
+Invoke `rank_decisions` on the `askesis-mcp` MCP server:
 
 - `candidates`: array of 2+ strings or `{ id?, label, details? }` objects.
 - `criteria`: optional decision goal or ranking criteria.
 - `include_vault_context`:
-  - Leave unset by default. On a local **loopback** endpoint (`127.0.0.1`, `localhost`, `::1`), `coach-mcp` automatically includes live vault context (active projects, areas, due reviews, reading progress). On a **remote** endpoint, vault context is strictly omitted.
+  - Leave unset by default. On a local **loopback** endpoint (`127.0.0.1`, `localhost`, `::1`), `askesis-mcp` automatically includes live vault context (active projects, areas, due reviews, reading progress). On a **remote** endpoint, vault context is strictly omitted.
   - Pass `include_vault_context: false` if the user explicitly asks to rank without vault context.
   - Never pass `include_vault_context: true` against a remote endpoint; the server refuses it to keep private vault notes on the user's machine.
 - `language`: optional prompt language (e.g. `"English"`, `"Polish"`, `"en"`, `"pl"`).

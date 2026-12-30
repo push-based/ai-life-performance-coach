@@ -1,4 +1,4 @@
-import { posix } from '@ai-coach/util-path';
+import { posix } from '@askesis/util-path';
 import type { VaultNote } from '../note/note.js';
 import { PARA_FOLDERS } from '../note/para.js';
 import { withoutSummaries } from './reading-progress.js';

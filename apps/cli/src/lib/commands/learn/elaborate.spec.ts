@@ -3,8 +3,8 @@ import {
   ElaborateSession,
   type NoteDetails,
   type PracticeDraft,
-} from '@ai-coach/application';
-import { sparringRules, type FollowUp } from '@ai-coach/domain';
+} from '@askesis/application';
+import { sparringRules, type FollowUp } from '@askesis/domain';
 import type { Coach } from '../../composition.js';
 import { elaborate } from './elaborate.js';
 import type { Terminal } from '../../terminal/index.js';

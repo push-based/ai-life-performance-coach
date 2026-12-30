@@ -4,8 +4,8 @@ import {
   type GuidelineInput,
   type NoteDetails,
   type PracticeDraft,
-} from '@ai-coach/application';
-import { DEFAULT_LADDER, sparringRules } from '@ai-coach/domain';
+} from '@askesis/application';
+import { DEFAULT_LADDER, sparringRules } from '@askesis/domain';
 import type { Coach } from '../../composition.js';
 import { teach } from './teach.js';
 import type { Terminal } from '../../terminal/index.js';

@@ -1,5 +1,5 @@
 import { Document, Charset, type DocumentData } from 'flexsearch';
-import type { SearchRanker, SearchUnit } from '@ai-coach/vault-application';
+import type { SearchRanker, SearchUnit } from '@askesis/vault-application';
 
 const FIELDS = [
   { field: 'title', resolution: 9 },

@@ -1,4 +1,4 @@
-import { posix } from '@ai-coach/util-path';
+import { posix } from '@askesis/util-path';
 import {
   HABITS_HEADING,
   PARA_FOLDERS,
@@ -7,7 +7,7 @@ import {
   PLANS_ROOT,
   VaultTree,
   WORKSTREAMS_FOLDER,
-} from '@ai-coach/vault-domain';
+} from '@askesis/vault-domain';
 import { addToSection } from './note-edits.js';
 
 export const TEMPLATES_FOLDER = posix.join(PLANS_ROOT, 'Templates');

@@ -2,14 +2,15 @@
 import { realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
+  createFsNoteStore,
   parseViewFlags,
   resolveVaultForProcess,
-} from '@ai-coach/vault-adapter-fs';
+} from '@askesis/vault-adapter-fs';
 import {
   createVaultViewServer,
   listenOnLoopback,
-} from '@ai-coach/vault-adapter-view';
-import { GRAPH_FILE } from '@ai-coach/vault-application';
+} from '@askesis/vault-adapter-view';
+import { detectUnmigratedVault, GRAPH_FILE } from '@askesis/vault-application';
 import { composeVault } from './compose.js';
 
 export interface CliIo {
@@ -17,7 +18,7 @@ export interface CliIo {
 }
 
 export const USAGE = [
-  'usage: coach-vault-view --vault [<path>] [--vault-config=<path>] [--port=<n>]',
+  'usage: askesis-vault-view --vault [<path>] [--vault-config=<path>] [--port=<n>]',
   '',
   '  Serve the vault graph, plans, climb and raw pages on 127.0.0.1 (default port 4747).',
 ].join('\n');
@@ -32,14 +33,14 @@ export async function main(
   }
   const flags = parseViewFlags(argv);
   if (!flags.hasVault) {
-    console.error('coach-vault-view: --vault is required');
+    console.error('askesis-vault-view: --vault is required');
     console.error(USAGE);
     return 2;
   }
   const port = flags.port !== undefined ? Number(flags.port) : 4747;
   if (!Number.isInteger(port) || port < 0 || port > 65535) {
     console.error(
-      `coach-vault-view: --port must be a port number, got ${String(flags.port)}`,
+      `askesis-vault-view: --port must be a port number, got ${String(flags.port)}`,
     );
     return 2;
   }
@@ -48,13 +49,18 @@ export async function main(
     argv,
     env: process.env,
   });
+  const unmigrated = await detectUnmigratedVault(createFsNoteStore(root));
+  if (unmigrated) {
+    console.error(`[askesis-vault-view] ${unmigrated.message}`);
+    return 3;
+  }
   const url = await listenOnLoopback(
     createVaultViewServer(composeVault(root)),
     port,
   );
-  console.error(`[coach-vault-view] Vault: ${root}`);
+  console.error(`[askesis-vault-view] Vault: ${root}`);
   console.error(
-    `[coach-vault-view] Graph: ${GRAPH_FILE}, regenerated on every load`,
+    `[askesis-vault-view] Graph: ${GRAPH_FILE}, regenerated on every load`,
   );
   console.log(url);
   await new Promise<never>(() => undefined);

@@ -9,7 +9,7 @@ export async function capture(
   args: string[],
 ): Promise<void> {
   const title = args.join(' ').trim();
-  if (!title) throw new UsageError('Usage: coach capture <title>');
+  if (!title) throw new UsageError('Usage: askesis capture <title>');
   term.print(paint('dim', 'Write the note; a line with a single "." ends it.'));
   const lines: string[] = [];
   for (;;) {

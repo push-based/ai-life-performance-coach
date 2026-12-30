@@ -1,5 +1,5 @@
-import { posix } from '@ai-coach/util-path';
-import { RAW_PDF, RAW_ROOT, RAW_TEXT, VaultTree } from '@ai-coach/vault-domain';
+import { posix } from '@askesis/util-path';
+import { RAW_PDF, RAW_ROOT, RAW_TEXT, VaultTree } from '@askesis/vault-domain';
 import type { NoteStore } from '../ports/note-store.js';
 import { safeName } from '../shared/names.js';
 import {

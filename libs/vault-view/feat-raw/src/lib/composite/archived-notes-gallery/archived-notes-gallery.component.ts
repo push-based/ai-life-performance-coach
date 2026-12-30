@@ -9,8 +9,8 @@ import {
 import type {
   RawHandwrittenNoteDto,
   RawMonthGroup,
-} from '@ai-coach/vault-view-data-access';
-import { EyebrowAtomComponent } from '@ai-coach/vault-view-ui';
+} from '@askesis/vault-view-data-access';
+import { EyebrowAtomComponent } from '@askesis/vault-view-ui';
 
 @Component({
   selector: 'vault-archived-notes-gallery',

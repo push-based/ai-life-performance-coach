@@ -11,25 +11,25 @@
   "include": ["src/**/*.ts"],
   "references": [
     {
-      "path": "../../libs/coach/domain/tsconfig.lib.json"
+      "path": "../../libs/askesis/domain/tsconfig.lib.json"
     },
     {
-      "path": "../../libs/coach/application/tsconfig.lib.json"
+      "path": "../../libs/askesis/application/tsconfig.lib.json"
     },
     {
-      "path": "../../libs/coach/adapter-vault-mcp/tsconfig.lib.json"
+      "path": "../../libs/askesis/adapter-vault-mcp/tsconfig.lib.json"
     },
     {
-      "path": "../../libs/coach/adapter-ollama/tsconfig.lib.json"
+      "path": "../../libs/askesis/adapter-ollama/tsconfig.lib.json"
     },
     {
-      "path": "../../libs/coach/adapter-local-state/tsconfig.lib.json"
+      "path": "../../libs/askesis/adapter-local-state/tsconfig.lib.json"
     },
     {
-      "path": "../../libs/coach/adapter-gemini/tsconfig.lib.json"
+      "path": "../../libs/askesis/adapter-gemini/tsconfig.lib.json"
     },
     {
-      "path": "../../libs/coach/adapter-basal/tsconfig.lib.json"
+      "path": "../../libs/askesis/adapter-basal/tsconfig.lib.json"
     }
   ],
   "exclude": [

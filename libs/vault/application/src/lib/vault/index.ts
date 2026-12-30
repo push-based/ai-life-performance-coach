@@ -23,3 +23,12 @@ export {
   writeViewGraph,
   type VaultViewGraph,
 } from './view-graph.js';
+
+export {
+  detectUnmigratedVault,
+  migrateVault,
+  type PlannedFrontmatterUpdate,
+  type PlannedVaultMove,
+  type UnmigratedVaultReport,
+  type VaultMigrationResult,
+} from './migrate.js';

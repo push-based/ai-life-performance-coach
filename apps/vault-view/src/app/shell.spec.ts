@@ -7,8 +7,8 @@ import {
   platformBrowserTesting,
 } from '@angular/platform-browser/testing';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { ShellStore } from '@ai-coach/vault-view-data-access';
-import { THEME_STORAGE_KEY } from '@ai-coach/vault-view-util';
+import { ShellStore } from '@askesis/vault-view-data-access';
+import { THEME_STORAGE_KEY } from '@askesis/vault-view-util';
 
 function createFakeDocument(options: {
   search?: string;

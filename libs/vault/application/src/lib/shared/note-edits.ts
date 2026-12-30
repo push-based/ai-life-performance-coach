@@ -4,7 +4,7 @@ import {
   RAW_FOLDER,
   type VaultNote,
   VaultTree,
-} from '@ai-coach/vault-domain';
+} from '@askesis/vault-domain';
 import type { NoteWrites } from './writes.js';
 
 export interface EditPlan extends NoteWrites {

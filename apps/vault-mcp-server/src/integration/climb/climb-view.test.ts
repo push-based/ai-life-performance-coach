@@ -11,12 +11,12 @@ import { request } from 'node:http';
 import type { Server } from 'node:http';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { compareStructure, parseSession } from '@ai-coach/vault-domain';
-import type { Vault } from '@ai-coach/vault-application';
+import { compareStructure, parseSession } from '@askesis/vault-domain';
+import type { Vault } from '@askesis/vault-application';
 import {
   createVaultViewServer,
   listenOnLoopback,
-} from '@ai-coach/vault-adapter-view';
+} from '@askesis/vault-adapter-view';
 
 let dir: string;
 let vault: Vault;
@@ -313,7 +313,7 @@ describe('the climb page', () => {
     );
     expect(session).toMatchObject({
       kind: 'generate',
-      items: [{ coach_id: null, note_path: s.data.path }],
+      items: [{ askesis_id: null, note_path: s.data.path }],
     });
     expect(session.items[0].answer).toContain('Parts: Primitives, Components');
     const tokens = (await getJson('/climb.json')).concepts.find(

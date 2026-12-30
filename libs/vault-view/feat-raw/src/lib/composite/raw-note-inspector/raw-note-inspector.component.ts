@@ -10,7 +10,7 @@ import {
 import type {
   PendingInboxImageDto,
   RawHandwrittenNoteDto,
-} from '@ai-coach/vault-view-data-access';
+} from '@askesis/vault-view-data-access';
 import {
   ButtonAtomComponent,
   EyebrowAtomComponent,
@@ -19,7 +19,7 @@ import {
   SectionCardAtomComponent,
   StatusPillAtomComponent,
   TagAtomComponent,
-} from '@ai-coach/vault-view-ui';
+} from '@askesis/vault-view-ui';
 
 const WEEKDAYS = [
   'Sunday',

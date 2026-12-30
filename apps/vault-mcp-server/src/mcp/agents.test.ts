@@ -99,10 +99,10 @@ describe('dedicated harness agents', () => {
     expect(agy?.content).toContain('  - decide-rank');
     expect(agy?.content).toContain('  - rank_decisions');
     expect(claude?.content).toContain(
-      'mcpServers:\n  - life-vault\n  - coach-mcp',
+      'mcpServers:\n  - life-vault\n  - askesis-mcp',
     );
     expect(claude?.content).toContain('  - decide-rank');
-    expect(claude?.content).toContain('  - mcp__coach-mcp__rank_decisions');
+    expect(claude?.content).toContain('  - mcp__askesis-mcp__rank_decisions');
     for (const tool of TOOL_PROFILES.planning) {
       expect(agy?.content).toContain(`  - ${tool}`);
       expect(claude?.content).toContain(`  - mcp__life-vault__${tool}`);

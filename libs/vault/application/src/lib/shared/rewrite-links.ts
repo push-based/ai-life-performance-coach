@@ -1,5 +1,5 @@
-import { posix } from '@ai-coach/util-path';
-import type { noteResolver } from '@ai-coach/vault-domain';
+import { posix } from '@askesis/util-path';
+import type { noteResolver } from '@askesis/vault-domain';
 import { wikilinkTo } from '../planning/task-line-editor.js';
 
 const TOKEN =

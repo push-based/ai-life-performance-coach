@@ -1,7 +1,7 @@
 import type {
   PdfPageRenderer,
   RenderedPdfPage,
-} from '@ai-coach/vault-application';
+} from '@askesis/vault-application';
 
 const DEFAULT_SCALE = 2;
 const DEFAULT_MAX_DIMENSION = 2200;

@@ -1,4 +1,4 @@
-import type { KeepSuggestion } from '@ai-coach/application';
+import type { KeepSuggestion } from '@askesis/application';
 import type { Coach } from '../../composition.js';
 import { UsageError } from '../../terminal/index.js';
 import { selectMany } from '../../terminal/index.js';
@@ -34,7 +34,7 @@ export async function archive(
 ): Promise<void> {
   const [project] = args;
   if (!project || args.length !== 1)
-    throw new UsageError('Usage: coach archive <project folder>');
+    throw new UsageError('Usage: askesis archive <project folder>');
   const suggestions =
     (await coach.filing.preview({ kind: 'archive', project })).suggestions ??
     [];

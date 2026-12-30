@@ -4,7 +4,7 @@ export default defineConfig(() => ({
   root: import.meta.dirname,
   cacheDir: '../../../node_modules/.vite/libs/vault/domain',
   test: {
-    name: '@ai-coach/vault-domain',
+    name: '@askesis/vault-domain',
     watch: false,
     globals: true,
     environment: 'node',

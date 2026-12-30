@@ -30,8 +30,24 @@ export function insertKey(content: string, key: string, value: string): string {
   return `---${eol}${line}${eol}---${eol}${content}`;
 }
 
-export const declaresCoachId = (content: string): boolean =>
+export const declaresAskesisId = (content: string): boolean =>
+  declaresKey(content, 'askesis_id');
+
+export const insertAskesisId = (content: string, askesisId: string): string =>
+  insertKey(content, 'askesis_id', askesisId);
+
+export const declaresLegacyCoachId = (content: string): boolean =>
   declaresKey(content, 'coach_id');
 
-export const insertCoachId = (content: string, coachId: string): string =>
-  insertKey(content, 'coach_id', coachId);
+export function migrateLegacyCoachId(content: string): string | null {
+  const eol = content.includes('\r\n') ? '\r\n' : '\n';
+  const block = frontmatterBlock(content, eol);
+  if (!block) return null;
+  const head = content.slice(0, block.end);
+  if (!/^coach_id\s*:/m.test(head)) return null;
+  if (/^askesis_id\s*:/m.test(head)) {
+    throw new Error('note declares both coach_id and askesis_id');
+  }
+  const updatedHead = head.replace(/^coach_id(\s*:)/m, 'askesis_id$1');
+  return updatedHead + content.slice(block.end);
+}

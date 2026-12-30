@@ -1,4 +1,4 @@
-# @ai-coach/vault-adapter-pdf
+# @askesis/vault-adapter-pdf
 
 **Reads the text, embedded images, and vector diagrams of a PDF book.** `readPdf` is the `PdfReader` behind the `convert_raw` tool, built on [pdf.js](https://www.npmjs.com/package/pdfjs-dist) and Node's built-in `node:zlib`. It returns each page's text, extracted PNG raster images and SVG vector diagrams, the title and author, and the outline with page numbers. You change this package when PDFs need to be read differently.
 
@@ -12,8 +12,8 @@
 
 - **Scope:** `scope:vault`
 - **Style:** `architecture:hexagonal` (`type:adapter`, `adapter:vault-pdf`)
-- **Depends on:** `@ai-coach/vault-application` (the `PdfReader` port)
-- **Used by:** `@ai-coach/vault-mcp-server`, `@ai-coach/vault-view-server` (their composition roots)
+- **Depends on:** `@askesis/vault-application` (the `PdfReader` port)
+- **Used by:** `@askesis/vault-mcp-server`, `@askesis/vault-view-server` (their composition roots)
 
 ```text
 [convert_raw] ──▶ planConvert (vault-application) ──▶ PdfReader ◀──implements── readPdf ──▶ pdf.js
@@ -34,15 +34,15 @@
 1. Change the `PdfReader` port in `vault-application` first if the result needs more fields.
 2. Fill them in `readPdf` in `src/lib/pdf-reader.ts`.
 3. Cover the change in the conversion integration tests in [`vault-mcp-server`](../../../apps/vault-mcp-server/README.md), which convert real PDFs.
-4. Run `npm exec nx test @ai-coach/vault-mcp-server` and `npm exec nx lint @ai-coach/vault-adapter-pdf`.
+4. Run `npm exec nx test @askesis/vault-mcp-server` and `npm exec nx lint @askesis/vault-adapter-pdf`.
 
 ## Running & testing
 
 ```sh
-npm exec nx test @ai-coach/vault-adapter-pdf
-npm exec nx lint @ai-coach/vault-adapter-pdf
-npm exec nx typecheck @ai-coach/vault-adapter-pdf
-npm exec nx build @ai-coach/vault-adapter-pdf
+npm exec nx test @askesis/vault-adapter-pdf
+npm exec nx lint @askesis/vault-adapter-pdf
+npm exec nx typecheck @askesis/vault-adapter-pdf
+npm exec nx build @askesis/vault-adapter-pdf
 ```
 
 It has no specs of its own: the conversion tests in `vault-mcp-server` run real PDFs through it.

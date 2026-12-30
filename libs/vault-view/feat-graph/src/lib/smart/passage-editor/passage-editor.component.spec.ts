@@ -11,7 +11,7 @@ import {
   platformBrowserTesting,
 } from '@angular/platform-browser/testing';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { GraphStore, type BookPageDto } from '@ai-coach/vault-view-data-access';
+import { GraphStore, type BookPageDto } from '@askesis/vault-view-data-access';
 import { PassageEditorSmartComponent } from './passage-editor.component.js';
 
 let initialized = false;

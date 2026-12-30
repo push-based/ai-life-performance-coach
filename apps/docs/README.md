@@ -1,12 +1,12 @@
-# @ai-coach/docs
+# @askesis/docs
 
-**The Docusaurus documentation site for `ai-coach`.** It ingests the repository's existing Markdown files—the root `README.md`, user guides in `docs/guide/`, long-form blog posts in `docs/blog/`, `docs/architecture.md`, `CONTRIBUTING.md`, package READMEs across `apps/*` and `libs/*/*`, planning skill docs, and `reasonry/` decision records—and publishes them as a single static site with local search and strict broken-link checks.
+**The Docusaurus documentation site for `askesis`.** It ingests the repository's existing Markdown files—the root `README.md`, user guides in `docs/guide/`, long-form blog posts in `docs/blog/`, `docs/architecture.md`, `CONTRIBUTING.md`, package READMEs across `apps/*` and `libs/*/*`, planning skill docs, and `reasonry/` decision records—and publishes them as a single static site with local search and strict broken-link checks.
 
 ## What it does not do
 
 - **No duplicated documentation prose.** Every page is sourced directly from the Markdown files in the repository (`src/sources.mjs`); never copy guides or ADRs into `apps/docs/`.
 - **Decisions-only Reasonry publishing.** `/decisions` intentionally publishes `DEC-AIC-*` records from `reasonry/source/initiatives/ai-coach/decisions/` only (`DEC-AIC-0075`); `questions/`, `evidence/`, and `output/documents/prd/` stay contributor and agent artifacts in git and Reasonry MCP.
-- **No runtime code imports from `coach`, `vault`, or `vault-view`.** `@nx/enforce-module-boundaries` restricts `scope:docs` to `scope:docs` and `scope:shared`.
+- **No runtime code imports from `askesis`, `vault`, or `vault-view`.** `@nx/enforce-module-boundaries` restricts `scope:docs` to `scope:docs` and `scope:shared`.
 - **No silent link rot.** `docusaurus.config.mjs` sets `onBrokenLinks: 'throw'`, `onBrokenAnchors: 'throw'`, `onDuplicateRoutes: 'throw'`, and `onBrokenMarkdownLinks: 'throw'` so builds fail on any broken link or heading anchor.
 
 ## Architecture fit
@@ -22,7 +22,7 @@
                                           │
                        src/sources.mjs + remark plugins
                                           ▼
-                              [@ai-coach/docs (Docusaurus)]
+                              [@askesis/docs (Docusaurus)]
                                           │
                                           ▼
                             [apps/docs/build/ static site]

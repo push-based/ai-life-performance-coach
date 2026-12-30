@@ -1,10 +1,10 @@
-# @ai-coach/vault-view-feat-plans
+# @askesis/vault-view-feat-plans
 
 **Goal chain tree, effort timeline heatmap, and plan detail drawer for the [vault view](../../../docs/guide/vault-view.md).** It is lazy-loaded at `/plans` and binds `PlansStore` to the time-span toolbar, hierarchical goal tree, effort grid, and goal/row detail views.
 
 ## What it does not do
 
-- **No direct HTTP calls or URL hash manipulation.** Network calls and hash synchronization live in [`@ai-coach/vault-view-data-access`](../data-access/README.md).
+- **No direct HTTP calls or URL hash manipulation.** Network calls and hash synchronization live in [`@askesis/vault-view-data-access`](../data-access/README.md).
 - **No sibling feature imports.** `@nx/enforce-module-boundaries` restricts `type:feat` to `type:ui`, `type:data-access`, `type:util`, and `scope:shared`.
 - **No leaked internal sub-components.** Only `PlansFeatureComponent` is exported from `src/index.ts`; composite sub-components stay private to this library.
 
@@ -12,8 +12,8 @@
 
 - **Scope:** `scope:vault-view`
 - **Style:** `architecture:layered` (`type:feat`)
-- **Depends on:** [`@ai-coach/vault-view-data-access`](../data-access/README.md), [`@ai-coach/vault-view-ui`](../ui/README.md), [`@ai-coach/vault-view-util`](../util/README.md)
-- **Used by:** [`@ai-coach/vault-view`](../../../apps/vault-view/README.md) (lazy-loaded on `/plans`)
+- **Depends on:** [`@askesis/vault-view-data-access`](../data-access/README.md), [`@askesis/vault-view-ui`](../ui/README.md), [`@askesis/vault-view-util`](../util/README.md)
+- **Used by:** [`@askesis/vault-view`](../../../apps/vault-view/README.md) (lazy-loaded on `/plans`)
 
 ```text
 [apps/vault-view route '/plans']
@@ -22,14 +22,14 @@
      [PlansFeatureComponent] ──provides──▶ [PlansStore]
        │       │        │
        ▼       ▼        ▼
-  [GoalTree] [Timeline] [DetailPanel → GoalDetail / RowDetail] ──▶ [@ai-coach/vault-view-ui]
+  [GoalTree] [Timeline] [DetailPanel → GoalDetail / RowDetail] ──▶ [@askesis/vault-view-ui]
 ```
 
 ## Internal architecture & rules
 
 - **Typed component folders & suffixes (DEC-AIC-0063):** The route entry lives directly at `src/lib/plans.component.ts` (`PlansFeatureComponent`, `vault-plans-feature`), with private pure `input()`/`output()` composite views under `src/lib/composite/<name>/` (`*CompositeComponent`: `goal-tree/`, `effort-timeline/`, `plans-detail-panel/`, `plans-goal-detail/`, `plans-row-detail/`).
 - **Thin feature container + pure composites:** `PlansFeatureComponent` provides `PlansStore` and handles global shortcuts (`←`, `→`, `T`, `A`, `Esc`); all child components are purely `input()`/`output()`-driven composites.
-- **Shared UI primitives:** Toolbar controls, segmented zoom buttons, badges, detail drawer chrome, and Obsidian/Graph note links come from `@ai-coach/vault-view-ui`.
+- **Shared UI primitives:** Toolbar controls, segmented zoom buttons, badges, detail drawer chrome, and Obsidian/Graph note links come from `@askesis/vault-view-ui`.
 - **Component standards (DEC-AIC-0062):** `ChangeDetectionStrategy.OnPush` everywhere, external `.html`/`.css` files for templates over ~40 lines, explicit `public`/`private` member accessibility, and zero comments in source code (DEC-AIC-0011).
 
 ## Public surface
@@ -38,19 +38,19 @@
 
 ## How to extend it
 
-1. Add any new plan queries or derived signals to `PlansStore` in `@ai-coach/vault-view-data-access` and pure period/formatting helpers to `@ai-coach/vault-view-util`.
-2. Create or update a private `OnPush` view in `src/lib/composite/<name>/` (`*CompositeComponent`) or `src/lib/smart/<name>/` (`*SmartComponent`) using `@ai-coach/vault-view-ui` atoms and molecules.
+1. Add any new plan queries or derived signals to `PlansStore` in `@askesis/vault-view-data-access` and pure period/formatting helpers to `@askesis/vault-view-util`.
+2. Create or update a private `OnPush` view in `src/lib/composite/<name>/` (`*CompositeComponent`) or `src/lib/smart/<name>/` (`*SmartComponent`) using `@askesis/vault-view-ui` atoms and molecules.
 3. Pass inputs/outputs from `PlansFeatureComponent` or `PlansDetailPanelCompositeComponent` without exporting private components from `src/index.ts`.
-4. Run `npm exec nx lint @ai-coach/vault-view-feat-plans`, `npm exec nx typecheck @ai-coach/vault-view-feat-plans`, and `npm exec nx test @ai-coach/vault-view-feat-plans`.
+4. Run `npm exec nx lint @askesis/vault-view-feat-plans`, `npm exec nx typecheck @askesis/vault-view-feat-plans`, and `npm exec nx test @askesis/vault-view-feat-plans`.
 
 ## Running & testing
 
 Unit tests run in Vitest; `ngc` type-checks all templates and strict signal inputs.
 
 ```sh
-npm exec nx test @ai-coach/vault-view-feat-plans
-npm exec nx lint @ai-coach/vault-view-feat-plans
-npm exec nx typecheck @ai-coach/vault-view-feat-plans
+npm exec nx test @askesis/vault-view-feat-plans
+npm exec nx lint @askesis/vault-view-feat-plans
+npm exec nx typecheck @askesis/vault-view-feat-plans
 ```
 
 ## Key ADRs

@@ -1,5 +1,5 @@
-import type { ClimbStatus } from '@ai-coach/application';
-import { CLIMB_STEPS, type ClimbStep } from '@ai-coach/domain';
+import type { ClimbStatus } from '@askesis/application';
+import { CLIMB_STEPS, type ClimbStep } from '@askesis/domain';
 import type { Coach } from '../../composition.js';
 import type { CommandOptions } from '../../cli.js';
 import { confirm, paint, type Terminal } from '../../terminal/index.js';
@@ -18,7 +18,7 @@ const TITLE_WIDTH = 24;
 
 function command(step: ClimbStep, path: string): string | null {
   if (step === 'retrieve' || step === 'space')
-    return `coach exam spar ${JSON.stringify(path)}`;
+    return `askesis exam spar ${JSON.stringify(path)}`;
   return null;
 }
 
@@ -38,7 +38,7 @@ function nextLine(c: ClimbStatus): string {
   if (c.skipped.length)
     parts.push(c.skipped.map((s) => `${LABEL[s]} skipped`).join(', '));
   if (c.waitingForJudge)
-    parts.push('a round waits for the judge: `coach judge`');
+    parts.push('a round waits for the judge: `askesis judge`');
   return parts.join(' · ');
 }
 
@@ -50,7 +50,7 @@ export function stairs(c: ClimbStatus, width = TITLE_WIDTH): string[] {
     ...(c.current
       ? []
       : [
-          `${indent}${paint('yellow', 'the climb: summary in the note does not match its evidence; coach progress --rebuild fixes it')}`,
+          `${indent}${paint('yellow', 'the climb: summary in the note does not match its evidence; askesis progress --rebuild fixes it')}`,
         ]),
   ];
 }
@@ -85,7 +85,7 @@ export async function climb(
     : await climbing.concepts();
   if (!climbs.length) {
     term.print(
-      'No concept notes yet. Make them from a book with coach source synthesize.',
+      'No concept notes yet. Make them from a book with askesis source synthesize.',
     );
     return;
   }

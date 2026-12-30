@@ -1,4 +1,4 @@
-# @ai-coach/vault-adapter-search
+# @askesis/vault-adapter-search
 
 **Ranks full-text search hits.** `rankWithFlexSearch` is the `SearchRanker` behind the `search` and `find_passages` tools, built on [FlexSearch](https://www.npmjs.com/package/flexsearch). You change this package when search results should be ranked differently.
 
@@ -12,8 +12,8 @@
 
 - **Scope:** `scope:vault`
 - **Style:** `architecture:hexagonal` (`type:adapter`, `adapter:vault-search`)
-- **Depends on:** `@ai-coach/vault-application` (the `SearchRanker` port)
-- **Used by:** `@ai-coach/vault-mcp-server`, `@ai-coach/vault-view-server` (their composition roots)
+- **Depends on:** `@askesis/vault-application` (the `SearchRanker` port)
+- **Used by:** `@askesis/vault-mcp-server`, `@askesis/vault-view-server` (their composition roots)
 
 ```text
 [search / find_passages] ──▶ searchNotes, searchPassages ──▶ SearchRanker ◀──implements── rankWithFlexSearch
@@ -35,15 +35,15 @@
 1. Change the `SearchRanker` port in `vault-application` first if the contract changes.
 2. Adjust the ranking in `src/lib/flexsearch-ranker.ts`.
 3. Cover the case in `src/lib/flexsearch-ranker.spec.ts`.
-4. Run `npm exec nx test @ai-coach/vault-adapter-search` and `npm exec nx lint @ai-coach/vault-adapter-search`.
+4. Run `npm exec nx test @askesis/vault-adapter-search` and `npm exec nx lint @askesis/vault-adapter-search`.
 
 ## Running & testing
 
 ```sh
-npm exec nx test @ai-coach/vault-adapter-search
-npm exec nx lint @ai-coach/vault-adapter-search
-npm exec nx typecheck @ai-coach/vault-adapter-search
-npm exec nx build @ai-coach/vault-adapter-search
+npm exec nx test @askesis/vault-adapter-search
+npm exec nx lint @askesis/vault-adapter-search
+npm exec nx typecheck @askesis/vault-adapter-search
+npm exec nx build @askesis/vault-adapter-search
 ```
 
 The specs rank small in-memory units with Vitest.

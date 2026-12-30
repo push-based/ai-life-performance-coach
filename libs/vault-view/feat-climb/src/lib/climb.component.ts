@@ -8,13 +8,13 @@ import {
   ClimbStore,
   ShellStore,
   type ClimbTab,
-} from '@ai-coach/vault-view-data-access';
+} from '@askesis/vault-view-data-access';
 import {
   ButtonAtomComponent,
   SegmentedGroupMoleculeComponent,
   type SegmentedOption,
-} from '@ai-coach/vault-view-ui';
-import { isGlobalShortcut } from '@ai-coach/vault-view-util';
+} from '@askesis/vault-view-ui';
+import { isGlobalShortcut } from '@askesis/vault-view-util';
 import { ClimbDrawTabSmartComponent } from './smart/climb-draw-tab/climb-draw-tab.component.js';
 import { ClimbSketchTabSmartComponent } from './smart/climb-sketch-tab/climb-sketch-tab.component.js';
 import { ClimbStairsTabCompositeComponent } from './composite/climb-stairs-tab/climb-stairs-tab.component.js';

@@ -4,9 +4,9 @@ import {
   input,
   output,
 } from '@angular/core';
-import type { GoalNodeDto } from '@ai-coach/vault-view-data-access';
-import { TagAtomComponent } from '@ai-coach/vault-view-ui';
-import { goalDisplayText } from '@ai-coach/vault-view-util';
+import type { GoalNodeDto } from '@askesis/vault-view-data-access';
+import { TagAtomComponent } from '@askesis/vault-view-ui';
+import { goalDisplayText } from '@askesis/vault-view-util';
 
 @Component({
   selector: 'vault-goal-tree',

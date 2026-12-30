@@ -13,21 +13,21 @@
     "experimentalDecorators": true,
     "useDefineForClassFields": false,
     "paths": {
-      "@ai-coach/vault-view-util": ["../../libs/vault-view/util/src/index.ts"],
-      "@ai-coach/vault-view-data-access": [
+      "@askesis/vault-view-util": ["../../libs/vault-view/util/src/index.ts"],
+      "@askesis/vault-view-data-access": [
         "../../libs/vault-view/data-access/src/index.ts"
       ],
-      "@ai-coach/vault-view-ui": ["../../libs/vault-view/ui/src/index.ts"],
-      "@ai-coach/vault-view-feat-plans": [
+      "@askesis/vault-view-ui": ["../../libs/vault-view/ui/src/index.ts"],
+      "@askesis/vault-view-feat-plans": [
         "../../libs/vault-view/feat-plans/src/index.ts"
       ],
-      "@ai-coach/vault-view-feat-climb": [
+      "@askesis/vault-view-feat-climb": [
         "../../libs/vault-view/feat-climb/src/index.ts"
       ],
-      "@ai-coach/vault-view-feat-graph": [
+      "@askesis/vault-view-feat-graph": [
         "../../libs/vault-view/feat-graph/src/index.ts"
       ],
-      "@ai-coach/vault-view-feat-raw": [
+      "@askesis/vault-view-feat-raw": [
         "../../libs/vault-view/feat-raw/src/index.ts"
       ]
     }

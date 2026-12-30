@@ -12,14 +12,14 @@ import {
   ClimbStore,
   ShellStore,
   type SketchResultDto,
-} from '@ai-coach/vault-view-data-access';
+} from '@askesis/vault-view-data-access';
 import {
   ButtonAtomComponent,
   ResultPanelAtomComponent,
   SegmentedGroupMoleculeComponent,
   type SegmentedOption,
-} from '@ai-coach/vault-view-ui';
-import { sketchImageHref } from '@ai-coach/vault-view-util';
+} from '@askesis/vault-view-ui';
+import { sketchImageHref } from '@askesis/vault-view-util';
 
 interface Stroke {
   erase: boolean;

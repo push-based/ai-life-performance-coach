@@ -6,8 +6,8 @@ import {
   output,
   signal,
 } from '@angular/core';
-import type { PendingInboxImageDto } from '@ai-coach/vault-view-data-access';
-import { EyebrowAtomComponent } from '@ai-coach/vault-view-ui';
+import type { PendingInboxImageDto } from '@askesis/vault-view-data-access';
+import { EyebrowAtomComponent } from '@askesis/vault-view-ui';
 
 @Component({
   selector: 'vault-pending-inbox-strip',

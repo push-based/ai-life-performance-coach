@@ -8,12 +8,12 @@ import {
   GraphLegendMoleculeComponent,
   SegmentedGroupMoleculeComponent,
   type SegmentedOption,
-} from '@ai-coach/vault-view-ui';
+} from '@askesis/vault-view-ui';
 import {
   GRAPH_LENSES,
   type BookConceptLayoutMode,
   type GraphLensKey,
-} from '@ai-coach/vault-view-util';
+} from '@askesis/vault-view-util';
 
 @Component({
   selector: 'vault-graph-canvas-controls',

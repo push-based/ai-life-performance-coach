@@ -1,4 +1,4 @@
-import { expandTasksQueries, type Vault } from '@ai-coach/vault-application';
+import { expandTasksQueries, type Vault } from '@askesis/vault-application';
 import type { RouteContext } from '../http-helpers.js';
 
 export interface BookPage {

@@ -5,7 +5,7 @@ import {
   output,
 } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import type { ThemeMode } from '@ai-coach/vault-view-util';
+import type { ThemeMode } from '@askesis/vault-view-util';
 
 export interface ShellNavItem {
   label: string;

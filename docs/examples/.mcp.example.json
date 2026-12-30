@@ -3,16 +3,16 @@
     "life-vault": {
       "command": "node",
       "args": [
-        "/absolute/path/to/ai-coach/apps/vault-mcp-server/dist/main.js",
+        "/absolute/path/to/Askesis/apps/vault-mcp-server/dist/main.js",
         "serve",
         "--vault",
         "/absolute/path/to/your-vault"
       ]
     },
-    "coach-mcp": {
+    "askesis-mcp": {
       "command": "node",
       "args": [
-        "/absolute/path/to/ai-coach/apps/coach-mcp-server/dist/main.js",
+        "/absolute/path/to/Askesis/apps/askesis-mcp-server/dist/main.js",
         "serve",
         "--vault",
         "/absolute/path/to/your-vault"

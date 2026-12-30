@@ -7,12 +7,12 @@ import {
   DEFAULT_BASAL_HOST,
   DEFAULT_BASAL_MODEL,
   type BasalOptions,
-} from '@ai-coach/adapter-basal';
+} from '@askesis/adapter-basal';
 import {
   DEFAULT_CONTEXT_WINDOW,
   DEFAULT_OLLAMA_HOST,
   type OllamaOptions,
-} from '@ai-coach/adapter-ollama';
+} from '@askesis/adapter-ollama';
 import {
   COACHING_STYLES,
   DEFAULT_LADDER,
@@ -20,7 +20,7 @@ import {
   validateLadder,
   type Ladder,
   type SparringRules,
-} from '@ai-coach/domain';
+} from '@askesis/domain';
 
 function defaultVaultMcpServerBin(): string {
   return fileURLToPath(
@@ -152,15 +152,25 @@ function findConfigFile(
       throw new ConfigError(`Config file not found: ${path}`);
     return path;
   }
+  const xdgConfig =
+    options.env['XDG_CONFIG_HOME'] || join(options.home, '.config');
   const candidates = [
-    join(options.cwd, 'coach.config.json'),
-    join(
-      options.env['XDG_CONFIG_HOME'] || join(options.home, '.config'),
-      'ai-coach',
-      'config.json',
-    ),
+    join(options.cwd, 'askesis.config.json'),
+    join(xdgConfig, 'askesis', 'config.json'),
   ];
-  return candidates.find((c) => existsSync(c)) ?? null;
+  const found = candidates.find((c) => existsSync(c));
+  if (found) return found;
+  const legacyCandidates = [
+    join(options.cwd, 'coach.config.json'),
+    join(xdgConfig, 'ai-coach', 'config.json'),
+  ];
+  const legacy = legacyCandidates.find((c) => existsSync(c));
+  if (legacy) {
+    throw new ConfigError(
+      `Found legacy config file at ${legacy}. Rename it to askesis.config.json (or ~/.config/askesis/config.json) and run \`askesis migrate-vault\` to migrate your vault.`,
+    );
+  }
+  return null;
 }
 
 function readConfigFile(path: string | null): ConfigFile {
@@ -219,7 +229,7 @@ export function loadConfig(options: LoadConfigOptions = {}): CoachConfig {
       path(file.stateDir) ??
       join(
         fromEnv('XDG_STATE_HOME') ?? join(home, '.local', 'state'),
-        'ai-coach',
+        'askesis',
       ),
     ollama: {
       model: fromEnv('OLLAMA_MODEL') ?? file.ollama?.model,
@@ -283,7 +293,7 @@ function thinkingLevel(
 export function ollamaOptions(config: CoachConfig): OllamaOptions {
   if (!config.ollama.model) {
     throw new ConfigError(
-      'No Gemma model configured: set OLLAMA_MODEL or ollama.model in coach.config.json to a model from `ollama list`',
+      'No Gemma model configured: set OLLAMA_MODEL or ollama.model in askesis.config.json to a model from `ollama list`',
     );
   }
   return {
@@ -297,7 +307,7 @@ export function planningOllamaOptions(config: CoachConfig): OllamaOptions {
   const model = config.planning.model ?? config.ollama.model;
   if (!model) {
     throw new ConfigError(
-      'No local model configured for planning: set OLLAMA_PLAN_MODEL / planning.model or OLLAMA_MODEL / ollama.model in coach.config.json to a model from `ollama list`',
+      'No local model configured for planning: set OLLAMA_PLAN_MODEL / planning.model or OLLAMA_MODEL / ollama.model in askesis.config.json to a model from `ollama list`',
     );
   }
   return {

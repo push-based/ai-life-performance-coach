@@ -1,5 +1,5 @@
 {
-  "name": "@ai-coach/vault-adapter-pdf",
+  "name": "@askesis/vault-adapter-pdf",
   "version": "0.0.1",
   "private": true,
   "type": "module",
@@ -24,8 +24,8 @@
     ]
   },
   "dependencies": {
-    "@ai-coach/util-path": "*",
-    "@ai-coach/vault-application": "*",
+    "@askesis/util-path": "*",
+    "@askesis/vault-application": "*",
     "pdfjs-dist": "6.4.299",
     "tslib": "^2.3.0"
   }

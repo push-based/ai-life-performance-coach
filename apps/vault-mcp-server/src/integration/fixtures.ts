@@ -1,9 +1,9 @@
-import { createFsNoteStore } from '@ai-coach/vault-adapter-fs';
-import { parseMatter } from '@ai-coach/vault-adapter-markdown';
-import * as scan from '@ai-coach/vault-application';
-import * as sessions from '@ai-coach/vault-application';
-import * as search from '@ai-coach/vault-application';
-import { rankWithFlexSearch } from '@ai-coach/vault-adapter-search';
+import { createFsNoteStore } from '@askesis/vault-adapter-fs';
+import { parseMatter } from '@askesis/vault-adapter-markdown';
+import * as scan from '@askesis/vault-application';
+import * as sessions from '@askesis/vault-application';
+import * as search from '@askesis/vault-application';
+import { rankWithFlexSearch } from '@askesis/vault-adapter-search';
 
 export const storeAt = (dir: string) => createFsNoteStore(dir);
 export const snapshot = (dir: string) =>

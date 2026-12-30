@@ -15,8 +15,8 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { nextPeriod, periodOf, planning } from '@ai-coach/vault-domain';
-import { executeWrites, rollOver } from '@ai-coach/vault-application';
+import { nextPeriod, periodOf, planning } from '@askesis/vault-domain';
+import { executeWrites, rollOver } from '@askesis/vault-application';
 
 let dir: string;
 

@@ -1,5 +1,5 @@
 import type { ToolDef } from './tool-types.js';
-import type { Vault } from '@ai-coach/vault-application';
+import type { Vault } from '@askesis/vault-application';
 
 import { listNotesTool } from './notes/list-notes.js';
 import { readNoteTool } from './notes/read-note.js';

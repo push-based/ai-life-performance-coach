@@ -4,8 +4,8 @@ import {
   MAX_ASSERTIONS,
   MAX_BUZZWORDS,
   MAX_PASSAGES,
-} from '@ai-coach/vault-domain';
-import type { Vault } from '@ai-coach/vault-application';
+} from '@askesis/vault-domain';
+import type { Vault } from '@askesis/vault-application';
 import { json, fail } from '../shared/json.js';
 import {
   executeFlag,

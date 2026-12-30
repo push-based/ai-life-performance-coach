@@ -1,5 +1,5 @@
 {
-  "name": "@ai-coach/cli",
+  "name": "@askesis/cli",
   "version": "0.0.1",
   "private": true,
   "type": "module",
@@ -17,24 +17,24 @@
   },
   "nx": {
     "tags": [
-      "scope:coach",
+      "scope:askesis",
       "architecture:hexagonal",
       "type:app",
       "app:cli"
     ]
   },
   "dependencies": {
-    "@ai-coach/adapter-basal": "*",
-    "@ai-coach/adapter-gemini": "*",
-    "@ai-coach/adapter-local-state": "*",
-    "@ai-coach/adapter-ollama": "*",
-    "@ai-coach/adapter-vault-mcp": "*",
-    "@ai-coach/application": "*",
-    "@ai-coach/domain": "*",
+    "@askesis/adapter-basal": "*",
+    "@askesis/adapter-gemini": "*",
+    "@askesis/adapter-local-state": "*",
+    "@askesis/adapter-ollama": "*",
+    "@askesis/adapter-vault-mcp": "*",
+    "@askesis/application": "*",
+    "@askesis/domain": "*",
     "tslib": "^2.3.0",
     "zod": "^4.6.7"
   },
   "bin": {
-    "coach": "./dist/main.js"
+    "askesis": "./dist/main.js"
   }
 }

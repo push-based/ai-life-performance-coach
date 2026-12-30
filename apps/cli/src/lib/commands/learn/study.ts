@@ -3,8 +3,8 @@ import {
   type GapPlace,
   type StudyOutcome,
   type StudyPrompt,
-} from '@ai-coach/application';
-import type { CoachingStyle } from '@ai-coach/domain';
+} from '@askesis/application';
+import type { CoachingStyle } from '@askesis/domain';
 import type { Coach } from '../../composition.js';
 import type { CommandOptions } from '../../cli.js';
 import { UsageError } from '../../terminal/index.js';
@@ -165,7 +165,7 @@ export async function study(
   options: CommandOptions = {},
 ): Promise<void> {
   if (args.length !== 1)
-    throw new UsageError('Usage: coach study <note path or coach_id>');
+    throw new UsageError('Usage: askesis study <note path or askesis_id>');
   await runStudy(
     coach,
     term,

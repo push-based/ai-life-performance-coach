@@ -105,7 +105,7 @@ Run a maintenance pass to keep the persona concise, coherent, and effective for 
 
 ## Rules
 
-- **Private vault only**: Never write, copy, or commit personal writing personas or their excerpts into the public `ai-coach` repository. Personas live strictly inside the user's private Obsidian vault (`2.Areas/Writing/Personas/`).
+- **Private vault only**: Never write, copy, or commit personal writing personas or their excerpts into the public `askesis` repository. Personas live strictly inside the user's private Obsidian vault (`2.Areas/Writing/Personas/`).
 - **No silent rewrites**: Never modify a persona note automatically in the background or without showing a preview and receiving explicit user confirmation.
 - **Vault tools only**: Reach the Obsidian vault exclusively through the `life-vault` MCP tools (`list_notes`, `read_note`, `search`, `capture`, `edit_note`, `set_frontmatter`) — never touch vault files directly on disk.
 - **Keep it crisp**: Prefer short, concrete, testable rules over long prose so the `writing` agent can apply the persona reliably without context bloat.

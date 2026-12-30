@@ -1,4 +1,4 @@
-import { OllamaToolModel } from '@ai-coach/adapter-ollama';
+import { OllamaToolModel } from '@askesis/adapter-ollama';
 import type {
   AgentMessage,
   AgentToolbox,
@@ -6,7 +6,7 @@ import type {
   ToolDefinition,
   ToolModel,
   ToolModelReply,
-} from '@ai-coach/application';
+} from '@askesis/application';
 import { run } from '../cli.js';
 import type { AdapterOverrides } from '../composition.js';
 import type { CoachConfig } from '../config.js';
@@ -347,7 +347,7 @@ describe('climb domain local CLI agents', () => {
         isError: false,
         text: JSON.stringify({
           executed: false,
-          session_file: 'Coach/sessions/s1.md',
+          session_file: 'Askesis/sessions/s1.md',
         }),
       }),
     );
@@ -370,10 +370,10 @@ describe('climb domain local CLI agents', () => {
 
   it('shows agent subcommands alongside existing commands in domain help output', async () => {
     for (const [domain, expected] of [
-      ['progress', 'coach progress agent [prompt ...]'],
-      ['learn', 'coach learn agent [prompt ...]'],
-      ['exam', 'coach exam agent [prompt ...]'],
-      ['teach', 'coach teach agent [prompt ...]'],
+      ['progress', 'askesis progress agent [prompt ...]'],
+      ['learn', 'askesis learn agent [prompt ...]'],
+      ['exam', 'askesis exam agent [prompt ...]'],
+      ['teach', 'askesis teach agent [prompt ...]'],
     ] as const) {
       const { term, out } = fakeTerm([]);
       const code = await run(['help', domain], { term });

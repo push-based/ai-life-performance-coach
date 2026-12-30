@@ -2,7 +2,7 @@
 
 **Plan your year, quarter, month, week and day in your Obsidian vault by talking to an AI coding agent: Antigravity or Claude Code (or any agent supporting the open Agent Skills format).**
 
-These skills turn your agent into a planning partner that works on the same vault as the `coach` CLI. You say "plan my week". The agent closes last week, shows what slipped, helps you set this week's goals under the month's, spreads the work over the days by your own scheduling rules, and writes it all into your vault after you've seen a preview and said yes.
+These skills turn your agent into a planning partner that works on the same vault as the `askesis` CLI. You say "plan my week". The agent closes last week, shows what slipped, helps you set this week's goals under the month's, spreads the work over the days by your own scheduling rules, and writes it all into your vault after you've seen a preview and said yes.
 
 They are instructions, not code. All the bookkeeping (plans, goal links, roll-overs, effort counts, habit streaks) is done by the planning tools of the vault MCP server (`apps/vault-mcp-server`). The skills teach the agent when to call which tool, how to read the results, and how to talk you through a plan.
 
@@ -40,11 +40,11 @@ They are instructions, not code. All the bookkeeping (plans, goal links, roll-ov
 | `generate`          | "generate on this concept", "test my guess before reading"                          | runs a pre-reveal generation attempt, marks each core assertion, and records a `generate` session                           |
 | `elaborate`         | "elaborate on this concept", "why does this concept matter"                         | asks own-words why, connect, and apply questions and records an `elaborate` session                                         |
 | `study`             | "study this concept", "walk me through my gaps"                                     | runs a read-only local study conversation to close mental-model gaps before sparring                                        |
-| `spar`              | "spar with me", "what is due for review", "check my tier 2 payload"                 | runs offline Tier 1 retrieval sparring, records the session, and hands off to `coach exam judge` for Tier 2                 |
+| `spar`              | "spar with me", "what is due for review", "check my tier 2 payload"                 | runs offline Tier 1 retrieval sparring, records the session, and hands off to `askesis exam judge` for Tier 2               |
 | `teach`             | "let me teach this concept", "save this teach session as guideline"                 | role-plays a student with one misconception, records the `teach` session, and optionally saves a guideline note             |
 | `review-period`     | "how did my week go", "where did my time go"                                        | reads any period back: goals met or missed, effort per project and area, what keeps slipping, habit streaks                 |
 | `vault-planning`    | "help me plan", "what should I work on"                                             | the shared model, tool reference and your rules; every other skill reads it first                                           |
-| `decide-rank`       | "prioritize these tasks", "rank these options", "which book next?"                  | brainstorms or takes candidate options and prioritizes them with Basal via `coach-mcp` (`rank_decisions`)                   |
+| `decide-rank`       | "prioritize these tasks", "rank these options", "which book next?"                  | brainstorms or takes candidate options and prioritizes them with Basal via `askesis-mcp` (`rank_decisions`)                 |
 | `writing-persona`   | "create a writing persona", "update my writing persona", "audit my writing persona" | creates, evolves (including from draft-vs-edited diffs), and maintains writing persona notes in `2.Areas/Writing/Personas/` |
 | `write-blog-post`   | "write a blog post", "draft a blog post", "turn these notes into a blog post"       | drafts Docusaurus blog posts (`docs/blog/`) from vault notes, concepts, distilled sources, and code using your persona      |
 
@@ -56,12 +56,12 @@ When a request spans periods, the skills run from the largest down: a year befor
 
 Instead of running vault skills inside a general coding agent with all 38 vault tools, use the dedicated agents shipped for **Antigravity** (`.agents/agents/`) and **Claude Code** (`.claude/agents/`), generated from canonical definitions in `.agents/definitions/` (`npm run agents:sync` / `npm run agents:check`):
 
-- **`planning`** (`--profile planning`, plus `coach-mcp` `rank_decisions`): runs `vault-planning`, `plan-*`, `add-task`, `set-goal`, `review-period`, and `decide-rank` without filing/project-structuring tools (`capture`, `file_note`, `create_workstream`, `harvest_workstream`, `archive_project`).
+- **`planning`** (`--profile planning`, plus `askesis-mcp` `rank_decisions`): runs `vault-planning`, `plan-*`, `add-task`, `set-goal`, `review-period`, and `decide-rank` without filing/project-structuring tools (`capture`, `file_note`, `create_workstream`, `harvest_workstream`, `archive_project`).
 - **`organize-projects`** (`--profile organizing`): runs `organize-projects` to create projects, workstreams, and areas, audit vault structure, harvest finished workstreams into Intermediate Packets, and archive completed projects.
 - **`source`** (`--profile source`): runs `ingest`, `synthesize`, `group`, and `process-notes` to convert raw ebooks, turn marked passages into concept notes, group concepts into book structure notes, and process raw personal notes into projects, workstreams, areas, resources, or concept notes.
 - **`progress`** (`--profile progress`): runs `progress` to inspect concept notes across the seven-step learning climb, check due reviews and topics, and rebuild drifted `climb:` summaries.
 - **`learn`** (`--profile learn`): runs `generate`, `elaborate`, and `study` to actively encode concepts and close gaps.
-- **`exam`** (`--profile exam`): runs `spar` for local Tier 1 retrieval sparring, inspecting sanitized Tier 2 payloads, and handing off to `coach exam judge` for online Tier 2 grading.
+- **`exam`** (`--profile exam`): runs `spar` for local Tier 1 retrieval sparring, inspecting sanitized Tier 2 payloads, and handing off to `askesis exam judge` for online Tier 2 grading.
 - **`teach`** (`--profile teach`): runs `teach` to prove mastery by teaching a simulated student and optionally save a passed lesson as a guideline note.
 - **`writing`** (`--profile writing`, plus local file write/edit tools for workspace outputs such as `docs/blog/`): runs `write-blog-post` and `writing-persona` to draft Docusaurus blog posts from vault knowledge and create, evolve, or maintain writing persona notes in `2.Areas/Writing/Personas/`.
 
@@ -78,23 +78,23 @@ Contributor skills for developing this repository live separately in `.agents/sk
 
 ## Set it up
 
-**1. Have the vault server ready.** Build the workspace as in the [setup guide](../docs/guide/setup.md#1-install-and-build-ai-coach). The planning tools need a recent build. If a skill reports that `add_tasks`, `plan_days` or `add_habits` is missing, pull and rebuild (`npx nx run-many -t build`).
+**1. Have the vault server ready.** Build the workspace as in the [setup guide](../docs/guide/setup.md#1-install-and-build-askesis). The planning tools need a recent build. If a skill reports that `add_tasks`, `plan_days` or `add_habits` is missing, pull and rebuild (`npx nx run-many -t build`).
 
 **2. Register the server in your agent.** Your agent reaches the vault through the vault server, registered as an MCP server named **`life-vault`**. [Connect your AI agent](../docs/guide/setup.md#5-connect-your-ai-agent-optional) shows how.
 
 - Keep the name **`life-vault`**. The skills name its tools by their bare names (`planning_overview`), and each agent prefixes them its own way.
-- For **`decide-rank`**, also register **`coach-mcp`** (`apps/coach-mcp-server/dist/main.js serve --vault <vault>`, shown in `docs/examples/.mcp.example.json`). It exposes `rank_decisions` over MCP to prioritize options and obeys the same loopback-only vault-context privacy policy as `coach decide rank`.
+- For **`decide-rank`**, also register **`askesis-mcp`** (`apps/askesis-mcp-server/dist/main.js serve --vault <vault>`, shown in `docs/examples/.mcp.example.json`). It exposes `rank_decisions` over MCP to prioritize options and obeys the same loopback-only vault-context privacy policy as `askesis decide rank`.
 - Use **absolute paths**. `~` is not expanded.
-- Use the same vault as `vault` in your `coach.config.json`.
+- Use the same vault as `vault` in your `askesis.config.json`.
 - Keep `--vault` explicit. Without it the server falls back to `DOCS_MCP_VAULT` or `~/.config/docs-mcp/config.json`, which may name another vault.
 
-**3. Check it.** Start your agent in the ai-coach folder and approve the `life-vault` server if it asks. Check that the server is connected (in Claude Code, `/mcp`), then ask "what's on today?" to try it.
+**3. Check it.** Start your agent in the Askesis folder and approve the `life-vault` server if it asks. Check that the server is connected (in Claude Code, `/mcp`), then ask "what's on today?" to try it.
 
-**4. Set up `Plans/`.** `coach init` (or the server's `init_vault` tool) creates `Plans/` with its templates. Your first `plan-year`, `plan-month` or `plan-week` creates the plans themselves.
+**4. Set up `Plans/`.** `askesis init` (or the server's `init_vault` tool) creates `Plans/` with its templates. Your first `plan-year`, `plan-month` or `plan-week` creates the plans themselves.
 
 **5. Write down your rules.** Edit [`planning/vault-planning/rules.md`](planning/vault-planning/rules.md): see [Make the rules yours](#make-the-rules-yours).
 
-To view your plans in a browser, run `npm run coach -- view` and open http://127.0.0.1:4747/plans.
+To view your plans in a browser, run `npm run askesis -- view` and open http://127.0.0.1:4747/plans.
 
 ---
 
@@ -175,7 +175,7 @@ skills/
 │   ├── ingest/
 │   ├── synthesize/
 │   └── group/
-├── deciding/                  # `coach-mcp` (rank_decisions)
+├── deciding/                  # `askesis-mcp` (rank_decisions)
 │   └── decide-rank/
 └── writing/                   # `writing` agent (--profile writing)
     ├── write-blog-post/

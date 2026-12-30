@@ -8,8 +8,8 @@ import {
   type FilingRequest,
   type NotesRepository,
   type VaultFiling,
-} from '@ai-coach/application';
-import { DecisionPrivacyError } from '@ai-coach/domain';
+} from '@askesis/application';
+import { DecisionPrivacyError } from '@askesis/domain';
 import type { Coach } from '../../composition.js';
 import { UsageError, type Terminal } from '../../terminal/index.js';
 import { rank } from './rank.js';

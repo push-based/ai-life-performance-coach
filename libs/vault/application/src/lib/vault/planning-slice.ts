@@ -1,4 +1,4 @@
-import { periodAt, planning } from '@ai-coach/vault-domain';
+import { periodAt, planning } from '@askesis/vault-domain';
 import { localDate } from '../climb/record-types.js';
 import { addHabits } from '../planning/add-habits.js';
 import { addTasks } from '../planning/add-tasks.js';

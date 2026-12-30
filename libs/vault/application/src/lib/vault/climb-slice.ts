@@ -1,4 +1,4 @@
-import { posix } from '@ai-coach/util-path';
+import { posix } from '@askesis/util-path';
 import {
   addDays,
   conceptBook,
@@ -11,7 +11,7 @@ import {
   STRUCTURE_TYPE,
   tier2Payload,
   topicOf,
-} from '@ai-coach/vault-domain';
+} from '@askesis/vault-domain';
 import {
   climbs,
   climbView,

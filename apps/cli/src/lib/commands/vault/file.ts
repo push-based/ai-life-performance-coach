@@ -10,7 +10,7 @@ export async function file(
   if (args.length !== 2) {
     const loose = await coach.review.unfiled();
     term.print(
-      'Usage: coach file <note path> <folder>, e.g. coach file "0.Inbox/Idea.md" 3.Resources/TypeScript',
+      'Usage: askesis file <note path> <folder>, e.g. askesis file "0.Inbox/Idea.md" 3.Resources/TypeScript',
     );
     if (loose.length) {
       term.print(paint('bold', 'Waiting to be filed:'));

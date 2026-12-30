@@ -32,7 +32,7 @@ Cover every dimension relevant to the target view:
 5. **Color, Surface & Token System**: Semantic tokens (surface, border, ink, accent, status), light/dark parity, and contrast ratios.
 6. **Micro-Interactions & States**: Transitions, feedback affordances, and the 7 UI states (`default`, `loading`, `empty`, `error`, `hover/focus`, `disabled/read-only`, `narrow/responsive`).
 7. **Accessibility**: Semantic landmarks, keyboard navigation order, visible focus rings, ARIA live regions, and `prefers-reduced-motion`.
-8. **External Pattern Benchmarks**: 2–4 concrete comparable tools or design systems, noting what transfers cleanly and what does not fit `ai-coach`.
+8. **External Pattern Benchmarks**: 2–4 concrete comparable tools or design systems, noting what transfers cleanly and what does not fit `askesis`.
 
 ## Deliverables
 

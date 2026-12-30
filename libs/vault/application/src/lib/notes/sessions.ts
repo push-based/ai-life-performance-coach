@@ -1,11 +1,11 @@
-import { posix } from '@ai-coach/util-path';
+import { posix } from '@askesis/util-path';
 import {
   bySessionDate,
   type InvalidSession,
   parseSession,
   type SessionRecord,
   SESSIONS_DIR,
-} from '@ai-coach/vault-domain';
+} from '@askesis/vault-domain';
 import type { NoteStore } from '../ports/note-store.js';
 
 export async function loadSessions(

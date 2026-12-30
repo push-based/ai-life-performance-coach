@@ -1,16 +1,16 @@
 import {
   resolveVaultForProcess,
   type ProcessVaultOptions,
-} from '@ai-coach/vault-adapter-fs';
+} from '@askesis/vault-adapter-fs';
 import {
   readPrivacySetting,
   writePrivacySetting,
-} from '@ai-coach/vault-application';
+} from '@askesis/vault-application';
 import {
   isPrivacyMode,
   PRIVACY_FILE,
   PRIVACY_MODES,
-} from '@ai-coach/vault-domain';
+} from '@askesis/vault-domain';
 import { composeStore } from '../compose.js';
 
 export async function privacyCommand(

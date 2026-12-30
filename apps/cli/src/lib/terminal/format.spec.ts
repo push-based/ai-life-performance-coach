@@ -1,5 +1,5 @@
 import { stripVTControlCharacters } from 'node:util';
-import type { NoteDetails } from '@ai-coach/application';
+import type { NoteDetails } from '@askesis/application';
 import { formatMastery, formatNoteWhere, formatNumbered } from './format.js';
 
 describe('format helpers', () => {

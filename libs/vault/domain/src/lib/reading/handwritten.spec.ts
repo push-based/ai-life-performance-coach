@@ -157,7 +157,7 @@ describe('handwritten domain rules', () => {
     expect(isRawReadableImagePath('3.Resources/0.Raw/Books/a/book.pdf')).toBe(
       false,
     );
-    expect(isRawReadableImagePath('Coach/secret.png')).toBe(false);
+    expect(isRawReadableImagePath('Askesis/secret.png')).toBe(false);
   });
 
   it('validates inbox upload filenames and computes collision candidates', () => {

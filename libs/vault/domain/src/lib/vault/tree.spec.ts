@@ -7,9 +7,9 @@ const tree = new VaultTree(
     { path: '1.Projects/Expo/Expo.md', kind: 'file', text: '# Expo\n' },
     { path: '1.Projects/Expo/poster.png', kind: 'file' },
     { path: '.obsidian', kind: 'dir' },
-    { path: 'Coach', kind: 'dir' },
-    { path: 'Coach/sessions', kind: 'dir' },
-    { path: 'Coach/sessions/s-1.md', kind: 'file', text: 'session' },
+    { path: 'Askesis', kind: 'dir' },
+    { path: 'Askesis/sessions', kind: 'dir' },
+    { path: 'Askesis/sessions/s-1.md', kind: 'file', text: 'session' },
     { path: 'Loose.md', kind: 'file', text: 'loose' },
   ],
   (content) => ({ data: {}, content }),
@@ -28,11 +28,11 @@ describe('VaultTree', () => {
     expect(tree.entries('').map((e) => e.name)).toEqual([
       '.obsidian',
       '1.Projects',
-      'Coach',
+      'Askesis',
       'Loose.md',
     ]);
     expect(tree.entries('Nope')).toEqual([]);
-    expect(tree.dirsIn('')).toEqual(['1.Projects', 'Coach']);
+    expect(tree.dirsIn('')).toEqual(['1.Projects', 'Askesis']);
     expect(tree.mdIn('1.Projects/Expo')).toEqual(['Expo']);
   });
 

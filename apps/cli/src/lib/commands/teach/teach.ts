@@ -1,4 +1,4 @@
-import type { TeachSession } from '@ai-coach/application';
+import type { TeachSession } from '@askesis/application';
 import type { Coach } from '../../composition.js';
 import { UsageError } from '../../terminal/index.js';
 import {
@@ -75,7 +75,7 @@ export async function teach(
   args: string[],
 ): Promise<void> {
   if (args.length !== 1)
-    throw new UsageError('Name one concept note: coach teach <note>');
+    throw new UsageError('Name one concept note: askesis teach <note>');
   const session = await coach.teaching().open(args[0]!);
   term.print(paint('bold', `── Teach: ${session.note.title}`));
   term.print(
@@ -129,7 +129,7 @@ export async function teach(
   term.print(
     paint(
       'dim',
-      `See the climb: coach climb ${JSON.stringify(session.note.title)}`,
+      `See the climb: askesis climb ${JSON.stringify(session.note.title)}`,
     ),
   );
 }

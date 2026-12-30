@@ -14,7 +14,7 @@ import {
   zoomByForLevel,
   type GoalStatusName,
   type PlanLevelName,
-} from '@ai-coach/vault-view-util';
+} from '@askesis/vault-view-util';
 import { normalizeHttpError } from '../http/http-error.js';
 import { createLatestRequestRunner } from '../http/latest-request.js';
 import { PlansApi } from './plans.api.js';

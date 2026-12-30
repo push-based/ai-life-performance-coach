@@ -10,7 +10,7 @@ import {
   type GraphCameraView,
   type GraphPoint,
   type GraphPositionedPoint,
-} from '@ai-coach/vault-view-util';
+} from '@askesis/vault-view-util';
 
 interface DragState {
   startX: number;

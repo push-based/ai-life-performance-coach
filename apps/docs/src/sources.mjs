@@ -2,7 +2,7 @@ import { globSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const REPOSITORY = 'push-based/ai-life-performance-coach';
+export const REPOSITORY = 'push-based/askesis';
 export const BRANCH = 'main';
 export const repoRoot = fileURLToPath(new URL('../../..', import.meta.url));
 
@@ -38,15 +38,15 @@ export const GUIDE = [
 ];
 
 const PACKAGE_ORDER = [
-  'libs/coach/domain',
-  'libs/coach/application',
-  'libs/coach/adapter-ollama',
-  'libs/coach/adapter-gemini',
-  'libs/coach/adapter-basal',
-  'libs/coach/adapter-vault-mcp',
-  'libs/coach/adapter-local-state',
+  'libs/askesis/domain',
+  'libs/askesis/application',
+  'libs/askesis/adapter-ollama',
+  'libs/askesis/adapter-gemini',
+  'libs/askesis/adapter-basal',
+  'libs/askesis/adapter-vault-mcp',
+  'libs/askesis/adapter-local-state',
   'apps/cli',
-  'apps/coach-mcp-server',
+  'apps/askesis-mcp-server',
   'libs/shared/util-path',
   'libs/vault/domain',
   'libs/vault/application',

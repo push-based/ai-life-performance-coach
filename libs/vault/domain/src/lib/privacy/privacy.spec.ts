@@ -38,15 +38,15 @@ describe('parsePrivacySetting', () => {
   it('rejects broken JSON, a non-object and an unknown mode', () => {
     expect(parsePrivacySetting('{privacy')).toEqual({
       ok: false,
-      error: '.ai-coach.json is not valid JSON',
+      error: '.askesis.json is not valid JSON',
     });
     expect(parsePrivacySetting('["private"]')).toEqual({
       ok: false,
-      error: '.ai-coach.json must hold a JSON object',
+      error: '.askesis.json must hold a JSON object',
     });
     expect(parsePrivacySetting('{"privacy":"secret"}')).toEqual({
       ok: false,
-      error: '.ai-coach.json has privacy "secret"; use "standard" or "private"',
+      error: '.askesis.json has privacy "secret"; use "standard" or "private"',
     });
   });
 
@@ -99,21 +99,22 @@ describe('decideLaunch', () => {
 describe('isPrivacySettingPath', () => {
   it('matches the setting at the vault root in any spelling', () => {
     for (const p of [
+      '.askesis.json',
+      './.askesis.json',
+      '/.askesis.json',
       '.ai-coach.json',
-      './.ai-coach.json',
-      '/.ai-coach.json',
       '.AI-COACH.json',
-      '.\\.ai-coach.json',
+      '.\\.askesis.json',
     ])
       expect(isPrivacySettingPath(p)).toBe(true);
   });
 
   it('ignores files of the same name elsewhere and other files', () => {
     for (const p of [
-      '1.Projects/.ai-coach.json',
+      '1.Projects/.askesis.json',
       'ai-coach.json',
-      '.ai-coach.json.bak',
-      'Coach/vault.json',
+      '.askesis.json.bak',
+      'Askesis/vault.json',
     ])
       expect(isPrivacySettingPath(p)).toBe(false);
   });

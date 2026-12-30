@@ -9,7 +9,7 @@ import {
   type Planning,
   type Project,
   type Workstream,
-} from '@ai-coach/vault-domain';
+} from '@askesis/vault-domain';
 
 export type PlanningOverviewScope = 'all' | 'period' | 'tasks';
 

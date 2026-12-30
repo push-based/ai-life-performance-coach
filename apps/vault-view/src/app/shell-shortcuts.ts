@@ -1,7 +1,7 @@
 import {
   isGlobalShortcut,
   type ShortcutEventLike,
-} from '@ai-coach/vault-view-util';
+} from '@askesis/vault-view-util';
 
 export interface ShellShortcutEvent extends ShortcutEventLike {
   preventDefault(): void;
