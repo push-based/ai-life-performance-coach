@@ -64,6 +64,7 @@
   --done-rgb: 52, 211, 153;
   --planned: #8fa8ff;
   --done: #34d399;
+  --done-ink: #34d399;
   --done-soft: rgba(52, 211, 153, 0.18);
   --teach: #fbbf24;
   --teach-soft: rgba(251, 191, 36, 0.2);
@@ -137,6 +138,7 @@
   --done-rgb: 16, 185, 129;
   --planned: #4f6ef7;
   --done: #059669;
+  --done-ink: #047857;
   --done-soft: rgba(5, 150, 105, 0.14);
   --teach: #d97706;
   --teach-soft: rgba(217, 119, 6, 0.16);

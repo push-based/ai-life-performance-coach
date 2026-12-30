@@ -144,7 +144,9 @@ export function shortLabel(
 }
 
 function isCourseIndexNote(note: VaultNote): boolean {
-  if (note.expression || note.slide) return false;
+  if (note.expression || note.slide || note.areaProfile || note.skill) {
+    return false;
+  }
   if (note.rawRole === 'course-index') return true;
   if (
     note.raw &&
@@ -210,6 +212,8 @@ export async function writeViewGraph(
       note.concept ||
       note.expression ||
       note.slide ||
+      note.areaProfile ||
+      note.skill ||
       note.rawRole === 'index' ||
       note.rawRole === 'chapter'
     ) {
@@ -285,7 +289,13 @@ export async function writeViewGraph(
         if (courseByLesson.has(dst.path)) {
           addSet(lessonConcepts, dst.path, src.path);
         }
-      } else if (!src.raw && !src.expression && !src.slide) {
+      } else if (
+        !src.raw &&
+        !src.expression &&
+        !src.slide &&
+        !src.areaProfile &&
+        !src.skill
+      ) {
         addSet(courseNotes, targetCourse, src.path);
       }
     }
@@ -395,6 +405,8 @@ export async function writeViewGraph(
         !isCourseNode &&
         !note.expression &&
         !note.slide &&
+        !note.areaProfile &&
+        !note.skill &&
         isWorkstreamPath(n.id);
       const mainWorkstream = workstream
         ? byPath.get(workstreamMainNotePath(n.id) ?? '')
@@ -441,13 +453,20 @@ export async function writeViewGraph(
           !isCourseNode &&
           !note.expression &&
           !note.slide &&
+          !note.areaProfile &&
+          !note.skill &&
           isProjectNotePath(n.id),
         workstream,
         workstreamStatus,
         habitCount: isPlanPath(n.id) ? 0 : parseHabits(note.body).habits.length,
         plan: isPlanPath(n.id),
         planLevel: planOf(n.id)?.level ?? null,
-        raw: !note.expression && !note.slide && (n.raw || isCourseNode),
+        raw:
+          !note.expression &&
+          !note.slide &&
+          !note.areaProfile &&
+          !note.skill &&
+          (n.raw || isCourseNode),
         rawRole: effectiveRawRole,
         concept: note.concept,
         expression: note.expression,

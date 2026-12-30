@@ -214,4 +214,76 @@ describe('checkNoteWrite', () => {
       `${slide}: slides require a non-empty ## Personal Note before setting status to prompted/ready or writing a ## Slide Prompt`,
     ]);
   });
+
+  it('uses area-profile, skill, course, and lesson statuses before area/project path statuses', () => {
+    const profile = '2.Areas/Learning/Profile.md';
+    expect(
+      checkNoteWrite(
+        profile,
+        null,
+        '---\ntype: area-profile\narea: Learning\nstatus: custom\n---\n# Learning Profile\n',
+        parse,
+      ),
+    ).toEqual([]);
+
+    const skill = '2.Areas/Learning/Skills/Raft.md';
+    expect(
+      checkNoteWrite(
+        skill,
+        null,
+        '---\ntype: skill\nstatus: achieved\n---\n# Raft\n',
+        parse,
+      ),
+    ).toEqual([]);
+    expect(
+      checkNoteWrite(
+        skill,
+        null,
+        '---\ntype: skill\nstatus: todo\n---\n# Raft\n',
+        parse,
+      ),
+    ).toEqual([
+      `${skill}: its status "todo" is not one of planned, active, paused, achieved`,
+    ]);
+
+    const course = '3.Resources/0.Raw/Courses/MIT/index.md';
+    expect(
+      checkNoteWrite(
+        course,
+        null,
+        '---\ntype: course\nraw_role: course-index\nstatus: paused\n---\n# MIT\n',
+        parse,
+      ),
+    ).toEqual([]);
+    expect(
+      checkNoteWrite(
+        course,
+        null,
+        '---\ntype: course\nstatus: done\n---\n# MIT\n',
+        parse,
+      ),
+    ).toEqual([
+      `${course}: its status "done" is not one of planned, active, completed, paused`,
+    ]);
+
+    const lesson = '3.Resources/0.Raw/Courses/MIT/01-intro.md';
+    expect(
+      checkNoteWrite(
+        lesson,
+        null,
+        '---\nraw_role: lesson\nstatus: finished\n---\n# Intro\n',
+        parse,
+      ),
+    ).toEqual([]);
+    expect(
+      checkNoteWrite(
+        lesson,
+        null,
+        '---\nraw_role: lesson\nstatus: paused\n---\n# Intro\n',
+        parse,
+      ),
+    ).toEqual([
+      `${lesson}: its status "paused" is not one of todo, in-progress, done, completed, finished`,
+    ]);
+  });
 });

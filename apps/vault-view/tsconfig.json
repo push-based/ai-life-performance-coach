@@ -29,6 +29,9 @@
       ],
       "@askesis/vault-view-feat-raw": [
         "../../libs/vault-view/feat-raw/src/index.ts"
+      ],
+      "@askesis/vault-view-feat-learning": [
+        "../../libs/vault-view/feat-learning/src/index.ts"
       ]
     }
   },

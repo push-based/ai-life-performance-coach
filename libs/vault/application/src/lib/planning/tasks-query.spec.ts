@@ -29,6 +29,13 @@ const note = (path: string, body: string): VaultNote => ({
   slidePhase: null,
   slideOf: null,
   hasPersonalNote: false,
+  areaProfile: false,
+  skill: false,
+  courseStatus: null,
+  coursePlatform: null,
+  courseUrl: null,
+  courseTargetPeriod: null,
+  courseEstimatedHours: null,
   pageRange: null,
 });
 

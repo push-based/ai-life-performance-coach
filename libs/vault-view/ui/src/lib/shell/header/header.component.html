@@ -43,6 +43,7 @@
           class="icon-btn"
           [routerLink]="item.route"
           routerLinkActive="active"
+          ariaCurrentWhenActive="page"
           [routerLinkActiveOptions]="{ exact: item.route === '/' }"
           [title]="item.title"
         >

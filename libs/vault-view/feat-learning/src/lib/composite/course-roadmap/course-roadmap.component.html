@@ -1,0 +1,143 @@
+<section class="roadmap-section" aria-labelledby="course-roadmap-heading">
+  <div class="section-head">
+    <h2 id="course-roadmap-heading">Course Roadmap</h2>
+    <span class="section-count">{{ totalCourses() }}</span>
+  </div>
+
+  @if (totalCourses() === 0) {
+    <vault-section-card>
+      <p class="empty-hint">
+        Run <code>research-courses</code> to find &amp; Basal-rank courses, or
+        <code>ingest-course</code> to import transcripts into
+        <code>3.Resources/0.Raw/Courses/</code>.
+      </p>
+    </vault-section-card>
+  } @else {
+    @for (group of statusGroups(); track group.status) {
+      <div class="status-group">
+        <h3 class="status-heading">
+          <span>{{ group.label }}</span>
+          <span class="group-count">{{ group.courses.length }}</span>
+        </h3>
+        <div class="course-grid">
+          @for (course of group.courses; track course.path) {
+            <article
+              class="course-card"
+              [class.selected]="selectedCoursePath() === course.path"
+            >
+              <button
+                type="button"
+                class="course-card-trigger"
+                [attr.aria-pressed]="selectedCoursePath() === course.path"
+                [title]="course.title"
+                (click)="selectCourse.emit(course.path)"
+              >
+                <div class="course-head">
+                  <span class="course-glyph" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="14" height="14">
+                      <path d="M8 6l10 6-10 6V6z" fill="currentColor" />
+                    </svg>
+                  </span>
+                  <span class="course-title">{{ course.title }}</span>
+                  <vault-status-pill
+                    [label]="statusLabel(course.status)"
+                    [color]="statusColor(course.status)"
+                  />
+                </div>
+
+                <div class="course-meta">
+                  @if (course.platform) {
+                    <vault-tag [label]="course.platform" />
+                  }
+                  @if (course.targetPeriod) {
+                    <span class="meta-mono">{{ course.targetPeriod }}</span>
+                  }
+                  @if (course.estimatedHours !== null) {
+                    <span class="meta-mono">{{ course.estimatedHours }}h</span>
+                  }
+                </div>
+
+                <div class="lesson-progress">
+                  <div class="lesson-labels">
+                    @if (course.lessonCount > 0) {
+                      <span class="meta-mono">
+                        {{ course.lessonsComplete }} / {{ course.lessonCount }}
+                        lessons
+                      </span>
+                      <span class="meta-mono"
+                        >{{ lessonPercent(course) }}%</span
+                      >
+                    } @else {
+                      <span class="not-ingested">Not ingested yet</span>
+                      <span class="meta-mono"
+                        >{{ lessonPercent(course) }}%</span
+                      >
+                    }
+                  </div>
+                  <div
+                    class="progress-track"
+                    role="progressbar"
+                    [attr.aria-label]="course.title + ' lesson progress'"
+                    [attr.aria-valuenow]="lessonPercent(course)"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                  >
+                    <div
+                      class="progress-fill"
+                      [class.complete]="
+                        course.status === 'completed' ||
+                        lessonPercent(course) === 100
+                      "
+                      [style.width.%]="lessonPercent(course)"
+                    ></div>
+                  </div>
+                </div>
+              </button>
+
+              <div class="course-footer">
+                @if (course.linkedSkills.length > 0) {
+                  <div class="skill-chips">
+                    @for (sk of course.linkedSkills; track sk.path) {
+                      <button
+                        type="button"
+                        class="skill-chip"
+                        (click)="onSkillClick($event, sk.path)"
+                      >
+                        <i class="dot area" aria-hidden="true"></i>
+                        <span>{{ sk.title }}</span>
+                      </button>
+                    }
+                  </div>
+                }
+
+                <div class="lineage-row">
+                  <span class="yield-item">
+                    <i class="dot concept" aria-hidden="true"></i>
+                    {{ course.concepts.length }}
+                    {{ course.concepts.length === 1 ? 'concept' : 'concepts' }}
+                  </span>
+                  <span class="yield-item">
+                    <i class="dot expression" aria-hidden="true"></i>
+                    {{ course.expressions.length }}
+                    {{
+                      course.expressions.length === 1
+                        ? 'expression'
+                        : 'expressions'
+                    }}
+                  </span>
+                  <a
+                    class="graph-link"
+                    [href]="graphHref(course.path)"
+                    title="Trace Course -> Concept -> Expression lineage in Graph"
+                  >
+                    Graph ↗
+                  </a>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      </div>
+    }
+  }
+</section>

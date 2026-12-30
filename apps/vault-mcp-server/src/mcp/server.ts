@@ -40,6 +40,18 @@ const INSTRUCTIONS: InstructionLine[][] = [
       text: `- 'list_presentations', 'create_presentation', 'upsert_slide', 'export_presentation_slides' — manage presentation expressions and ordered slide notes (every slide requires a non-empty ## Personal Note before status prompted/ready or ## Slide Prompt); preview first, execute: true with versions writes`,
     },
     {
+      tools: [
+        'get_area_profile',
+        'upsert_area_profile',
+        'list_skills',
+        'upsert_skill',
+        'list_courses',
+        'upsert_course',
+        'ingest_course',
+      ],
+      text: `- 'get_area_profile', 'upsert_area_profile', 'list_skills', 'upsert_skill', 'list_courses', 'upsert_course', 'ingest_course' — Learning Area personalization (2.Areas/<Area>/Profile.md), explicit Skill notes with derived mastery, Course Roadmap entries, and strictly offline transcript ingestion (.srt/.vtt/.txt/.md) into 3.Resources/0.Raw/Courses/; every write previews first and executes with execute: true and versions`,
+    },
+    {
       tools: ['read_note'],
       text: `- 'read_note' — one note by vault-relative path, with its resolved links`,
     },

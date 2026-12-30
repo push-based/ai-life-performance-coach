@@ -30,6 +30,12 @@ export class HeaderShellComponent {
     { label: 'Graph', route: '/', title: 'Vault link graph', external: true },
     { label: 'Plans', route: '/plans', title: 'Plans: goals and effort' },
     { label: 'Climb', route: '/climb', title: 'Climb: seven learning steps' },
+    { label: 'Raw', route: '/raw', title: 'Raw: handwritten daily notes' },
+    {
+      label: 'Learning',
+      route: '/learning',
+      title: 'Learning: skills and course roadmap',
+    },
   ]);
 
   public readonly themeToggle = output<void>();

@@ -1,0 +1,39 @@
+{
+  "name": "@askesis/vault-view-feat-learning",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "@org/source": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "nx": {
+    "tags": [
+      "scope:vault-view",
+      "architecture:layered",
+      "type:feat"
+    ],
+    "targets": {
+      "typecheck": {
+        "executor": "nx:run-commands",
+        "options": {
+          "command": "npx ngc --noEmit -p tsconfig.json",
+          "cwd": "libs/vault-view/feat-learning"
+        }
+      }
+    }
+  },
+  "dependencies": {
+    "@askesis/vault-view-data-access": "*",
+    "@askesis/vault-view-ui": "*",
+    "@askesis/vault-view-util": "*",
+    "@angular/common": "21.2.25",
+    "@angular/core": "21.2.25"
+  },
+  "devDependencies": {
+    "@angular/compiler": "21.2.25",
+    "@angular/platform-browser": "21.2.25"
+  }
+}

@@ -2,6 +2,14 @@ import {
   EXPRESSION_STATUSES,
   EXPRESSION_TYPE,
 } from '../expression/expression.js';
+import {
+  AREA_PROFILE_TYPE,
+  COURSE_STATUSES,
+  COURSE_TYPE,
+  LESSON_STATUSES,
+  SKILL_STATUSES,
+  SKILL_TYPE,
+} from '../learning/learning.js';
 import { PARA_FOLDERS } from '../note/para.js';
 import type { FrontmatterParser } from '../note/md.js';
 import {
@@ -116,11 +124,20 @@ function frontmatterProblems(
       ? EXPRESSION_STATUSES
       : type === SLIDE_TYPE
         ? SLIDE_STATUSES
-        : isWorkstreamPath(path)
-          ? WORKSTREAM_STATUSES
-          : isProjectNotePath(path) || path.startsWith(`${PARA_FOLDERS.areas}/`)
-            ? STATUSES
-            : null;
+        : type === AREA_PROFILE_TYPE
+          ? null
+          : type === SKILL_TYPE
+            ? SKILL_STATUSES
+            : type === COURSE_TYPE || data['raw_role'] === 'course-index'
+              ? COURSE_STATUSES
+              : data['raw_role'] === 'lesson'
+                ? LESSON_STATUSES
+                : isWorkstreamPath(path)
+                  ? WORKSTREAM_STATUSES
+                  : isProjectNotePath(path) ||
+                      path.startsWith(`${PARA_FOLDERS.areas}/`)
+                    ? STATUSES
+                    : null;
   const status = data['status'];
   if (
     statuses &&

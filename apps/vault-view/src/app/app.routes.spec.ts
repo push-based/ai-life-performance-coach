@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { appRoutes } from './app.routes.js';
 
 describe('appRoutes', () => {
-  it('lazy-loads graph, plans, climb, and raw feature routes without eager components', () => {
-    const featurePaths = ['', 'plans', 'climb', 'raw'];
+  it('lazy-loads graph, plans, climb, raw, and learning feature routes without eager components', () => {
+    const featurePaths = ['', 'plans', 'climb', 'raw', 'learning'];
 
     for (const path of featurePaths) {
       const route = appRoutes.find((r) => r.path === path);

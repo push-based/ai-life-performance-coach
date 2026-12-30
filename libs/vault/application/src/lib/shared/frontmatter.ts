@@ -1,9 +1,15 @@
 import {
+  AREA_PROFILE_TYPE,
   completedWorkstreamMove,
+  COURSE_STATUSES,
+  COURSE_TYPE,
   EXPRESSION_STATUSES,
   EXPRESSION_TYPE,
   isWorkstreamPath,
+  LESSON_STATUSES,
   noteResolver,
+  SKILL_STATUSES,
+  SKILL_TYPE,
   SLIDE_STATUSES,
   SLIDE_TYPE,
   STATUSES,
@@ -71,14 +77,24 @@ export function setFrontmatter(
   const keys = Object.keys(set ?? {});
   if (!keys.length) out.errors.push('nothing to set');
   const effectiveType = 'type' in set ? set.type : note.frontmatter.type;
+  const effectiveRawRole = note.frontmatter.raw_role;
   const allowedStatuses =
     effectiveType === SLIDE_TYPE
       ? SLIDE_STATUSES
       : effectiveType === EXPRESSION_TYPE
         ? EXPRESSION_STATUSES
-        : isWorkstreamPath(note.path)
-          ? WORKSTREAM_STATUSES
-          : STATUSES;
+        : effectiveType === AREA_PROFILE_TYPE
+          ? null
+          : effectiveType === SKILL_TYPE
+            ? SKILL_STATUSES
+            : effectiveType === COURSE_TYPE ||
+                effectiveRawRole === 'course-index'
+              ? COURSE_STATUSES
+              : effectiveRawRole === 'lesson'
+                ? LESSON_STATUSES
+                : isWorkstreamPath(note.path)
+                  ? WORKSTREAM_STATUSES
+                  : STATUSES;
   for (const k of keys) {
     const v = set[k];
     if (!/^[A-Za-z_][A-Za-z0-9_-]*$/.test(k))
@@ -90,6 +106,7 @@ export function setFrontmatter(
     if (
       k === 'status' &&
       v !== null &&
+      allowedStatuses &&
       !(allowedStatuses as readonly string[]).includes(String(v))
     )
       out.errors.push(

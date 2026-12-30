@@ -8,3 +8,4 @@ export * from './lib/climb/index.js';
 export * from './lib/planning/index.js';
 export * from './lib/vault/index.js';
 export * from './lib/privacy/index.js';
+export * from './lib/learning/index.js';

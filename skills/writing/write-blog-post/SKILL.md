@@ -29,7 +29,7 @@ Before proposing metadata or filenames, inspect the current blog state in the re
 
 1. **Raw notes from the vault**: use `list_notes`, `search`, and `read_note` to pull raw personal notes, drafts, or clippings.
 2. **Concept notes**: use `list_notes` (under `3.Resources/Concepts` or matching topic folders), `search`, and `read_note` to pull distilled concepts, core assertions, and verified passages.
-3. **Distilled books and articles**: use `list_notes`, `search`, and `read_note` on converted chapters and summaries under `3.Resources/0.Raw/`.
+3. **Distilled books, articles, and online courses**: use `list_notes`, `search`, and `read_note` on converted chapters, course indexes (`3.Resources/0.Raw/Courses/`), lesson notes, and summaries under `3.Resources/0.Raw/`. When creating a linked vault expression with `create_expression`, include `from_concepts` (and optional `from_notes`) so `Course -> Concept -> Expression` lineage is preserved.
 4. **Code examples**: read relevant repository files with `read_file` or use snippets pasted by the user.
 5. **Interactive conversation**: ask 2–4 focused questions to sharpen the thesis, concrete story, trade-offs, or lessons learned that are not yet written down.
 

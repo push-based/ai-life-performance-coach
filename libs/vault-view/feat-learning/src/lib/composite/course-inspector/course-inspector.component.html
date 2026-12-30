@@ -1,0 +1,176 @@
+<vault-detail-drawer
+  surface="panel"
+  [closable]="true"
+  ariaLabel="Course details"
+  (closed)="closed.emit()"
+>
+  <div class="inspector-stack">
+    <div class="inspector-head">
+      <vault-eyebrow
+        [label]="course().platform ? 'Course · ' + course().platform : 'Course'"
+        color="var(--courses)"
+      />
+      <h2 class="inspector-title">{{ course().title }}</h2>
+      <div class="head-badges">
+        <vault-status-pill
+          [label]="statusLabel(course().status)"
+          [color]="statusColor(course().status)"
+        />
+        @if (course().targetPeriod) {
+          <vault-tag [label]="course().targetPeriod!" />
+        }
+        @if (course().estimatedHours !== null) {
+          <vault-tag [label]="course().estimatedHours + 'h'" />
+        }
+      </div>
+      <div class="head-actions">
+        <vault-note-links
+          variant="button"
+          [vaultName]="vaultName()"
+          [notePath]="course().path"
+          [showGraph]="true"
+          graphLabel="Trace lineage in Graph"
+          obsidianLabel="Open course index"
+        />
+        @if (course().url) {
+          <vault-button
+            [href]="course().url!"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Course URL ↗
+          </vault-button>
+        }
+      </div>
+    </div>
+
+    <vault-section-card heading="Progress & Schedule">
+      <div class="progress-head">
+        <span class="mono-text">
+          {{ course().lessonsComplete }} / {{ course().lessonCount }} lessons ·
+          {{ lessonPercent() }}%
+        </span>
+        @if (course().targetPeriod) {
+          <a class="plans-link" href="/plans">View in Plans</a>
+        }
+      </div>
+      <div
+        class="progress-track"
+        role="progressbar"
+        [attr.aria-label]="course().title + ' completion'"
+        [attr.aria-valuenow]="lessonPercent()"
+        aria-valuemin="0"
+        aria-valuemax="100"
+      >
+        <div
+          class="progress-fill"
+          [class.complete]="
+            course().status === 'completed' || lessonPercent() === 100
+          "
+          [style.width.%]="lessonPercent()"
+        ></div>
+      </div>
+    </vault-section-card>
+
+    @if (course().linkedSkills.length > 0) {
+      <vault-section-card heading="Linked Skills">
+        <div class="skill-chips">
+          @for (sk of course().linkedSkills; track sk.path) {
+            <button
+              type="button"
+              class="skill-chip"
+              (click)="selectSkill.emit(sk.path)"
+            >
+              <i class="dot area" aria-hidden="true"></i>
+              <span>{{ sk.title }}</span>
+              <span class="mono-muted">{{ sk.mastery }}%</span>
+            </button>
+          }
+        </div>
+      </vault-section-card>
+    }
+
+    <vault-section-card heading="Lessons">
+      @if (course().lessons.length === 0) {
+        <p class="hint-copy">
+          No transcripts ingested yet — run <code>ingest-course</code> with the
+          <code>learning</code> agent.
+        </p>
+      } @else {
+        <ol class="lesson-list">
+          @for (
+            lesson of course().lessons;
+            track lesson.path;
+            let idx = $index
+          ) {
+            <li class="lesson-row">
+              <i
+                class="lesson-dot"
+                [class.done]="lesson.completed"
+                aria-hidden="true"
+              ></i>
+              <span class="lesson-order">{{ lesson.order ?? idx + 1 }}.</span>
+              <span class="lesson-title">{{ lesson.title }}</span>
+              <vault-note-links
+                variant="icon"
+                [vaultName]="vaultName()"
+                [notePath]="lesson.path"
+                obsidianLabel="Open lesson in Obsidian"
+              />
+            </li>
+          }
+        </ol>
+      }
+    </vault-section-card>
+
+    @if (course().concepts.length > 0) {
+      <vault-section-card heading="Distilled Concepts">
+        <ul class="entity-items">
+          @for (concept of course().concepts; track concept.path) {
+            <li class="entity-row">
+              <div class="entity-info">
+                <span class="entity-title">{{ concept.title }}</span>
+                <span class="mono-muted">
+                  {{ concept.completedSteps }}/7 · {{ concept.mastery }}
+                </span>
+              </div>
+              <div class="entity-links">
+                <a [href]="climbHref(concept.path)">Climb</a>
+                <a [href]="graphHref(concept.path)">Graph</a>
+              </div>
+            </li>
+          }
+        </ul>
+      </vault-section-card>
+    }
+
+    @if (course().expressions.length > 0) {
+      <vault-section-card heading="Derived Expressions">
+        <ul class="entity-items">
+          @for (expr of course().expressions; track expr.path) {
+            <li class="entity-row">
+              <div class="entity-info">
+                <span class="expr-title">
+                  <i class="dot expression" aria-hidden="true"></i>
+                  {{ expr.title }}
+                </span>
+                @if (expr.kind) {
+                  <vault-tag [label]="expr.kind" />
+                }
+              </div>
+              <a class="entity-link" [href]="graphHref(expr.path)">Graph ↗</a>
+            </li>
+          }
+        </ul>
+      </vault-section-card>
+    } @else if (course().concepts.length > 0) {
+      <vault-section-card heading="Derived Expressions">
+        <p class="hint-copy">
+          Run <code>decide-rank</code> or <code>course-to-expression</code> with
+          the <code>learning</code> agent to pick the best concepts for a blog
+          post, social post, or talk.
+        </p>
+      </vault-section-card>
+    }
+  </div>
+</vault-detail-drawer>

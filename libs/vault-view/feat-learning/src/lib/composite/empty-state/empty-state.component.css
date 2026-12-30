@@ -1,0 +1,45 @@
+.empty-wrap {
+  max-width: 640px;
+  margin: 28px auto;
+  padding: 0 16px;
+}
+.empty-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 24px 28px;
+}
+.empty-card h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 650;
+  color: var(--text);
+}
+.lead {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.steps-list {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 13.5px;
+  color: var(--text);
+}
+.steps-list code {
+  font-family: var(--mono);
+  font-size: 12px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--raised);
+  color: var(--text);
+}
+.empty-actions {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: 6px;
+}

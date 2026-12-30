@@ -1,0 +1,38 @@
+<div class="empty-wrap">
+  <vault-glass-card>
+    <div class="empty-card">
+      <vault-eyebrow label="Learning Area" color="var(--areas)" />
+      <h2>Set up your Learning Area</h2>
+      <p class="lead">
+        Track explicit Skills with automatically derived mastery and build an
+        offline-first Online Course Roadmap connected to your Concepts and
+        Expressions.
+      </p>
+
+      <ol class="steps-list">
+        <li>
+          <strong>1. Configure your profile &amp; skills</strong> — run
+          <code>learning-profile</code> with the <code>learning</code> agent to
+          create <code>2.Areas/Learning/Profile.md</code> and
+          <code>2.Areas/Learning/Skills/*.md</code>.
+        </li>
+        <li>
+          <strong>2. Research &amp; rank courses</strong> — run
+          <code>research-courses</code> to discover online courses and rank
+          candidates with Basal (<code>rank_decisions</code>).
+        </li>
+        <li>
+          <strong>3. Schedule &amp; ingest transcripts</strong> — run
+          <code>schedule-course</code> to fit lessons into
+          <code>Plans/</code> and <code>ingest-course</code> to import
+          <code>.srt</code> / <code>.vtt</code> transcripts into
+          <code>3.Resources/0.Raw/Courses/</code>.
+        </li>
+      </ol>
+
+      <div class="empty-actions">
+        <vault-button (clicked)="refresh.emit()">Refresh</vault-button>
+      </div>
+    </div>
+  </vault-glass-card>
+</div>

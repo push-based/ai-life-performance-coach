@@ -31,6 +31,13 @@ const ORGANIZING_SKILLS = ['organize-projects'];
 const SOURCE_SKILLS = ['ingest', 'synthesize', 'group', 'process-notes'];
 const PROGRESS_SKILLS = ['progress'];
 const LEARN_SKILLS = ['generate', 'elaborate', 'study'];
+const LEARNING_SKILLS = [
+  'learning-profile',
+  'research-courses',
+  'ingest-course',
+  'schedule-course',
+  'course-to-expression',
+];
 const EXAM_SKILLS = ['spar'];
 const TEACH_SKILLS = ['teach'];
 const WRITING_SKILLS = [
@@ -93,7 +100,7 @@ describe('tool profiles', () => {
   it('expose all tools when the server starts without a profile', async () => {
     const { tools } = await listedTools();
     expect(tools).toEqual(allTools().sort());
-    expect(tools).toHaveLength(48);
+    expect(tools).toHaveLength(55);
   });
 
   it('expose exactly the profile tools when one is given', async () => {
@@ -268,6 +275,29 @@ describe('tool profiles', () => {
     }
   });
 
+  it('give the learning profile every tool the learning skills name and enforce profile boundaries', () => {
+    const tools = allTools();
+    const missing: string[] = [];
+    for (const skill of LEARNING_SKILLS) {
+      const text = skillText(skill);
+      for (const tool of tools)
+        if (
+          text.includes(`\`${tool}\``) &&
+          !(TOOL_PROFILES.learning as readonly string[]).includes(tool)
+        )
+          missing.push(`${skill}: ${tool}`);
+    }
+    expect(missing).toEqual([]);
+    for (const forbidden of [
+      'tier2_payload',
+      'record_session',
+      'archive_project',
+      'init_vault',
+    ]) {
+      expect(TOOL_PROFILES.learning).not.toContain(forbidden);
+    }
+  });
+
   it('let all domain skills name tools only by their bare names', () => {
     const prefixed = [
       ...PLANNING_SKILLS,
@@ -275,6 +305,7 @@ describe('tool profiles', () => {
       ...SOURCE_SKILLS,
       ...PROGRESS_SKILLS,
       ...LEARN_SKILLS,
+      ...LEARNING_SKILLS,
       ...EXAM_SKILLS,
       ...TEACH_SKILLS,
       ...WRITING_SKILLS,
@@ -297,7 +328,7 @@ describe('profileFlag', () => {
       'unknown tool profile "coding"',
     );
     expect(profileFlag(['--profile']).error).toContain(
-      'use planning, organizing, filing, source, progress, learn, exam, teach, writing, reading',
+      'use planning, organizing, filing, source, progress, learn, learning, exam, teach, writing, reading',
     );
   });
 });

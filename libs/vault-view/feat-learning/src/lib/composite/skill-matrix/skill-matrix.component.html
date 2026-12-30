@@ -1,0 +1,114 @@
+<section class="skills-section" aria-labelledby="skills-matrix-heading">
+  <div class="section-head">
+    <h2 id="skills-matrix-heading">Skills &amp; Mastery</h2>
+    <span class="section-count">{{ totalSkills() }}</span>
+  </div>
+
+  @if (totalSkills() === 0) {
+    <vault-section-card>
+      <p class="empty-hint">
+        Add explicit <code>type: skill</code> notes under
+        <code>2.Areas/Learning/Skills/</code> or run
+        <code>learning-profile</code> with the <code>learning</code> agent.
+      </p>
+    </vault-section-card>
+  } @else {
+    @for (group of trackGroups(); track group.track) {
+      <div class="track-group">
+        <h3 class="track-heading">{{ group.track }}</h3>
+        <div class="skill-grid">
+          @for (skill of group.skills; track skill.path) {
+            <article
+              class="skill-card"
+              [class.selected]="selectedSkillPath() === skill.path"
+              [class.prereq-highlighted]="
+                highlightedPrereqPath() === skill.path
+              "
+            >
+              <button
+                type="button"
+                class="skill-card-trigger"
+                [attr.aria-pressed]="selectedSkillPath() === skill.path"
+                [title]="skill.title"
+                (click)="selectSkill.emit(skill.path)"
+              >
+                <div class="skill-head">
+                  <span class="skill-title">{{ skill.title }}</span>
+                  <div class="skill-head-right">
+                    <vault-tag [label]="levelLabel(skill.targetLevel)" />
+                    <span
+                      class="mastery-pct"
+                      [style.color]="masteryTierColor(skill.mastery)"
+                    >
+                      {{ skill.mastery }}%
+                    </span>
+                  </div>
+                </div>
+
+                <div
+                  class="progress-track"
+                  role="progressbar"
+                  [attr.aria-label]="skill.title + ' mastery'"
+                  [attr.aria-valuenow]="skill.mastery"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                >
+                  <div
+                    class="progress-fill"
+                    [style.width.%]="skill.mastery"
+                    [style.background]="masteryBarColor(skill.mastery)"
+                  ></div>
+                </div>
+
+                <div class="breakdown-strip">
+                  <span
+                    >{{ skill.coursesCompleted }}/{{
+                      skill.coursesTotal
+                    }}
+                    courses</span
+                  >
+                  <span aria-hidden="true">·</span>
+                  <span
+                    >{{ skill.conceptsCount }}
+                    {{
+                      skill.conceptsCount === 1 ? 'concept' : 'concepts'
+                    }}</span
+                  >
+                  <span aria-hidden="true">·</span>
+                  <span>{{ skill.climbPercent }}% climb</span>
+                </div>
+              </button>
+
+              @if (skill.dependsOn.length > 0) {
+                <div class="prereq-row">
+                  <span class="prereq-label">Requires:</span>
+                  <div class="prereq-chips">
+                    @for (dep of skill.dependsOn; track dep.path) {
+                      <button
+                        type="button"
+                        class="prereq-chip"
+                        [title]="dep.title + ' (' + dep.mastery + '%)'"
+                        (click)="onPrereqClick($event, dep.path)"
+                        (mouseenter)="hoverPrereq.emit(dep.path)"
+                        (mouseleave)="hoverPrereq.emit(null)"
+                        (focus)="hoverPrereq.emit(dep.path)"
+                        (blur)="hoverPrereq.emit(null)"
+                      >
+                        <i
+                          class="prereq-dot"
+                          [class.met]="dep.mastery >= 70"
+                          aria-hidden="true"
+                        ></i>
+                        <span>{{ dep.title }}</span>
+                      </button>
+                    }
+                  </div>
+                </div>
+              }
+            </article>
+          }
+        </div>
+      </div>
+    }
+  }
+</section>
