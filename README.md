@@ -1,4 +1,4 @@
-![askesis by PushBased: Set goals across your projects, areas, and habits. Break them into workstreams of deliverable tasks to plan your years, quarters, months, weeks, and days, then turn completed workstreams into Intermediate Packets to help create new ones. Bring books, articles, and papers, then synthesize them to learn deeply and achieve mastery.](docs/assets/banner.png)
+![Askesis by PushBased: Plan your goals, master what you learn, and ship real work. Your local-first Obsidian system for projects, daily habits, books & courses, offline sparring, and writing.](docs/assets/banner.png)
 
 # Askesis
 
@@ -6,44 +6,45 @@
 [![Docs](https://img.shields.io/badge/docs-site-2f6f5e)](https://push-based.github.io/askesis/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-**An AI coach that holds you to your goals and makes what you read stick, inside your Obsidian vault.**
+**Plan your goals, master what you learn, and ship real work. Your local-first Obsidian system for projects, daily habits, books & courses, offline sparring, and writing.**
 
 **📖 Full documentation & search: [push-based.github.io/askesis](https://push-based.github.io/askesis/)**
 
 ## The problem and how Askesis solves it
 
-Why do we even take notes and learn? To deliver real projects and to change how we live and work. Everything starts with one crazy idea, a dream that comes into your mind while you walk, listen to music, or whenever your subconscious gets a moment to bring it to you. If you never write it down, it gets lost or caught by someone else. So you write it in a note, and that is where everything starts.
+Ideas, reading, and daily execution drift apart easily. Notes pile up in folders, books and courses fade a month after you finish them, and passive AI summaries create the **Fluency Illusion**: everything reads smoothly, yet you cannot recall the idea, apply it to a project, or explain it in your own words. Meanwhile, daily task lists disconnect from the projects and habits that actually matter.
 
-One note grows into a huge [project](docs/guide/glossary.md#project) that demands resources, books, and deep learning (just like this repository). Another becomes a change in an [area](docs/guide/glossary.md#area) of your life or work, such as your health or your craft: a good [habit](docs/guide/glossary.md#habit) you want to build, or a bad one you want to break. Areas have no deadline, but they need the same care as projects.
+**Askesis** (Ancient Greek _askēsis_, deliberate mental and craft training) closes the whole loop inside your own [Obsidian](https://obsidian.md) vault (plain Markdown files). It is **push-based** and never outsources your thinking, carrying an idea from a single note to year-to-day plans, mastered knowledge, and shipped work:
 
-Yet without a system, ideas get buried in folders, books fade a month after you read them, and daily to-do lists drift away from the projects and areas that matter. You need a system that helps you make it happen. That is what `askesis` is made for: bringing your craziest projects, dreams, and better habits to life.
+- **Plan & Habits (from year to day).** Turn a raw idea into a [project](docs/guide/glossary.md#project) with workstreams, tasks, and year -> quarter -> month -> week -> day goals, or into a daily [habit](docs/guide/glossary.md#habit) in an [area](docs/guide/glossary.md#area) of your life. Plan with your AI coding agent via the [planning skills](skills/README.md), or switch your vault to [private mode](docs/guide/privacy.md#two-privacy-modes) and run a [local agent](docs/guide/glossary.md#local-agent) on your own machine.
+- **Organize.** Keep every note, task, and goal linked inside [PARA](docs/guide/glossary.md#para) (`0.Inbox/` through `4.Archive/`, plus `Plans/` and `Askesis/`). When a [workstream](docs/guide/glossary.md#workstream) finishes, harvest its reusable checklists and insights into [Intermediate Packets](docs/guide/glossary.md#intermediate-packet) for your next project.
+- **Learn & Spar.** Convert PDFs, EPUBs, and handwritten notes into chapters and [concept notes](docs/guide/glossary.md#concept-note) in your own words. Climb the seven-step [learning climb](docs/guide/the-climb.md) from _Read_ to _Teach_: an offline local Gemma tutor [spars](docs/guide/glossary.md#spar) with you without giving the answer away, and an online blind [judge](docs/guide/glossary.md#judge) flags what your explanations miss.
+- **Express.** Turn grounded concept notes and distilled sources into blog posts, articles, and talks in your own voice, with full lineage back to the notes that built them.
+- **See.** Open your vault in the local browser [vault view](docs/guide/vault-view.md) to explore your semantic note graph, plans and timelines, chapter reader, raw inbox, and learning climb.
 
-`askesis` works directly on your own [Obsidian](https://obsidian.md) vault (plain Markdown files) to carry an idea from first note to a shipped project or a lasting habit:
+## See it in action
 
-- **Plan (from year to day).** Talk your plans through with your AI coding agent, using the [planning skills](skills/README.md). Turn an idea into a project or a new habit in one of your areas. Break a project into workstreams and tasks. Set goals for the year, and let them flow down through the quarter and month to your week and today. Your daily habits and regular reviews fit right in. For notes too personal for a cloud model, switch your vault to [private mode](docs/guide/privacy.md#two-privacy-modes), and plan with a [local agent](docs/guide/glossary.md#local-agent) on your own machine.
-- **Organize.** Every note has its place, using [PARA](docs/guide/glossary.md#para) plus a few folders the [vault server](docs/guide/glossary.md#vault-server) looks after. A quick inbox note can grow into a full project, and every task, goal, and resource links back to where it belongs. When a [workstream](docs/guide/glossary.md#workstream) is done, keep its useful checklists and notes as [Intermediate Packets](docs/guide/glossary.md#intermediate-packet) for your next project:
+Offline Tier 1 sparring pushes back when you reach for buzzwords or skip the hard part:
 
-  ```text
-  0.Inbox/        quick notes waiting to be filed
-  1.Projects/     work with a deadline, each split into workstreams
-  2.Areas/        areas of your life and work with no end date, where habits start
-  3.Resources/    what you know and learn (0.Raw/ for sources, Concepts/ for distilled ideas)
-  4.Archive/      finished projects
-  Plans/          year, quarter, month, week, and day plans
-  Coach/          sparring sessions and graph data, managed by the vault server
-  ```
+```text
+$ askesis spar "Progressive Summarization"
+askesis > Explain why bolding comes before highlighting. No jargon.
+you     > You compress passages first so only the sharpest lines get highlighted.
+askesis > Good. Now what breaks if you highlight on your first pass?
+```
 
-- **Learn what your project needs.** Turn PDFs of books, courses, and papers into chapter notes. Mark what matters as you read, then put it in your own words as [concept notes](docs/guide/glossary.md#concept-note). Each idea then goes through a seven-step [climb](docs/guide/the-climb.md), from _Read_ all the way to _Teach_. A tough offline tutor [spars](docs/guide/glossary.md#spar) with you and never gives the answer away, and an online [judge](docs/guide/glossary.md#judge) points out what your explanations miss.
-- **See.** Open your vault in the browser, right on your own machine, with the [vault view](docs/guide/vault-view.md). Browse your plans and goal timelines, explore a graph of your notes, read chapters, and watch each idea climb.
+![Askesis Vault View showing the semantic note graph, projects, areas, concept mastery, and reading progress](docs/assets/vault-view-showcase.png)
+
+Walk through the full loop in [Your first session](docs/guide/first-session.md), [The climb](docs/guide/the-climb.md), [The vault view](docs/guide/vault-view.md), and [Planning and habits](docs/guide/planning.md).
 
 ## How it all started
 
-`askesis` grew out of reading many books and articles, talking with intelligent people, and listening to talks on learning, knowledge management, and personal effectiveness. I built it at the beginning to help control my own flood of crazy ideas, ambitious goals, and huge appetite for learning new things, turning all of it into an organized sequence of tasks that I can grind through and brute-force myself into completing.
+Askesis grew out of reading many books and articles, talking with intelligent people, and listening to talks on learning, knowledge management, and personal effectiveness. It started as a way to channel a flood of ambitious ideas, goals, and a huge appetite for learning into an organized sequence of tasks to grind through and complete.
 
-The idea for offline sparring came to me on a 7-hour train ride with zero internet: I needed a workflow to master books with little or no internet access. I wrote a note about it, and now it is a feature in this repo. Once it genuinely worked in daily practice, I decided to open-source it.
+The idea for offline sparring came on a 7-hour train ride with zero internet: a way to master books without cloud access. That single note became a core feature of this repository, and once the system worked in daily practice, we open-sourced it.
 
-- **One gatekeeper.** Only the vault server reads or writes your vault.
-- **Preview first.** Every change is shown before writing, and concurrent edits in Obsidian are never overwritten.
+- **One gatekeeper.** Only the [vault server](docs/guide/glossary.md#vault-server) reads or writes your vault.
+- **Preview first.** Every change is previewed before writing, and concurrent edits in Obsidian are never silently overwritten.
 
 ## Quick start
 
@@ -70,7 +71,7 @@ See [Setup](docs/guide/setup.md) for Ollama model pulls, Gemini `.env` configura
 | Prioritize books, tasks or plans | [Planning skills](skills/README.md#the-skills) · [Commands](docs/guide/commands.md) |
 | See my vault in the browser      | [The vault view](docs/guide/vault-view.md)                                          |
 | Look up a command or a setting   | [Commands](docs/guide/commands.md) · [Configuration](docs/guide/configuration.md)   |
-| Pick how the coach pushes me     | [Coaching styles](docs/guide/coaching-styles.md)                                    |
+| Pick how Askesis pushes me       | [Coaching styles](docs/guide/coaching-styles.md)                                    |
 | Know what leaves my machine      | [Privacy](docs/guide/privacy.md)                                                    |
 | Fix an error                     | [Troubleshooting](docs/guide/troubleshooting.md)                                    |
 | Understand a term                | [Glossary](docs/guide/glossary.md)                                                  |
@@ -79,22 +80,10 @@ See [Setup](docs/guide/setup.md) for Ollama model pulls, Gemini `.env` configura
 
 All of these pages are built from Markdown in this repository and published to the [documentation site](https://push-based.github.io/askesis/).
 
-### Inside this repository
-
-```text
-apps/       Product apps: coach CLI, vault MCP server, vault view, coach MCP server, docs site
-libs/       Product libraries: coach domain/adapters, vault domain/adapters, vault view UI
-skills/     Product agent skills grouped by domain: planning/, organizing/, deciding/
-docs/       User guides, architecture map, starter config examples, and assets
-reasonry/   Development: architecture decision records kept with Reasonry (not the product)
-.agents/    Development: contributor skills (repo/, nx/) and Antigravity agent definitions
-.claude/    Development: Claude Code skill links and generated agent files
-```
-
 ## Credits, status & license
 
 This project would not be possible without [Reasonry](https://github.com/push-based/reasonry), made by [Kirill](https://github.com/Karnaukhov-kh) from the PushBased team, which also powers this repository's [decision records](reasonry/README.md).
 
-`askesis` is used daily and actively evolving. Small local models make mistakes, so treat a sparring verdict as a first opinion. That is what the judge is for.
+Askesis is used daily and actively evolving under the PushBased organization. Small local models make mistakes, so treat a sparring verdict as a first opinion. That is what the judge is for.
 
 [MIT](LICENSE) © 2026 push-based.

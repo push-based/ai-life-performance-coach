@@ -83,5 +83,5 @@ As the repository renames to **Askesis** (#183) and expands into Expression (#18
 
 ## 9. Open Questions
 
-- [ ] Should the Hero Banner ship as dual light/dark `<picture>` SVGs (`hero-dark.svg` / `hero-light.svg`) or a single dark-mode PNG/SVG matching the current PushBased dark card aesthetic? — _Needed before: implementation_
-- [ ] Should this issue execute immediately after #183 (full `askesis` rename) or be merged as part of the #183 release milestone so `README.md` commands (`askesis ...`) match the live CLI? — _Needed before: implementation_
+- [x] Should the Hero Banner ship as dual light/dark `<picture>` SVGs (`hero-dark.svg` / `hero-light.svg`) or a single dark-mode PNG/SVG matching the current PushBased dark card aesthetic? — _Resolved: Single PushBased dark card PNG (`docs/assets/banner.png`) + matching `1280×640` `social-preview.png`._
+- [x] Should this issue execute immediately after #183 (full `askesis` rename) or be merged as part of the #183 release milestone so `README.md` commands (`askesis ...`) match the live CLI? — _Resolved: Executed immediately after #183 (PR #185 merged to `main`)._
