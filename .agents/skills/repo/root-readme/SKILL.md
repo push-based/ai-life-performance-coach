@@ -38,23 +38,24 @@ The root `README.md` must include all seven sections in this exact order:
 
 ### 1. Hero
 
-- Open with the banner image (`docs/assets/banner.png`), single H1 (`# Askesis`), badges (CI, Docs site, License), a **one-sentence bold value proposition**, and a prominent link to the [Docusaurus documentation site](https://push-based.github.io/askesis/).
-- Keep it crisp so a visitor understands what `askesis` is before scrolling.
+- Open with the clean Askesis Hero Banner (`docs/assets/banner.png`, governed by the `brand-assets` skill), single H1 (`# Askesis`), badges (CI, Docs site, License), a **one-sentence bold value proposition** capturing the full loop (_"Turn ideas into plans, sources into mastery, and knowledge into shipped work, local-first inside your Obsidian vault."_), and a prominent link to the [Docusaurus documentation site](https://push-based.github.io/askesis/).
+- Keep it crisp so a visitor understands what Askesis is and why it beats pull-based AI within 5 seconds.
 
 ### 2. What problem it solves & how
 
-- Start with the **core thesis**: why we learn and take notes in the first place (to deliver real projects). Show how everything starts from one simple note (one crazy idea that can grow into a big project needing resources, books, and deep learning, like this repo), and name the pain points when ideas, reading, and daily tasks drift apart.
-- Lead with **Plan** and explain **how `askesis` solves it** across its four user-facing pillars:
-  - **Plan (from year to day)**: AI-agent planning skills that turn an idea into a project with workstreams, tasks, daily habits, reviews, and year → quarter → month → week → day goal cascades.
-  - **Organize**: PARA structure (`0.Inbox` through `4.Archive`) linking every task, goal, and resource to its owner, and harvesting Intermediate Packets from finished workstreams.
-  - **Learn**: the 7-step climb from raw sources (books, courses, papers) to concept notes you can teach, backed by offline sparring and an online judge.
-  - **See**: the local browser vault view (plans and goal timelines, note graph, chapter reader, and the learning climb).
+- Lead with the **Fluency Illusion vs. Askesis** contrast: explain why pull-based "chat with your docs" tools create the illusion of understanding while notes pile up and goals drift, and how push-based **Askesis** (_askēsis_, deliberate mental training) never outsources synthesis.
+- Explain **how Askesis solves it** across its user-facing pillars:
+  - **Plan & Habits (from year to day)**: AI-agent planning skills and local private mode turning an idea into a project with workstreams, tasks, daily habits, reviews, and year -> quarter -> month -> week -> day goal cascades.
+  - **Organize**: PARA structure (`0.Inbox/` through `4.Archive/`, `Plans/`, `Askesis/`) linking every task, goal, and resource to its owner, and harvesting Intermediate Packets from finished workstreams.
+  - **Learn & Spar**: raw sources (books, courses, papers, handwritten notes) -> concept notes -> the 7-step climb backed by offline Gemma sparring and an online blind judge.
+  - **Express**: turn grounded vault concepts and distilled sources into blog posts, articles, and talks in your own voice.
+  - **See**: the local browser vault view (semantic graph, plans and goal timelines, chapter reader, raw inbox, and the learning climb).
 - Focus on user outcomes, not internal package names or exhaustive command tables.
 
-### 3. See it in action (optional — in Docusaurus)
+### 3. See it in action
 
-- Optional until dedicated Docusaurus visuals/demos are ready. When present, point readers to the Docusaurus walkthroughs and visual guides ([Your first session](../../../../docs/guide/first-session.md), [The climb](../../../../docs/guide/the-climb.md), [The vault view](../../../../docs/guide/vault-view.md), [Planning and habits](../../../../docs/guide/planning.md)) rather than bloating `README.md` with large tables or screenshots.
-- Optionally include **one** short, concrete terminal sparring snippet (4–6 lines) to convey the feel of the tutor immediately.
+- Include **one** short, concrete terminal sparring snippet (4-6 lines) to convey the feel of push-based offline sparring immediately, plus the `vault-view` showcase image (`docs/assets/vault-view-showcase.png`, governed by `brand-assets`).
+- Point readers to the Docusaurus walkthroughs ([Your first session](../../../../docs/guide/first-session.md), [The climb](../../../../docs/guide/the-climb.md), [The vault view](../../../../docs/guide/vault-view.md), [Planning and habits](../../../../docs/guide/planning.md)) rather than bloating `README.md` with large tables or extra screenshots.
 
 ### 4. How it all started
 
