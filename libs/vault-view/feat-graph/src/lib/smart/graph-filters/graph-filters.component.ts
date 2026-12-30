@@ -10,6 +10,7 @@ import { GraphStore } from '@askesis/vault-view-data-access';
 import {
   bucketOfNode,
   GRAPH_BUCKETS,
+  GRAPH_EXPRESSION_KINDS,
   GRAPH_KINDS,
   GRAPH_MASTERY,
   GRAPH_MASTERY_RING,
@@ -17,6 +18,7 @@ import {
   GRAPH_WORKSTREAM_STATES,
   kindOfNode,
   type GraphBucketKey,
+  type GraphExpressionKindKey,
   type GraphKindKey,
   type GraphMasteryKey,
   type GraphWorkstreamStateKey,
@@ -36,6 +38,7 @@ export class GraphFiltersSmartComponent {
 
   public readonly buckets = GRAPH_BUCKETS;
   public readonly kinds = GRAPH_KINDS;
+  public readonly expressionKinds = GRAPH_EXPRESSION_KINDS;
   public readonly planLevels = GRAPH_PLAN_LEVELS;
   public readonly workstreamStates = GRAPH_WORKSTREAM_STATES;
   public readonly masteryLevels = GRAPH_MASTERY;
@@ -61,6 +64,12 @@ export class GraphFiltersSmartComponent {
     return this.store.nodes().filter((n) => kindOfNode(n) === key).length;
   }
 
+  public expressionKindCount(key: GraphExpressionKindKey): number {
+    return this.store
+      .nodes()
+      .filter((n) => n.expression && n.expressionKind === key).length;
+  }
+
   public planLevelCount(key: string): number {
     return this.store.nodes().filter((n) => n.planLevel === key).length;
   }
@@ -75,7 +84,9 @@ export class GraphFiltersSmartComponent {
   }
 
   public masteryCount(key: GraphMasteryKey): number {
-    return this.store.nodes().filter((n) => !n.raw && n.mastery === key).length;
+    return this.store
+      .nodes()
+      .filter((n) => !n.raw && !n.expression && n.mastery === key).length;
   }
 
   public masteryColor(key: GraphMasteryKey): string {

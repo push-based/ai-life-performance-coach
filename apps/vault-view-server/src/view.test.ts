@@ -829,6 +829,120 @@ describe('graph labels and book folding', () => {
     expect(node(ch2).conceptsFrom).toEqual([]);
     expect(node(concept1).conceptsFrom).toBeNull();
   });
+
+  it('serves expression nodes, direct + transitive lineage, provenance edges, and reverse expressionsFrom in /graph.json', async () => {
+    const home = '3.Resources/0.Raw/Books/Brown/Make It Stick';
+    const bookIndex = `${home}/text.md`;
+    const ch1 = `${home}/chapters/01 Retrieval.md`;
+    const standaloneRaw = '3.Resources/0.Raw/Article.md';
+    const concept = '3.Resources/Concepts/Retrieval.md';
+    const blog = '2.Areas/Writing/Why Retrieval Works.md';
+    const xPost = '1.Projects/Launch/Quick Thread.md';
+
+    put(
+      bookIndex,
+      '---\ntitle: "Make It Stick"\nraw_role: "index"\n---\n# Make It Stick\n',
+    );
+    put(
+      ch1,
+      '---\ntitle: "Chapter 1: Retrieval"\nraw_role: "chapter"\npages: "1-10"\n---\n## Page 1\n\nRetrieval strengthens memory.\n',
+    );
+    put(standaloneRaw, '---\ntitle: "Article"\n---\n# Article\n');
+    put(
+      concept,
+      [
+        '---',
+        'title: "Retrieval"',
+        'type: "concept"',
+        'core_assertions:',
+        '  - "Active recall strengthens memory"',
+        'source_passages:',
+        '  - quote: "Retrieval strengthens memory."',
+        `    note: "${ch1}"`,
+        '    pages: "1"',
+        '---',
+        '# Retrieval',
+      ].join('\n'),
+    );
+    put(
+      blog,
+      [
+        '---',
+        'title: "Why Retrieval Works"',
+        'type: "expression"',
+        'expression_kind: "blog"',
+        'status: "published"',
+        'url: "https://example.com/retrieval"',
+        'repo_path: "docs/blog/2026-04-10-retrieval.md"',
+        'published_on: "2026-04-10"',
+        'from_concepts:',
+        `  - "${concept}"`,
+        'from_notes: []',
+        '---',
+        '# Why Retrieval Works',
+      ].join('\n'),
+    );
+    put(
+      xPost,
+      [
+        '---',
+        'title: "Quick Thread"',
+        'type: "expression"',
+        'expression_kind: "x"',
+        'status: "draft"',
+        'from_concepts: []',
+        'from_notes:',
+        `  - "${standaloneRaw}"`,
+        '---',
+        '# Quick Thread',
+      ].join('\n'),
+    );
+
+    const res = await get('/graph.json');
+    expect(res.status).toBe(200);
+    const graph = JSON.parse(res.body) as Awaited<
+      ReturnType<Vault['viewGraph']>
+    >;
+    const node = (id: string) => graph.nodes.find((n) => n.id === id)!;
+
+    expect(node(blog)).toMatchObject({
+      expression: true,
+      expressionKind: 'blog',
+      expressionStatus: 'published',
+      expressionUrl: 'https://example.com/retrieval',
+      repoPath: 'docs/blog/2026-04-10-retrieval.md',
+      publishedOn: '2026-04-10',
+      raw: false,
+      concept: false,
+      project: false,
+      workstream: false,
+      sourceConcepts: [concept],
+      directSourceRawNotes: [],
+      sourceRawNotes: [ch1],
+    });
+    expect(node(xPost)).toMatchObject({
+      expression: true,
+      expressionKind: 'x',
+      expressionStatus: 'draft',
+      project: false,
+      sourceConcepts: [],
+      directSourceRawNotes: [standaloneRaw],
+      sourceRawNotes: [standaloneRaw],
+    });
+    expect(node(concept).expressionsFrom).toEqual([blog]);
+    expect(node(ch1).expressionsFrom).toEqual([blog]);
+    expect(node(bookIndex).expressionsFrom).toEqual([blog]);
+    expect(node(standaloneRaw).expressionsFrom).toEqual([xPost]);
+
+    const hasEdge = (a: string, b: string) =>
+      graph.edges.some(
+        (e) =>
+          (e.source === a && e.target === b) ||
+          (e.source === b && e.target === a),
+      );
+    expect(hasEdge(concept, blog)).toBe(true);
+    expect(hasEdge(standaloneRaw, xPost)).toBe(true);
+  });
 });
 
 describe('the graph file', () => {

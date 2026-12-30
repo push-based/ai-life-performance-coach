@@ -493,4 +493,135 @@ describe('Graph focused stores', () => {
     expect(facade.expandedCourses().has(course.id)).toBe(true);
     expect(facade.canvasVisibleIds().has(lesson.id)).toBe(true);
   });
+
+  it('tracks expressions, lineage pruning, 2-hop neighbourhoods, and folding/mastery guardrails', () => {
+    const project = makeNode({
+      id: '1.Projects/Expo/Expo.md',
+      title: 'Expo',
+      bucket: 'projects',
+      container: 'Expo',
+      project: true,
+    });
+    const book = makeNode({
+      id: '3.Resources/0.Raw/Books/Brown/Make It Stick/text.md',
+      title: 'Make It Stick',
+      raw: true,
+      rawRole: 'index',
+      conceptsFrom: ['3.Resources/Concepts/Retrieval.md'],
+      expressionsFrom: ['2.Areas/Writing/Blog Post.md'],
+    });
+    const ch1 = makeNode({
+      id: '3.Resources/0.Raw/Books/Brown/Make It Stick/chapters/01.md',
+      title: 'Chapter 1',
+      raw: true,
+      rawRole: 'chapter',
+      book: book.id,
+      conceptsFrom: ['3.Resources/Concepts/Retrieval.md'],
+      expressionsFrom: ['2.Areas/Writing/Blog Post.md'],
+    });
+    const rawArticle = makeNode({
+      id: '3.Resources/0.Raw/Article.md',
+      title: 'Raw Article',
+      raw: true,
+      expressionsFrom: ['1.Projects/Expo/LinkedIn Post.md'],
+    });
+    const concept = makeNode({
+      id: '3.Resources/Concepts/Retrieval.md',
+      title: 'Retrieval',
+      concept: true,
+      mastery: 'tier1_passed',
+      expressionsFrom: ['2.Areas/Writing/Blog Post.md'],
+    });
+    const blog = makeNode({
+      id: '2.Areas/Writing/Blog Post.md',
+      title: 'Blog Post',
+      bucket: 'areas',
+      expression: true,
+      expressionKind: 'blog',
+      expressionStatus: 'published',
+      publishedOn: '2026-04-10',
+      sourceConcepts: [concept.id],
+      sourceRawNotes: [ch1.id],
+      directSourceRawNotes: [],
+    });
+    const linkedin = makeNode({
+      id: '1.Projects/Expo/LinkedIn Post.md',
+      title: 'LinkedIn Post',
+      bucket: 'projects',
+      container: 'Expo',
+      expression: true,
+      expressionKind: 'linkedin',
+      expressionStatus: 'draft',
+      sourceConcepts: [],
+      sourceRawNotes: [rawArticle.id],
+      directSourceRawNotes: [rawArticle.id],
+    });
+    const graph: VaultGraphDto = {
+      generatedAt: '2026-12-01T00:00:00Z',
+      vaultName: 'Test Vault',
+      nodes: [project, book, ch1, rawArticle, concept, blog, linkedin],
+      edges: [
+        { source: concept.id, target: ch1.id, kind: 'wikilink' },
+        { source: blog.id, target: concept.id, kind: 'wikilink' },
+        { source: linkedin.id, target: rawArticle.id, kind: 'wikilink' },
+      ],
+      unresolved: 0,
+    };
+
+    const { facade, filters } = setupGraphStores({
+      api: { getGraph: vi.fn(() => of(graph)) },
+    });
+    TestBed.tick();
+
+    expect(facade.parentProjectId(linkedin)).toBeNull();
+    expect(facade.sparrable().some((n) => n.expression)).toBe(false);
+    expect(facade.expressions().map((n) => n.id)).toEqual([
+      blog.id,
+      linkedin.id,
+    ]);
+
+    const blogSources = facade.expressionSources(blog.id);
+    expect(blogSources.concepts.map((c) => c.id)).toEqual([concept.id]);
+    expect(blogSources.rawNotes).toEqual([
+      { node: ch1, direct: false, viaConcepts: [concept] },
+    ]);
+    expect(facade.expressionsFor(concept.id).map((e) => e.id)).toEqual([
+      blog.id,
+    ]);
+
+    filters.toggleMastery('unsparred');
+    expect(facade.canvasVisibleIds().has(blog.id)).toBe(true);
+    expect(facade.canvasVisibleIds().has(linkedin.id)).toBe(true);
+    filters.resetFilters();
+
+    filters.select(concept.id);
+    facade.setLens('expression');
+    expect(filters.selectedId()).toBe(concept.id);
+
+    filters.select(null);
+    expect(facade.canvasVisibleIds().has(blog.id)).toBe(true);
+    expect(facade.canvasVisibleIds().has(linkedin.id)).toBe(true);
+    expect(facade.canvasVisibleIds().has(concept.id)).toBe(true);
+    expect(facade.canvasVisibleIds().has(book.id)).toBe(true);
+    expect(facade.canvasVisibleIds().has(rawArticle.id)).toBe(true);
+    expect(facade.canvasVisibleIds().has(project.id)).toBe(false);
+
+    facade.toggleExpressionKind('linkedin');
+    expect(facade.hasActiveFilters()).toBe(true);
+    expect(facade.canvasVisibleIds().has(linkedin.id)).toBe(false);
+    expect(facade.canvasVisibleIds().has(rawArticle.id)).toBe(false);
+    expect(facade.canvasVisibleIds().has(blog.id)).toBe(true);
+
+    filters.select(blog.id);
+    expect(facade.canvasVisibleIds().has(concept.id)).toBe(true);
+    expect(facade.canvasVisibleIds().has(book.id)).toBe(true);
+
+    filters.select(book.id);
+    expect(facade.canvasVisibleIds().has(concept.id)).toBe(true);
+    expect(facade.canvasVisibleIds().has(blog.id)).toBe(true);
+
+    facade.resetFilters();
+    expect(facade.hiddenExpressionKinds().size).toBe(0);
+    expect(facade.hasActiveFilters()).toBe(false);
+  });
 });

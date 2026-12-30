@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { GraphNodeDto } from '@askesis/vault-view-data-access';
-import { buildRenderedNodes } from './graph-canvas-scene.js';
+import {
+  buildRenderedEdges,
+  buildRenderedNodes,
+  computeActiveLineage,
+} from './graph-canvas-scene.js';
 
 function makeNode(overrides: Partial<GraphNodeDto>): GraphNodeDto {
   return {
@@ -198,6 +202,110 @@ describe('buildRenderedNodes semantic visual grammar', () => {
       projectFoldedCount: 1,
       projectExpanded: false,
       titleTooltip: 'Project · Expo\nClick to expand or collapse 1 note',
+    });
+  });
+
+  it('renders expressions as pill nodes, computes active lineage, and trims directed lineage edges', () => {
+    const book = makeNode({
+      id: '3.Resources/0.Raw/Books/Brown/Make It Stick/text.md',
+      title: 'Make It Stick',
+      label: 'Make It Stick',
+      raw: true,
+      rawRole: 'index',
+      conceptsFrom: ['3.Resources/Concepts/Retrieval.md'],
+      expressionsFrom: ['2.Areas/Writing/Post.md'],
+    });
+    const concept = makeNode({
+      id: '3.Resources/Concepts/Retrieval.md',
+      title: 'Retrieval',
+      label: 'Retrieval',
+      concept: true,
+      mastery: 'tier1_passed',
+      expressionsFrom: ['2.Areas/Writing/Post.md'],
+    });
+    const expr = makeNode({
+      id: '2.Areas/Writing/Post.md',
+      title: 'Post',
+      label: 'Post',
+      bucket: 'areas',
+      expression: true,
+      expressionKind: 'blog',
+      expressionStatus: 'draft',
+      mastery: 'tier2_passed',
+      sourceConcepts: [concept.id],
+      sourceRawNotes: [book.id],
+      directSourceRawNotes: [],
+    });
+
+    const nodes = [book, concept, expr];
+    const byId = new Map(nodes.map((n) => [n.id, n]));
+    const positions = new Map([
+      [book.id, { x: 0, y: 0 }],
+      [concept.id, { x: 100, y: 0 }],
+      [expr.id, { x: 200, y: 0 }],
+    ]);
+    const activeLineage = computeActiveLineage(
+      expr.id,
+      byId,
+      new Set(),
+      new Set(),
+    );
+    expect(activeLineage).not.toBeNull();
+    expect(activeLineage?.nodeIds.has(book.id)).toBe(true);
+    expect(activeLineage?.nodeIds.has(concept.id)).toBe(true);
+    expect(activeLineage?.nodeIds.has(expr.id)).toBe(true);
+
+    const { edges, adj } = buildRenderedEdges({
+      edges: [
+        { source: concept.id, target: book.id, kind: 'wikilink' },
+        { source: expr.id, target: concept.id, kind: 'wikilink' },
+      ],
+      byId,
+      shown: new Set([book.id, concept.id, expr.id]),
+      expanded: new Set(),
+      positions,
+      readChapters: new Set(),
+      query: '',
+      activeLineage,
+      isReadingEdge: () => false,
+      matchesQuery: () => true,
+    });
+
+    const conceptToExpr = edges.find(
+      (e) =>
+        (e.aId === expr.id && e.bId === concept.id) ||
+        (e.aId === concept.id && e.bId === expr.id),
+    );
+    expect(conceptToExpr?.lineage).toBe(true);
+    expect(conceptToExpr?.d).toBe('M100,0L183.00,0.00');
+
+    const rendered = buildRenderedNodes({
+      nodes,
+      shown: new Set([book.id, concept.id, expr.id]),
+      positions,
+      adj,
+      selectedId: expr.id,
+      hasSelectedPage: false,
+      query: '',
+      zoom: 1,
+      activeLens: 'expression',
+      activeLineage,
+      expanded: new Set(),
+      readersByBook: new Map(),
+      matchesQuery: () => true,
+      bookCounts: () => ({ total: 0, complete: 0, progress: 0 }),
+    });
+    const renderedExpr = rendered.find((r) => r.node.id === expr.id);
+    expect(renderedExpr).toMatchObject({
+      r: 12,
+      isExpression: true,
+      isArea: false,
+      expressionKind: 'blog',
+      expressionDraft: true,
+      expressionGlyphInk: 'var(--expression)',
+      masteryRingColor: null,
+      ariaLabel: 'Post, Blog post, draft',
+      titleTooltip: 'Blog post (draft) · Post\n1 concept · 1 raw source',
     });
   });
 });

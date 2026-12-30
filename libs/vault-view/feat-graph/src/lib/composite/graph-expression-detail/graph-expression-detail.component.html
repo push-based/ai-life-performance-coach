@@ -1,0 +1,91 @@
+<vault-section-card>
+  <vault-eyebrow [label]="kindLabel()" color="var(--expression)" />
+  <h2>{{ node().title }}</h2>
+  <div class="path">{{ node().id }}</div>
+  <div class="meta-pills">
+    <vault-status-pill [label]="kindShortLabel()" color="var(--expression)" />
+    <vault-status-pill [label]="statusLabel()" [color]="statusColor()" />
+  </div>
+  <div class="actions">
+    <vault-note-links
+      variant="button"
+      [vaultName]="vaultName()"
+      [notePath]="obsidianNotePath()"
+    />
+    @if (node().expressionUrl; as url) {
+      <vault-button
+        [href]="url"
+        target="_blank"
+        rel="noopener noreferrer"
+        [ariaLabel]="'Open published ' + kindLabel() + ' in a new tab'"
+      >
+        Open published ↗
+      </vault-button>
+    }
+  </div>
+</vault-section-card>
+
+<vault-section-card>
+  <dl class="rows">
+    <dt>Kind</dt>
+    <dd>{{ kindShortLabel() }}</dd>
+    <dt>Status</dt>
+    <dd>
+      <vault-status-pill [label]="statusLabel()" [color]="statusColor()" />
+    </dd>
+    @if (node().publishedOn; as publishedOn) {
+      <dt>Published on</dt>
+      <dd class="tabular">{{ publishedOn }}</dd>
+    }
+    @if (node().repoPath; as repoPath) {
+      <dt>Repo path</dt>
+      <dd class="mono-truncate" [attr.title]="repoPath">{{ repoPath }}</dd>
+    }
+    <dt>PARA</dt>
+    <dd>{{ bucketLabel(node()) }}</dd>
+  </dl>
+</vault-section-card>
+
+<vault-section-card heading="Source concepts">
+  @if (sourceConceptItems().length) {
+    <vault-status-pill
+      vaultCardHeaderEnd
+      [label]="sourceConceptItems().length + ''"
+      color="var(--accent)"
+    />
+  }
+  <vault-entity-list
+    [items]="sourceConceptItems()"
+    emptyText="No source concepts linked yet."
+    (selectItem)="selectNode.emit($event)"
+  />
+</vault-section-card>
+
+<vault-section-card heading="Source raw notes">
+  @if (sourceRawItems().length) {
+    <vault-status-pill
+      vaultCardHeaderEnd
+      [label]="sourceRawItems().length + ''"
+      color="var(--resources)"
+    />
+  }
+  <vault-entity-list
+    [items]="sourceRawItems()"
+    emptyText="No raw sources linked directly or via concepts."
+    (selectItem)="selectNode.emit($event)"
+  />
+</vault-section-card>
+
+<vault-section-card>
+  <vault-note-reader-smart [noteId]="node().id" />
+</vault-section-card>
+
+@if (linkedItems().length) {
+  <vault-section-card heading="Linked">
+    <vault-entity-list
+      [items]="linkedItems()"
+      [limit]="12"
+      (selectItem)="selectNode.emit($event)"
+    />
+  </vault-section-card>
+}

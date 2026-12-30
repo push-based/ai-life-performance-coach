@@ -56,6 +56,8 @@ describe('vault tool registry', () => {
     const tools = createVaultTools(vault);
     expect(tools.map((t) => t.name)).toEqual([
       'list_notes',
+      'list_expressions',
+      'create_expression',
       'read_note',
       'search',
       'vault_graph',
@@ -101,6 +103,7 @@ describe('vault tool registry', () => {
     expect(
       tools.filter((t) => !t.annotations?.readOnlyHint).map((t) => t.name),
     ).toEqual([
+      'create_expression',
       'record_session',
       'init_vault',
       'capture',
@@ -258,6 +261,7 @@ describe('vault server over MCP', () => {
         'climb',
         'convert_raw',
         'create_concept',
+        'create_expression',
         'create_workstream',
         'due_for_review',
         'edit_note',
@@ -266,6 +270,7 @@ describe('vault server over MCP', () => {
         'find_passages',
         'harvest_workstream',
         'init_vault',
+        'list_expressions',
         'list_inbox_images',
         'list_notes',
         'list_raw',

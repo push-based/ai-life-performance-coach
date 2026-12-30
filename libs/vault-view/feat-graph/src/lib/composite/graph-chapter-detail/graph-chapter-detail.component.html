@@ -64,6 +64,21 @@
   }
 </vault-section-card>
 
+@if (expressionItems().length) {
+  <vault-section-card heading="Used in expressions">
+    <vault-status-pill
+      vaultCardHeaderEnd
+      [label]="expressionItems().length + ''"
+      color="var(--expression)"
+    />
+    <vault-entity-list
+      [items]="expressionItems()"
+      [limit]="12"
+      (selectItem)="selectNode.emit($event)"
+    />
+  </vault-section-card>
+}
+
 <vault-section-card>
   <vault-summary-editor
     title="Chapter summary"

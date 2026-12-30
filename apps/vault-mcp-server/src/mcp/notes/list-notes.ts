@@ -27,6 +27,10 @@ export function listNotesTool(vault: Vault): ToolDef {
         .boolean()
         .optional()
         .describe('Only concept notes (true) or only other notes (false)'),
+      expression: z
+        .boolean()
+        .optional()
+        .describe('Only expression notes (true) or only other notes (false)'),
     },
     handler: async (args) => {
       const { notes, invalidSessions } = await vault.notesWithHistory();
@@ -42,7 +46,8 @@ export function listNotesTool(vault: Vault): ToolDef {
           (!args.bucket || place(n) === args.bucket) &&
           (!args.container || n.container === args.container) &&
           (args.raw === undefined || n.raw === args.raw) &&
-          (args.concept === undefined || n.concept === args.concept),
+          (args.concept === undefined || n.concept === args.concept) &&
+          (args.expression === undefined || n.expression === args.expression),
       );
       return json({
         total: notes.length,
@@ -54,6 +59,7 @@ export function listNotesTool(vault: Vault): ToolDef {
           container: n.container,
           raw: n.raw,
           concept: n.concept,
+          expression: n.expression,
           coachId: n.coachId,
           mastery: n.history.mastery,
           nextReview: n.history.nextReview,

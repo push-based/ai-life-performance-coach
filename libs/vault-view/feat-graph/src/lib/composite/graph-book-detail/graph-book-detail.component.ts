@@ -24,6 +24,7 @@ import {
 import {
   chapterFillOf,
   climbBookHref,
+  entityKindLabelOf,
   fillOfNode,
   GRAPH_MASTERY,
   GRAPH_MASTERY_RING,
@@ -60,6 +61,7 @@ export class GraphBookDetailCompositeComponent {
   public readonly total = input.required<number>();
   public readonly concepts = input<readonly GraphNodeDto[]>([]);
   public readonly readingNotes = input<readonly GraphNodeDto[]>([]);
+  public readonly expressions = input<readonly GraphNodeDto[]>([]);
 
   public readonly selectNode = output<string>();
 
@@ -146,6 +148,21 @@ export class GraphBookDetailCompositeComponent {
       subtitle: n.id,
       color: fillOfNode(n),
       shape: 'circle',
+    })),
+  );
+
+  public readonly expressionItems = computed<readonly EntityListItem[]>(() =>
+    this.expressions().map((expr) => ({
+      id: expr.id,
+      title: expr.title,
+      subtitle: `${entityKindLabelOf(expr)}${expr.publishedOn ? ' · ' + expr.publishedOn : ''}`,
+      color: 'var(--expression)',
+      shape: 'pill',
+      badgeLabel: expr.expressionStatus === 'published' ? 'Published' : 'Draft',
+      badgeColor:
+        expr.expressionStatus === 'published'
+          ? 'var(--complete)'
+          : 'var(--ws-draft)',
     })),
   );
 }

@@ -33,7 +33,7 @@ const PROGRESS_SKILLS = ['progress'];
 const LEARN_SKILLS = ['generate', 'elaborate', 'study'];
 const EXAM_SKILLS = ['spar'];
 const TEACH_SKILLS = ['teach'];
-const WRITING_SKILLS = ['writing-persona'];
+const WRITING_SKILLS = ['writing-persona', 'write-blog-post'];
 
 let dir: string;
 let vault: Vault;
@@ -89,7 +89,7 @@ describe('tool profiles', () => {
   it('expose all tools when the server starts without a profile', async () => {
     const { tools } = await listedTools();
     expect(tools).toEqual(allTools().sort());
-    expect(tools).toHaveLength(42);
+    expect(tools).toHaveLength(44);
   });
 
   it('expose exactly the profile tools when one is given', async () => {

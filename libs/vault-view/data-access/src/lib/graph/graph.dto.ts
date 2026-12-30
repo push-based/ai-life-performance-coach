@@ -1,5 +1,7 @@
 import type {
   DistillMarkOp,
+  GraphExpressionKindKey,
+  GraphExpressionStatusKey,
   GraphMasteryKey,
   GraphWorkstreamStateKey,
   PlanLevelName,
@@ -33,6 +35,16 @@ export interface GraphNodeDto {
   raw: boolean;
   rawRole: 'index' | 'chapter' | 'course-index' | 'lesson' | null;
   concept: boolean;
+  expression?: boolean;
+  expressionKind?: GraphExpressionKindKey | null;
+  expressionStatus?: GraphExpressionStatusKey | null;
+  expressionUrl?: string | null;
+  repoPath?: string | null;
+  publishedOn?: string | null;
+  sourceConcepts?: string[] | null;
+  sourceRawNotes?: string[] | null;
+  directSourceRawNotes?: string[] | null;
+  expressionsFrom?: string[] | null;
   book: string | null;
   course: string | null;
   chapterCount: number | null;

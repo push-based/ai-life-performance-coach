@@ -6,6 +6,7 @@ import {
   nodeMatchesLens,
   type BookConceptLayoutMode,
   type GraphBucketKey,
+  type GraphExpressionKindKey,
   type GraphKindKey,
   type GraphLensKey,
   type GraphMasteryKey,
@@ -36,6 +37,9 @@ export class GraphFilterStore {
     new Set(['archive']),
   );
   public readonly hiddenKinds = signal<ReadonlySet<GraphKindKey>>(new Set());
+  public readonly hiddenExpressionKinds = signal<
+    ReadonlySet<GraphExpressionKindKey>
+  >(new Set());
   public readonly hiddenPlanLevels = signal<ReadonlySet<string>>(new Set());
   public readonly hiddenWorkstreamStates = signal<
     ReadonlySet<GraphWorkstreamStateKey>
@@ -82,6 +86,27 @@ export class GraphFilterStore {
     return ids;
   });
 
+  public readonly expressionLineageIds = computed<ReadonlySet<string>>(() => {
+    const byId = this.data.byId();
+    const hiddenB = this.hiddenBuckets();
+    const hiddenK = this.hiddenKinds();
+    const hiddenEK = this.hiddenExpressionKinds();
+    const ids = new Set<string>();
+    if (hiddenK.has('expression')) return ids;
+    for (const expr of this.data.expressions()) {
+      if (hiddenB.has(bucketOfNode(expr))) continue;
+      if (expr.expressionKind && hiddenEK.has(expr.expressionKind)) continue;
+      for (const cId of expr.sourceConcepts ?? []) ids.add(cId);
+      for (const rId of expr.sourceRawNotes ?? []) {
+        ids.add(rId);
+        const rawNode = byId.get(rId);
+        if (rawNode?.book) ids.add(rawNode.book);
+        if (rawNode?.course) ids.add(rawNode.course);
+      }
+    }
+    return ids;
+  });
+
   public readonly hasActiveFilters = computed<boolean>(() => {
     const hiddenB = this.hiddenBuckets();
     const defaultBuckets = hiddenB.size === 1 && hiddenB.has('archive');
@@ -90,6 +115,7 @@ export class GraphFilterStore {
       this.query().trim().length > 0 ||
       !defaultBuckets ||
       this.hiddenKinds().size > 0 ||
+      this.hiddenExpressionKinds().size > 0 ||
       this.hiddenPlanLevels().size > 0 ||
       this.hiddenWorkstreamStates().size > 0 ||
       this.hiddenMastery().size > 0
@@ -99,16 +125,30 @@ export class GraphFilterStore {
   public readonly visibleNodes = computed<GraphNodeDto[]>(() => {
     const lens = this.activeLens();
     const bookLinked = this.bookLinkedIds();
+    const expressionLineage = this.expressionLineageIds();
     const hiddenB = this.hiddenBuckets();
     const hiddenK = this.hiddenKinds();
+    const hiddenEK = this.hiddenExpressionKinds();
     const hiddenP = this.hiddenPlanLevels();
     const hiddenW = this.hiddenWorkstreamStates();
     const hiddenM = this.hiddenMastery();
     const q = this.query().trim().toLowerCase();
     return this.data.nodes().filter((n) => {
-      if (!nodeMatchesLens(n, lens, bookLinked.has(n.id))) return false;
+      if (
+        !nodeMatchesLens(
+          n,
+          lens,
+          bookLinked.has(n.id),
+          expressionLineage.has(n.id),
+        )
+      ) {
+        return false;
+      }
       if (hiddenB.has(bucketOfNode(n))) return false;
       if (hiddenK.has(kindOfNode(n))) return false;
+      if (n.expression && n.expressionKind && hiddenEK.has(n.expressionKind)) {
+        return false;
+      }
       if (n.planLevel && hiddenP.has(n.planLevel)) return false;
       if (
         n.workstream &&
@@ -118,7 +158,7 @@ export class GraphFilterStore {
       ) {
         return false;
       }
-      if (!n.raw && hiddenM.has(n.mastery)) return false;
+      if (!n.raw && !n.expression && hiddenM.has(n.mastery)) return false;
       if (q && !(n.title + ' ' + n.id).toLowerCase().includes(q)) return false;
       return true;
     });
@@ -127,8 +167,10 @@ export class GraphFilterStore {
   public readonly canvasVisibleIds = computed<ReadonlySet<string>>(() => {
     const lens = this.activeLens();
     const bookLinked = this.bookLinkedIds();
+    const expressionLineage = this.expressionLineageIds();
     const hiddenB = this.hiddenBuckets();
     const hiddenK = this.hiddenKinds();
+    const hiddenEK = this.hiddenExpressionKinds();
     const hiddenP = this.hiddenPlanLevels();
     const hiddenW = this.hiddenWorkstreamStates();
     const hiddenM = this.hiddenMastery();
@@ -143,9 +185,21 @@ export class GraphFilterStore {
       if (n.course && !expandedCourses.has(n.course)) continue;
       const parentProject = this.data.parentProjectId(n);
       if (parentProject && !expandedProjects.has(parentProject)) continue;
-      if (!nodeMatchesLens(n, lens, bookLinked.has(n.id))) continue;
+      if (
+        !nodeMatchesLens(
+          n,
+          lens,
+          bookLinked.has(n.id),
+          expressionLineage.has(n.id),
+        )
+      ) {
+        continue;
+      }
       if (hiddenB.has(bucketOfNode(n))) continue;
       if (hiddenK.has(kindOfNode(n))) continue;
+      if (n.expression && n.expressionKind && hiddenEK.has(n.expressionKind)) {
+        continue;
+      }
       if (n.planLevel && hiddenP.has(n.planLevel)) continue;
       if (
         n.workstream &&
@@ -156,7 +210,7 @@ export class GraphFilterStore {
         continue;
       }
       if (!this.isDailyAllowed(n, focal)) continue;
-      if (!n.raw && hiddenM.has(n.mastery)) continue;
+      if (!n.raw && !n.expression && hiddenM.has(n.mastery)) continue;
       shown.add(n.id);
     }
 
@@ -219,7 +273,15 @@ export class GraphFilterStore {
   public setLens(lens: GraphLensKey): void {
     this.activeLens.set(lens);
     const sel = this.selectedNode();
-    if (sel && !nodeMatchesLens(sel, lens, this.bookLinkedIds().has(sel.id))) {
+    if (
+      sel &&
+      !nodeMatchesLens(
+        sel,
+        lens,
+        this.bookLinkedIds().has(sel.id),
+        this.expressionLineageIds().has(sel.id),
+      )
+    ) {
       this.selectedId.set(null);
     }
     try {
@@ -234,6 +296,7 @@ export class GraphFilterStore {
     this.query.set('');
     this.hiddenBuckets.set(new Set(['archive']));
     this.hiddenKinds.set(new Set());
+    this.hiddenExpressionKinds.set(new Set());
     this.hiddenPlanLevels.set(new Set());
     this.hiddenWorkstreamStates.set(new Set());
     this.hiddenMastery.set(new Set());
@@ -249,6 +312,14 @@ export class GraphFilterStore {
 
   public toggleKind(key: GraphKindKey): void {
     this.hiddenKinds.update((set) => this.toggleInSet(set, key));
+  }
+
+  public toggleExpressionKind(key: GraphExpressionKindKey): void {
+    this.hiddenExpressionKinds.update((set) => this.toggleInSet(set, key));
+  }
+
+  public clearExpressionKinds(): void {
+    this.hiddenExpressionKinds.set(new Set());
   }
 
   public togglePlanLevel(key: string): void {
@@ -443,6 +514,35 @@ export class GraphFilterStore {
       return node;
     };
 
+    const keepAnchored = (id: string): void => {
+      const resolved = anchor(byId.get(id));
+      keep.add(resolved ? resolved.id : id);
+    };
+
+    if (n.expression) {
+      for (const id of n.sourceConcepts ?? []) keepAnchored(id);
+      for (const id of n.sourceRawNotes ?? []) keepAnchored(id);
+    }
+    if (n.concept) {
+      for (const id of n.expressionsFrom ?? []) keep.add(id);
+    }
+    if (n.raw) {
+      const adj = this.data.adjacency();
+      for (const id of n.expressionsFrom ?? []) {
+        keep.add(id);
+        const expr = byId.get(id);
+        for (const cId of expr?.sourceConcepts ?? []) {
+          const cAdj = adj.get(cId);
+          const connected =
+            Boolean(n.conceptsFrom?.includes(cId)) ||
+            Boolean(cAdj?.has(n.id)) ||
+            [...bookChapterIds].some((chId) => Boolean(cAdj?.has(chId))) ||
+            [...courseLessonIds].some((lsId) => Boolean(cAdj?.has(lsId)));
+          if (connected) keep.add(cId);
+        }
+      }
+    }
+
     for (const e of this.data.graph()?.edges ?? []) {
       let a = anchor(byId.get(e.source));
       let b = anchor(byId.get(e.target));
@@ -491,7 +591,11 @@ export class GraphFilterStore {
       const saved = this.doc.defaultView?.localStorage?.getItem(
         GRAPH_LENS_STORAGE_KEY,
       );
-      return saved === 'learning' || saved === 'execution' ? saved : 'all';
+      return saved === 'learning' ||
+        saved === 'expression' ||
+        saved === 'execution'
+        ? saved
+        : 'all';
     } catch {
       return 'all';
     }

@@ -6,11 +6,17 @@ import {
   type ChapterState,
   citations,
   ASKESIS_ROOT,
+  type ExpressionKind,
+  expressionOf,
+  type ExpressionSources,
+  expressionSourcesOf,
+  type ExpressionStatus,
   isPlanPath,
   isPlanTemplatePath,
   isProjectNotePath,
   isWorkstreamPath,
   type Mastery,
+  noteResolver,
   type PageMark,
   type ParaBucket,
   parseHabits,
@@ -24,6 +30,7 @@ import {
   RAW_TEXT,
   type RawRole,
   type ReadingStage,
+  sourceOf,
   type VaultNote,
   workstreamMainNotePath,
   type WorkstreamStatus,
@@ -53,6 +60,17 @@ export interface VaultViewGraph {
     rawRole: RawRole | null;
 
     concept: boolean;
+
+    expression: boolean;
+    expressionKind: ExpressionKind | null;
+    expressionStatus: ExpressionStatus | null;
+    expressionUrl: string | null;
+    repoPath: string | null;
+    publishedOn: string | null;
+    sourceConcepts: string[] | null;
+    sourceRawNotes: string[] | null;
+    directSourceRawNotes: string[] | null;
+    expressionsFrom: string[] | null;
 
     book: string | null;
     course: string | null;
@@ -110,6 +128,7 @@ export function shortLabel(
 }
 
 function isCourseIndexNote(note: VaultNote): boolean {
+  if (note.expression) return false;
   if (note.rawRole === 'course-index') return true;
   if (
     note.raw &&
@@ -173,6 +192,7 @@ export async function writeViewGraph(
     if (
       courseIndexIds.has(note.path) ||
       note.concept ||
+      note.expression ||
       note.rawRole === 'index' ||
       note.rawRole === 'chapter'
     ) {
@@ -248,7 +268,7 @@ export async function writeViewGraph(
         if (courseByLesson.has(dst.path)) {
           addSet(lessonConcepts, dst.path, src.path);
         }
-      } else if (!src.raw) {
+      } else if (!src.raw && !src.expression) {
         addSet(courseNotes, targetCourse, src.path);
       }
     }
@@ -271,6 +291,39 @@ export async function writeViewGraph(
       addEdge(dayPath, note.path, 'scheduled');
     }
   }
+
+  const resolver = noteResolver(notes);
+  const expressionSources = new Map<string, ExpressionSources>();
+  const expressionsFrom = new Map<string, Set<string>>();
+  for (const note of notes) {
+    if (!note.expression) continue;
+    const sources = expressionSourcesOf(note, notes, resolver);
+    expressionSources.set(note.path, sources);
+    const parsed = expressionOf(note);
+    if (parsed) {
+      for (const c of parsed.fields.fromConcepts) {
+        if (c !== note.path && byPath.has(c)) addEdge(c, note.path, 'wikilink');
+      }
+      for (const r of parsed.fields.fromNotes) {
+        if (r !== note.path && byPath.has(r)) addEdge(r, note.path, 'wikilink');
+      }
+    }
+    for (const c of sources.sourceConcepts) {
+      addSet(expressionsFrom, c, note.path);
+    }
+    for (const r of sources.sourceRawNotes) {
+      addSet(expressionsFrom, r, note.path);
+      const rawNote = byPath.get(r);
+      const parentBook = rawNote ? sourceOf(rawNote) : null;
+      if (parentBook && parentBook !== r && byPath.has(parentBook)) {
+        addSet(expressionsFrom, parentBook, note.path);
+      }
+      const parentCourse = courseByLesson.get(r);
+      if (parentCourse) {
+        addSet(expressionsFrom, parentCourse, note.path);
+      }
+    }
+  }
   const graph: VaultViewGraph = {
     generatedAt: now.toISOString(),
     vaultName: posix.basename(vault.root.split('\\').join('/')),
@@ -288,7 +341,8 @@ export async function writeViewGraph(
         effectiveRawRole === 'chapter'
           ? posix.join(posix.dirname(posix.dirname(n.id)), RAW_TEXT)
           : null;
-      const workstream = !isCourseNode && isWorkstreamPath(n.id);
+      const workstream =
+        !isCourseNode && !note.expression && isWorkstreamPath(n.id);
       const mainWorkstream = workstream
         ? byPath.get(workstreamMainNotePath(n.id) ?? '')
         : undefined;
@@ -322,15 +376,33 @@ export async function writeViewGraph(
         label: shortLabel(note),
         bucket: n.bucket,
         container: n.container,
-        project: !isCourseNode && isProjectNotePath(n.id),
+        project: !isCourseNode && !note.expression && isProjectNotePath(n.id),
         workstream,
         workstreamStatus,
         habitCount: isPlanPath(n.id) ? 0 : parseHabits(note.body).habits.length,
         plan: isPlanPath(n.id),
         planLevel: planOf(n.id)?.level ?? null,
-        raw: n.raw || isCourseNode,
+        raw: !note.expression && (n.raw || isCourseNode),
         rawRole: effectiveRawRole,
         concept: note.concept,
+        expression: note.expression,
+        expressionKind: note.expressionKind,
+        expressionStatus: note.expressionStatus,
+        expressionUrl: note.expressionUrl,
+        repoPath: note.repoPath,
+        publishedOn: note.publishedOn,
+        sourceConcepts: note.expression
+          ? (expressionSources.get(n.id)?.sourceConcepts ?? [])
+          : null,
+        sourceRawNotes: note.expression
+          ? (expressionSources.get(n.id)?.sourceRawNotes ?? [])
+          : null,
+        directSourceRawNotes: note.expression
+          ? (expressionSources.get(n.id)?.directSourceRawNotes ?? [])
+          : null,
+        expressionsFrom: expressionsFrom.has(n.id)
+          ? [...expressionsFrom.get(n.id)!].sort()
+          : null,
         book: book && byPath.has(book) ? book : null,
         course,
         chapterCount:

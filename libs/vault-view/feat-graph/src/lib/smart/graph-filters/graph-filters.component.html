@@ -47,9 +47,31 @@
         [class.off]="store.hiddenKinds().has(item[0])"
         (click)="store.toggleKind(item[0])"
       >
-        <i class="mark dot-muted" [class]="item[2]"></i>
+        <i
+          class="mark dot-muted"
+          [class]="item[2]"
+          [style.background]="
+            item[0] === 'expression' ? 'var(--expression)' : null
+          "
+        ></i>
         <span class="name">{{ item[1] }}</span>
         <span class="count">{{ kindCount(item[0]) }}</span>
+      </button>
+    }
+  </div>
+
+  <div class="section-title">Expression kinds</div>
+  <div class="chips">
+    @for (item of expressionKinds; track item[0]) {
+      <button
+        type="button"
+        class="chip"
+        [class.off]="store.hiddenExpressionKinds().has(item[0])"
+        (click)="store.toggleExpressionKind(item[0])"
+      >
+        <i class="mark pill dot-expression"></i>
+        <span class="name">{{ item[1] }}</span>
+        <span class="count">{{ expressionKindCount(item[0]) }}</span>
       </button>
     }
   </div>

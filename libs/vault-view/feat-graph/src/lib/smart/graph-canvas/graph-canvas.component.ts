@@ -14,19 +14,25 @@ import { ButtonAtomComponent } from '@askesis/vault-view-ui';
 import {
   computeForceLayout,
   diamondPath,
+  GRAPH_EXPRESSION_KINDS,
   hexagonPath,
   placeBookChaptersAndReaders,
   type BookConceptLayoutMode,
+  type GraphExpressionKindKey,
   type GraphLensKey,
   type GraphPoint,
   type GraphPositionedPoint,
 } from '@askesis/vault-view-util';
-import { GraphCanvasControlsCompositeComponent } from '../../composite/graph-canvas-controls/graph-canvas-controls.component.js';
+import {
+  GraphCanvasControlsCompositeComponent,
+  type ExpressionChannelChip,
+} from '../../composite/graph-canvas-controls/graph-canvas-controls.component.js';
 import { GraphCameraController } from './graph-camera.controller.js';
 import {
   buildRenderedEdges,
   buildRenderedNodes,
   buildRenderedPageRings,
+  computeActiveLineage,
   type RenderedEdge,
 } from './graph-canvas-scene.js';
 
@@ -81,6 +87,16 @@ export class GraphCanvasSmartComponent {
     ),
   );
 
+  public readonly activeLineage = computed(() =>
+    computeActiveLineage(
+      this.store.selectedId() ?? this.hoveredId(),
+      this.store.byId(),
+      this.store.expandedBooks(),
+      this.store.expandedCourses(),
+      this.store.adjacency(),
+    ),
+  );
+
   private readonly edgeGraph = computed(() =>
     buildRenderedEdges({
       edges: this.store.graph()?.edges ?? [],
@@ -94,6 +110,7 @@ export class GraphCanvasSmartComponent {
       positions: this.positions(),
       readChapters: this.store.readChapters(),
       query: this.store.query(),
+      activeLineage: this.activeLineage(),
       isReadingEdge: (a, b) => this.store.isReadingEdge(a, b),
       matchesQuery: (n) => this.store.matchesQuery(n),
     }),
@@ -111,6 +128,8 @@ export class GraphCanvasSmartComponent {
       hasSelectedPage: Boolean(this.store.selectedPage()),
       query: this.store.query(),
       zoom: this.camera.view().k,
+      activeLens: this.store.activeLens(),
+      activeLineage: this.activeLineage(),
       expanded: this.store.expandedBooks(),
       expandedCourses: this.store.expandedCourses(),
       expandedProjects: this.store.expandedProjects(),
@@ -134,20 +153,41 @@ export class GraphCanvasSmartComponent {
     }),
   );
 
+  public readonly isZeroExpressions = computed(
+    () =>
+      Boolean(this.store.graph()) &&
+      this.store.activeLens() === 'expression' &&
+      this.store.expressions().length === 0,
+  );
+
   public readonly isEmptyFiltered = computed(
     () =>
       Boolean(this.store.graph()) &&
       this.store.nodes().length > 0 &&
+      !this.isZeroExpressions() &&
       this.store.canvasVisibleIds().size === 0,
+  );
+
+  public readonly expressionKindCounts = computed<
+    readonly ExpressionChannelChip[]
+  >(() =>
+    GRAPH_EXPRESSION_KINDS.map(([key, label]) => ({
+      key,
+      label: key === 'presentation' ? 'Slides' : label,
+      count: this.store.expressions().filter((n) => n.expressionKind === key)
+        .length,
+    })).filter((item) => item.count > 0),
   );
 
   public readonly statusText = computed(() => {
     const shown = this.store.canvasVisibleIds().size;
     const total = this.store.nodes().length;
     const focal = this.store.selectedNode();
-    return focal
-      ? `${shown} of ${total} notes · linked to ${focal.title} · Esc shows all`
-      : `${shown} of ${total} notes`;
+    if (!focal) return `${shown} of ${total} notes`;
+    if (focal.expression) {
+      return `${shown} of ${total} notes · lineage of ${focal.title} · Esc shows all`;
+    }
+    return `${shown} of ${total} notes · linked to ${focal.title} · Esc shows all`;
   });
 
   constructor() {
@@ -235,6 +275,14 @@ export class GraphCanvasSmartComponent {
   public onResetFilters(): void {
     this.store.resetFilters();
     queueMicrotask(() => this.fitAll(420));
+  }
+
+  public onToggleExpressionKind(kind: GraphExpressionKindKey): void {
+    this.store.toggleExpressionKind(kind);
+  }
+
+  public onClearExpressionKinds(): void {
+    this.store.clearExpressionKinds();
   }
 
   public frameNode(nodeId: string, ms = 700): void {

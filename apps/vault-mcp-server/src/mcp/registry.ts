@@ -2,6 +2,10 @@ import type { ToolDef } from './tool-types.js';
 import type { Vault } from '@askesis/vault-application';
 
 import { listNotesTool } from './notes/list-notes.js';
+import {
+  listExpressionsTool,
+  createExpressionTool,
+} from './notes/expressions.js';
 import { readNoteTool } from './notes/read-note.js';
 import { searchNotesTool } from './notes/search-notes.js';
 import { vaultGraphTool } from './notes/vault-graph.js';
@@ -57,6 +61,8 @@ import { harvestWorkstreamTool } from './planning/harvest.js';
 export function createVaultTools(vault: Vault): ToolDef[] {
   return [
     listNotesTool(vault),
+    listExpressionsTool(vault),
+    createExpressionTool(vault),
     readNoteTool(vault),
     searchNotesTool(vault),
     vaultGraphTool(vault),

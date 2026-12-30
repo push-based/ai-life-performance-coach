@@ -51,6 +51,7 @@ export class GraphNoteDetailCompositeComponent {
   public readonly vaultName = input.required<string>();
   public readonly neighbors = input.required<readonly GraphNodeDto[]>();
   public readonly sourceNodes = input<readonly GraphNodeDto[]>([]);
+  public readonly expressions = input<readonly GraphNodeDto[]>([]);
   public readonly projectNotes = input<readonly GraphNodeDto[]>([]);
   public readonly workstreams = input<readonly GraphNodeDto[]>([]);
 
@@ -101,12 +102,28 @@ export class GraphNoteDetailCompositeComponent {
     })),
   );
 
+  public readonly expressionItems = computed<readonly EntityListItem[]>(() =>
+    this.expressions().map((expr) => ({
+      id: expr.id,
+      title: expr.title,
+      subtitle: `${entityKindLabelOf(expr)}${expr.publishedOn ? ' · ' + expr.publishedOn : ''}`,
+      color: 'var(--expression)',
+      shape: 'pill',
+      badgeLabel: expr.expressionStatus === 'published' ? 'Published' : 'Draft',
+      badgeColor:
+        expr.expressionStatus === 'published'
+          ? 'var(--complete)'
+          : 'var(--ws-draft)',
+    })),
+  );
+
   public readonly linkedItems = computed<readonly EntityListItem[]>(() => {
-    const sourceIds = new Set(
-      this.node().concept ? this.sourceNodes().map((s) => s.id) : [],
-    );
+    const excludedIds = new Set<string>([
+      ...(this.node().concept ? this.sourceNodes().map((s) => s.id) : []),
+      ...this.expressions().map((e) => e.id),
+    ]);
     return this.neighbors()
-      .filter((m) => !sourceIds.has(m.id))
+      .filter((m) => !excludedIds.has(m.id))
       .map((m) => ({
         id: m.id,
         title: m.title,
@@ -137,6 +154,7 @@ export class GraphNoteDetailCompositeComponent {
   }
 
   private shapeOf(m: GraphNodeDto): EntityListShape {
+    if (m.expression) return 'pill';
     if (m.concept) return 'diamond';
     if (m.raw) return 'square';
     if (m.plan) return 'hexagon';
@@ -144,6 +162,7 @@ export class GraphNoteDetailCompositeComponent {
   }
 
   private linkedSubtitle(m: GraphNodeDto): string {
+    if (m.expression) return entityKindLabelOf(m);
     return m.planLevel
       ? `${labelOf(GRAPH_PLAN_LEVELS, m.planLevel)} plan`
       : this.bucketLabel(m);

@@ -27,6 +27,10 @@ const INSTRUCTIONS: InstructionLine[][] = [
       text: `- 'list_notes' — notes with their PARA bucket; counts per bucket`,
     },
     {
+      tools: ['list_expressions', 'create_expression'],
+      text: `- 'list_expressions', 'create_expression' — list and create first-class expression notes (type: expression, expression_kind: blog | linkedin | x | article | presentation) with validated source provenance (from_concepts, from_notes); preview first, execute: true writes`,
+    },
+    {
       tools: ['read_note'],
       text: `- 'read_note' — one note by vault-relative path, with its resolved links`,
     },

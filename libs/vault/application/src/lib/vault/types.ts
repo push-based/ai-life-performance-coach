@@ -2,6 +2,7 @@ import type {
   BookProgress,
   ConceptClimb,
   ConceptInput,
+  ExpressionInput,
   FrontmatterParser,
   InvalidSession,
   MarkOp,
@@ -33,6 +34,11 @@ import type {
   StructurePlan,
   TopicListing,
 } from '../climb/structure-writes.js';
+import type {
+  ExpressionFilter,
+  ExpressionPlan,
+  ExpressionSummary,
+} from '../expression/expression-plan.js';
 import { editNote, type EditNoteInput } from '../notes/edit-note.js';
 import type {
   ArchiveOptions,
@@ -236,6 +242,11 @@ export interface Vault {
     input: ConceptInput,
     execute: boolean,
   ): Promise<Omit<ConceptPlan, 'content'> & { executed: boolean }>;
+  listExpressions(filter?: ExpressionFilter): Promise<ExpressionSummary[]>;
+  createExpression(
+    input: ExpressionInput,
+    execute: boolean,
+  ): Promise<Omit<ExpressionPlan, 'content'> & { executed: boolean }>;
   readingProgress(): Promise<BookProgress[]>;
   readingIntegrity(): Promise<ReadingIntegrityReport>;
   markedPassages(target: string): Promise<MarkedPassage[] | null>;

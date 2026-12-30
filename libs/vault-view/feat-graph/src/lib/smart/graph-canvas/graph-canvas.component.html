@@ -18,6 +18,17 @@
           <feMergeNode in="SourceGraphic" />
         </feMerge>
       </filter>
+      <marker
+        id="vault-lineage-arrow"
+        viewBox="0 0 10 10"
+        refX="9"
+        refY="5"
+        markerWidth="6"
+        markerHeight="6"
+        orient="auto-start-reverse"
+      >
+        <path d="M1,1.5L9,5L1,8.5Z" fill="var(--edge-lineage)" />
+      </marker>
     </defs>
 
     <g
@@ -31,9 +42,12 @@
             [class.spoke]="e.spoke"
             [class.read]="e.read"
             [class.reading]="e.reading"
+            [class.lineage]="e.lineage"
+            [class.lineage-dim]="e.lineageDim"
             [class.dim]="e.dim"
             [class.lit]="isEdgeLit(e)"
             [attr.d]="e.d"
+            [attr.marker-end]="e.lineage ? 'url(#vault-lineage-arrow)' : null"
             [style.stroke]="e.stroke"
           />
         }
@@ -108,10 +122,12 @@
             class="node"
             [class.dim]="item.dim"
             [class.lit]="isNodeLit(item.node.id)"
+            [class.lineage-partner]="item.lineagePartner"
+            [class.lineage-dim]="item.lineageDim"
             [attr.transform]="'translate(' + item.x + ',' + item.y + ')'"
             tabindex="0"
             role="button"
-            [attr.aria-label]="item.node.title"
+            [attr.aria-label]="item.ariaLabel"
             (click)="onNodeClick($event, item.node)"
             (keydown.enter)="onNodeKeydown($event, item.node)"
             (keydown.space)="onNodeKeydown($event, item.node)"
@@ -122,13 +138,58 @@
             <circle [attr.r]="item.r + 10" fill="transparent" />
 
             @if (item.selected) {
-              <circle
-                [attr.r]="item.r + (item.isBook || item.isCourse ? 16 : 11)"
-                fill="none"
-                stroke="var(--accent)"
-                stroke-width="2"
-                class="pulse"
-              />
+              @if (item.isExpression) {
+                <rect
+                  x="-19"
+                  y="-15"
+                  width="38"
+                  height="30"
+                  rx="15"
+                  fill="none"
+                  stroke="var(--accent)"
+                  stroke-width="2"
+                  class="pulse"
+                />
+              } @else {
+                <circle
+                  [attr.r]="item.r + (item.isBook || item.isCourse ? 16 : 11)"
+                  fill="none"
+                  stroke="var(--accent)"
+                  stroke-width="2"
+                  class="pulse"
+                />
+              }
+            }
+            @if (item.lineagePartner) {
+              @if (item.isExpression) {
+                <rect
+                  x="-18"
+                  y="-14"
+                  width="36"
+                  height="28"
+                  rx="14"
+                  fill="none"
+                  stroke="var(--expression)"
+                  stroke-width="1.5"
+                  opacity="0.55"
+                />
+              } @else if (item.node.concept) {
+                <path
+                  [attr.d]="diamond(item.r + 7)"
+                  fill="none"
+                  stroke="var(--expression)"
+                  stroke-width="1.5"
+                  opacity="0.55"
+                />
+              } @else {
+                <circle
+                  [attr.r]="item.r + 5"
+                  fill="none"
+                  stroke="var(--expression)"
+                  stroke-width="1.5"
+                  opacity="0.55"
+                />
+              }
             }
             @if (item.isBook || item.isCourse) {
               <circle
@@ -200,6 +261,116 @@
                   stroke-width="1.4"
                   stroke-linejoin="round"
                   opacity="0.85"
+                />
+              }
+            } @else if (item.isExpression) {
+              @if (item.expressionDraft) {
+                <rect
+                  class="shape"
+                  x="-14"
+                  y="-10"
+                  width="28"
+                  height="20"
+                  rx="10"
+                  fill="var(--expression)"
+                  fill-opacity="0.16"
+                  [attr.stroke]="
+                    item.selected
+                      ? 'var(--text)'
+                      : item.hit
+                        ? 'var(--accent)'
+                        : 'var(--expression)'
+                  "
+                  [attr.stroke-width]="item.strokeWidth"
+                  stroke-dasharray="4 3"
+                  [attr.filter]="item.selected ? 'url(#vault-glow)' : null"
+                />
+              } @else {
+                <rect
+                  class="shape"
+                  x="-14"
+                  y="-10"
+                  width="28"
+                  height="20"
+                  rx="10"
+                  fill="var(--expression)"
+                  [attr.stroke]="item.stroke"
+                  [attr.stroke-width]="item.strokeWidth"
+                  [attr.filter]="item.selected ? 'url(#vault-glow)' : null"
+                />
+              }
+              @if (item.expressionKind === 'blog') {
+                <circle
+                  class="expression-glyph"
+                  cx="-4"
+                  cy="3.5"
+                  r="1.2"
+                  [attr.fill]="item.expressionGlyphInk"
+                />
+                <path
+                  class="expression-glyph"
+                  d="M-4,-0.2A3.8,3.8 0 0 1 -0.2,3.6M-4,-3.8A7.4,7.4 0 0 1 3.4,3.6"
+                  fill="none"
+                  [attr.stroke]="item.expressionGlyphInk"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                />
+              } @else if (item.expressionKind === 'linkedin') {
+                <text
+                  class="expression-glyph-text"
+                  x="0"
+                  y="3.8"
+                  text-anchor="middle"
+                  [attr.fill]="item.expressionGlyphInk"
+                >
+                  in
+                </text>
+              } @else if (item.expressionKind === 'x') {
+                <path
+                  class="expression-glyph"
+                  d="M-4.2,-4.2L4.2,4.2M4.2,-4.2L-4.2,4.2"
+                  fill="none"
+                  [attr.stroke]="item.expressionGlyphInk"
+                  stroke-width="1.9"
+                  stroke-linecap="round"
+                />
+              } @else if (item.expressionKind === 'article') {
+                <path
+                  class="expression-glyph"
+                  d="M-5,-3.2H5M-5,0H5M-5,3.2H1.5"
+                  fill="none"
+                  [attr.stroke]="item.expressionGlyphInk"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                />
+              } @else if (item.expressionKind === 'presentation') {
+                <rect
+                  class="expression-glyph"
+                  x="-5.5"
+                  y="-4.5"
+                  width="11"
+                  height="6.8"
+                  rx="1.2"
+                  fill="none"
+                  [attr.stroke]="item.expressionGlyphInk"
+                  stroke-width="1.5"
+                />
+                <path
+                  class="expression-glyph"
+                  d="M0,2.3V5M-3,5H3"
+                  fill="none"
+                  [attr.stroke]="item.expressionGlyphInk"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                />
+              } @else {
+                <path
+                  class="expression-glyph"
+                  d="M-5,0.5L5,-4.2L2,4.2L-0.5,1.2Z"
+                  fill="none"
+                  [attr.stroke]="item.expressionGlyphInk"
+                  stroke-width="1.5"
+                  stroke-linejoin="round"
                 />
               }
             } @else if (item.node.raw) {
@@ -485,7 +656,7 @@
 
             <text
               class="label"
-              [class.strong]="item.isHub"
+              [class.strong]="item.isHub || item.isExpression"
               [class.quiet]="item.labelQuiet"
               [attr.x]="item.labelX"
               [attr.y]="item.labelY"
@@ -500,7 +671,18 @@
     </g>
   </svg>
 
-  @if (isEmptyFiltered()) {
+  @if (isZeroExpressions()) {
+    <div class="empty-state glass" role="status">
+      <div class="empty-title">No expressions in this vault yet</div>
+      <p class="empty-copy">
+        Create a blog, LinkedIn, X, article, or presentation note with type:
+        expression to see your Raw → Concept → Expression lineage here.
+      </p>
+      <vault-button (clicked)="onLensChange('all')"
+        >Show all notes</vault-button
+      >
+    </div>
+  } @else if (isEmptyFiltered()) {
     <div class="empty-state glass" role="status">
       <div class="empty-title">No notes match these filters</div>
       <p class="empty-copy">
@@ -516,10 +698,14 @@
     [activeLens]="store.activeLens()"
     [conceptLayout]="store.conceptLayout()"
     [filtersOpen]="store.filtersOpen()"
+    [expressionKinds]="expressionKindCounts()"
+    [hiddenExpressionKinds]="store.hiddenExpressionKinds()"
     (zoomIn)="zoomIn()"
     (zoomOut)="zoomOut()"
     (fitAll)="fitAll()"
     (lensChange)="onLensChange($event)"
     (conceptLayoutChange)="onConceptLayoutChange($event)"
+    (toggleExpressionKind)="onToggleExpressionKind($event)"
+    (clearExpressionKinds)="onClearExpressionKinds()"
   />
 </div>

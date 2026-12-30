@@ -1,0 +1,48 @@
+h2 {
+  margin: 12px 0 4px;
+  font-size: 21px;
+  line-height: 1.22;
+  font-weight: 680;
+}
+.path {
+  font: 12px/1.45 var(--mono);
+  color: var(--faint);
+  overflow-wrap: anywhere;
+}
+.meta-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.rows {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 9px 16px;
+  margin: 0;
+  font-size: 13px;
+}
+.rows dt {
+  color: var(--muted);
+}
+.rows dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 550;
+  min-width: 0;
+}
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+.mono-truncate {
+  font: 500 12px/1.4 var(--mono);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

@@ -83,6 +83,7 @@ export function createClimbSlice(
         (n) =>
           n.bucket === 'resources' &&
           !n.raw &&
+          !n.expression &&
           n.frontmatter.type !== READING_NOTES_TYPE &&
           n.frontmatter.type !== STRUCTURE_TYPE,
       );

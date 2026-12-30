@@ -21,6 +21,8 @@ export type ButtonSize = 'md' | 'sm';
         [class.primary]="variant() === 'primary'"
         [class.sm]="size() === 'sm'"
         [href]="url"
+        [attr.target]="target() || null"
+        [attr.rel]="rel() || null"
         [attr.title]="title() || null"
         [attr.aria-label]="ariaLabel() || null"
         (click)="onClick($event)"
@@ -52,6 +54,8 @@ export class ButtonAtomComponent {
   public readonly disabled = input<boolean>(false);
   public readonly pressed = input<boolean | null>(null);
   public readonly href = input<string | null>(null);
+  public readonly target = input<string | null>(null);
+  public readonly rel = input<string | null>(null);
   public readonly title = input<string>('');
   public readonly ariaLabel = input<string>('');
 
