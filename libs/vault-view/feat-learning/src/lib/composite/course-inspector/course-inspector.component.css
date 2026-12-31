@@ -1,0 +1,204 @@
+.inspector-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.inspector-head {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-right: 32px;
+}
+.inspector-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.3;
+  color: var(--text);
+}
+.head-badges,
+.head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.progress-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.mono-text {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+.mono-muted {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.plans-link {
+  font-size: 12px;
+  color: var(--accent);
+  text-decoration: none;
+}
+.plans-link:hover {
+  text-decoration: underline;
+}
+.progress-track {
+  height: 7px;
+  border-radius: 999px;
+  background: var(--untouched);
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--courses);
+}
+.progress-fill.complete {
+  background: var(--done);
+}
+.skill-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.skill-chip {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--raised);
+  color: var(--text);
+  font-size: 12px;
+  cursor: pointer;
+}
+.skill-chip:hover {
+  border-color: var(--areas);
+}
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.dot.area {
+  background: var(--areas);
+}
+.dot.expression {
+  background: var(--expression);
+}
+.lesson-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.lesson-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--line);
+}
+.lesson-row:last-child {
+  border-bottom: 0;
+}
+.lesson-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--untouched);
+  flex-shrink: 0;
+}
+.lesson-dot.done {
+  background: var(--done);
+}
+.lesson-order {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+.lesson-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--text);
+}
+.entity-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.entity-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+.entity-row:last-child {
+  border-bottom: 0;
+}
+.entity-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.entity-title,
+.expr-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+}
+.expr-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.entity-links {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.entity-links a,
+.entity-link {
+  font-size: 12px;
+  color: var(--accent);
+  text-decoration: none;
+}
+.entity-links a:hover,
+.entity-link:hover {
+  text-decoration: underline;
+}
+.hint-copy {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.hint-copy code {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--raised);
+  color: var(--text);
+}

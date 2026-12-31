@@ -3,6 +3,7 @@ import { guardPrivacySetting } from '../privacy/privacy-store.js';
 import { searchNotes } from '../notes/search.js';
 import { createClimbSlice } from './climb-slice.js';
 import { createExpressionSlice } from './expression-slice.js';
+import { createLearningSlice } from './learning-slice.js';
 import { createNotesSlice } from './notes-slice.js';
 import { createVaultRuntime } from './helpers.js';
 import { createPlanningSlice } from './planning-slice.js';
@@ -34,6 +35,7 @@ export function createVault(
     ...createNotesSlice(rt),
     ...createExpressionSlice(rt),
     ...createPresentationSlice(rt),
+    ...createLearningSlice(rt),
     ...createReadingSlice(rt),
     ...createClimbSlice(rt),
     ...createPlanningSlice(rt),

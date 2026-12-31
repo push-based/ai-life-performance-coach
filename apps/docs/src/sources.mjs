@@ -27,6 +27,7 @@ export const GUIDE = [
   'setup',
   'first-session',
   'the-climb',
+  'learning',
   'vault-view',
   'planning',
   'commands',
@@ -63,6 +64,7 @@ const PACKAGE_ORDER = [
   'libs/vault-view/feat-graph',
   'libs/vault-view/feat-plans',
   'libs/vault-view/feat-climb',
+  'libs/vault-view/feat-learning',
   'apps/vault-view',
   'apps/docs',
 ];

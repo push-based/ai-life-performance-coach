@@ -13,6 +13,7 @@
     "@askesis/vault-view-data-access": "*",
     "@askesis/vault-view-feat-climb": "*",
     "@askesis/vault-view-feat-graph": "*",
+    "@askesis/vault-view-feat-learning": "*",
     "@askesis/vault-view-feat-plans": "*",
     "@askesis/vault-view-feat-raw": "*",
     "@askesis/vault-view-ui": "*",

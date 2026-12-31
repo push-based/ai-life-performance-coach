@@ -7,6 +7,12 @@ import {
   type ExpressionStatus,
 } from '../expression/expression.js';
 import {
+  AREA_PROFILE_TYPE,
+  courseMetaOf,
+  SKILL_TYPE,
+  type CourseStatus,
+} from '../learning/learning.js';
+import {
   hasPersonalNote as bodyHasPersonalNote,
   isSlideStatus,
   parseSlideOrder,
@@ -48,6 +54,14 @@ export interface VaultNote extends ParaLocation {
   slideOf: string | null;
   hasPersonalNote: boolean;
 
+  areaProfile: boolean;
+  skill: boolean;
+  courseStatus: CourseStatus | null;
+  coursePlatform: string | null;
+  courseUrl: string | null;
+  courseTargetPeriod: string | null;
+  courseEstimatedHours: number | null;
+
   pageRange: [number, number] | null;
   links: RawLink[];
 }
@@ -81,7 +95,9 @@ export function noteFromContent(
     typeof frontmatter.converted_from === 'string'
       ? frontmatter.converted_from
       : null;
-  const slide = frontmatter.type === SLIDE_TYPE;
+  const areaProfile = frontmatter.type === AREA_PROFILE_TYPE;
+  const skill = areaProfile ? false : frontmatter.type === SKILL_TYPE;
+  const slide = areaProfile || skill ? false : frontmatter.type === SLIDE_TYPE;
   const slideStatus: SlideStatus | null = slide
     ? isSlideStatus(frontmatter.status)
       ? frontmatter.status
@@ -103,7 +119,10 @@ export function noteFromContent(
       ? rawSlideOf.trim()
       : null;
   const hasPersonalNote = slide ? bodyHasPersonalNote(body) : false;
-  const expression = slide ? false : frontmatter.type === EXPRESSION_TYPE;
+  const expression =
+    areaProfile || skill || slide
+      ? false
+      : frontmatter.type === EXPRESSION_TYPE;
   const expressionKind: ExpressionKind | null =
     expression && isExpressionKind(frontmatter.expression_kind)
       ? frontmatter.expression_kind
@@ -130,7 +149,7 @@ export function noteFromContent(
       ? frontmatter.published_on.trim()
       : null;
   const rawRole: RawRole | null =
-    expression || slide
+    expression || slide || areaProfile || skill
       ? null
       : frontmatter.raw_role === 'index' ||
           frontmatter.raw_role === 'chapter' ||
@@ -140,6 +159,8 @@ export function noteFromContent(
         : frontmatter.type === 'course'
           ? 'course-index'
           : null;
+  const courseMeta =
+    rawRole === 'course-index' ? courseMetaOf({ frontmatter })?.fields : null;
   const range =
     rawRole === 'chapter' && typeof frontmatter.pages === 'string'
       ? frontmatter.pages.match(/^(\d+)-(\d+)$/)
@@ -147,7 +168,10 @@ export function noteFromContent(
   const pageRange: [number, number] | null = range
     ? [Number(range[1]), Number(range[2])]
     : null;
-  const concept = expression || slide ? false : frontmatter.type === 'concept';
+  const concept =
+    expression || slide || areaProfile || skill
+      ? false
+      : frontmatter.type === 'concept';
   const para = classify(path);
   return {
     path,
@@ -170,9 +194,16 @@ export function noteFromContent(
     slidePhase,
     slideOf,
     hasPersonalNote,
+    areaProfile,
+    skill,
+    courseStatus: courseMeta?.status ?? null,
+    coursePlatform: courseMeta?.platform ?? null,
+    courseUrl: courseMeta?.url ?? null,
+    courseTargetPeriod: courseMeta?.targetPeriod ?? null,
+    courseEstimatedHours: courseMeta?.estimatedHours ?? null,
     pageRange,
     links: extractLinks(body),
     ...para,
-    raw: expression || slide ? false : para.raw,
+    raw: expression || slide || areaProfile || skill ? false : para.raw,
   };
 }

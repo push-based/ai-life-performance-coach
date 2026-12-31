@@ -106,6 +106,18 @@ export function planSession(
       );
       return;
     }
+    if (note.areaProfile) {
+      errors.push(
+        `${at}: ${note.path} is an area-profile note; area profiles are not sparred`,
+      );
+      return;
+    }
+    if (note.skill) {
+      errors.push(
+        `${at}: ${note.path} is a skill note; skill notes are not sparred`,
+      );
+      return;
+    }
     const onWhole =
       kind === 'generate' &&
       (note.rawRole === 'chapter' || structureOf(note) !== null);

@@ -1,0 +1,168 @@
+<div class="vault-learning-shell">
+  <div class="vault-learning-bar">
+    <vault-segmented-group
+      ariaLabel="Learning view mode"
+      [options]="tabOptions()"
+      [value]="store.activeTab()"
+      (valueChange)="store.setActiveTab($event)"
+    />
+
+    <div class="search-wrap">
+      <input
+        #searchInput
+        id="learning-search"
+        name="learningSearch"
+        type="search"
+        class="search-input"
+        placeholder="Filter skills, tracks, courses, or platforms…"
+        aria-label="Filter learning skills and courses"
+        [value]="store.searchQuery()"
+        (input)="onSearchInput($event)"
+      />
+      @if (store.searchQuery()) {
+        <button
+          type="button"
+          class="search-clear"
+          aria-label="Clear search"
+          title="Clear search (Esc)"
+          (click)="store.setSearchQuery('')"
+        >
+          ×
+        </button>
+      }
+    </div>
+
+    <div class="chip-bar" role="group" aria-label="Filters">
+      @if (store.activeTab() === 'skills') {
+        <button
+          type="button"
+          class="filter-chip"
+          [class.active]="store.trackFilter() === 'all'"
+          [attr.aria-pressed]="store.trackFilter() === 'all'"
+          (click)="store.setTrackFilter('all')"
+        >
+          All tracks
+        </button>
+        @for (track of store.tracks(); track track) {
+          <button
+            type="button"
+            class="filter-chip"
+            [class.active]="store.trackFilter() === track"
+            [attr.aria-pressed]="store.trackFilter() === track"
+            (click)="store.setTrackFilter(track)"
+          >
+            {{ track }}
+          </button>
+        }
+      } @else {
+        @for (chip of statusChips; track chip.value) {
+          <button
+            type="button"
+            class="filter-chip"
+            [class.active]="store.courseStatusFilter() === chip.value"
+            [attr.aria-pressed]="store.courseStatusFilter() === chip.value"
+            (click)="store.setCourseStatusFilter(chip.value)"
+          >
+            <span>{{ chip.label }}</span>
+            <span class="chip-count">{{
+              store.courseStatusCounts()[chip.value]
+            }}</span>
+          </button>
+        }
+      }
+    </div>
+  </div>
+
+  @if (store.loading()) {
+    <div class="state-wrap" role="status" aria-busy="true">
+      <p class="loading-label">Loading learning area…</p>
+      <div class="skeleton-banner"></div>
+      <div class="skeleton-grid">
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+      </div>
+    </div>
+  } @else if (store.error(); as err) {
+    <div class="state-wrap">
+      <div class="error-card" role="alert">
+        <p>{{ err }}</p>
+        <vault-button (clicked)="store.refresh()">Retry</vault-button>
+      </div>
+    </div>
+  } @else if (isCompletelyEmpty()) {
+    <div class="scroll-pane">
+      <vault-learning-empty-state (refresh)="store.refresh()" />
+    </div>
+  } @else {
+    <div class="vault-learning-workspace" [class.inspecting]="hasSelection()">
+      <div class="main-pane">
+        <div class="content-stack">
+          <vault-learning-profile-banner
+            [profile]="store.profile()"
+            [vaultName]="store.vaultName()"
+            [skillsMastered]="store.skillsMasteredCount()"
+            [skillsTotal]="store.skills().length"
+            [averageMastery]="store.averageMastery()"
+            [activeCourses]="store.activeCoursesCount()"
+            [conceptsDistilled]="store.conceptsDistilledCount()"
+          />
+
+          @if (noFilterMatches()) {
+            <vault-section-card>
+              <div class="zero-matches" role="status">
+                <p>No skills or courses match your current filters.</p>
+                <vault-button (clicked)="store.clearFilters()">
+                  Clear filters
+                </vault-button>
+              </div>
+            </vault-section-card>
+          } @else {
+            @if (showSkillsSection()) {
+              <vault-learning-skill-matrix
+                [trackGroups]="store.trackGroups()"
+                [selectedSkillPath]="selectedSkillPath()"
+                [highlightedPrereqPath]="store.highlightedPrereq()"
+                [totalSkills]="store.skills().length"
+                (selectSkill)="store.selectSkill($event)"
+                (hoverPrereq)="store.setHighlightedPrereq($event)"
+              />
+            }
+
+            @if (showCoursesSection()) {
+              <vault-learning-course-roadmap
+                [statusGroups]="store.courseStatusGroups()"
+                [selectedCoursePath]="selectedCoursePath()"
+                [totalCourses]="store.courses().length"
+                (selectCourse)="store.selectCourse($event)"
+                (selectSkill)="store.selectSkill($event)"
+              />
+            }
+          }
+        </div>
+      </div>
+
+      @if (store.selectedSkill(); as skill) {
+        <div class="inspector-pane">
+          <vault-learning-skill-inspector
+            [skill]="skill"
+            [unlocks]="selectedSkillUnlocks()"
+            [vaultName]="store.vaultName()"
+            (closed)="store.clearSelection()"
+            (selectSkill)="store.selectSkill($event)"
+            (selectCourse)="store.selectCourse($event)"
+          />
+        </div>
+      } @else if (store.selectedCourse(); as course) {
+        <div class="inspector-pane">
+          <vault-learning-course-inspector
+            [course]="course"
+            [vaultName]="store.vaultName()"
+            (closed)="store.clearSelection()"
+            (selectSkill)="store.selectSkill($event)"
+          />
+        </div>
+      }
+    </div>
+  }
+</div>

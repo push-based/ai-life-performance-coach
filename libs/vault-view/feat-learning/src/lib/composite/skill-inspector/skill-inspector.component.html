@@ -1,0 +1,178 @@
+<vault-detail-drawer
+  surface="panel"
+  [closable]="true"
+  ariaLabel="Skill details"
+  (closed)="closed.emit()"
+>
+  <div class="inspector-stack">
+    <div class="inspector-head">
+      <vault-eyebrow
+        [label]="'Skill · ' + skill().track"
+        color="var(--areas)"
+      />
+      <h2 class="inspector-title">{{ skill().title }}</h2>
+      <div class="inspector-tags">
+        <vault-tag [label]="'Target: ' + levelLabel(skill().targetLevel)" />
+        <vault-tag [label]="'Current: ' + levelLabel(skill().level)" />
+      </div>
+      <vault-note-links
+        variant="button"
+        [vaultName]="vaultName()"
+        [notePath]="skill().path"
+        [showGraph]="true"
+        graphLabel="Show in graph"
+        obsidianLabel="Open in Obsidian"
+      />
+    </div>
+
+    <vault-section-card heading="Derived Mastery">
+      <div class="mastery-readout">
+        <span
+          class="mastery-big"
+          [style.color]="masteryTierColor(skill().mastery)"
+          >{{ skill().mastery }}%</span
+        >
+        <div
+          class="progress-track"
+          role="progressbar"
+          [attr.aria-label]="skill().title + ' derived mastery'"
+          [attr.aria-valuenow]="skill().mastery"
+          aria-valuemin="0"
+          aria-valuemax="100"
+        >
+          <div
+            class="progress-fill"
+            [style.width.%]="skill().mastery"
+            [style.background]="masteryBarColor(skill().mastery)"
+          ></div>
+        </div>
+      </div>
+      <dl class="breakdown-list">
+        <div class="breakdown-row">
+          <dt>Courses</dt>
+          <dd>
+            {{ skill().coursesCompleted }} /
+            {{ skill().coursesTotal }} completed ({{ skill().courseScore }}%)
+          </dd>
+        </div>
+        <div class="breakdown-row">
+          <dt>Concepts</dt>
+          <dd>
+            {{ skill().conceptsCount }} distilled ({{ skill().conceptScore }}%)
+          </dd>
+        </div>
+        <div class="breakdown-row">
+          <dt>Climb</dt>
+          <dd>{{ skill().climbPercent }}% avg (read → teach)</dd>
+        </div>
+      </dl>
+    </vault-section-card>
+
+    @if (skill().dependsOn.length > 0 || unlocks().length > 0) {
+      <vault-section-card heading="Prerequisites & Unlocks">
+        @if (skill().dependsOn.length > 0) {
+          <div class="rel-group">
+            <span class="rel-label">Depends on</span>
+            <div class="rel-chips">
+              @for (dep of skill().dependsOn; track dep.path) {
+                <button
+                  type="button"
+                  class="rel-chip"
+                  (click)="selectSkill.emit(dep.path)"
+                >
+                  <i
+                    class="status-dot"
+                    [class.met]="dep.mastery >= 70"
+                    aria-hidden="true"
+                  ></i>
+                  <span>{{ dep.title }}</span>
+                  <span class="chip-mono">{{ dep.mastery }}%</span>
+                </button>
+              }
+            </div>
+          </div>
+        }
+        @if (unlocks().length > 0) {
+          <div class="rel-group">
+            <span class="rel-label">Unlocks</span>
+            <div class="rel-chips">
+              @for (child of unlocks(); track child.path) {
+                <button
+                  type="button"
+                  class="rel-chip"
+                  (click)="selectSkill.emit(child.path)"
+                >
+                  <span>{{ child.title }}</span>
+                  <span class="chip-mono">{{ child.mastery }}%</span>
+                </button>
+              }
+            </div>
+          </div>
+        }
+      </vault-section-card>
+    }
+
+    @if (skill().linkedCourses.length > 0) {
+      <vault-section-card heading="Linked Courses">
+        <ul class="entity-items">
+          @for (course of skill().linkedCourses; track course.path) {
+            <li>
+              <button
+                type="button"
+                class="entity-btn"
+                (click)="selectCourse.emit(course.path)"
+              >
+                <span class="entity-title">{{ course.title }}</span>
+                <span class="chip-mono">
+                  {{ course.lessonsComplete }}/{{ course.lessonCount }}
+                </span>
+              </button>
+            </li>
+          }
+        </ul>
+      </vault-section-card>
+    }
+
+    @if (skill().linkedConcepts.length > 0) {
+      <vault-section-card heading="Linked Concepts">
+        <ul class="entity-items">
+          @for (concept of skill().linkedConcepts; track concept.path) {
+            <li class="entity-row">
+              <div class="entity-info">
+                <span class="entity-title">{{ concept.title }}</span>
+                <span class="chip-mono">
+                  {{ concept.completedSteps }}/7 · {{ concept.mastery }}
+                </span>
+              </div>
+              <div class="entity-links">
+                <a [href]="climbHref(concept.path)">Climb</a>
+                <a [href]="graphHref(concept.path)">Graph</a>
+              </div>
+            </li>
+          }
+        </ul>
+      </vault-section-card>
+    }
+
+    @if (skill().linkedExpressions.length > 0) {
+      <vault-section-card heading="Derived Expressions">
+        <ul class="entity-items">
+          @for (expr of skill().linkedExpressions; track expr.path) {
+            <li class="entity-row">
+              <div class="entity-info">
+                <span class="expr-title">
+                  <i class="expr-dot" aria-hidden="true"></i>
+                  {{ expr.title }}
+                </span>
+                @if (expr.kind) {
+                  <vault-tag [label]="expr.kind" />
+                }
+              </div>
+              <a class="entity-link" [href]="graphHref(expr.path)">Graph ↗</a>
+            </li>
+          }
+        </ul>
+      </vault-section-card>
+    }
+  </div>
+</vault-detail-drawer>

@@ -46,6 +46,7 @@ export interface ProductAgentDefinition {
   mcpServer: string;
   profile: ToolProfile;
   localFileWrite?: boolean;
+  webAccess?: boolean;
   extraMcpServers?: ExtraMcpServer[];
   skills: string[];
   instructions: string[];
@@ -197,6 +198,10 @@ export function parseAgentDefinition(raw: unknown): AgentDefinition {
     );
   }
   const localFileWrite = obj.localFileWrite === true;
+  if (obj.webAccess !== undefined && typeof obj.webAccess !== 'boolean') {
+    throw new Error('agent definition field "webAccess" must be a boolean');
+  }
+  const webAccess = obj.webAccess === true;
   return {
     kind: 'product',
     name,
@@ -204,6 +209,7 @@ export function parseAgentDefinition(raw: unknown): AgentDefinition {
     mcpServer,
     profile: profileRaw,
     ...(localFileWrite ? { localFileWrite: true } : {}),
+    ...(webAccess ? { webAccess: true } : {}),
     ...(extraMcpServers && extraMcpServers.length > 0
       ? { extraMcpServers }
       : {}),
@@ -229,6 +235,7 @@ export function renderAntigravityAgent(def: AgentDefinition): string {
           ...(def.localFileWrite
             ? ['read_file', 'write_file', 'edit_file']
             : ['read_file']),
+          ...(def.webAccess ? ['search_web'] : []),
           ...TOOL_PROFILES[def.profile],
           ...extraTools,
         ];
@@ -265,6 +272,7 @@ export function renderClaudeAgent(def: AgentDefinition): string {
         ]
       : [
           ...(def.localFileWrite ? ['Read', 'Write', 'Edit'] : ['Read']),
+          ...(def.webAccess ? ['WebSearch', 'WebFetch'] : []),
           ...TOOL_PROFILES[def.profile].map(
             (tool) => `mcp__${def.mcpServer}__${tool}`,
           ),

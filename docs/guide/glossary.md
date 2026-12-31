@@ -6,6 +6,10 @@ The words Askesis uses, in plain language.
 
 A part of your life or work you keep up with no end date, such as health, home or your craft. It lives in `2.Areas/<Area>.md`, holds its own tasks and [habits](#habit), and is where you build a good habit or break a bad one. See [Planning and habits](planning.md#the-pieces).
 
+## Area Profile
+
+A private note at `2.Areas/<Area>/Profile.md` (`type: area-profile`) that tells an Area agent your weekly capacity, focus horizon, priorities, preferences and preferred platforms. Area profiles stay inside your vault and are never sparred or sent to the [judge](#judge). See [Learning area and online courses](learning.md#1-set-up-your-area-profile-and-skills).
+
 ## Buzzword
 
 A word you may not hide behind when you explain an idea, such as "synergy" or "best practice". The coach asks you to rephrase when you use one. You set them per concept note, and globally with [`sparring.buzzwords`](configuration.md#settings).
@@ -25,6 +29,10 @@ A note holding one idea, in your own words, with its core assertions, buzzwords 
 ## Core assertion
 
 One of the key points of a concept note: what your explanation must cover to pass. They are drafted from your own summary and answers, never from the book, and you approve each one.
+
+## Course Roadmap
+
+The set of online courses tracked in your vault (`3.Resources/0.Raw/Courses/<Course>/`, `raw_role: course-index` and ordered `lesson` notes) with their status (`planned`, `active`, `completed` or `paused`), platform, target period, estimated hours and linked [skills](#skill). See [Learning area and online courses](learning.md).
 
 ## Distill
 
@@ -97,6 +105,10 @@ Coming back to an idea when it's due. A new idea comes back the next day. Each p
 ## Session
 
 One recorded sparring round on one note: the questions, your answers and the verdict. Sessions live in your vault under `Askesis/sessions/`.
+
+## Skill
+
+An explicit note under `2.Areas/Learning/Skills/` (`type: skill`) declaring a skill track, target level and optional `depends_on` prerequisites. Its mastery percentage is derived automatically from your linked [Course Roadmap](#course-roadmap) progress, [concept notes](#concept-note) and [climb](#climb) progress (capped at 50% for courses alone). Skills are never sparred directly. See [Learning area and online courses](learning.md#1-set-up-your-area-profile-and-skills).
 
 ## Space
 

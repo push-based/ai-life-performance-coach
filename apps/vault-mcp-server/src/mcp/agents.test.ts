@@ -39,6 +39,7 @@ describe('dedicated harness agents', () => {
       'builder',
       'exam',
       'learn',
+      'learning',
       'organize-projects',
       'planner',
       'planning',
@@ -269,6 +270,40 @@ describe('dedicated harness agents', () => {
       );
       expect(writeAgy?.content).not.toContain(`  - ${forbidden}`);
     }
+
+    const learning = loadAgentDefinitions(REPO_ROOT).find(
+      (d) => d.name === 'learning',
+    );
+    expect(learning).toBeDefined();
+    if (!learning) return;
+    const learnFiles = expectedHarnessFiles(learning);
+    const learnAgy = learnFiles.find(
+      (f) => f.relativePath === '.agents/agents/learning.md',
+    );
+    const learnClaude = learnFiles.find(
+      (f) => f.relativePath === '.claude/agents/learning.md',
+    );
+    expect(learnAgy?.content).toContain('  - search_web');
+    expect(learnAgy?.content).toContain('  - rank_decisions');
+    expect(learnClaude?.content).toContain('  - WebSearch');
+    expect(learnClaude?.content).toContain('  - WebFetch');
+    expect(learnClaude?.content).toContain(
+      '  - mcp__askesis-mcp__rank_decisions',
+    );
+    for (const tool of TOOL_PROFILES.learning) {
+      expect(learnAgy?.content).toContain(`  - ${tool}`);
+      expect(learnClaude?.content).toContain(`  - mcp__life-vault__${tool}`);
+    }
+    for (const forbidden of [
+      'tier2_payload',
+      'record_session',
+      'archive_project',
+    ]) {
+      expect(learnClaude?.content).not.toContain(
+        `mcp__life-vault__${forbidden}`,
+      );
+      expect(learnAgy?.content).not.toContain(`  - ${forbidden}`);
+    }
   });
 
   it('scopes the planning agent description to vault planning and excludes coding', () => {
@@ -399,5 +434,18 @@ describe('dedicated harness agents', () => {
     expect(() =>
       parseAgentDefinition({ ...base, workspaceTools: ['invalid-tool'] }),
     ).toThrow(/unknown workspace tool "invalid-tool"/);
+
+    expect(() =>
+      parseAgentDefinition({
+        kind: 'product',
+        name: 'bad-web',
+        description: 'Bad webAccess',
+        mcpServer: 'life-vault',
+        profile: 'learning',
+        webAccess: 'yes',
+        skills: ['learning-profile'],
+        instructions: ['Only learning.'],
+      }),
+    ).toThrow(/field "webAccess" must be a boolean/);
   });
 });

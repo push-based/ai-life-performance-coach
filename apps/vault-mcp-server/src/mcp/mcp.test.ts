@@ -103,6 +103,13 @@ describe('vault tool registry', () => {
       'roll_over',
       'review_period',
       'harvest_workstream',
+      'get_area_profile',
+      'upsert_area_profile',
+      'list_skills',
+      'upsert_skill',
+      'list_courses',
+      'upsert_course',
+      'ingest_course',
     ]);
     expect(
       tools.filter((t) => !t.annotations?.readOnlyHint).map((t) => t.name),
@@ -135,6 +142,10 @@ describe('vault tool registry', () => {
       'create_workstream',
       'roll_over',
       'harvest_workstream',
+      'upsert_area_profile',
+      'upsert_skill',
+      'upsert_course',
+      'ingest_course',
     ]);
   });
 });
@@ -276,13 +287,17 @@ describe('vault server over MCP', () => {
         'extend_concept',
         'file_note',
         'find_passages',
+        'get_area_profile',
         'harvest_workstream',
+        'ingest_course',
         'init_vault',
+        'list_courses',
         'list_expressions',
         'list_inbox_images',
         'list_notes',
         'list_presentations',
         'list_raw',
+        'list_skills',
         'list_topics',
         'mark_read',
         'marked_passages',
@@ -301,6 +316,9 @@ describe('vault server over MCP', () => {
         'set_frontmatter',
         'tier2_payload',
         'update_task',
+        'upsert_area_profile',
+        'upsert_course',
+        'upsert_skill',
         'upsert_slide',
         'vault_graph',
         'write_structure',
@@ -1066,5 +1084,152 @@ describe('versions key normalization over MCP', () => {
       await client.close();
       await server.close();
     }
+  });
+});
+
+describe('learning tools and US-08 guardrails', () => {
+  it('supports preview-first area profile, skills, courses, offline ingestion, and excludes area-profile/skill notes from sparring and list_raw', async () => {
+    const profilePreview = (
+      await call('upsert_area_profile', {
+        area: 'Learning',
+        weekly_capacity_hours: 6,
+        focus_horizon: '2026-Q4',
+        priorities: ['Systems'],
+        preferred_platforms: ['Frontend Masters'],
+      })
+    ).data;
+    expect(profilePreview.executed).toBe(false);
+    expect(profilePreview.path).toBe('2.Areas/Learning/Profile.md');
+
+    const profileDone = (
+      await call('upsert_area_profile', {
+        area: 'Learning',
+        weekly_capacity_hours: 6,
+        focus_horizon: '2026-Q4',
+        priorities: ['Systems'],
+        preferred_platforms: ['Frontend Masters'],
+        execute: true,
+        versions: profilePreview.versions,
+      })
+    ).data;
+    expect(profileDone.executed).toBe(true);
+
+    const profileRead = (await call('get_area_profile', { area: 'Learning' }))
+      .data;
+    expect(profileRead.weeklyCapacityHours).toBe(6);
+    expect(profileRead.preferredPlatforms).toEqual(['Frontend Masters']);
+
+    const skillDone = (
+      await call('upsert_skill', {
+        title: 'Distributed Consensus',
+        track: 'Systems',
+        target_level: 'advanced',
+        execute: true,
+      })
+    ).data;
+    expect(skillDone.executed).toBe(true);
+
+    put(
+      '0.Inbox/raft-lesson.srt',
+      '1\n00:00:01,000 --> 00:00:03,000\nRaft separates leader election and log replication.\n',
+    );
+    const ingestPreview = (
+      await call('ingest_course', {
+        course: 'MIT Distributed Systems',
+        platform: 'MIT OCW',
+        skills: ['2.Areas/Learning/Skills/Distributed Consensus.md'],
+        lessons: [
+          {
+            title: 'Raft Overview',
+            source_path: '0.Inbox/raft-lesson.srt',
+            status: 'done',
+          },
+        ],
+      })
+    ).data;
+    expect(ingestPreview.executed).toBe(false);
+    expect(ingestPreview.lessonPaths).toEqual([
+      '3.Resources/0.Raw/Courses/MIT Distributed Systems/01-raft-overview.md',
+    ]);
+
+    const ingestDone = (
+      await call('ingest_course', {
+        course: 'MIT Distributed Systems',
+        platform: 'MIT OCW',
+        skills: ['2.Areas/Learning/Skills/Distributed Consensus.md'],
+        lessons: [
+          {
+            title: 'Raft Overview',
+            source_path: '0.Inbox/raft-lesson.srt',
+            status: 'done',
+          },
+        ],
+        execute: true,
+        versions: ingestPreview.versions,
+      })
+    ).data;
+    expect(ingestDone.executed).toBe(true);
+
+    const courses = (await call('list_courses', { platform: 'MIT OCW' })).data;
+    expect(courses).toHaveLength(1);
+    expect(courses[0].lessonsComplete).toBe(1);
+
+    const skills = (await call('list_skills', {})).data;
+    expect(skills).toHaveLength(1);
+    expect(skills[0].mastery).toBe(50);
+    expect(skills[0].level).toBe('proficient');
+
+    put(
+      '3.Resources/0.Raw/ProfileInRaw.md',
+      '---\ntype: area-profile\narea: RawTest\n---\n# Raw Profile\n',
+    );
+    put(
+      '3.Resources/0.Raw/SkillInRaw.md',
+      '---\ntype: skill\ntrack: Test\n---\n# Raw Skill\n',
+    );
+    const rawList = (await call('list_raw', {})).data;
+    const rawPaths = rawList.map((r: { path: string }) => r.path);
+    expect(rawPaths).not.toContain('3.Resources/0.Raw/ProfileInRaw.md');
+    expect(rawPaths).not.toContain('3.Resources/0.Raw/SkillInRaw.md');
+
+    const due = (await call('due_for_review', { today: '2026-10-24' })).data;
+    const duePaths = [
+      ...due.due.map((d: { path: string }) => d.path),
+      ...due.unsparred.map((u: { path: string }) => u.path),
+    ];
+    expect(duePaths).not.toContain('3.Resources/0.Raw/ProfileInRaw.md');
+    expect(duePaths).not.toContain('3.Resources/0.Raw/SkillInRaw.md');
+
+    const sparSkill = await call('record_session', {
+      tier: 1,
+      date: '2026-10-24',
+      items: [
+        {
+          note: '2.Areas/Learning/Skills/Distributed Consensus.md',
+          challenge: 'What is Raft?',
+          answer: 'Consensus algorithm',
+          verdict: 'pass',
+          next_review: '2026-10-25',
+        },
+      ],
+    });
+    expect(sparSkill.res.isError).toBe(true);
+    expect(textOf(sparSkill.res.content[0])).toContain('skill note');
+
+    const sparProfile = await call('record_session', {
+      tier: 1,
+      date: '2026-10-24',
+      items: [
+        {
+          note: '2.Areas/Learning/Profile.md',
+          challenge: 'Capacity?',
+          answer: '6h',
+          verdict: 'pass',
+          next_review: '2026-10-25',
+        },
+      ],
+    });
+    expect(sparProfile.res.isError).toBe(true);
+    expect(textOf(sparProfile.res.content[0])).toContain('area-profile note');
   });
 });

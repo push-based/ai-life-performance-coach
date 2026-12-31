@@ -63,6 +63,15 @@ import {
 } from './planning/tasks.js';
 import { rollOverTool, reviewPeriodTool } from './planning/period-review.js';
 import { harvestWorkstreamTool } from './planning/harvest.js';
+import {
+  getAreaProfileTool,
+  ingestCourseTool,
+  listCoursesTool,
+  listSkillsTool,
+  upsertAreaProfileTool,
+  upsertCourseTool,
+  upsertSkillTool,
+} from './learning/learning.js';
 
 export function createVaultTools(vault: Vault): ToolDef[] {
   return [
@@ -114,5 +123,12 @@ export function createVaultTools(vault: Vault): ToolDef[] {
     rollOverTool(vault),
     reviewPeriodTool(vault),
     harvestWorkstreamTool(vault),
+    getAreaProfileTool(vault),
+    upsertAreaProfileTool(vault),
+    listSkillsTool(vault),
+    upsertSkillTool(vault),
+    listCoursesTool(vault),
+    upsertCourseTool(vault),
+    ingestCourseTool(vault),
   ];
 }

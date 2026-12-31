@@ -18,7 +18,7 @@ Turn mastered concept notes and your own per-slide personal notes into structure
 ## 2. Inspect existing presentations and gather source concepts
 
 1. Call `list_presentations` to see existing presentations, slide progress (`idea`, `prompted`, `ready`), and linked concepts.
-2. When starting a new talk or expanding an existing one, use `list_notes`, `search`, and `read_note` to gather relevant concept notes (`3.Resources/Concepts/`) and supporting raw notes.
+2. When starting a new talk or expanding an existing one, use `list_notes`, `search`, and `read_note` to gather relevant concept notes (`3.Resources/Concepts/`) and supporting raw notes (including completed online course lessons under `3.Resources/0.Raw/Courses/` so `Course -> Concept -> Expression` lineage is preserved via `from_concepts` and `from_notes`).
 3. Align with the user on:
    - **Title & destination folder** (defaults to `2.Areas/Public Speaking/<Title>/index.md`, or inside a project folder like `1.Projects/<Project>/<Title>/index.md`).
    - **Core thesis and talk phases** (for example: `Hook`, `Problem`, `Solution`, `Demo`, `Takeaways`).

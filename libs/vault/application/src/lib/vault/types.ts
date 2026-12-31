@@ -1,4 +1,5 @@
 import type {
+  AreaProfileInput,
   BookProgress,
   ConceptClimb,
   ConceptInput,
@@ -12,6 +13,7 @@ import type {
   PresentationExport,
   ReadingIntegrityReport,
   SessionRecord,
+  SkillInput,
   SlideUpsertInput,
   Tier2Payload,
   VaultNote,
@@ -47,6 +49,19 @@ import type {
   PresentationSummary,
   UpsertSlidePlan,
 } from '../presentation/presentation-plan.js';
+import type {
+  CourseFilter,
+  IngestCourseInput,
+  IngestCoursePlan,
+  LearningCourseSummary,
+  LearningProfileView,
+  LearningSkillSummary,
+  LearningView,
+  UpsertAreaProfilePlan,
+  UpsertCourseInput,
+  UpsertCoursePlan,
+  UpsertSkillPlan,
+} from '../learning/learning-types.js';
 import { editNote, type EditNoteInput } from '../notes/edit-note.js';
 import type {
   ArchiveOptions,
@@ -268,6 +283,30 @@ export interface Vault {
   exportPresentationSlides(
     presentation: string,
   ): Promise<PresentationExport | { error: string }>;
+  getAreaProfile(area?: string): Promise<LearningProfileView | null>;
+  upsertAreaProfile(
+    input: AreaProfileInput,
+    execute: boolean,
+    versions?: Versions,
+  ): Promise<WriteOutcome<UpsertAreaProfilePlan>>;
+  listSkills(): Promise<LearningSkillSummary[]>;
+  upsertSkill(
+    input: SkillInput,
+    execute: boolean,
+    versions?: Versions,
+  ): Promise<WriteOutcome<UpsertSkillPlan>>;
+  listCourses(filter?: CourseFilter): Promise<LearningCourseSummary[]>;
+  upsertCourse(
+    input: UpsertCourseInput,
+    execute: boolean,
+    versions?: Versions,
+  ): Promise<WriteOutcome<UpsertCoursePlan>>;
+  ingestCourse(
+    input: IngestCourseInput,
+    execute: boolean,
+    versions?: Versions,
+  ): Promise<WriteOutcome<IngestCoursePlan>>;
+  learningView(): Promise<LearningView>;
   readingProgress(): Promise<BookProgress[]>;
   readingIntegrity(): Promise<ReadingIntegrityReport>;
   markedPassages(target: string): Promise<MarkedPassage[] | null>;

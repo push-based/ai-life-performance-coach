@@ -1,0 +1,67 @@
+@if (profile(); as p) {
+  <section class="profile-banner" aria-label="Learning Area Profile">
+    <div class="profile-meta">
+      <div class="profile-head">
+        <vault-eyebrow label="Learning Area Profile" color="var(--areas)" />
+        <vault-note-links
+          variant="link"
+          [vaultName]="vaultName()"
+          [notePath]="p.path"
+          obsidianLabel="Edit Profile.md"
+          [showGraph]="false"
+        />
+      </div>
+
+      <div class="profile-facts">
+        @if (p.weeklyCapacityHours !== null) {
+          <span class="capacity-badge"
+            >{{ p.weeklyCapacityHours }}h / week</span
+          >
+        }
+        @if (p.focusHorizon) {
+          <span class="horizon-badge">{{ p.focusHorizon }}</span>
+        }
+        @for (track of visiblePriorities(); track track) {
+          <vault-tag [label]="track" />
+        }
+        @if (extraPrioritiesCount() > 0) {
+          <vault-tag [label]="'+' + extraPrioritiesCount() + ' more'" />
+        }
+      </div>
+
+      @if (platformsLabel()) {
+        <p class="platforms-line">{{ platformsLabel() }}</p>
+      }
+    </div>
+
+    <div class="kpi-strip" aria-label="Learning area metrics">
+      <div class="kpi-tile">
+        <span class="kpi-value"
+          >{{ skillsMastered() }} / {{ skillsTotal() }}</span
+        >
+        <span class="kpi-label">Skills mastered</span>
+      </div>
+      <div class="kpi-tile">
+        <span class="kpi-value">{{ averageMastery() }}%</span>
+        <span class="kpi-label">Avg mastery</span>
+      </div>
+      <div class="kpi-tile">
+        <span class="kpi-value">{{ activeCourses() }}</span>
+        <span class="kpi-label">Active courses</span>
+      </div>
+      <div class="kpi-tile">
+        <span class="kpi-value">{{ conceptsDistilled() }}</span>
+        <span class="kpi-label">Concepts distilled</span>
+      </div>
+    </div>
+  </section>
+} @else {
+  <section class="profile-nudge" aria-label="Learning Area Profile setup hint">
+    <vault-eyebrow label="Learning Area Profile" color="var(--areas)" />
+    <p class="nudge-copy">
+      No Learning Area profile yet — run <code>learning-profile</code> with the
+      <code>learning</code> agent to configure weekly capacity, focus tracks,
+      and preferred platforms in <code>2.Areas/Learning/Profile.md</code>.
+    </p>
+  </section>
+}
