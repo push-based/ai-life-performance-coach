@@ -465,4 +465,51 @@ describe('learning application use cases', () => {
       expect(ingestPlan.errors.length).toBeGreaterThan(0);
     }
   });
+
+  it('allows setFrontmatter completion updates on course lessons while keeping raw books and non-allowed keys blocked', () => {
+    const lessonPath =
+      '3.Resources/0.Raw/Courses/10xDevs 4/0-prework/01-intro.md';
+    const bookPath = '3.Resources/0.Raw/Books/BASB/chapters/01.md';
+    const { tree, notes } = makeTree({
+      '3.Resources/0.Raw/Courses/10xDevs 4/index.md': [
+        '---',
+        'type: course',
+        'raw_role: course-index',
+        'status: active',
+        '---',
+        '',
+        '# 10xDevs 4',
+      ].join('\n'),
+      [lessonPath]: [
+        '---',
+        'title: Intro',
+        'course: 10xdevs-4',
+        '---',
+        '',
+        'Lesson transcript body.',
+      ].join('\n'),
+      [bookPath]: ['---', 'raw_role: chapter', '---', '', 'Chapter text.'].join(
+        '\n',
+      ),
+    });
+
+    const ok = setFrontmatter(tree, notes, lessonPath, { status: 'done' });
+    expect(ok.errors).toEqual([]);
+    expect(ok.writes[lessonPath]).toContain('status: done');
+
+    const badStatus = setFrontmatter(tree, notes, lessonPath, {
+      status: 'bogus',
+    });
+    expect(badStatus.errors.length).toBeGreaterThan(0);
+
+    const badKey = setFrontmatter(tree, notes, lessonPath, {
+      title: 'Tampered',
+    });
+    expect(badKey.errors.length).toBeGreaterThan(0);
+
+    const bookDenied = setFrontmatter(tree, notes, bookPath, {
+      status: 'done',
+    });
+    expect(bookDenied.errors.length).toBeGreaterThan(0);
+  });
 });

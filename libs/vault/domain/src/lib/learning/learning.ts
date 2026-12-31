@@ -463,3 +463,22 @@ export function renderSkill(input: SkillInput, date: string): string {
   if (input.body?.trim()) lines.push('', input.body.trim());
   return `${lines.join('\n')}\n`;
 }
+
+export const COURSE_LESSON_FRONTMATTER_KEYS = [
+  'status',
+  'completed',
+  'watched',
+  'order',
+] as const;
+
+export function isCourseLessonPath(path: string): boolean {
+  if (!path.startsWith(`${COURSES_RAW_FOLDER}/`)) return false;
+  const parts = path.split('/');
+  if (parts.length < 5) return false;
+  if (parts.length === 5) {
+    const base = parts[4].replace(/\.md$/i, '').toLowerCase();
+    const folder = parts[3].toLowerCase();
+    if (base === 'index' || base === 'text' || base === folder) return false;
+  }
+  return true;
+}

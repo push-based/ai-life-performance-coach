@@ -6,6 +6,7 @@ import {
   AREA_PROFILE_TYPE,
   COURSE_STATUSES,
   COURSE_TYPE,
+  isCourseLessonPath,
   LESSON_STATUSES,
   SKILL_STATUSES,
   SKILL_TYPE,
@@ -130,7 +131,7 @@ function frontmatterProblems(
             ? SKILL_STATUSES
             : type === COURSE_TYPE || data['raw_role'] === 'course-index'
               ? COURSE_STATUSES
-              : data['raw_role'] === 'lesson'
+              : data['raw_role'] === 'lesson' || isCourseLessonPath(path)
                 ? LESSON_STATUSES
                 : isWorkstreamPath(path)
                   ? WORKSTREAM_STATUSES

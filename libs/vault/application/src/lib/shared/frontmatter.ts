@@ -1,10 +1,12 @@
 import {
   AREA_PROFILE_TYPE,
   completedWorkstreamMove,
+  COURSE_LESSON_FRONTMATTER_KEYS,
   COURSE_STATUSES,
   COURSE_TYPE,
   EXPRESSION_STATUSES,
   EXPRESSION_TYPE,
+  isCourseLessonPath,
   isWorkstreamPath,
   LESSON_STATUSES,
   noteResolver,
@@ -69,12 +71,29 @@ export function setFrontmatter(
     out.errors.push(`no note ${path}`);
     return out;
   }
+  const keys = Object.keys(set ?? {});
+  const isLesson =
+    note.rawRole === 'lesson' ||
+    (isCourseLessonPath(note.path) &&
+      note.rawRole !== 'course-index' &&
+      note.frontmatter.type !== COURSE_TYPE);
   const where = editableError(note.path);
   if (where) {
-    out.errors.push(where);
-    return out;
+    const allowedLessonEdit =
+      isLesson &&
+      keys.length > 0 &&
+      keys.every((k) =>
+        (COURSE_LESSON_FRONTMATTER_KEYS as readonly string[]).includes(k),
+      );
+    if (!allowedLessonEdit) {
+      out.errors.push(
+        isLesson && keys.length > 0
+          ? `${note.path} is a raw course lesson; set_frontmatter only allows ${COURSE_LESSON_FRONTMATTER_KEYS.join(', ')}`
+          : where,
+      );
+      return out;
+    }
   }
-  const keys = Object.keys(set ?? {});
   if (!keys.length) out.errors.push('nothing to set');
   const effectiveType = 'type' in set ? set.type : note.frontmatter.type;
   const effectiveRawRole = note.frontmatter.raw_role;
@@ -90,7 +109,7 @@ export function setFrontmatter(
             : effectiveType === COURSE_TYPE ||
                 effectiveRawRole === 'course-index'
               ? COURSE_STATUSES
-              : effectiveRawRole === 'lesson'
+              : effectiveRawRole === 'lesson' || isLesson
                 ? LESSON_STATUSES
                 : isWorkstreamPath(note.path)
                   ? WORKSTREAM_STATUSES
