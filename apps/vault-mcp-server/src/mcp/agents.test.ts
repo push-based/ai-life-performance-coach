@@ -45,6 +45,7 @@ describe('dedicated harness agents', () => {
       'planning',
       'product-designer',
       'progress',
+      'reading',
       'reviewer',
       'source',
       'teach',
@@ -303,6 +304,42 @@ describe('dedicated harness agents', () => {
         `mcp__life-vault__${forbidden}`,
       );
       expect(learnAgy?.content).not.toContain(`  - ${forbidden}`);
+    }
+
+    const reading = loadAgentDefinitions(REPO_ROOT).find(
+      (d) => d.name === 'reading',
+    );
+    expect(reading).toBeDefined();
+    if (!reading) return;
+    const readFiles = expectedHarnessFiles(reading);
+    const readAgy = readFiles.find(
+      (f) => f.relativePath === '.agents/agents/reading.md',
+    );
+    const readClaude = readFiles.find(
+      (f) => f.relativePath === '.claude/agents/reading.md',
+    );
+    expect(readAgy?.content).toContain('  - search_web');
+    expect(readAgy?.content).toContain('  - rank_decisions');
+    expect(readClaude?.content).toContain('  - WebSearch');
+    expect(readClaude?.content).toContain('  - WebFetch');
+    expect(readClaude?.content).toContain(
+      '  - mcp__askesis-mcp__rank_decisions',
+    );
+    for (const tool of TOOL_PROFILES['reading-area']) {
+      expect(readAgy?.content).toContain(`  - ${tool}`);
+      expect(readClaude?.content).toContain(`  - mcp__life-vault__${tool}`);
+    }
+    for (const forbidden of [
+      'convert_raw',
+      'create_concept',
+      'record_session',
+      'tier2_payload',
+      'plan_period',
+    ]) {
+      expect(readClaude?.content).not.toContain(
+        `mcp__life-vault__${forbidden}`,
+      );
+      expect(readAgy?.content).not.toContain(`  - ${forbidden}`);
     }
   });
 

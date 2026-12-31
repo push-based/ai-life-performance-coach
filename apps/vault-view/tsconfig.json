@@ -32,6 +32,9 @@
       ],
       "@askesis/vault-view-feat-learning": [
         "../../libs/vault-view/feat-learning/src/index.ts"
+      ],
+      "@askesis/vault-view-feat-reading": [
+        "../../libs/vault-view/feat-reading/src/index.ts"
       ]
     }
   },

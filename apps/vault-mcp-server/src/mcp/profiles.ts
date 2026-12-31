@@ -139,6 +139,18 @@ export const TOOL_PROFILES = {
     'edit_note',
     'set_frontmatter',
   ],
+  'reading-area': [
+    'get_area_profile',
+    'upsert_area_profile',
+    'list_reading',
+    'upsert_reading',
+    'list_notes',
+    'read_note',
+    'search',
+    'list_raw',
+    'list_skills',
+    'list_expressions',
+  ],
   reading: [
     'list_notes',
     'read_note',

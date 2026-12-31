@@ -20,6 +20,7 @@ import {
 } from './routes/graph-routes.js';
 import { handlePlansReadRoute } from './routes/plans-routes.js';
 import { handleLearningReadRoute } from './routes/learning-routes.js';
+import { handleReadingReadRoute } from './routes/reading-routes.js';
 import {
   handleRawReadRoute,
   handleRawWriteRoute,
@@ -131,6 +132,7 @@ export function createVaultViewServer(
       if (await handleClimbReadRoute(ctx)) return;
       if (await handlePlansReadRoute(ctx)) return;
       if (await handleLearningReadRoute(ctx)) return;
+      if (await handleReadingReadRoute(ctx)) return;
       if (await handleRawReadRoute(ctx)) return;
       if (await handleGraphReadRoute(ctx)) return;
       return send(404, 'text/plain; charset=utf-8', 'Not found');

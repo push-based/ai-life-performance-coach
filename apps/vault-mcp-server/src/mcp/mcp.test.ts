@@ -110,6 +110,8 @@ describe('vault tool registry', () => {
       'list_courses',
       'upsert_course',
       'ingest_course',
+      'list_reading',
+      'upsert_reading',
     ]);
     expect(
       tools.filter((t) => !t.annotations?.readOnlyHint).map((t) => t.name),
@@ -146,6 +148,7 @@ describe('vault tool registry', () => {
       'upsert_skill',
       'upsert_course',
       'ingest_course',
+      'upsert_reading',
     ]);
   });
 });
@@ -297,6 +300,7 @@ describe('vault server over MCP', () => {
         'list_notes',
         'list_presentations',
         'list_raw',
+        'list_reading',
         'list_skills',
         'list_topics',
         'mark_read',
@@ -318,6 +322,7 @@ describe('vault server over MCP', () => {
         'update_task',
         'upsert_area_profile',
         'upsert_course',
+        'upsert_reading',
         'upsert_skill',
         'upsert_slide',
         'vault_graph',

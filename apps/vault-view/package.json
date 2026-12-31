@@ -16,6 +16,7 @@
     "@askesis/vault-view-feat-learning": "*",
     "@askesis/vault-view-feat-plans": "*",
     "@askesis/vault-view-feat-raw": "*",
+    "@askesis/vault-view-feat-reading": "*",
     "@askesis/vault-view-ui": "*",
     "@askesis/vault-view-util": "*",
     "@angular/common": "21.2.25",

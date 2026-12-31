@@ -87,6 +87,7 @@ export function createClimbSlice(
           !n.slide &&
           !n.areaProfile &&
           !n.skill &&
+          !n.readingItem &&
           n.frontmatter.type !== READING_NOTES_TYPE &&
           n.frontmatter.type !== STRUCTURE_TYPE,
       );

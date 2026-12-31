@@ -118,6 +118,12 @@ export function planSession(
       );
       return;
     }
+    if (note.readingItem) {
+      errors.push(
+        `${at}: ${note.path} is a reading item note; reading items are not sparred`,
+      );
+      return;
+    }
     const onWhole =
       kind === 'generate' &&
       (note.rawRole === 'chapter' || structureOf(note) !== null);

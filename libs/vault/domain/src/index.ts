@@ -7,3 +7,4 @@ export * from './lib/privacy/index.js';
 export * from './lib/expression/index.js';
 export * from './lib/presentation/index.js';
 export * from './lib/learning/index.js';
+export * from './lib/reading-library/index.js';

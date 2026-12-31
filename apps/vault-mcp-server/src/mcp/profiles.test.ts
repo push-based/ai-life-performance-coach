@@ -45,6 +45,12 @@ const WRITING_SKILLS = [
   'write-blog-post',
   'write-presentation',
 ];
+const READING_AREA_SKILLS = [
+  'reading-profile',
+  'manage-reading',
+  'discover-reading',
+  'reading-to-distill',
+];
 
 let dir: string;
 let vault: Vault;
@@ -100,7 +106,7 @@ describe('tool profiles', () => {
   it('expose all tools when the server starts without a profile', async () => {
     const { tools } = await listedTools();
     expect(tools).toEqual(allTools().sort());
-    expect(tools).toHaveLength(55);
+    expect(tools).toHaveLength(57);
   });
 
   it('expose exactly the profile tools when one is given', async () => {
@@ -298,6 +304,30 @@ describe('tool profiles', () => {
     }
   });
 
+  it('give the reading-area profile every tool the reading skills name and enforce profile boundaries', () => {
+    const tools = allTools();
+    const missing: string[] = [];
+    for (const skill of READING_AREA_SKILLS) {
+      const text = skillText(skill);
+      for (const tool of tools)
+        if (
+          text.includes(`\`${tool}\``) &&
+          !(TOOL_PROFILES['reading-area'] as readonly string[]).includes(tool)
+        )
+          missing.push(`${skill}: ${tool}`);
+    }
+    expect(missing).toEqual([]);
+    for (const forbidden of [
+      'convert_raw',
+      'create_concept',
+      'record_session',
+      'tier2_payload',
+      'plan_period',
+    ]) {
+      expect(TOOL_PROFILES['reading-area']).not.toContain(forbidden);
+    }
+  });
+
   it('let all domain skills name tools only by their bare names', () => {
     const prefixed = [
       ...PLANNING_SKILLS,
@@ -306,6 +336,7 @@ describe('tool profiles', () => {
       ...PROGRESS_SKILLS,
       ...LEARN_SKILLS,
       ...LEARNING_SKILLS,
+      ...READING_AREA_SKILLS,
       ...EXAM_SKILLS,
       ...TEACH_SKILLS,
       ...WRITING_SKILLS,
@@ -328,7 +359,7 @@ describe('profileFlag', () => {
       'unknown tool profile "coding"',
     );
     expect(profileFlag(['--profile']).error).toContain(
-      'use planning, organizing, filing, source, progress, learn, learning, exam, teach, writing, reading',
+      'use planning, organizing, filing, source, progress, learn, learning, exam, teach, writing, reading-area, reading',
     );
   });
 });

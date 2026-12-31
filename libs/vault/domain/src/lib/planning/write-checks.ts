@@ -19,6 +19,10 @@ import {
   slideWriteProblems,
 } from '../presentation/presentation.js';
 import {
+  READING_ITEM_STATUSES,
+  READING_ITEM_TYPE,
+} from '../reading-library/reading-library.js';
+import {
   isProjectNotePath,
   isWorkstreamPath,
   planOf,
@@ -129,16 +133,18 @@ function frontmatterProblems(
           ? null
           : type === SKILL_TYPE
             ? SKILL_STATUSES
-            : type === COURSE_TYPE || data['raw_role'] === 'course-index'
-              ? COURSE_STATUSES
-              : data['raw_role'] === 'lesson' || isCourseLessonPath(path)
-                ? LESSON_STATUSES
-                : isWorkstreamPath(path)
-                  ? WORKSTREAM_STATUSES
-                  : isProjectNotePath(path) ||
-                      path.startsWith(`${PARA_FOLDERS.areas}/`)
-                    ? STATUSES
-                    : null;
+            : type === READING_ITEM_TYPE
+              ? READING_ITEM_STATUSES
+              : type === COURSE_TYPE || data['raw_role'] === 'course-index'
+                ? COURSE_STATUSES
+                : data['raw_role'] === 'lesson' || isCourseLessonPath(path)
+                  ? LESSON_STATUSES
+                  : isWorkstreamPath(path)
+                    ? WORKSTREAM_STATUSES
+                    : isProjectNotePath(path) ||
+                        path.startsWith(`${PARA_FOLDERS.areas}/`)
+                      ? STATUSES
+                      : null;
   const status = data['status'];
   if (
     statuses &&

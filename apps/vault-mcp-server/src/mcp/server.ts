@@ -52,6 +52,10 @@ const INSTRUCTIONS: InstructionLine[][] = [
       text: `- 'get_area_profile', 'upsert_area_profile', 'list_skills', 'upsert_skill', 'list_courses', 'upsert_course', 'ingest_course' — Learning Area personalization (2.Areas/<Area>/Profile.md), explicit Skill notes with derived mastery, Course Roadmap entries, and strictly offline transcript ingestion (.srt/.vtt/.txt/.md) into 3.Resources/0.Raw/Courses/; every write previews first and executes with execute: true and versions`,
     },
     {
+      tools: ['list_reading', 'upsert_reading'],
+      text: `- 'list_reading', 'upsert_reading' — Reading Area library tracker (type: reading under 2.Areas/Reading/Library/) for Growth (non-fiction books and articles) and Fun (fiction books and comics) shelves, ratings, page progress, and distillation-candidate handoff; every write previews first and executes with execute: true and versions`,
+    },
+    {
       tools: ['read_note'],
       text: `- 'read_note' — one note by vault-relative path, with its resolved links`,
     },

@@ -31,6 +31,7 @@ const note = (path: string, body: string): VaultNote => ({
   hasPersonalNote: false,
   areaProfile: false,
   skill: false,
+  readingItem: false,
   courseStatus: null,
   coursePlatform: null,
   courseUrl: null,

@@ -41,6 +41,11 @@ export class AppComponent {
       route: '/learning',
       title: 'Learning: skills and course roadmap',
     },
+    {
+      label: 'Reading',
+      route: '/reading',
+      title: 'Reading: library shelves and recommendations',
+    },
   ];
 
   public onKeydown(ev: KeyboardEvent): void {

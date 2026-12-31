@@ -1,0 +1,174 @@
+<div class="vault-reading-shell">
+  <div class="vault-reading-bar">
+    <div class="bar-row primary-row">
+      <vault-segmented-group
+        ariaLabel="Reading track"
+        [options]="trackOptions()"
+        [value]="store.trackFilter()"
+        (valueChange)="onTrackChange($event)"
+      />
+
+      <div class="search-wrap">
+        <input
+          #searchInput
+          id="reading-search"
+          type="search"
+          class="search-input"
+          placeholder="Filter titles, authors, categories, or takeaways…"
+          aria-label="Filter reading library"
+          [value]="store.searchQuery()"
+          (input)="onSearchInput($event)"
+        />
+        @if (store.searchQuery()) {
+          <button
+            type="button"
+            class="search-clear"
+            aria-label="Clear search"
+            (click)="clearSearch()"
+          >
+            ×
+          </button>
+        }
+      </div>
+
+      <select
+        class="facet-select"
+        aria-label="Filter by year"
+        [value]="store.yearFilter()"
+        (change)="onYearChange($event)"
+      >
+        <option value="all">All years</option>
+        @for (opt of store.availableYears(); track opt.value) {
+          <option [value]="opt.value">{{ opt.label }}</option>
+        }
+      </select>
+
+      <select
+        class="facet-select"
+        aria-label="Filter by category or genre"
+        [value]="store.categoryFilter()"
+        (change)="onCategoryChange($event)"
+      >
+        <option value="all">All categories</option>
+        @for (opt of store.availableCategories(); track opt.value) {
+          <option [value]="opt.value">{{ opt.label }}</option>
+        }
+      </select>
+
+      <select
+        class="facet-select"
+        aria-label="Filter by format"
+        [value]="store.formatFilter()"
+        (change)="onFormatChange($event)"
+      >
+        <option value="all">All formats</option>
+        <option value="book">Books</option>
+        <option value="article">Articles</option>
+        <option value="comic">Comics</option>
+      </select>
+
+      <button
+        type="button"
+        class="filter-chip distill-toggle"
+        [class.active]="store.distillOnly()"
+        [attr.aria-pressed]="store.distillOnly()"
+        (click)="store.toggleDistillOnly()"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M9 3h6M10 3v5.5L5.2 18a2 2 0 0 0 1.8 3h10a2 2 0 0 0 1.8-3L14 8.5V3"
+          />
+        </svg>
+        <span>Distill</span>
+        <span class="chip-count">{{ store.distillCount() }}</span>
+      </button>
+    </div>
+
+    <div
+      class="bar-row status-row"
+      role="group"
+      aria-label="Filter by reading status"
+    >
+      @for (chip of statusChips; track chip.value) {
+        <button
+          type="button"
+          class="filter-chip status-chip"
+          [class.active]="store.statusFilter() === chip.value"
+          [attr.aria-pressed]="store.statusFilter() === chip.value"
+          (click)="store.setStatusFilter(chip.value)"
+        >
+          <span>{{ chip.label }}</span>
+          <span class="chip-count">{{ store.statusCounts()[chip.value] }}</span>
+        </button>
+      }
+
+      @if (store.hasActiveFilters()) {
+        <button type="button" class="reset-btn" (click)="clearAllFilters()">
+          Reset
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (store.loading()) {
+    <div class="state-wrap" role="status" aria-busy="true">
+      <p class="loading-label">Loading reading library…</p>
+      <div class="skeleton-banner"></div>
+      <div class="skeleton-grid">
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+      </div>
+    </div>
+  } @else if (store.error(); as err) {
+    <div class="state-wrap">
+      <div class="error-card" role="alert">
+        <p class="error-msg">{{ err }}</p>
+        <vault-button (clicked)="store.refresh()">Retry</vault-button>
+      </div>
+    </div>
+  } @else if (isCompletelyEmpty()) {
+    <div class="scroll-pane">
+      <vault-reading-empty-state (refresh)="store.refresh()" />
+    </div>
+  } @else {
+    <div class="vault-reading-workspace" [class.inspecting]="hasSelection()">
+      <div class="main-pane">
+        <div class="content-stack">
+          <vault-reading-profile-banner
+            [profile]="store.profile()"
+            [vaultName]="store.vaultName()"
+            [kpis]="store.kpiCounts()"
+          />
+
+          @if (isFilteredEmpty()) {
+            <vault-section-card>
+              <div class="zero-matches" role="status">
+                <p>No reading items match your current filters.</p>
+                <vault-button variant="primary" (clicked)="clearAllFilters()">
+                  Clear filters
+                </vault-button>
+              </div>
+            </vault-section-card>
+          } @else {
+            <vault-reading-shelf-list
+              [shelves]="store.shelfGroups()"
+              [selectedPath]="store.selectedPath()"
+              (selectItem)="onSelectItem($event)"
+            />
+          }
+        </div>
+      </div>
+
+      @if (store.selectedItem(); as selected) {
+        <div class="inspector-pane">
+          <vault-reading-inspector
+            [item]="selected"
+            [vaultName]="store.vaultName()"
+            (closed)="closeInspector()"
+          />
+        </div>
+      }
+    </div>
+  }
+</div>

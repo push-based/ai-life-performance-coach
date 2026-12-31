@@ -285,5 +285,25 @@ describe('checkNoteWrite', () => {
     ).toEqual([
       `${lesson}: its status "paused" is not one of todo, in-progress, done, completed, finished`,
     ]);
+
+    const reading = '2.Areas/Reading/Library/Dune.md';
+    expect(
+      checkNoteWrite(
+        reading,
+        null,
+        '---\ntype: reading\nstatus: reading\n---\n# Dune\n',
+        parse,
+      ),
+    ).toEqual([]);
+    expect(
+      checkNoteWrite(
+        reading,
+        null,
+        '---\ntype: reading\nstatus: todo\n---\n# Dune\n',
+        parse,
+      ),
+    ).toEqual([
+      `${reading}: its status "todo" is not one of planned, reading, read, paused, dropped`,
+    ]);
   });
 });

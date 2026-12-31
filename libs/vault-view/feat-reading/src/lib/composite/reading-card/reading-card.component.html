@@ -1,0 +1,151 @@
+<article class="reading-card" [class.selected]="selected()">
+  <button
+    type="button"
+    class="reading-card-trigger"
+    [attr.data-reading-path]="item().path"
+    [attr.aria-pressed]="selected()"
+    (click)="selectedChange.emit(item().path)"
+  >
+    <div class="meta-row">
+      <span class="format-badge">
+        @if (item().format === 'book') {
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v17H6.5A2.5 2.5 0 0 0 4 22V5.5Zm16 0A2.5 2.5 0 0 0 17.5 3H12v17h5.5a2.5 2.5 0 0 1 2.5 2V5.5Z"
+            />
+          </svg>
+        } @else if (item().format === 'article') {
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5" />
+          </svg>
+        } @else {
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z" />
+          </svg>
+        }
+        <span>{{ formatText() }}</span>
+      </span>
+
+      <span
+        class="track-chip"
+        [class.growth]="item().track === 'growth'"
+        [class.fun]="item().track === 'fun'"
+      >
+        {{ trackText() }}
+      </span>
+
+      <span class="meta-spacer"></span>
+
+      <vault-status-pill [label]="statusText()" [color]="statusHue()" />
+    </div>
+
+    <div class="title-block">
+      <h4 class="card-title">{{ item().title }}</h4>
+      @if (item().author) {
+        <p class="card-author">{{ item().author }}</p>
+      }
+    </div>
+
+    @if (item().rating !== null || yearText() || item().distillCandidate) {
+      <div class="signals-row">
+        @if (item().rating !== null) {
+          <span
+            class="rating-badge"
+            [attr.aria-label]="'Rated ' + item().rating + ' out of 5'"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"
+              />
+            </svg>
+            <span>{{ item().rating }}/5</span>
+          </span>
+        }
+        @if (yearText(); as y) {
+          <span class="year-tag">{{ y }}</span>
+        }
+        @if (item().distillCandidate) {
+          <span class="distill-badge">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M9 3h6M10 3v5.5L5.2 18a2 2 0 0 0 1.8 3h10a2 2 0 0 0 1.8-3L14 8.5V3"
+              />
+            </svg>
+            <span>Distill</span>
+          </span>
+        }
+      </div>
+    }
+
+    @if (hasPageProgress()) {
+      <div class="progress-block">
+        <div class="progress-labels">
+          <span>p. {{ item().currentPage }} / {{ item().totalPages }}</span>
+          <span>{{ item().progressPercent }}%</span>
+        </div>
+        <div
+          class="progress-track"
+          role="progressbar"
+          [attr.aria-label]="item().title + ' reading progress'"
+          [attr.aria-valuenow]="item().progressPercent"
+          aria-valuemin="0"
+          aria-valuemax="100"
+        >
+          <div
+            class="progress-fill"
+            [style.width.%]="item().progressPercent"
+            [style.background]="progressFillColor()"
+          ></div>
+        </div>
+      </div>
+    } @else if (readingTimeText(); as time) {
+      <div class="time-row">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 7v5l3 2" />
+        </svg>
+        <span>{{ time }}</span>
+      </div>
+    }
+
+    @if (visibleCategories().length > 0) {
+      <div class="tags-row">
+        @for (cat of visibleCategories(); track cat) {
+          <vault-tag [label]="cat" />
+        }
+        @if (overflowCategories() > 0) {
+          <vault-tag [label]="'+' + overflowCategories()" />
+        }
+      </div>
+    }
+  </button>
+
+  @if (showFooter()) {
+    <div class="reading-card-footer">
+      <div class="provenance">
+        @if (item().rawSource) {
+          <span class="prov-item">
+            <span class="prov-dot raw"></span>
+            Raw
+          </span>
+        }
+        @if (item().concepts.length > 0) {
+          <span class="prov-item">
+            {{ item().concepts.length }}
+            {{ item().concepts.length === 1 ? 'concept' : 'concepts' }}
+          </span>
+        }
+        @if (item().expressions.length > 0) {
+          <span class="prov-item">
+            {{ item().expressions.length }}
+            {{ item().expressions.length === 1 ? 'expression' : 'expressions' }}
+          </span>
+        }
+      </div>
+
+      @if (graphTargetHref(); as href) {
+        <a class="graph-link" [href]="href">Graph ↗</a>
+      }
+    </div>
+  }
+</article>

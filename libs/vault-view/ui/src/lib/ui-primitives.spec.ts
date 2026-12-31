@@ -301,7 +301,7 @@ describe('vault-view UI atoms, molecules, and shell', () => {
     expect(header.subtitle()).toBe('Second brain');
     expect(header.theme()).toBe('dark');
     expect(header.present()).toBe(false);
-    expect(header.navItems()).toHaveLength(5);
+    expect(header.navItems()).toHaveLength(6);
   });
 
   it('EntityListMoleculeComponent caps visible items until expanded and exposes defaults', () => {

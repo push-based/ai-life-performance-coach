@@ -32,7 +32,7 @@
 
   <div class="spacer"></div>
 
-  <nav class="nav" aria-label="Vault views">
+  <nav #navEl class="nav" aria-label="Vault views">
     @for (item of navItems(); track item.route) {
       @if (item.external) {
         <a class="icon-btn" [href]="item.route" [title]="item.title">

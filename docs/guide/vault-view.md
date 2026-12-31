@@ -10,13 +10,16 @@ npm run askesis -- view
 
 Then open http://127.0.0.1:4747 in your browser. The view runs on your machine only: it listens on loopback, loads nothing from the internet, and your notes never leave the computer.
 
-The view has three pages, linked from the top of each:
+The view has six pages, linked from the top of each:
 
-| Page                         | Address  | Shows                                                        |
-| ---------------------------- | -------- | ------------------------------------------------------------ |
-| [The graph](#the-graph)      | `/`      | every note and link, and a reader for any note               |
-| [Plans](#plans)              | `/plans` | your goals and the effort behind them, period by period      |
-| [The climb](#the-climb-page) | `/climb` | each idea's seven steps, and boards to draw a source's shape |
+| Page                         | Address     | Shows                                                         |
+| ---------------------------- | ----------- | ------------------------------------------------------------- |
+| [The graph](#the-graph)      | `/`         | every note and link, and a reader for any note                |
+| [Plans](#plans)              | `/plans`    | your goals and the effort behind them, period by period       |
+| [The climb](#the-climb-page) | `/climb`    | each idea's seven steps, and boards to draw a source's shape  |
+| Raw                          | `/raw`      | handwritten daily notes and scanned pages                     |
+| Learning                     | `/learning` | your Learning Area profile, skill mastery matrix, and courses |
+| [Reading](#reading)          | `/reading`  | your Reading Area profile, Growth/Fun shelves, and takeaways  |
 
 Every page has a light and a dark theme, and **Present** (`P`) hides the controls when you show it on a big screen.
 
@@ -76,6 +79,16 @@ Every save shows a preview of the file it will write first.
 ### Sketch
 
 A drawing pad for a free-hand sketch of a concept. Pick the concept, draw with the pen, then **Save sketch**. Sketches are PNG files in `3.Resources/Concepts/Sketches/`, and never replace one another. Your saved sketches are listed below the pad.
+
+## Reading
+
+`/reading` shows your [Reading Library](reading.md) from `2.Areas/Reading/Profile.md` and `2.Areas/Reading/Library/`.
+
+- **Filter quickly:** switch between **All**, **Growth**, and **Fun** tracks, filter by year, category or genre, format (`book`, `article`, `comic`), status, or the **Distill** queue, or press `/` to search titles, authors, categories, and takeaways.
+- **Scan shelves:** items group into **Currently Reading**, **Planned**, **Read**, **Paused**, and **Dropped** (with Paused and Dropped collapsed by default) showing ratings, page progress bars, or estimated reading times.
+- **Inspect & jump to Graph:** click any card to open the right-hand inspector with takeaways, **Open note in Obsidian**, external article URLs when present, and one-click links into Graph (`/`) for linked raw sources, skills, concepts, and expressions.
+
+The page is read-only. Add or update items through the `reading` agent (`upsert_reading`) or directly in Obsidian.
 
 ## Where to go next
 

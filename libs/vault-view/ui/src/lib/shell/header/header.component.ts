@@ -1,10 +1,21 @@
 import {
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
+  type ElementRef,
+  inject,
   input,
   output,
+  signal,
+  viewChild,
 } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import {
+  NavigationEnd,
+  Router,
+  RouterLink,
+  RouterLinkActive,
+} from '@angular/router';
 import type { ThemeMode } from '@askesis/vault-view-util';
 
 export interface ShellNavItem {
@@ -22,6 +33,11 @@ export interface ShellNavItem {
   styleUrl: './header.component.css',
 })
 export class HeaderShellComponent {
+  private readonly router = inject(Router, { optional: true });
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly navRef = viewChild<ElementRef<HTMLElement>>('navEl');
+  private readonly navTick = signal(0);
+
   public readonly title = input<string>('Vault');
   public readonly subtitle = input<string>('Second brain');
   public readonly theme = input<ThemeMode>('dark');
@@ -36,9 +52,34 @@ export class HeaderShellComponent {
       route: '/learning',
       title: 'Learning: skills and course roadmap',
     },
+    {
+      label: 'Reading',
+      route: '/reading',
+      title: 'Reading: library shelves and recommendations',
+    },
   ]);
 
   public readonly themeToggle = output<void>();
   public readonly presentToggle = output<void>();
   public readonly refreshClick = output<void>();
+
+  constructor() {
+    const sub = this.router?.events.subscribe((ev) => {
+      if (ev instanceof NavigationEnd) this.navTick.update((n) => n + 1);
+    });
+    this.destroyRef.onDestroy(() => sub?.unsubscribe());
+
+    afterRenderEffect(() => {
+      this.navTick();
+      this.navItems();
+      const nav = this.navRef()?.nativeElement;
+      if (!nav || nav.scrollWidth <= nav.clientWidth) return;
+      const active = nav.querySelector<HTMLElement>('.icon-btn.active');
+      active?.scrollIntoView?.({
+        inline: 'nearest',
+        block: 'nearest',
+        behavior: 'auto',
+      });
+    });
+  }
 }

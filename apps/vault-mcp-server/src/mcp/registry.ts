@@ -72,6 +72,10 @@ import {
   upsertCourseTool,
   upsertSkillTool,
 } from './learning/learning.js';
+import {
+  listReadingTool,
+  upsertReadingTool,
+} from './reading-library/reading-library.js';
 
 export function createVaultTools(vault: Vault): ToolDef[] {
   return [
@@ -130,5 +134,7 @@ export function createVaultTools(vault: Vault): ToolDef[] {
     listCoursesTool(vault),
     upsertCourseTool(vault),
     ingestCourseTool(vault),
+    listReadingTool(vault),
+    upsertReadingTool(vault),
   ];
 }
