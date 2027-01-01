@@ -29,6 +29,7 @@ import { resolveNoteRef } from '../learning/courses.js';
 import { listSkills } from '../learning/skills.js';
 import { safeName } from '../shared/names.js';
 import { hunk, read } from '../shared/note-edits.js';
+import { type Digest, versionOf } from '../shared/writes.js';
 import type {
   ReadingConceptRef,
   ReadingExpressionRef,
@@ -153,6 +154,7 @@ export function listReading(
   notes: VaultNote[],
   sessions: SessionRecord[],
   filter: ReadingItemFilter = {},
+  opts?: { tree?: VaultTree; digest?: Digest },
 ): ReadingItemSummary[] {
   const byPath = new Map(notes.map((n) => [n.path, n]));
   const resolver = noteResolver(notes);
@@ -273,8 +275,14 @@ export function listReading(
       linkedGoals.push({ path: target.path, title: target.title });
     }
 
+    const version =
+      opts?.tree && opts.digest && opts.tree.exists(note.path)
+        ? versionOf(opts.tree.text(note.path), opts.digest)
+        : '';
+
     out.push({
       path: note.path,
+      version,
       title: note.title,
       author: parsed.author,
       track: parsed.track,

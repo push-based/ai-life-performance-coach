@@ -1,0 +1,197 @@
+<section class="analytics-card" aria-label="Reading analytics recap">
+  <div class="analytics-header">
+    <div class="header-left">
+      <vault-eyebrow [label]="eyebrowLabel()" />
+      @if (!expanded() && activeBucket(); as bucket) {
+        <div class="collapsed-summary">
+          <span>{{ bucket.finishedCount }} finished</span>
+          <span>·</span>
+          <span>{{ bucket.pagesFinished.toLocaleString() }} pages</span>
+          <span>·</span>
+          <span>{{ avgRatingText() }}</span>
+        </div>
+      }
+    </div>
+
+    <button
+      type="button"
+      class="collapse-btn"
+      [attr.aria-expanded]="expanded()"
+      aria-controls="reading-analytics-body"
+      (click)="toggleExpanded.emit()"
+    >
+      {{ expanded() ? 'Collapse' : 'Expand' }}
+    </button>
+  </div>
+
+  @if (expanded()) {
+    <div id="reading-analytics-body" class="analytics-body">
+      @if (activeBucket(); as bucket) {
+        @if (
+          bucket.finishedCount === 0 &&
+          bucket.pagesInProgress === 0 &&
+          isSingleYear()
+        ) {
+          <p class="empty-hint">No finished items in {{ yearFilter() }} yet.</p>
+        } @else {
+          <div class="kpi-strip">
+            <div class="kpi-tile">
+              <span class="kpi-label">Finished</span>
+              <span class="kpi-value">{{ bucket.finishedCount }}</span>
+              <span class="kpi-sub">{{ formatCaption() }}</span>
+            </div>
+
+            <div class="kpi-tile">
+              <span class="kpi-label">Pages Read</span>
+              <span class="kpi-value">
+                {{ bucket.pagesFinished.toLocaleString() }}
+              </span>
+              <span class="kpi-sub">
+                @if (bucket.pagesInProgress > 0) {
+                  + {{ bucket.pagesInProgress.toLocaleString() }} in progress
+                } @else {
+                  Finished pages
+                }
+              </span>
+            </div>
+
+            <div class="kpi-tile">
+              <span class="kpi-label">Avg Rating</span>
+              <span class="kpi-value">{{ avgRatingText() }}</span>
+              <span class="kpi-sub">{{ bucket.ratedCount }} rated</span>
+            </div>
+
+            <div class="kpi-tile">
+              <span class="kpi-label">Distill</span>
+              <span class="kpi-value">
+                {{ bucket.distillConverted }}/{{ bucket.distillCandidates }}
+              </span>
+              <span class="kpi-sub">{{ distillPercentText() }}</span>
+            </div>
+          </div>
+
+          <div class="breakdown-row">
+            <div class="breakdown-card">
+              <h3 class="breakdown-title">Growth vs Fun</h3>
+              @if (bucket.finishedCount > 0) {
+                <div
+                  class="ratio-bar"
+                  role="img"
+                  [attr.aria-label]="
+                    'Growth ' +
+                    growthPercent() +
+                    ' percent, Fun ' +
+                    funPercent() +
+                    ' percent'
+                  "
+                >
+                  @if (bucket.byTrack.growth > 0) {
+                    <div
+                      class="ratio-segment growth"
+                      [style.width.%]="growthPercent()"
+                    ></div>
+                  }
+                  @if (bucket.byTrack.fun > 0) {
+                    <div
+                      class="ratio-segment fun"
+                      [style.width.%]="funPercent()"
+                    ></div>
+                  }
+                </div>
+                <div class="ratio-legend">
+                  <span class="legend-item">
+                    <span class="legend-dot growth"></span>
+                    Growth {{ bucket.byTrack.growth }} ({{ growthPercent() }}%)
+                  </span>
+                  <span class="legend-item">
+                    <span class="legend-dot fun"></span>
+                    Fun {{ bucket.byTrack.fun }} ({{ funPercent() }}%)
+                  </span>
+                </div>
+              } @else {
+                <p class="empty-hint">Finish an item to see track balance.</p>
+              }
+            </div>
+
+            <div class="breakdown-card">
+              <h3 class="breakdown-title">Top Categories</h3>
+              @if (topCategories().length > 0) {
+                <div class="bar-list">
+                  @for (row of topCategories(); track row.key) {
+                    <button
+                      type="button"
+                      class="bar-row clickable"
+                      (click)="selectCategory.emit(row.key)"
+                    >
+                      <span class="bar-meta">
+                        <span class="bar-name">{{ row.label }}</span>
+                        <span class="bar-count">{{ row.count }}</span>
+                      </span>
+                      <span class="bar-track">
+                        <span
+                          class="bar-fill"
+                          [style.width.%]="row.percent"
+                        ></span>
+                      </span>
+                    </button>
+                  }
+                </div>
+              } @else {
+                <p class="empty-hint">No categories tagged yet.</p>
+              }
+            </div>
+
+            <div class="breakdown-card">
+              <h3 class="breakdown-title">
+                {{ isSingleYear() ? 'Format Mix' : 'Yearly Pace' }}
+              </h3>
+              @if (thirdColumnRows().length > 0) {
+                <div class="bar-list">
+                  @for (row of thirdColumnRows(); track row.key) {
+                    @if (row.clickable) {
+                      <button
+                        type="button"
+                        class="bar-row clickable"
+                        (click)="selectYear.emit(row.key)"
+                      >
+                        <span class="bar-meta">
+                          <span class="bar-name">{{ row.label }}</span>
+                          <span class="bar-count">{{ row.count }}</span>
+                        </span>
+                        <span class="bar-track">
+                          <span
+                            class="bar-fill"
+                            [style.width.%]="row.percent"
+                          ></span>
+                        </span>
+                      </button>
+                    } @else {
+                      <div class="bar-row">
+                        <span class="bar-meta">
+                          <span class="bar-name">{{ row.label }}</span>
+                          <span class="bar-count">{{ row.count }}</span>
+                        </span>
+                        <span class="bar-track">
+                          <span
+                            class="bar-fill"
+                            [style.width.%]="row.percent"
+                          ></span>
+                        </span>
+                      </div>
+                    }
+                  }
+                </div>
+              } @else {
+                <p class="empty-hint">No yearly finish history yet.</p>
+              }
+            </div>
+          </div>
+        }
+      } @else {
+        <p class="empty-hint">
+          Select a specific year or All years to view reading analytics.
+        </p>
+      }
+    </div>
+  }
+</section>

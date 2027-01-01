@@ -10,6 +10,8 @@ import {
   isWorkstreamPath,
   LESSON_STATUSES,
   noteResolver,
+  READING_ITEM_STATUSES,
+  READING_ITEM_TYPE,
   SKILL_STATUSES,
   SKILL_TYPE,
   SLIDE_STATUSES,
@@ -106,14 +108,16 @@ export function setFrontmatter(
           ? null
           : effectiveType === SKILL_TYPE
             ? SKILL_STATUSES
-            : effectiveType === COURSE_TYPE ||
-                effectiveRawRole === 'course-index'
-              ? COURSE_STATUSES
-              : effectiveRawRole === 'lesson' || isLesson
-                ? LESSON_STATUSES
-                : isWorkstreamPath(note.path)
-                  ? WORKSTREAM_STATUSES
-                  : STATUSES;
+            : effectiveType === READING_ITEM_TYPE
+              ? READING_ITEM_STATUSES
+              : effectiveType === COURSE_TYPE ||
+                  effectiveRawRole === 'course-index'
+                ? COURSE_STATUSES
+                : effectiveRawRole === 'lesson' || isLesson
+                  ? LESSON_STATUSES
+                  : isWorkstreamPath(note.path)
+                    ? WORKSTREAM_STATUSES
+                    : STATUSES;
   for (const k of keys) {
     const v = set[k];
     if (!/^[A-Za-z_][A-Za-z0-9_-]*$/.test(k))

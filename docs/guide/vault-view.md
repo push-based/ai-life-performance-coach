@@ -84,11 +84,13 @@ A drawing pad for a free-hand sketch of a concept. Pick the concept, draw with t
 
 `/reading` shows your [Reading Library](reading.md) from `2.Areas/Reading/Profile.md` and `2.Areas/Reading/Library/`.
 
+- **Review yearly analytics:** the collapsible **Yearly Recap** panel tracks finished items by format, finished vs. in-progress pages, average rating, distillation-candidate conversion, Growth vs. Fun ratio, clickable **Top Categories**, and **Yearly Pace** (or **Format Mix** when scoped to one year).
 - **Filter quickly:** switch between **All**, **Growth**, and **Fun** tracks, filter by year, category or genre, format (`book`, `article`, `comic`), status, or the **Distill** queue, or press `/` to search titles, authors, categories, and takeaways.
 - **Scan shelves:** items group into **Currently Reading**, **Planned**, **Read**, **Paused**, and **Dropped** (with Paused and Dropped collapsed by default) showing ratings, page progress bars, or estimated reading times.
-- **Inspect & jump to Graph:** click any card to open the right-hand inspector with takeaways, **Open note in Obsidian**, external article URLs when present, and one-click links into Graph (`/`) for linked raw sources, skills, concepts, and expressions.
+- **Quick-edit inline:** click any card to open the right-hand inspector and update `status`, `current_page` / `total_pages` (and `finished_year` when `read`), 1–5 star rating, or `distill_candidate` directly over loopback (`127.0.0.1`). Every save checks the note's version token so edits made in Obsidian are never overwritten — if the file changed elsewhere, `/reading` prompts you to **Reload latest**.
+- **Inspect & jump to Graph:** read takeaways, **Open note in Obsidian**, open external article URLs, and jump into Graph (`/`) for linked raw sources, skills, concepts, and expressions.
 
-The page is read-only. Add or update items through the `reading` agent (`upsert_reading`) or directly in Obsidian.
+Create new reading items, bulk-import shelves, or schedule reading plans through the `reading` agent (`upsert_reading`, `import_reading`, `schedule-reading`) or directly in Obsidian.
 
 ## Where to go next
 

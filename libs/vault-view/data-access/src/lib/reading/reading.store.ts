@@ -1,19 +1,33 @@
-import { computed, effect, inject, Injectable, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import {
+  computed,
+  DestroyRef,
+  effect,
+  inject,
+  Injectable,
+  signal,
+} from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { ShellStore } from '../shell/shell.store.js';
 import { ReadingApiService } from './reading-api.service.js';
 import type {
+  ReadingAnalyticsBucketDto,
+  ReadingAnalyticsDto,
   ReadingFormatDto,
   ReadingItemDto,
+  ReadingOperationalPatchDto,
   ReadingStatusDto,
   ReadingTrackDto,
   ReadingViewDto,
+  ReadingYearAnalyticsDto,
 } from './reading.dto.js';
 
 export type ReadingTrackFilter = 'all' | ReadingTrackDto;
 export type ReadingStatusFilter = 'all' | ReadingStatusDto;
 export type ReadingFormatFilter = 'all' | ReadingFormatDto;
 export type ReadingYearFilter = 'all' | 'unscheduled' | string;
+export type ReadingSaveState =
+  'idle' | 'saving' | 'saved' | 'conflict' | 'error';
 
 export interface ReadingFacetOption {
   value: string;
@@ -52,6 +66,106 @@ const SHELF_META: readonly {
   { status: 'paused', heading: 'Paused', collapsedByDefault: true },
   { status: 'dropped', heading: 'Dropped', collapsedByDefault: true },
 ];
+
+function emptyBucket(): ReadingAnalyticsBucketDto {
+  return {
+    finishedCount: 0,
+    byFormat: { book: 0, article: 0, comic: 0 },
+    byTrack: { growth: 0, fun: 0 },
+    growthRatio: null,
+    pagesFinished: 0,
+    pagesInProgress: 0,
+    averageRating: null,
+    ratedCount: 0,
+    categoryBreakdown: [],
+    distillCandidates: 0,
+    distillConverted: 0,
+  };
+}
+
+function round2(value: number): number {
+  return Math.round(value * 100) / 100;
+}
+
+function deriveBucket(
+  items: readonly ReadingItemDto[],
+): ReadingAnalyticsBucketDto {
+  const bucket = emptyBucket();
+  let ratingSum = 0;
+  const catMap = new Map<string, { label: string; count: number }>();
+
+  for (const item of items) {
+    if (item.status === 'read') {
+      bucket.finishedCount += 1;
+      bucket.byFormat[item.format] += 1;
+      bucket.byTrack[item.track] += 1;
+      bucket.pagesFinished += item.totalPages ?? item.currentPage ?? 0;
+    } else if (item.status === 'reading' || item.status === 'paused') {
+      bucket.pagesInProgress += item.currentPage ?? 0;
+    }
+    if (item.rating !== null) {
+      ratingSum += item.rating;
+      bucket.ratedCount += 1;
+    }
+    if (item.distillCandidate) {
+      bucket.distillCandidates += 1;
+      if (item.concepts.length > 0 || item.expressions.length > 0) {
+        bucket.distillConverted += 1;
+      }
+    }
+    for (const cat of item.categories) {
+      const key = cat.toLowerCase();
+      const existing = catMap.get(key);
+      if (existing) existing.count += 1;
+      else catMap.set(key, { label: cat, count: 1 });
+    }
+  }
+
+  bucket.growthRatio =
+    bucket.finishedCount > 0
+      ? round2(bucket.byTrack.growth / bucket.finishedCount)
+      : null;
+  bucket.averageRating =
+    bucket.ratedCount > 0 ? round2(ratingSum / bucket.ratedCount) : null;
+  bucket.categoryBreakdown = [...catMap.values()]
+    .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label))
+    .map((entry) => ({ category: entry.label, count: entry.count }));
+  return bucket;
+}
+
+function deriveAnalytics(
+  items: readonly ReadingItemDto[],
+): ReadingAnalyticsDto {
+  const yearSet = new Set<number>();
+  for (const item of items) {
+    if (item.status === 'read' && item.finishedYear !== null) {
+      yearSet.add(item.finishedYear);
+    } else if (
+      (item.status === 'reading' || item.status === 'paused') &&
+      item.targetYear !== null
+    ) {
+      yearSet.add(item.targetYear);
+    }
+  }
+  const byYear: ReadingYearAnalyticsDto[] = [...yearSet]
+    .sort((a, b) => b - a)
+    .map((year) => ({
+      year,
+      ...deriveBucket(
+        items.filter((item) =>
+          item.status === 'read'
+            ? item.finishedYear === year
+            : (item.status === 'reading' || item.status === 'paused') &&
+              item.targetYear === year,
+        ),
+      ),
+    }));
+  return {
+    overall: deriveBucket(items),
+    byYear,
+    selectedYear: null,
+  };
+}
 
 function itemYear(item: ReadingItemDto): number | null {
   return item.finishedYear ?? item.targetYear ?? null;
@@ -103,14 +217,38 @@ function sortShelfItems(
   return copy.sort((a, b) => a.title.localeCompare(b.title));
 }
 
+function extractErrorMessage(err: unknown, fallback: string): string {
+  if (err instanceof HttpErrorResponse) {
+    if (
+      err.error &&
+      typeof err.error === 'object' &&
+      typeof (err.error as { error?: unknown }).error === 'string'
+    ) {
+      return (err.error as { error: string }).error;
+    }
+    if (typeof err.error === 'string' && err.error.trim()) {
+      return err.error.trim();
+    }
+    if (err.message) return err.message;
+  }
+  if (err instanceof Error && err.message) return err.message;
+  return fallback;
+}
+
 @Injectable()
 export class ReadingStore {
   private readonly api = inject(ReadingApiService);
   private readonly shell = inject(ShellStore);
+  private readonly destroyRef = inject(DestroyRef);
 
   private readonly data = signal<ReadingViewDto | null>(null);
+  private savedTimer: ReturnType<typeof setTimeout> | null = null;
+
   public readonly loading = signal<boolean>(true);
   public readonly error = signal<string | null>(null);
+  public readonly saveState = signal<ReadingSaveState>('idle');
+  public readonly saveError = signal<string | null>(null);
+  public readonly savingPath = signal<string | null>(null);
 
   public readonly trackFilter = signal<ReadingTrackFilter>('all');
   public readonly statusFilter = signal<ReadingStatusFilter>('all');
@@ -124,6 +262,29 @@ export class ReadingStore {
   public readonly vaultName = computed(() => this.data()?.vaultName ?? '');
   public readonly profile = computed(() => this.data()?.profile ?? null);
   public readonly items = computed(() => this.data()?.items ?? []);
+
+  public readonly analytics = computed<ReadingAnalyticsDto>(() => {
+    const current = this.data();
+    if (!current) {
+      return { overall: emptyBucket(), byYear: [], selectedYear: null };
+    }
+    return current.analytics ?? deriveAnalytics(current.items);
+  });
+
+  public readonly activeAnalytics = computed<ReadingAnalyticsBucketDto | null>(
+    () => {
+      const year = this.yearFilter();
+      if (year === 'unscheduled') return null;
+      const stats = this.analytics();
+      if (year === 'all') return stats.overall;
+      const numericYear = Number(year);
+      if (!Number.isInteger(numericYear)) return stats.overall;
+      return (
+        stats.byYear.find((entry) => entry.year === numericYear) ??
+        emptyBucket()
+      );
+    },
+  );
 
   public readonly trackCounts = computed(() => {
     const all = this.items();
@@ -310,15 +471,29 @@ export class ReadingStore {
   );
 
   constructor() {
+    this.destroyRef.onDestroy(() => {
+      this.clearSavedTimer();
+    });
     effect(() => {
       this.shell.refreshCount();
       void this.load();
     });
   }
 
+  private clearSavedTimer(): void {
+    if (this.savedTimer !== null) {
+      clearTimeout(this.savedTimer);
+      this.savedTimer = null;
+    }
+  }
+
   public async load(): Promise<void> {
+    this.clearSavedTimer();
     this.loading.set(true);
     this.error.set(null);
+    this.saveState.set('idle');
+    this.saveError.set(null);
+    this.savingPath.set(null);
     try {
       const payload = await firstValueFrom(this.api.getReading());
       this.data.set(payload);
@@ -329,6 +504,67 @@ export class ReadingStore {
     } finally {
       this.loading.set(false);
     }
+  }
+
+  public async updateItem(
+    path: string,
+    patch: ReadingOperationalPatchDto,
+  ): Promise<boolean> {
+    const current = this.data();
+    const target = current?.items.find((i) => i.path === path);
+    if (!current || !target) return false;
+
+    this.clearSavedTimer();
+    this.saveState.set('saving');
+    this.savingPath.set(path);
+    this.saveError.set(null);
+
+    try {
+      const response = await firstValueFrom(
+        this.api.updateReading({
+          path,
+          version: target.version,
+          patch,
+        }),
+      );
+      const nextItems = current.items.map((item) =>
+        item.path === path ? response.item : item,
+      );
+      this.data.set({
+        ...current,
+        items: nextItems,
+        analytics: response.analytics ?? deriveAnalytics(nextItems),
+      });
+      this.saveState.set('saved');
+      this.savingPath.set(null);
+      this.savedTimer = setTimeout(() => {
+        if (this.saveState() === 'saved') {
+          this.saveState.set('idle');
+        }
+        this.savedTimer = null;
+      }, 2200);
+      return true;
+    } catch (err) {
+      this.savingPath.set(null);
+      if (err instanceof HttpErrorResponse && err.status === 409) {
+        this.saveState.set('conflict');
+        this.saveError.set(
+          'This note changed outside vault-view. Reload the latest version before editing.',
+        );
+        return false;
+      }
+      this.saveState.set('error');
+      this.saveError.set(
+        extractErrorMessage(err, 'Could not save reading update'),
+      );
+      return false;
+    }
+  }
+
+  public dismissSaveState(): void {
+    this.clearSavedTimer();
+    this.saveState.set('idle');
+    this.saveError.set(null);
   }
 
   public refresh(): void {
@@ -365,6 +601,9 @@ export class ReadingStore {
   }
 
   public selectItem(path: string | null): void {
+    if (this.selectedPath() !== path) {
+      this.dismissSaveState();
+    }
     this.selectedPath.set(path);
   }
 

@@ -325,6 +325,10 @@ describe('dedicated harness agents', () => {
     expect(readClaude?.content).toContain(
       '  - mcp__askesis-mcp__rank_decisions',
     );
+    expect(readClaude?.content).toContain('  - chrome-devtools-mcp');
+    expect(readClaude?.content).toContain(
+      '  - mcp__chrome-devtools-mcp__take_snapshot',
+    );
     for (const tool of TOOL_PROFILES['reading-area']) {
       expect(readAgy?.content).toContain(`  - ${tool}`);
       expect(readClaude?.content).toContain(`  - mcp__life-vault__${tool}`);
@@ -334,7 +338,7 @@ describe('dedicated harness agents', () => {
       'create_concept',
       'record_session',
       'tier2_payload',
-      'plan_period',
+      'archive_project',
     ]) {
       expect(readClaude?.content).not.toContain(
         `mcp__life-vault__${forbidden}`,

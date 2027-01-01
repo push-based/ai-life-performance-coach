@@ -11,6 +11,7 @@ Curate `type: reading` notes under `2.Areas/Reading/Library/` through offline pr
 
 1. **Inspect current shelves**:
    - Call `list_reading` (with optional `track`, `format`, `status`, `year`, `category`, or `distill_candidate` filters) to avoid duplicates and see current state.
+   - Call `reading_analytics` (with an optional `year`) whenever the user asks for yearly totals, pages read, Growth vs. Fun ratio, average rating, category breakdown, or distillation-candidate conversion stats.
    - When linking Growth items, optionally call `list_skills` or `list_notes` to resolve exact Skill or Area note paths.
 2. **Prepare the item fields**:
    - `title` and `author`

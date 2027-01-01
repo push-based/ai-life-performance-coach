@@ -7,10 +7,12 @@ import {
   type ElementRef,
   inject,
   Injector,
+  signal,
   viewChild,
 } from '@angular/core';
 import {
   type ReadingFormatFilter,
+  type ReadingOperationalPatchDto,
   type ReadingStatusFilter,
   ReadingStore,
   type ReadingTrackFilter,
@@ -24,6 +26,7 @@ import {
 import { isGlobalShortcut } from '@askesis/vault-view-util';
 import { ReadingEmptyStateCompositeComponent } from './composite/empty-state/empty-state.component.js';
 import { ReadingProfileBannerCompositeComponent } from './composite/profile-banner/profile-banner.component.js';
+import { ReadingAnalyticsCompositeComponent } from './composite/reading-analytics/reading-analytics.component.js';
 import { ReadingInspectorCompositeComponent } from './composite/reading-inspector/reading-inspector.component.js';
 import { ReadingShelfListCompositeComponent } from './composite/shelf-list/shelf-list.component.js';
 
@@ -44,6 +47,7 @@ const STATUS_CHIPS: readonly {
   providers: [ReadingStore],
   imports: [
     ButtonAtomComponent,
+    ReadingAnalyticsCompositeComponent,
     ReadingEmptyStateCompositeComponent,
     ReadingInspectorCompositeComponent,
     ReadingProfileBannerCompositeComponent,
@@ -67,6 +71,9 @@ export class ReadingFeatureComponent {
     viewChild<ElementRef<HTMLInputElement>>('searchInput');
 
   public readonly statusChips = STATUS_CHIPS;
+  public readonly analyticsExpanded = signal<boolean>(
+    typeof window === 'undefined' ? true : window.innerWidth >= 640,
+  );
   private lastSelectedPath: string | null = null;
 
   public readonly trackOptions = computed<readonly SegmentedOption[]>(() => {
@@ -141,6 +148,24 @@ export class ReadingFeatureComponent {
       },
       { injector: this.injector },
     );
+  }
+
+  public toggleAnalytics(): void {
+    this.analyticsExpanded.update((v) => !v);
+  }
+
+  public onAnalyticsSelectYear(year: string): void {
+    this.store.setYearFilter(year);
+  }
+
+  public onAnalyticsSelectCategory(category: string): void {
+    this.store.setCategoryFilter(category);
+  }
+
+  public onPatchItem(patch: ReadingOperationalPatchDto): void {
+    const path = this.store.selectedPath();
+    if (!path) return;
+    void this.store.updateItem(path, patch);
   }
 
   public closeInspector(): void {

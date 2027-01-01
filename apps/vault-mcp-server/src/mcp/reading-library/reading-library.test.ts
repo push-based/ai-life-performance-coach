@@ -90,5 +90,83 @@ describe('reading-area MCP tools', () => {
     expect(listed).toHaveLength(1);
     expect(listed[0].title).toBe('Dune');
     expect(listed[0].progressPercent).toBe(33);
+    expect(listed[0].version).toHaveLength(12);
+  });
+
+  it('previews and executes import_reading and returns reading_analytics', async () => {
+    const preview = await call('import_reading', {
+      format: 'json',
+      records: [
+        {
+          title: 'Solaris',
+          author: 'Stanisław Lem',
+          shelf: 'Przeczytane',
+          categories: ['fantastyka'],
+          rating: 9,
+          ratingScale: 10,
+          totalPages: 240,
+          finishedYear: 2025,
+        },
+        {
+          title: 'Clean Architecture',
+          author: 'Robert C. Martin',
+          shelf: 'Teraz czytam',
+          categories: ['software'],
+          currentPage: 100,
+          totalPages: 432,
+          targetYear: 2026,
+        },
+      ],
+    });
+    expect(preview.executed).toBe(false);
+    expect(preview.toCreate).toHaveLength(2);
+
+    const applied = await call('import_reading', {
+      format: 'json',
+      records: [
+        {
+          title: 'Solaris',
+          author: 'Stanisław Lem',
+          shelf: 'Przeczytane',
+          categories: ['fantastyka'],
+          rating: 9,
+          ratingScale: 10,
+          totalPages: 240,
+          finishedYear: 2025,
+        },
+        {
+          title: 'Clean Architecture',
+          author: 'Robert C. Martin',
+          shelf: 'Teraz czytam',
+          categories: ['software'],
+          currentPage: 100,
+          totalPages: 432,
+          targetYear: 2026,
+        },
+      ],
+      execute: true,
+      versions: preview.versions,
+    });
+    expect(applied.executed).toBe(true);
+
+    const reimport = await call('import_reading', {
+      format: 'json',
+      records: [
+        {
+          title: 'Solaris',
+          author: 'Stanisław Lem',
+          shelf: 'Przeczytane',
+        },
+      ],
+    });
+    expect(reimport.toCreate).toHaveLength(0);
+    expect(reimport.skippedDuplicates).toHaveLength(1);
+
+    const analytics = await call('reading_analytics', { year: 2025 });
+    expect(analytics.overall.finishedCount).toBe(1);
+    expect(analytics.overall.pagesFinished).toBe(240);
+    expect(analytics.overall.pagesInProgress).toBe(100);
+    expect(analytics.selectedYear.year).toBe(2025);
+    expect(analytics.selectedYear.finishedCount).toBe(1);
   });
 });

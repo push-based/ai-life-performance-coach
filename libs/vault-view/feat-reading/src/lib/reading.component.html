@@ -141,6 +141,18 @@
             [kpis]="store.kpiCounts()"
           />
 
+          @if (store.items().length > 0) {
+            <vault-reading-analytics
+              [analytics]="store.analytics()"
+              [activeBucket]="store.activeAnalytics()"
+              [yearFilter]="store.yearFilter()"
+              [expanded]="analyticsExpanded()"
+              (toggleExpanded)="toggleAnalytics()"
+              (selectYear)="onAnalyticsSelectYear($event)"
+              (selectCategory)="onAnalyticsSelectCategory($event)"
+            />
+          }
+
           @if (isFilteredEmpty()) {
             <vault-section-card>
               <div class="zero-matches" role="status">
@@ -165,7 +177,12 @@
           <vault-reading-inspector
             [item]="selected"
             [vaultName]="store.vaultName()"
+            [saveState]="store.saveState()"
+            [saveError]="store.saveError()"
             (closed)="closeInspector()"
+            (patch)="onPatchItem($event)"
+            (reloadLatest)="store.refresh()"
+            (dismissError)="store.dismissSaveState()"
           />
         </div>
       }

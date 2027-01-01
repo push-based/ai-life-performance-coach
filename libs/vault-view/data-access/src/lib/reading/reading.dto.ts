@@ -43,6 +43,7 @@ export interface ReadingExpressionRefDto {
 
 export interface ReadingItemDto {
   path: string;
+  version: string;
   title: string;
   author: string | null;
   track: ReadingTrackDto;
@@ -68,9 +69,59 @@ export interface ReadingItemDto {
   inGraph?: boolean;
 }
 
+export interface ReadingCategoryCountDto {
+  category: string;
+  count: number;
+}
+
+export interface ReadingAnalyticsBucketDto {
+  finishedCount: number;
+  byFormat: Record<ReadingFormatDto, number>;
+  byTrack: Record<ReadingTrackDto, number>;
+  growthRatio: number | null;
+  pagesFinished: number;
+  pagesInProgress: number;
+  averageRating: number | null;
+  ratedCount: number;
+  categoryBreakdown: ReadingCategoryCountDto[];
+  distillCandidates: number;
+  distillConverted: number;
+}
+
+export interface ReadingYearAnalyticsDto extends ReadingAnalyticsBucketDto {
+  year: number;
+}
+
+export interface ReadingAnalyticsDto {
+  overall: ReadingAnalyticsBucketDto;
+  byYear: ReadingYearAnalyticsDto[];
+  selectedYear: ReadingYearAnalyticsDto | null;
+}
+
+export interface ReadingOperationalPatchDto {
+  status?: ReadingStatusDto;
+  currentPage?: number | null;
+  totalPages?: number | null;
+  rating?: number | null;
+  distillCandidate?: boolean;
+  finishedYear?: number | null;
+}
+
+export interface UpdateReadingItemRequestDto {
+  path: string;
+  version: string;
+  patch: ReadingOperationalPatchDto;
+}
+
+export interface UpdateReadingItemResponseDto {
+  item: ReadingItemDto;
+  analytics?: ReadingAnalyticsDto;
+}
+
 export interface ReadingViewDto {
   generatedAt: string;
   vaultName: string;
   profile: ReadingProfileDto | null;
   items: ReadingItemDto[];
+  analytics?: ReadingAnalyticsDto;
 }

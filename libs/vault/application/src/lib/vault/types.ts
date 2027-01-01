@@ -11,6 +11,7 @@ import type {
   Planning,
   PresentationCreateInput,
   PresentationExport,
+  ReadingAnalytics,
   ReadingIntegrityReport,
   ReadingItemInput,
   SessionRecord,
@@ -51,9 +52,13 @@ import type {
   UpsertSlidePlan,
 } from '../presentation/presentation-plan.js';
 import type {
+  ImportReadingInput,
+  ImportReadingPlan,
   ReadingItemFilter,
   ReadingItemSummary,
   ReadingLibraryView,
+  ReadingOperationalPatch,
+  ReadingOperationalUpdateResult,
   UpsertReadingPlan,
 } from '../reading-library/reading-library-types.js';
 import type {
@@ -320,6 +325,17 @@ export interface Vault {
     execute: boolean,
     versions?: Versions,
   ): Promise<WriteOutcome<UpsertReadingPlan>>;
+  importReading(
+    input: ImportReadingInput,
+    execute: boolean,
+    versions?: Versions,
+  ): Promise<WriteOutcome<ImportReadingPlan>>;
+  readingAnalytics(year?: number): Promise<ReadingAnalytics>;
+  updateReadingItem(
+    path: string,
+    version: string,
+    patch: ReadingOperationalPatch,
+  ): Promise<ReadingOperationalUpdateResult>;
   readingLibraryView(): Promise<ReadingLibraryView>;
   readingProgress(): Promise<BookProgress[]>;
   readingIntegrity(): Promise<ReadingIntegrityReport>;
