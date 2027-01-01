@@ -54,7 +54,13 @@ export function isValidCourseFolder(folder: string): boolean {
 }
 
 export function isCourseIndex(note: VaultNote): boolean {
-  if (note.expression || note.slide || note.areaProfile || note.skill) {
+  if (
+    note.expression ||
+    note.slide ||
+    note.areaProfile ||
+    note.skill ||
+    note.readingItem
+  ) {
     return false;
   }
   if (note.rawRole === 'course-index') return true;
@@ -177,6 +183,7 @@ export function collectCourseIndexData(notes: VaultNote[]): CourseIndexData {
       note.slide ||
       note.areaProfile ||
       note.skill ||
+      note.readingItem ||
       note.rawRole === 'index' ||
       note.rawRole === 'chapter'
     ) {

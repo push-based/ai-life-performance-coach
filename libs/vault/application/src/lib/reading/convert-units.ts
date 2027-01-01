@@ -46,7 +46,10 @@ export function listRaw(tree: VaultTree, notes: VaultNote[]): RawItem[] {
   const generated = new Set(notes.filter((n) => n.rawRole).map((n) => n.path));
   const expressions = new Set(
     notes
-      .filter((n) => n.expression || n.slide || n.areaProfile || n.skill)
+      .filter(
+        (n) =>
+          n.expression || n.slide || n.areaProfile || n.skill || n.readingItem,
+      )
       .map((n) => n.path),
   );
   const assetPrefixes = [...indexFor.keys()].map(

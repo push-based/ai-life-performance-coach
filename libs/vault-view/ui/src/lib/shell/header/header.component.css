@@ -37,10 +37,25 @@
   align-items: center;
   gap: 6px;
 }
+.nav .icon-btn {
+  padding: 0 10px;
+  white-space: nowrap;
+}
 .icon-btn.active {
   background: var(--accent-soft);
   border-color: var(--accent);
   color: var(--accent);
+}
+@media (max-width: 900px) {
+  .vault-header > .icon-btn .txt {
+    display: none;
+  }
+  .nav {
+    gap: 4px;
+  }
+  .nav .icon-btn {
+    padding: 0 9px;
+  }
 }
 @media (max-width: 720px) {
   .vault-header {
@@ -53,22 +68,22 @@
   .brand > div {
     display: none;
   }
-  .vault-header > .icon-btn .txt {
-    display: none;
-  }
-  .nav {
-    gap: 4px;
-  }
   .nav .icon-btn {
     padding: 0 8px;
   }
 }
-@media (max-width: 520px) {
+@media (max-width: 600px) {
+  .spacer {
+    display: none;
+  }
   .nav {
+    flex: 1 1 auto;
     min-width: 0;
     overflow-x: auto;
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 12px;
   }
   .nav::-webkit-scrollbar {
     display: none;
@@ -76,16 +91,16 @@
   .nav .icon-btn,
   .vault-header > .icon-btn {
     flex-shrink: 0;
+    white-space: nowrap;
   }
 }
 @media (max-width: 480px) {
-  .nav .icon-btn {
-    padding: 0 6px;
-    font-size: 12px;
-  }
-}
-@media (max-width: 440px) {
   .brand {
     display: none;
+  }
+  .nav .icon-btn {
+    padding: 0 8px;
+    font-size: 12.5px;
+    min-height: 36px;
   }
 }

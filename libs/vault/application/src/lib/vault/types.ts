@@ -12,6 +12,7 @@ import type {
   PresentationCreateInput,
   PresentationExport,
   ReadingIntegrityReport,
+  ReadingItemInput,
   SessionRecord,
   SkillInput,
   SlideUpsertInput,
@@ -49,6 +50,12 @@ import type {
   PresentationSummary,
   UpsertSlidePlan,
 } from '../presentation/presentation-plan.js';
+import type {
+  ReadingItemFilter,
+  ReadingItemSummary,
+  ReadingLibraryView,
+  UpsertReadingPlan,
+} from '../reading-library/reading-library-types.js';
 import type {
   CourseFilter,
   IngestCourseInput,
@@ -307,6 +314,13 @@ export interface Vault {
     versions?: Versions,
   ): Promise<WriteOutcome<IngestCoursePlan>>;
   learningView(): Promise<LearningView>;
+  listReading(filter?: ReadingItemFilter): Promise<ReadingItemSummary[]>;
+  upsertReading(
+    input: ReadingItemInput,
+    execute: boolean,
+    versions?: Versions,
+  ): Promise<WriteOutcome<UpsertReadingPlan>>;
+  readingLibraryView(): Promise<ReadingLibraryView>;
   readingProgress(): Promise<BookProgress[]>;
   readingIntegrity(): Promise<ReadingIntegrityReport>;
   markedPassages(target: string): Promise<MarkedPassage[] | null>;

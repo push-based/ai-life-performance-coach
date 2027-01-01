@@ -1,0 +1,41 @@
+<div class="shelves-stack">
+  @for (group of shelves(); track group.status) {
+    <section
+      class="shelf-section"
+      [attr.aria-labelledby]="'shelf-heading-' + group.status"
+    >
+      <div class="shelf-header">
+        <h3 class="shelf-title" [id]="'shelf-heading-' + group.status">
+          <button
+            type="button"
+            class="shelf-toggle"
+            [attr.aria-expanded]="isExpanded(group)"
+            (click)="toggleShelf(group)"
+          >
+            <span
+              class="shelf-dot"
+              [style.background]="dotColor(group.status)"
+            ></span>
+            <span>{{ group.heading }}</span>
+            <span class="shelf-count">{{ group.items.length }}</span>
+            <span class="shelf-chevron" [class.open]="isExpanded(group)"
+              >▸</span
+            >
+          </button>
+        </h3>
+      </div>
+
+      @if (isExpanded(group)) {
+        <div class="cards-grid">
+          @for (item of group.items; track item.path) {
+            <vault-reading-card
+              [item]="item"
+              [selected]="selectedPath() === item.path"
+              (selectedChange)="selectItem.emit($event)"
+            />
+          }
+        </div>
+      }
+    </section>
+  }
+</div>

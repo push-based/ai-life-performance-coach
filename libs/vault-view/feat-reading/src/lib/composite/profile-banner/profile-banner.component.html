@@ -1,0 +1,68 @@
+<section class="profile-banner" aria-label="Reading Area profile summary">
+  @if (profile(); as p) {
+    <div class="banner-left">
+      <div class="banner-header">
+        <vault-eyebrow label="Reading Area Profile" color="var(--areas)" />
+        <vault-note-links
+          variant="link"
+          [vaultName]="vaultName()"
+          [notePath]="p.path"
+          obsidianLabel="Edit Profile.md"
+          [showGraph]="false"
+        />
+      </div>
+
+      <div class="facts-row">
+        @if (p.focusHorizon) {
+          <span class="fact-badge">{{ p.focusHorizon }}</span>
+        }
+        @if (p.weeklyCapacityHours !== null) {
+          <span class="fact-badge">{{ p.weeklyCapacityHours }}h / week</span>
+        }
+        @for (topic of visiblePriorities(); track topic) {
+          <vault-tag [label]="topic" />
+        }
+        @if (overflowCount() > 0) {
+          <vault-tag [label]="'+' + overflowCount() + ' more'" />
+        }
+      </div>
+
+      @if (preferenceSummary()) {
+        <p class="pref-line">{{ preferenceSummary() }}</p>
+      }
+    </div>
+  } @else {
+    <div class="banner-left">
+      <vault-eyebrow label="Reading Area Profile" color="var(--areas)" />
+      <p class="nudge-copy">
+        No Reading Area profile yet — run <code>reading-profile</code> with the
+        <code>reading</code> agent to configure favorite growth categories,
+        fiction genres, and yearly intent in
+        <code>2.Areas/Reading/Profile.md</code>.
+      </p>
+    </div>
+  }
+
+  <div class="kpi-strip" role="list" aria-label="Reading metrics">
+    <div class="kpi-tile" role="listitem">
+      <span class="kpi-value">{{ kpis().readingCount }}</span>
+      <span class="kpi-label">Reading now</span>
+    </div>
+    <div
+      class="kpi-tile"
+      role="listitem"
+      [title]="kpis().readTotalCount + ' read all-time'"
+    >
+      <span class="kpi-value">{{ kpis().readThisYearCount }}</span>
+      <span class="kpi-label">Read ({{ kpis().currentYear }})</span>
+    </div>
+    <div class="kpi-tile" role="listitem">
+      <span class="kpi-value">{{ kpis().plannedCount }}</span>
+      <span class="kpi-label">Planned</span>
+    </div>
+    <div class="kpi-tile" role="listitem">
+      <span class="kpi-value">{{ kpis().distillCandidateCount }}</span>
+      <span class="kpi-label">Distill queue</span>
+    </div>
+  </div>
+</section>

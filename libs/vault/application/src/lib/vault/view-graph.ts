@@ -144,7 +144,13 @@ export function shortLabel(
 }
 
 function isCourseIndexNote(note: VaultNote): boolean {
-  if (note.expression || note.slide || note.areaProfile || note.skill) {
+  if (
+    note.expression ||
+    note.slide ||
+    note.areaProfile ||
+    note.skill ||
+    note.readingItem
+  ) {
     return false;
   }
   if (note.rawRole === 'course-index') return true;
@@ -187,7 +193,9 @@ export async function writeViewGraph(
   now: Date,
 ): Promise<VaultViewGraph> {
   const { notes: allNotes } = await vault.notesWithHistory();
-  const notes = allNotes.filter((n) => !isPlanTemplatePath(n.path));
+  const notes = allNotes.filter(
+    (n) => !isPlanTemplatePath(n.path) && !n.readingItem,
+  );
   const history = new Map(notes.map((n) => [n.path, n.history]));
   const byPath = new Map(notes.map((n) => [n.path, n]));
   const g = buildVaultGraph(notes);

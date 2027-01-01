@@ -35,5 +35,12 @@ export const appRoutes: Routes = [
         (m) => m.LearningFeatureComponent,
       ),
   },
+  {
+    path: 'reading',
+    loadComponent: () =>
+      import('@askesis/vault-view-feat-reading').then(
+        (m) => m.ReadingFeatureComponent,
+      ),
+  },
   { path: '**', redirectTo: '' },
 ];

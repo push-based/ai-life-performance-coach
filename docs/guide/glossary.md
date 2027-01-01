@@ -94,6 +94,10 @@ Converted books and other sources under `3.Resources/0.Raw/`. You read, mark and
 
 The first step of the [climb](#climb): reading [raw material](#raw-material) and writing down, in your own words, what resonated, then summing the chapter up. `askesis read` takes you through a chapter page by page. A note that copies six words in a row from the page is a quote, and only your own words count.
 
+## Reading Library
+
+A personal shelf of `type: reading` notes under `2.Areas/Reading/Library/` tracking Growth (non-fiction books and articles) and Fun (fiction books and comics) across `planned`, `reading`, `read`, `paused`, and `dropped` statuses, ratings, page progress, and `distill_candidate` flags. Reading Library notes never enter sparring or the [judge](#judge). See [Reading area and library tracker](reading.md).
+
 ## Retrieve
 
 Explaining an idea from memory, with the note closed. Passing a [spar](#spar) session on a [concept note](#concept-note) is the Retrieve step of the [climb](#climb); the [judge](#judge) then checks it.

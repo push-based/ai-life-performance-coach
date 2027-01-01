@@ -37,6 +37,21 @@ describe('noteFromContent learning classifications', () => {
     expect(skill.raw).toBe(false);
     expect(skill.rawRole).toBeNull();
     expect(skill.concept).toBe(false);
+    expect(skill.readingItem).toBe(false);
+
+    const reading = noteFromContent(
+      '3.Resources/0.Raw/Books/DDIA.md',
+      '---\ntype: reading\nraw_role: index\ntrack: growth\n---\n# DDIA\n',
+      parse,
+    );
+    expect(reading.readingItem).toBe(true);
+    expect(reading.areaProfile).toBe(false);
+    expect(reading.skill).toBe(false);
+    expect(reading.raw).toBe(false);
+    expect(reading.rawRole).toBeNull();
+    expect(reading.concept).toBe(false);
+    expect(reading.expression).toBe(false);
+    expect(reading.slide).toBe(false);
   });
 
   it('populates course metadata fields on course-index notes', () => {

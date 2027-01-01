@@ -1,0 +1,251 @@
+<vault-detail-drawer
+  surface="panel"
+  [closable]="true"
+  ariaLabel="Reading item details"
+  (closed)="closed.emit()"
+>
+  <div class="inspector-stack">
+    <header class="inspector-header">
+      <vault-eyebrow [label]="eyebrowLabel()" [color]="eyebrowColor()" />
+      <h2 class="inspector-title" tabindex="-1">{{ item().title }}</h2>
+      @if (item().author) {
+        <p class="inspector-author">{{ item().author }}</p>
+      }
+
+      <div class="badge-strip">
+        <vault-status-pill [label]="statusText()" [color]="statusHue()" />
+
+        @if (item().rating !== null) {
+          <span
+            class="stars-group"
+            [attr.aria-label]="'Rated ' + item().rating + ' out of 5'"
+          >
+            @for (idx of stars; track idx) {
+              <svg
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                [class.filled]="idx <= (item().rating ?? 0)"
+              >
+                <path
+                  d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"
+                />
+              </svg>
+            }
+            <span class="rating-num">{{ item().rating }}/5</span>
+          </span>
+        }
+
+        @if (yearText(); as y) {
+          <vault-tag [label]="y" />
+        }
+
+        @if (item().distillCandidate) {
+          <span class="distill-pill">Distill candidate</span>
+        }
+      </div>
+
+      <div class="action-row">
+        <vault-note-links
+          variant="button"
+          [vaultName]="vaultName()"
+          [notePath]="item().path"
+          obsidianLabel="Open note in Obsidian"
+          [showGraph]="showItemGraphLink()"
+          graphLabel="Show in Graph"
+        />
+        @if (item().url; as externalUrl) {
+          <vault-button
+            [href]="externalUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {{
+              item().format === 'article' ? 'Read article ↗' : 'Source URL ↗'
+            }}
+          </vault-button>
+        }
+      </div>
+    </header>
+
+    <vault-section-card heading="Progress & Details">
+      <div class="details-body">
+        @if (hasPageProgress()) {
+          <div class="progress-block">
+            <div class="progress-labels">
+              <span>
+                p. {{ item().currentPage }} / {{ item().totalPages }}
+              </span>
+              <span>{{ item().progressPercent }}%</span>
+            </div>
+            <div
+              class="progress-track"
+              role="progressbar"
+              [attr.aria-label]="item().title + ' reading progress'"
+              [attr.aria-valuenow]="item().progressPercent"
+              aria-valuemin="0"
+              aria-valuemax="100"
+            >
+              <div
+                class="progress-fill"
+                [style.width.%]="item().progressPercent"
+              ></div>
+            </div>
+          </div>
+        }
+
+        @if (readingTimeText(); as time) {
+          <p class="meta-line">Estimated reading time: {{ time }}</p>
+        }
+
+        @if (item().targetYear !== null || item().finishedYear !== null) {
+          <div class="year-grid">
+            @if (item().targetYear !== null) {
+              <span class="meta-line"
+                >Target year: {{ item().targetYear }}</span
+              >
+            }
+            @if (item().finishedYear !== null) {
+              <span class="meta-line">
+                Finished year: {{ item().finishedYear }}
+              </span>
+            }
+          </div>
+        }
+
+        @if (item().categories.length > 0) {
+          <div class="tag-list">
+            @for (cat of item().categories; track cat) {
+              <vault-tag [label]="cat" />
+            }
+          </div>
+        }
+      </div>
+    </vault-section-card>
+
+    <vault-section-card heading="Takeaways">
+      @if (item().takeaways) {
+        <p class="takeaways-prose">{{ item().takeaways }}</p>
+      } @else {
+        <p class="muted-hint">
+          No takeaways recorded yet — update this note via the
+          <code>reading</code> agent or Obsidian.
+        </p>
+      }
+    </vault-section-card>
+
+    @if (showDistillSection()) {
+      <vault-section-card heading="Distillation & Raw Source">
+        <div class="details-body">
+          @if (item().distillCandidate) {
+            <p class="distill-note">
+              Flagged for distillation — hand off to the
+              <code>source</code> agent to ingest &amp; synthesize.
+            </p>
+          } @else {
+            <p class="muted-hint">Not flagged for distillation.</p>
+          }
+
+          @if (item().rawSource; as raw) {
+            <div class="link-row">
+              <span class="link-title">{{ raw.title }}</span>
+              <div class="link-actions">
+                <vault-note-links
+                  variant="icon"
+                  [vaultName]="vaultName()"
+                  [notePath]="raw.path"
+                  obsidianLabel="Open raw source in Obsidian"
+                />
+                <a class="inline-graph-link" [href]="graphHref(raw.path)">
+                  Graph ↗
+                </a>
+              </div>
+            </div>
+          }
+        </div>
+      </vault-section-card>
+    }
+
+    @if (hasGrowthLinks()) {
+      <vault-section-card heading="Growth Links">
+        <div class="links-list">
+          @for (skill of item().linkedSkills; track skill.path) {
+            <div class="link-row">
+              <div class="link-meta">
+                <span class="link-title">{{ skill.title }}</span>
+                <span class="link-sub">Skill · {{ skill.mastery }}%</span>
+              </div>
+              <a class="inline-graph-link" [href]="graphHref(skill.path)">
+                Graph ↗
+              </a>
+            </div>
+          }
+          @for (area of item().linkedAreas; track area.path) {
+            <div class="link-row">
+              <div class="link-meta">
+                <span class="link-title">{{ area.title }}</span>
+                <span class="link-sub">Area</span>
+              </div>
+              <a class="inline-graph-link" [href]="graphHref(area.path)">
+                Graph ↗
+              </a>
+            </div>
+          }
+          @for (goal of item().linkedGoals; track goal.path) {
+            <div class="link-row">
+              <div class="link-meta">
+                <span class="link-title">{{ goal.title }}</span>
+                <span class="link-sub">Goal</span>
+              </div>
+              <a class="inline-graph-link" [href]="graphHref(goal.path)">
+                Graph ↗
+              </a>
+            </div>
+          }
+        </div>
+      </vault-section-card>
+    }
+
+    @if (hasLineage()) {
+      <vault-section-card heading="Concepts & Expressions">
+        <div class="links-list">
+          @for (concept of item().concepts; track concept.path) {
+            <div class="link-row">
+              <div class="link-meta">
+                <span class="link-title">{{ concept.title }}</span>
+                <span class="link-sub">
+                  {{ concept.completedSteps }}/7 · {{ concept.mastery }}
+                </span>
+              </div>
+              <div class="link-actions">
+                <a class="inline-graph-link" [href]="climbHref(concept.path)">
+                  Climb
+                </a>
+                <a class="inline-graph-link" [href]="graphHref(concept.path)">
+                  Graph ↗
+                </a>
+              </div>
+            </div>
+          }
+          @for (expr of item().expressions; track expr.path) {
+            <div class="link-row">
+              <div class="link-meta">
+                <span class="link-title">
+                  <span class="expr-dot"></span>
+                  {{ expr.title }}
+                </span>
+                @if (expr.kind) {
+                  <span class="link-sub"
+                    >{{ expr.kind }} · {{ expr.status }}</span
+                  >
+                }
+              </div>
+              <a class="inline-graph-link" [href]="graphHref(expr.path)">
+                Graph ↗
+              </a>
+            </div>
+          }
+        </div>
+      </vault-section-card>
+    }
+  </div>
+</vault-detail-drawer>

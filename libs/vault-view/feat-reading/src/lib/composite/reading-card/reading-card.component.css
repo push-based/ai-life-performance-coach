@@ -1,0 +1,234 @@
+.reading-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  overflow: hidden;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+.reading-card:hover {
+  border-color: var(--line-strong);
+}
+.reading-card.selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.reading-card-trigger {
+  appearance: none;
+  width: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.meta-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.meta-spacer {
+  flex: 1;
+}
+.format-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.format-badge svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.track-chip {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+.track-chip.growth {
+  color: var(--resources);
+  background: color-mix(in srgb, var(--resources) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--resources) 35%, transparent);
+}
+.track-chip.fun {
+  color: var(--inbox);
+  background: color-mix(in srgb, var(--inbox) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--inbox) 35%, transparent);
+}
+.title-block {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.card-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 620;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.card-author {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.signals-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.rating-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--highlight);
+}
+:host-context([data-theme='light']) .rating-badge {
+  color: var(--tier1);
+}
+.rating-badge svg {
+  width: 13px;
+  height: 13px;
+  fill: currentColor;
+}
+.year-tag {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.distill-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  color: var(--bold-ink);
+  border: 1px solid var(--bold);
+  background: color-mix(in srgb, var(--bold) 12%, transparent);
+}
+.distill-badge svg {
+  width: 11px;
+  height: 11px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.progress-block {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.progress-labels {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.progress-track {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--raised-2);
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  border-radius: 999px;
+}
+.time-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.time-row svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+.tags-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.reading-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 16px;
+  border-top: 1px solid var(--line);
+  background: color-mix(in srgb, var(--raised) 50%, transparent);
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.provenance {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.prov-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.prov-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+.prov-dot.raw {
+  background: var(--resources);
+}
+.graph-link {
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 550;
+  white-space: nowrap;
+}
+.graph-link:hover {
+  text-decoration: underline;
+}

@@ -19,6 +19,7 @@ import {
   SLIDE_TYPE,
   type SlideStatus,
 } from '../presentation/presentation.js';
+import { READING_ITEM_TYPE } from '../reading-library/reading-library.js';
 import { extractLinks, type RawLink } from './links.js';
 import { extractBody, type FrontmatterParser, parseFrontmatter } from './md.js';
 import { classify, type ParaLocation } from './para.js';
@@ -56,6 +57,7 @@ export interface VaultNote extends ParaLocation {
 
   areaProfile: boolean;
   skill: boolean;
+  readingItem: boolean;
   courseStatus: CourseStatus | null;
   coursePlatform: string | null;
   courseUrl: string | null;
@@ -97,7 +99,12 @@ export function noteFromContent(
       : null;
   const areaProfile = frontmatter.type === AREA_PROFILE_TYPE;
   const skill = areaProfile ? false : frontmatter.type === SKILL_TYPE;
-  const slide = areaProfile || skill ? false : frontmatter.type === SLIDE_TYPE;
+  const readingItem =
+    areaProfile || skill ? false : frontmatter.type === READING_ITEM_TYPE;
+  const slide =
+    areaProfile || skill || readingItem
+      ? false
+      : frontmatter.type === SLIDE_TYPE;
   const slideStatus: SlideStatus | null = slide
     ? isSlideStatus(frontmatter.status)
       ? frontmatter.status
@@ -120,7 +127,7 @@ export function noteFromContent(
       : null;
   const hasPersonalNote = slide ? bodyHasPersonalNote(body) : false;
   const expression =
-    areaProfile || skill || slide
+    areaProfile || skill || readingItem || slide
       ? false
       : frontmatter.type === EXPRESSION_TYPE;
   const expressionKind: ExpressionKind | null =
@@ -149,7 +156,7 @@ export function noteFromContent(
       ? frontmatter.published_on.trim()
       : null;
   const rawRole: RawRole | null =
-    expression || slide || areaProfile || skill
+    expression || slide || areaProfile || skill || readingItem
       ? null
       : frontmatter.raw_role === 'index' ||
           frontmatter.raw_role === 'chapter' ||
@@ -169,7 +176,7 @@ export function noteFromContent(
     ? [Number(range[1]), Number(range[2])]
     : null;
   const concept =
-    expression || slide || areaProfile || skill
+    expression || slide || areaProfile || skill || readingItem
       ? false
       : frontmatter.type === 'concept';
   const para = classify(path);
@@ -196,6 +203,7 @@ export function noteFromContent(
     hasPersonalNote,
     areaProfile,
     skill,
+    readingItem,
     courseStatus: courseMeta?.status ?? null,
     coursePlatform: courseMeta?.platform ?? null,
     courseUrl: courseMeta?.url ?? null,
@@ -204,6 +212,9 @@ export function noteFromContent(
     pageRange,
     links: extractLinks(body),
     ...para,
-    raw: expression || slide || areaProfile || skill ? false : para.raw,
+    raw:
+      expression || slide || areaProfile || skill || readingItem
+        ? false
+        : para.raw,
   };
 }
