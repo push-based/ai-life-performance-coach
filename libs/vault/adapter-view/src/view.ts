@@ -20,7 +20,10 @@ import {
 } from './routes/graph-routes.js';
 import { handlePlansReadRoute } from './routes/plans-routes.js';
 import { handleLearningReadRoute } from './routes/learning-routes.js';
-import { handleReadingReadRoute } from './routes/reading-routes.js';
+import {
+  handleReadingReadRoute,
+  handleReadingWriteRoute,
+} from './routes/reading-routes.js';
 import {
   handleRawReadRoute,
   handleRawWriteRoute,
@@ -53,6 +56,7 @@ const WRITES = new Set([
   '/api/sketch',
   '/api/open-obsidian',
   '/api/raw-upload',
+  '/api/reading-update',
 ]);
 
 export function createVaultViewServer(
@@ -120,6 +124,7 @@ export function createVaultViewServer(
         const execute = body.execute === true;
         if (await handleObsidianWriteRoute(ctx, body)) return;
         if (await handleRawWriteRoute(ctx, body)) return;
+        if (await handleReadingWriteRoute(ctx, body)) return;
         if (await handleClimbWriteRoute(ctx, body, execute)) return;
         if (await handleDistillWriteRoute(ctx, body)) return;
         return send(404, 'text/plain; charset=utf-8', 'Not found');

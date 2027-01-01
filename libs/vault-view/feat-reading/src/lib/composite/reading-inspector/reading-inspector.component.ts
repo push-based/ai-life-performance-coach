@@ -5,7 +5,11 @@ import {
   input,
   output,
 } from '@angular/core';
-import type { ReadingItemDto } from '@askesis/vault-view-data-access';
+import type {
+  ReadingItemDto,
+  ReadingOperationalPatchDto,
+  ReadingSaveState,
+} from '@askesis/vault-view-data-access';
 import {
   ButtonAtomComponent,
   DetailDrawerMoleculeComponent,
@@ -24,6 +28,7 @@ import {
   statusLabel,
   trackLabel,
 } from '../../reading-helpers.js';
+import { ReadingQuickEditCompositeComponent } from '../reading-quick-edit/reading-quick-edit.component.js';
 
 const STAR_INDICES = [1, 2, 3, 4, 5] as const;
 
@@ -34,6 +39,7 @@ const STAR_INDICES = [1, 2, 3, 4, 5] as const;
     DetailDrawerMoleculeComponent,
     EyebrowAtomComponent,
     NoteLinksMoleculeComponent,
+    ReadingQuickEditCompositeComponent,
     SectionCardAtomComponent,
     StatusPillAtomComponent,
     TagAtomComponent,
@@ -45,8 +51,13 @@ const STAR_INDICES = [1, 2, 3, 4, 5] as const;
 export class ReadingInspectorCompositeComponent {
   public readonly item = input.required<ReadingItemDto>();
   public readonly vaultName = input.required<string>();
+  public readonly saveState = input<ReadingSaveState>('idle');
+  public readonly saveError = input<string | null>(null);
 
   public readonly closed = output<void>();
+  public readonly patch = output<ReadingOperationalPatchDto>();
+  public readonly reloadLatest = output<void>();
+  public readonly dismissError = output<void>();
 
   public readonly stars = STAR_INDICES;
 

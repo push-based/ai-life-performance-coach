@@ -1,7 +1,10 @@
 import type {
   ExpressionKind,
   ExpressionStatus,
+  ImportedReadingRecord,
+  ImportReadingFormat,
   Mastery,
+  ReadingAnalytics,
   ReadingFormat,
   ReadingItemStatus,
   ReadingTrack,
@@ -46,6 +49,7 @@ export interface ReadingExpressionRef {
 
 export interface ReadingItemSummary {
   path: string;
+  version: string;
   title: string;
   author: string | null;
   track: ReadingTrack;
@@ -81,8 +85,78 @@ export interface UpsertReadingPlan {
   created: string[];
 }
 
+export interface ImportReadingInput {
+  format: ImportReadingFormat;
+  content?: string;
+  records?: ImportedReadingRecord[];
+  defaultTrack?: ReadingTrack;
+}
+
+export interface ImportReadingItemPreview {
+  path: string;
+  title: string;
+  author: string | null;
+  track: ReadingTrack;
+  format: ReadingFormat;
+  status: ReadingItemStatus;
+  inferredTrack: boolean;
+  warnings: string[];
+}
+
+export interface ImportReadingDuplicate {
+  title: string;
+  author: string | null;
+  reason: 'existing' | 'duplicate-in-batch' | 'path-collision';
+  existingPath?: string;
+}
+
+export interface ImportReadingPlan {
+  toCreate: ImportReadingItemPreview[];
+  skippedDuplicates: ImportReadingDuplicate[];
+  errors: string[];
+  warnings: string[];
+  edits: NoteEdit[];
+  originals: Record<string, string>;
+  writes: Record<string, string>;
+  created: string[];
+}
+
+export interface ReadingOperationalPatch {
+  status?: ReadingItemStatus;
+  currentPage?: number | null;
+  totalPages?: number | null;
+  rating?: number | null;
+  distillCandidate?: boolean;
+  finishedYear?: number | null;
+}
+
+export interface ReadingOperationalUpdatePlan {
+  path: string | null;
+  errors: string[];
+  warnings: string[];
+  edits: NoteEdit[];
+  originals: Record<string, string>;
+  writes: Record<string, string>;
+  created: string[];
+  changed: boolean;
+}
+
+export type ReadingOperationalUpdateResult =
+  | {
+      ok: true;
+      item: ReadingItemSummary;
+      analytics: ReadingAnalytics;
+    }
+  | {
+      ok: false;
+      status: 400 | 404 | 409;
+      error: string;
+      latest?: ReadingItemSummary;
+    };
+
 export interface ReadingLibraryView {
   generatedAt: string;
   profile: LearningProfileView | null;
   items: ReadingItemSummary[];
+  analytics: ReadingAnalytics;
 }

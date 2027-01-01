@@ -1,0 +1,224 @@
+<vault-section-card heading="Quick Edit">
+  <div class="quick-edit-stack">
+    @if (saveState() === 'saving' || saveState() === 'saved') {
+      <div
+        class="save-status"
+        [class.saved]="saveState() === 'saved'"
+        role="status"
+        aria-live="polite"
+      >
+        {{ saveState() === 'saving' ? 'Saving…' : 'Saved' }}
+      </div>
+    }
+
+    @if (saveState() === 'conflict' && saveError(); as msg) {
+      <div class="status-banner conflict" role="alert">
+        <p class="banner-msg">{{ msg }}</p>
+        <div class="banner-actions">
+          <vault-button variant="primary" (clicked)="reloadLatest.emit()">
+            Reload latest
+          </vault-button>
+          <vault-button (clicked)="dismissError.emit()">Dismiss</vault-button>
+        </div>
+      </div>
+    }
+
+    @if (saveState() === 'error' && saveError(); as msg) {
+      <div class="status-banner error" role="alert">
+        <p class="banner-msg">{{ msg }}</p>
+        <div class="banner-actions">
+          <vault-button variant="primary" (clicked)="retryLastPatch()">
+            Retry
+          </vault-button>
+          <vault-button (clicked)="dismissError.emit()">Dismiss</vault-button>
+        </div>
+      </div>
+    }
+
+    <div class="field-row">
+      <label class="field-label" for="reading-edit-status">Status</label>
+      <select
+        id="reading-edit-status"
+        class="field-select"
+        [value]="item().status"
+        [disabled]="isDisabled()"
+        (change)="onStatusChange($event)"
+      >
+        @for (opt of statusOptions; track opt.value) {
+          <option [value]="opt.value" [selected]="opt.value === item().status">
+            {{ opt.label }}
+          </option>
+        }
+      </select>
+    </div>
+
+    <div class="field-group">
+      <div class="pages-grid" [class.with-year]="item().status === 'read'">
+        <div class="input-cell">
+          <label class="field-label" for="reading-edit-current-page">
+            Current page
+          </label>
+          <input
+            id="reading-edit-current-page"
+            type="text"
+            inputmode="numeric"
+            class="field-input"
+            placeholder="0"
+            [value]="currentPageDraft()"
+            [disabled]="isDisabled()"
+            [attr.aria-invalid]="validationError() !== null"
+            [attr.aria-describedby]="
+              validationError() ? 'reading-edit-page-error' : null
+            "
+            (input)="onCurrentPageInput($event)"
+            (keydown)="onNumericKeydown($event)"
+          />
+        </div>
+
+        <div class="input-cell">
+          <label class="field-label" for="reading-edit-total-page">
+            Total pages
+          </label>
+          <input
+            id="reading-edit-total-page"
+            type="text"
+            inputmode="numeric"
+            class="field-input"
+            placeholder="Total"
+            [value]="totalPagesDraft()"
+            [disabled]="isDisabled()"
+            [attr.aria-invalid]="validationError() !== null"
+            [attr.aria-describedby]="
+              validationError() ? 'reading-edit-page-error' : null
+            "
+            (input)="onTotalPagesInput($event)"
+            (keydown)="onNumericKeydown($event)"
+          />
+        </div>
+
+        @if (item().status === 'read') {
+          <div class="input-cell">
+            <label class="field-label" for="reading-edit-finished-year">
+              Finished year
+            </label>
+            <input
+              id="reading-edit-finished-year"
+              type="text"
+              inputmode="numeric"
+              class="field-input"
+              placeholder="YYYY"
+              [value]="finishedYearDraft()"
+              [disabled]="isDisabled()"
+              [attr.aria-invalid]="validationError() !== null"
+              [attr.aria-describedby]="
+                validationError() ? 'reading-edit-page-error' : null
+              "
+              (input)="onFinishedYearInput($event)"
+              (keydown)="onNumericKeydown($event)"
+            />
+          </div>
+        }
+
+        <div class="save-cell">
+          <button
+            type="button"
+            class="save-btn"
+            [disabled]="
+              isDisabled() || !isNumericDirty() || validationError() !== null
+            "
+            (click)="saveNumericFields()"
+          >
+            Save
+          </button>
+        </div>
+      </div>
+
+      @if (validationError(); as vErr) {
+        <p id="reading-edit-page-error" class="validation-msg" role="alert">
+          {{ vErr }}
+        </p>
+      }
+
+      @if (liveProgressPercent(); as pct) {
+        <div
+          class="live-progress"
+          role="progressbar"
+          [attr.aria-label]="item().title + ' reading progress'"
+          [attr.aria-valuenow]="pct"
+          aria-valuemin="0"
+          aria-valuemax="100"
+        >
+          <div class="live-progress-fill" [style.width.%]="pct"></div>
+        </div>
+      }
+    </div>
+
+    <div class="field-row rating-row">
+      <span class="field-label">Rating</span>
+      <div class="rating-controls">
+        <div
+          class="star-radiogroup"
+          role="radiogroup"
+          aria-label="Rating"
+          (mouseleave)="hoveredStar.set(null)"
+        >
+          @for (star of stars; track star) {
+            <button
+              type="button"
+              role="radio"
+              class="star-btn"
+              [class.filled]="star <= displayRating()"
+              [attr.aria-checked]="item().rating === star"
+              [attr.aria-label]="'Rate ' + star + ' out of 5'"
+              [disabled]="isDisabled()"
+              (mouseenter)="hoveredStar.set(star)"
+              (click)="setRating(star)"
+              (keydown)="onStarKeydown($event, star)"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"
+                />
+              </svg>
+            </button>
+          }
+        </div>
+        <span class="rating-caption">
+          {{ item().rating !== null ? item().rating + '/5' : 'Unrated' }}
+        </span>
+        @if (item().rating !== null) {
+          <button
+            type="button"
+            class="clear-rating-btn"
+            aria-label="Clear rating"
+            [disabled]="isDisabled()"
+            (click)="clearRating()"
+          >
+            Clear
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="field-row switch-row">
+      <span class="field-label" id="reading-edit-distill-label">
+        Distillation candidate
+      </span>
+      <button
+        type="button"
+        role="switch"
+        class="distill-switch"
+        aria-labelledby="reading-edit-distill-label"
+        [class.active]="item().distillCandidate"
+        [attr.aria-checked]="item().distillCandidate"
+        [disabled]="isDisabled()"
+        (click)="toggleDistillCandidate()"
+      >
+        <span class="switch-thumb"></span>
+        <span class="switch-text">
+          {{ item().distillCandidate ? 'Flagged' : 'Off' }}
+        </span>
+      </button>
+    </div>
+  </div>
+</vault-section-card>

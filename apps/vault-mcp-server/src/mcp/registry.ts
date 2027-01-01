@@ -73,7 +73,9 @@ import {
   upsertSkillTool,
 } from './learning/learning.js';
 import {
+  importReadingTool,
   listReadingTool,
+  readingAnalyticsTool,
   upsertReadingTool,
 } from './reading-library/reading-library.js';
 
@@ -136,5 +138,7 @@ export function createVaultTools(vault: Vault): ToolDef[] {
     ingestCourseTool(vault),
     listReadingTool(vault),
     upsertReadingTool(vault),
+    importReadingTool(vault),
+    readingAnalyticsTool(vault),
   ];
 }

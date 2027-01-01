@@ -67,60 +67,52 @@
       </div>
     </header>
 
-    <vault-section-card heading="Progress & Details">
-      <div class="details-body">
-        @if (hasPageProgress()) {
-          <div class="progress-block">
-            <div class="progress-labels">
-              <span>
-                p. {{ item().currentPage }} / {{ item().totalPages }}
-              </span>
-              <span>{{ item().progressPercent }}%</span>
+    <vault-reading-quick-edit
+      [item]="item()"
+      [saveState]="saveState()"
+      [saveError]="saveError()"
+      (patch)="patch.emit($event)"
+      (reloadLatest)="reloadLatest.emit()"
+      (dismissError)="dismissError.emit()"
+    />
+
+    @if (
+      readingTimeText() ||
+      item().targetYear !== null ||
+      item().finishedYear !== null ||
+      item().categories.length > 0
+    ) {
+      <vault-section-card heading="Details">
+        <div class="details-body">
+          @if (readingTimeText(); as time) {
+            <p class="meta-line">Estimated reading time: {{ time }}</p>
+          }
+
+          @if (item().targetYear !== null || item().finishedYear !== null) {
+            <div class="year-grid">
+              @if (item().targetYear !== null) {
+                <span class="meta-line"
+                  >Target year: {{ item().targetYear }}</span
+                >
+              }
+              @if (item().finishedYear !== null) {
+                <span class="meta-line">
+                  Finished year: {{ item().finishedYear }}
+                </span>
+              }
             </div>
-            <div
-              class="progress-track"
-              role="progressbar"
-              [attr.aria-label]="item().title + ' reading progress'"
-              [attr.aria-valuenow]="item().progressPercent"
-              aria-valuemin="0"
-              aria-valuemax="100"
-            >
-              <div
-                class="progress-fill"
-                [style.width.%]="item().progressPercent"
-              ></div>
+          }
+
+          @if (item().categories.length > 0) {
+            <div class="tag-list">
+              @for (cat of item().categories; track cat) {
+                <vault-tag [label]="cat" />
+              }
             </div>
-          </div>
-        }
-
-        @if (readingTimeText(); as time) {
-          <p class="meta-line">Estimated reading time: {{ time }}</p>
-        }
-
-        @if (item().targetYear !== null || item().finishedYear !== null) {
-          <div class="year-grid">
-            @if (item().targetYear !== null) {
-              <span class="meta-line"
-                >Target year: {{ item().targetYear }}</span
-              >
-            }
-            @if (item().finishedYear !== null) {
-              <span class="meta-line">
-                Finished year: {{ item().finishedYear }}
-              </span>
-            }
-          </div>
-        }
-
-        @if (item().categories.length > 0) {
-          <div class="tag-list">
-            @for (cat of item().categories; track cat) {
-              <vault-tag [label]="cat" />
-            }
-          </div>
-        }
-      </div>
-    </vault-section-card>
+          }
+        </div>
+      </vault-section-card>
+    }
 
     <vault-section-card heading="Takeaways">
       @if (item().takeaways) {

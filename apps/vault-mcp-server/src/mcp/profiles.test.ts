@@ -50,6 +50,8 @@ const READING_AREA_SKILLS = [
   'manage-reading',
   'discover-reading',
   'reading-to-distill',
+  'schedule-reading',
+  'import-reading',
 ];
 
 let dir: string;
@@ -106,7 +108,7 @@ describe('tool profiles', () => {
   it('expose all tools when the server starts without a profile', async () => {
     const { tools } = await listedTools();
     expect(tools).toEqual(allTools().sort());
-    expect(tools).toHaveLength(57);
+    expect(tools).toHaveLength(59);
   });
 
   it('expose exactly the profile tools when one is given', async () => {
@@ -322,7 +324,7 @@ describe('tool profiles', () => {
       'create_concept',
       'record_session',
       'tier2_payload',
-      'plan_period',
+      'archive_project',
     ]) {
       expect(TOOL_PROFILES['reading-area']).not.toContain(forbidden);
     }

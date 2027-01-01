@@ -112,6 +112,8 @@ describe('vault tool registry', () => {
       'ingest_course',
       'list_reading',
       'upsert_reading',
+      'import_reading',
+      'reading_analytics',
     ]);
     expect(
       tools.filter((t) => !t.annotations?.readOnlyHint).map((t) => t.name),
@@ -149,6 +151,7 @@ describe('vault tool registry', () => {
       'upsert_course',
       'ingest_course',
       'upsert_reading',
+      'import_reading',
     ]);
   });
 });
@@ -292,6 +295,7 @@ describe('vault server over MCP', () => {
         'find_passages',
         'get_area_profile',
         'harvest_workstream',
+        'import_reading',
         'ingest_course',
         'init_vault',
         'list_courses',
@@ -310,6 +314,7 @@ describe('vault server over MCP', () => {
         'planning_overview',
         'read_inbox_image',
         'read_note',
+        'reading_analytics',
         'reading_progress',
         'rebuild_climb',
         'record_session',
